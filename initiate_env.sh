@@ -1,0 +1,52 @@
+#!/bin/bash
+# =============================================================================
+# Initialize Singularity Environment for NV-P1 Simulations
+# =============================================================================
+# Run this script ONCE when you start working on the cluster.
+# It will:
+#   1. Pull and cache the dynamite Docker image via Singularity
+#   2. Install required Python packages to a local directory
+#
+# Usage:
+#   bash initiate_env.sh
+#
+# After running this script, you can submit batch jobs with:
+#   python submit_jobs.py sim_configs/batch_config_template.yaml
+# =============================================================================
+
+set -e  # Exit on error
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PYTHON_LIBS="${SCRIPT_DIR}/python_libs"
+
+echo "=========================================="
+echo "Initializing Singularity Environment"
+echo "=========================================="
+echo "Script directory: ${SCRIPT_DIR}"
+echo "Python libs directory: ${PYTHON_LIBS}"
+echo ""
+
+# Create python_libs directory
+echo "Creating python_libs directory..."
+mkdir -p "${PYTHON_LIBS}"
+
+# Pull the dynamite Docker image and save as .sif file
+SIF_FILE="${SCRIPT_DIR}/dynamite.sif"
+echo ""
+echo "Pulling dynamite Docker image (this may take a few minutes)..."
+singularity pull "${SIF_FILE}" docker://gdmeyer/dynamite
+
+# Install Python packages to local directory using the container
+echo ""
+echo "Installing Python packages to ${PYTHON_LIBS}..."
+singularity exec "${SIF_FILE}" pip install --target="${PYTHON_LIBS}" pyyaml h5py tqdm
+
+echo ""
+echo "=========================================="
+echo "Environment initialization complete!"
+echo "=========================================="
+echo ""
+echo ""
+echo "You can now submit batch jobs with:"
+echo "  python submit_jobs.py sim_configs/batch_config_template.yaml"
+echo ""

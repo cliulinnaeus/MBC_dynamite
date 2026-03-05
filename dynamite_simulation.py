@@ -1,0 +1,1471 @@
+"""
+Dynamite-based exact diagonalization simulation for NV-P1 spin systems.
+
+This module provides the core simulation infrastructure using the dynamite library
+for GPU-accelerated spin chain dynamics. It models NV center interactions with
+P1 centers (substitutional nitrogen defects) in diamond.
+
+Units: Energies in MHz, times in microseconds.
+"""
+
+from __future__ import annotations
+
+import os
+from itertools import combinations
+from time import perf_counter
+from typing import Optional
+from timeit import timeit
+from tqdm import tqdm
+
+import h5py
+import numpy as np
+import numpy.random as npr
+import yaml
+from dynamite import config
+from dynamite.operators import Operator, op_sum, sigmax, sigmay, sigmaz
+from dynamite.states import State
+from dynamite.tools import get_memory_usage
+
+
+# Import permitted legacy functions for spatial setup (per CLAUDE.md)
+from EDevolution_selectedcluster import (
+    place_points,
+    place_points_M_samples,
+    MakeInteractionMatrices,
+    PickOutEnsemble,
+    density_conversion,
+)
+
+
+def set_config_L(L: int) -> None:
+    """
+    Set the total number of spins in the dynamite configuration.
+
+    This must be called before constructing any operators or states.
+    The system size L = 1 (NV) + N (P1 centers).
+
+    Parameters
+    ----------
+    L : int
+        Total number of spins (NV + P1). Must be positive.
+
+    Examples
+    --------
+    >>> set_config_L(11)  # 1 NV + 10 P1 centers
+    """
+    if L <= 0:
+        raise ValueError(f"L must be positive, got {L}")
+    config.L = L
+
+
+def build_H(
+    Jpm: np.ndarray,
+    Jzz: np.ndarray,
+    Omega: float,
+    omegas: Optional[np.ndarray] = None,
+) -> Operator:
+    """
+    Build the full NV-P1 system Hamiltonian using dynamite operators.
+
+    The Hamiltonian in the rotated frame is:
+        H = (Omega/sqrt(2)) * sigma_x^{NV}
+          + sum_i (omega_i/2) * sigma_z^{P1_i}
+          + sum_i (Jzz[0,i]/4) * sigma_z^{NV} * sigma_z^{P1_i}
+          + sum_{i<j} (Jzz[i,j]/4) * sigma_z^{P1_i} * sigma_z^{P1_j}
+          + sum_{i<j} (Jpm[i,j]/2) * (sigma_x^i sigma_x^j + sigma_y^i sigma_y^j)
+    
+    NOTE: Jzz and Jpm are computed with negative signs!!!!!!!! 
+    
+    Parameters
+    ----------
+    Jpm : np.ndarray
+        Flip-flop coupling matrix, shape: (L, L). The element Jpm[i,j] gives
+        the sigma_+ sigma_- + h.c. coupling between spins i and j.
+        Index 0 is the NV center; indices 1..L-1 are P1 centers.
+    Jzz : np.ndarray
+        Ising coupling matrix, shape: (L, L). The element Jzz[i,j] gives
+        the sigma_z sigma_z coupling between spins i and j.
+    Omega : float
+        NV driving field strength (MHz). Applied as (Omega/sqrt(2)) * sigma_x.
+    omegas : np.ndarray, optional
+        On-site disorder for P1 centers, shape: (L-1,). If provided,
+        adds sum_i (omegas[i]/2) * sigma_z^{P1_i} terms. Default is None.
+
+    Returns
+    -------
+    Operator
+        The full system Hamiltonian as a dynamite Operator.
+
+    Notes
+    -----
+    - config.L must be set before calling this function.
+    - The NV center is at index 0; P1 centers are at indices 1 to L-1.
+    - The factor of 1/sqrt(2) on Omega comes from the frame rotation.
+    """
+    L = config.L
+
+    # Start with NV self-energy: (Omega / sqrt(2)) * sigma_x^{NV}
+    H: Operator = (Omega / np.sqrt(2)) * sigmax(0)
+
+    # NV-P1 interaction: sum_i (Jzz[0,i]/4) * sigma_z^{NV} * sigma_z^{P1_i}
+    nv_p1_terms = [Jzz[0, i] * sigmaz(0) * sigmaz(i) / 4 for i in range(1, L)]
+    if nv_p1_terms:
+        H = H + op_sum(nv_p1_terms)
+
+    # P1-P1 Ising: sum_{i<j} (Jzz[i,j]/4) * sigma_z^i * sigma_z^j
+    p1_zz_terms = [
+        Jzz[i, j] * sigmaz(i) * sigmaz(j) / 4
+        for i, j in combinations(range(1, L), 2)
+    ]
+    if p1_zz_terms:
+        H = H + op_sum(p1_zz_terms)
+
+    # P1-P1 flip-flop: sum_{i<j} (Jpm[i,j]/2) * (sigma_x^i sigma_x^j + sigma_y^i sigma_y^j)
+    p1_pm_terms = [
+        Jpm[i, j] * (sigmax(i) * sigmax(j) + sigmay(i) * sigmay(j)) / 2
+        for i, j in combinations(range(1, L), 2)
+    ]
+    if p1_pm_terms:
+        H = H + op_sum(p1_pm_terms)
+
+    # P1 on-site disorder (optional)
+    if omegas is not None:
+        if len(omegas) != L - 1:
+            raise ValueError(
+                f"omegas must have length L-1={L - 1}, got {len(omegas)}"
+            )
+        onsite_terms = [omegas[i - 1] * sigmaz(i) / 2 for i in range(1, L)]
+        if onsite_terms:
+            H = H + op_sum(onsite_terms)
+
+    return H
+
+
+def build_rand_states(
+    M: int = 1,
+    seed: Optional[int] = None,
+) -> list[State]:
+    """
+    Build M random initial states with NV polarized along -x.
+
+    Each state has the NV center in the -x eigenstate and each P1 center
+    in a random computational basis state.
+
+    Parameters
+    ----------
+    M : int, optional
+        Number of random states to generate. Default is 1.
+    seed : int, optional
+        Random seed for reproducibility. If None, uses current RNG state.
+
+    Returns
+    -------
+    list[State]
+        List of M dynamite State objects, each with:
+        - NV in the |-> = (|0> - |1>)/sqrt(2) state (pointing along -x)
+        - P1 centers in random |0> or |1> states
+
+    Notes
+    -----
+    - config.L must be set before calling this function.
+    - The Hadamard-like rotation (sigmaz + sigmax)/sqrt(2) transforms
+      |1> -> |-> = (|0> - |1>)/sqrt(2), the -x eigenstate.
+    """
+    if seed is not None:
+        npr.seed(seed)
+
+    L = config.L
+    init_states: list[State] = []
+
+    # Operator to rotate NV from |1> to |-x>: (sigmaz + sigmax)/sqrt(2)
+    hadamard_nv: Operator = (sigmaz(0) + sigmax(0)) / np.sqrt(2)
+
+    for _ in range(M):
+        # Random bit string for P1 centers (indices 1 to L-1)
+        bit_string = npr.randint(0, 2, size=L - 1)
+        bit_string_str = "".join(map(str, bit_string))
+
+        # NV starts in |1>, P1s in random basis states
+        init_state = State(state="1" + bit_string_str)
+
+        # Apply rotation to put NV in -x eigenstate
+        init_state = hadamard_nv * init_state
+        init_states.append(init_state)
+
+    return init_states
+
+
+def build_energy_ops(
+    Omega: float,
+    Jpm: np.ndarray,
+    Jzz: np.ndarray,
+) -> tuple[list[Operator], list[str]]:
+    """
+    Build energy observable operators for measuring system dynamics.
+
+    Constructs operators corresponding to different energy contributions.
+    Only includes operators that have non-empty terms (e.g., P1-P1 terms
+    are excluded when there is only 1 P1 center).
+
+    Parameters
+    ----------
+    Omega : float
+        NV driving field strength (MHz).
+    Jpm : np.ndarray
+        Flip-flop coupling matrix, shape: (L, L).
+    Jzz : np.ndarray
+        Ising coupling matrix, shape: (L, L).
+
+    Returns
+    -------
+    ops : list[Operator]
+        List of energy operators. Always includes:
+        - H_nv: NV self-energy
+        - H_total: Total system energy
+        Conditionally includes (if terms exist):
+        - H_nv_p1: NV-P1 interaction energy
+        - H_p1_zz: P1-P1 Ising energy
+        - H_p1_pm: P1-P1 flip-flop energy
+        - H_p1_total: Total P1-P1 energy
+    ops_names : list[str]
+        Descriptive names for each operator (same length as ops).
+
+    Notes
+    -----
+    - config.L must be set before calling this function.
+    - These operators can be used with State.expectation() to measure
+      energy components during time evolution.
+    - The number of returned operators depends on L:
+      - L=1: Only NV energy and total energy (2 operators)
+      - L=2: NV energy, NV-P1 energy, total energy (3 operators)
+      - L>=3: All 6 operators
+    """
+    L = config.L
+
+    ops: list[Operator] = []
+    ops_names: list[str] = []
+
+    # NV self-energy (always present)
+    H_nv: Operator = (Omega / np.sqrt(2)) * sigmax(0)
+    ops.append(H_nv)
+    ops_names.append("NV energy")
+
+    # Track total Hamiltonian
+    H_total = H_nv
+
+    # NV-P1 interaction
+    nv_p1_terms = [Jzz[0, i] * sigmaz(0) * sigmaz(i) / 4 for i in range(1, L)]
+    if nv_p1_terms:
+        H_nv_p1 = op_sum(nv_p1_terms)
+        ops.append(H_nv_p1)
+        ops_names.append("NV-P1 energy")
+        H_total = H_total + H_nv_p1
+
+    # P1-P1 Ising
+    p1_zz_terms = [
+        Jzz[i, j] * sigmaz(i) * sigmaz(j) / 4
+        for i, j in combinations(range(1, L), 2)
+    ]
+    H_p1_zz = None
+    if p1_zz_terms:
+        H_p1_zz = op_sum(p1_zz_terms)
+        ops.append(H_p1_zz)
+        ops_names.append("P1-P1 ZZ")
+        H_total = H_total + H_p1_zz
+
+    # P1-P1 flip-flop
+    p1_pm_terms = [
+        Jpm[i, j] * (sigmax(i) * sigmax(j) + sigmay(i) * sigmay(j)) / 2
+        for i, j in combinations(range(1, L), 2)
+    ]
+    H_p1_pm = None
+    if p1_pm_terms:
+        H_p1_pm = op_sum(p1_pm_terms)
+        ops.append(H_p1_pm)
+        ops_names.append("P1-P1 flip-flop")
+        H_total = H_total + H_p1_pm
+
+    # Total P1-P1 energy (only if both components exist)
+    if H_p1_zz is not None and H_p1_pm is not None:
+        ops.append(H_p1_zz + H_p1_pm)
+        ops_names.append("P1-P1 energy")
+    elif H_p1_zz is not None:
+        ops.append(H_p1_zz)
+        ops_names.append("P1-P1 energy")
+    elif H_p1_pm is not None:
+        ops.append(H_p1_pm)
+        ops_names.append("P1-P1 energy")
+
+    # Total energy (always present)
+    ops.append(H_total)
+    ops_names.append("total energy")
+
+    return ops, ops_names
+
+
+def build_energy_ops_batch(
+    Jpm_lst: list[np.ndarray],
+    Jzz_lst: list[np.ndarray],
+    Omega: float,
+) -> list[list[tuple[Operator, str]]]:
+    """
+    Build energy observable operators for multiple realizations.
+
+    This function generates realization-specific observable operators required
+    by Simulation.simulate() when spatial pruning results in different system
+    sizes (L) per realization. Each realization gets its own list of compatible
+    dynamite Operators.
+
+    Parameters
+    ----------
+    Jpm_lst : list[np.ndarray]
+        List of flip-flop coupling matrices in MHz, one per realization.
+        Each matrix has shape (L_r, L_r) where L_r is the system size for
+        that realization.
+    Jzz_lst : list[np.ndarray]
+        List of Ising coupling matrices in MHz, one per realization.
+        Each matrix has shape (L_r, L_r).
+    Omega : float
+        NV driving field strength (MHz). Same for all realizations.
+
+    Returns
+    -------
+    observables_batch : list[list[tuple[Operator, str]]]
+        List of length n_realizations, where each element is a list of
+        (Operator, name) tuples for that realization. Compatible with
+        Simulation.simulate(observables_batch=...).
+
+    Raises
+    ------
+    ValueError
+        If len(Jpm_lst) != len(Jzz_lst).
+
+    See Also
+    --------
+    build_energy_ops : Builds operators for a single realization.
+    Simulation.simulate : Consumes the observables_batch for time evolution.
+
+    Examples
+    --------
+    >>> Jpm_lst, Jzz_lst = sim.get_interaction_matrices_lst()
+    >>> obs_batch = build_energy_ops_batch(Jpm_lst, Jzz_lst, Omega=0.1)
+    >>> sim.simulate(total_time=20.0, dt=0.02, observables_batch=obs_batch)
+    """
+    if len(Jpm_lst) != len(Jzz_lst):
+        raise ValueError(
+            f"len(Jpm_lst)={len(Jpm_lst)} != len(Jzz_lst)={len(Jzz_lst)}. "
+            "Interaction matrix lists must have the same length."
+        )
+
+    observables_batch: list[list[tuple[Operator, str]]] = []
+
+    for Jpm, Jzz in zip(Jpm_lst, Jzz_lst):
+        # Set config.L based on matrix size
+        L = Jpm.shape[0]
+        set_config_L(L)
+
+        # Build operators for this realization
+        ops, ops_names = build_energy_ops(Omega, Jpm, Jzz)
+
+        # Convert to list of (Operator, name) tuples
+        obs_list: list[tuple[Operator, str]] = list(zip(ops, ops_names))
+        observables_batch.append(obs_list)
+
+    return observables_batch
+
+
+# =============================================================================
+# Phase 3: Simulation Class
+# =============================================================================
+
+
+class Simulation:
+    """
+    Unified wrapper for NV-P1 spin system simulations using dynamite.
+
+    This class manages the complete simulation pipeline: loading configuration,
+    building Hamiltonians via legacy spatial functions and dynamite operators,
+    running time evolution, and saving results to HDF5.
+
+    Attributes
+    ----------
+    config : dict or None
+        Parsed simulation configuration from YAML file.
+    realizations : list or None
+        List of realization data, each containing Hamiltonians, interaction
+        matrices, initial states, and metadata.
+    results : dict or None
+        Simulation results keyed by (realization_seed, init_state_seed).
+    H_memory_stats : dict or None
+        Memory usage statistics for Hamiltonian matrix construction, with keys:
+        "average_GB", "max_GB", "min_GB", "total_GB". Populated by build_simulation().
+
+    Examples
+    --------
+    >>> sim = Simulation()
+    >>> config = sim.load_sim_config("sim_configs/config_template.yaml")
+    >>> sim.build_simulation(config)
+    >>> sim.simulate(total_time=20.0, dt=0.02, observables=my_obs_list)
+    >>> sim.save_results()
+    """
+
+    def __init__(self) -> None:
+        """
+        Initialize an empty Simulation object.
+
+        All attributes are set to None and populated by subsequent method calls.
+        """
+        self.config: Optional[dict] = None
+        self.store_var: bool = False
+        self.results: Optional[dict] = None
+        self.H_memory_stats: Optional[dict] = None
+
+        # Internal storage (populated by build_simulation if store_var=True)
+        self._points_lst: Optional[list[np.ndarray]] = None
+        self._Jpm_lst: Optional[list[np.ndarray]] = None
+        self._Jzz_lst: Optional[list[np.ndarray]] = None
+        self._H_lst: Optional[list[Operator]] = None
+        self._init_states_lst: Optional[list[list[State]]] = None
+
+        # Seeds and metadata for lazy regeneration
+        self._point_seed: Optional[int] = None
+        self._init_state_seed: Optional[int] = None
+        self._n_realizations: int = 0
+        self._n_init_states: int = 0
+        self._realization_seeds: list[Optional[int]] = []
+        self._box_size: Optional[float] = None
+        self._built: bool = False
+
+    def load_sim_config(self, yaml_path: str) -> dict:
+        """
+        Load and parse a YAML configuration file.
+
+        Parameters
+        ----------
+        yaml_path : str
+            Path to the YAML configuration file (e.g., "sim_configs/config.yaml").
+
+        Returns
+        -------
+        dict
+            Parsed configuration dictionary with keys: "physical", "prunning",
+            "sampling", "output".
+
+        Raises
+        ------
+        FileNotFoundError
+            If the specified YAML file does not exist.
+        yaml.YAMLError
+            If the YAML file is malformed.
+
+        Notes
+        -----
+        The returned config is also stored in self.config for later use.
+        """
+        with open(yaml_path, "r") as f:
+            sim_config: dict = yaml.safe_load(f)
+        self.config = sim_config
+        return sim_config
+
+    def build_simulation(self, sim_config: dict, store_var: bool, use_shell: bool) -> None:
+        """
+        Build all simulation components from a configuration dictionary.
+
+        This method performs the following steps for each realization:
+        1. Generate random P1 positions using `place_points_M_realizations`, store the point list if store_var
+        2. Compute interaction matrices using `MakeInteractionMatrices`, store the Jpm and Jzz matrices list if store_var
+        3. Build the dynamite Hamiltonian using `build_H`, store the hamiltonian list if store_var
+        4. Generate random initial states using `build_rand_states`, store the random initial states if store_var
+
+        Performance profiling is performed around H.build_mat() for each realization:
+        - Memory usage (before/after) is measured using dynamite.tools.get_memory_usage()
+        - Execution time is measured using time.perf_counter()
+        - Memory stats are saved to self.H_memory_stats and printed
+        - Timing stats are printed but not saved
+
+        Parameters
+        ----------
+        sim_config : dict
+            Configuration dictionary with keys:
+            - "physical": N_p1, Omega, number_density_ppm, d_min
+            - "prunning": dimer_cutoff_ratio, include_single_cutoff, truncate_ensemble
+            - "sampling": n_realizations, n_init_states, point_seed, init_state_seed
+        store_var : bool
+            If True, store intermediate data (points, interaction matrices,
+            Hamiltonians, initial states) in memory for later access via getters.
+            If False, only store seeds and regenerate data on-demand to save memory.
+        use_shell : bool
+            If True, computes H on the fly. This saves more memory but may incurr more 
+            computation time 
+
+        Returns
+        -------
+        None
+
+        Raises
+        ------
+        ValueError
+            If required configuration keys are missing.
+
+        Notes
+        -----
+        - This method sets dynamite's config.L for each realization based on
+          the number of spins.
+        - When store_var=False, data is regenerated deterministically using
+          stored seeds when accessed via getter methods.
+        - After completion, self.H_memory_stats contains {"average_GB", "max_GB",
+          "min_GB", "total_GB"} for Hamiltonian matrix memory usage.
+
+        See Also
+        --------
+        dynamite.tools.get_memory_usage : Memory measurement function.
+        """
+        # Extract config parameters
+        physical = sim_config["physical"]
+        prunning = sim_config["prunning"]
+        sampling = sim_config["sampling"]
+
+        N_p1 = physical["N_p1"]
+        Omega = physical["Omega"]
+        number_density_ppm = physical["number_density_ppm"]
+        d_min = physical["d_min"]
+
+        n_realizations = sampling["n_realizations"]
+        n_init_states = sampling["n_init_states"]
+        point_seed = sampling["point_seed"]
+        init_state_seed = sampling["init_state_seed"]
+
+        # Store config for later use
+        self.config = sim_config
+        self.store_var = store_var
+
+        # Compute box size from density
+        P1_density = number_density_ppm * density_conversion
+        box_size = (N_p1 / P1_density) ** (1 / 3)
+        self._box_size = box_size
+
+        # Generate all point realizations
+        points_lst = place_points_M_samples(
+            N_p1, box_size, d_min=d_min, M=n_realizations, seed=point_seed
+        )
+
+        # Initialize storage
+        if store_var:
+            self._points_lst = points_lst
+            self._Jpm_lst = []
+            self._Jzz_lst = []
+            self._H_lst = []
+            self._init_states_lst = []
+
+        # Profiling accumulators
+        build_times = []
+        memory_usages_gb = []
+
+        # Store seeds for lazy regeneration
+        self._point_seed = point_seed
+        self._init_state_seed = init_state_seed
+        self._n_realizations = n_realizations
+        self._n_init_states = n_init_states
+        self._realization_seeds = []
+
+        for i, points in enumerate(points_lst):
+            realization_seed = point_seed + i if point_seed is not None else None
+            self._realization_seeds.append(realization_seed)
+
+            # Compute interaction matrices (SI units -> MHz)
+            Jpm_raw, Jzz_raw = MakeInteractionMatrices(points, box_size)
+            Jpm = Jpm_raw * 1e-6
+            Jzz = Jzz_raw * 1e-6
+
+            if store_var:
+                self._Jpm_lst.append(Jpm)
+                self._Jzz_lst.append(Jzz)
+
+            # Set system size and build Hamiltonian
+            L = len(points)
+            set_config_L(L)
+            H = build_H(Jpm, Jzz, Omega)
+            H.shell = use_shell
+                
+            # Profile H.build_mat()
+            mem_before = get_memory_usage()
+            dur = timeit(H.build_mat, number=1, globals=globals())
+            mem_after = get_memory_usage()
+
+            # Record profiling data
+            mem_used_gb = mem_after - mem_before
+            build_times.append(dur)
+            memory_usages_gb.append(mem_used_gb)
+
+            if store_var:
+                self._H_lst.append(H)
+
+            # Generate initial states for this realization
+            # Note: All realizations use the same set of init_state_seeds
+            state_seed = init_state_seed
+            init_states = build_rand_states(M=n_init_states, seed=state_seed)
+
+            if store_var:
+                self._init_states_lst.append(init_states)
+
+        # Compute and store memory statistics
+        self.H_memory_stats = {
+            "average_GB": np.mean(memory_usages_gb),
+            "max_GB": np.max(memory_usages_gb),
+            "min_GB": np.min(memory_usages_gb),
+            "total_GB": np.sum(memory_usages_gb),
+        }
+
+        # Compute timing statistics (not saved, only printed)
+        total_build_time = np.sum(build_times)
+        avg_build_time = np.mean(build_times)
+
+        # Print profiling summary
+        print("=" * 60)
+        print("Build Profiling Summary")
+        print("=" * 60)
+        print(f"Number of realizations: {n_realizations}")
+        print("-" * 60)
+        print(f"Number of initial states: {n_init_states}")
+        print("-" * 60)
+        print("Timing:")
+        print(f"  Total build time:   {total_build_time:.4f} s")
+        print(f"  Average per matrix: {avg_build_time:.4f} s")
+        print("-" * 60)
+        print("Memory (H.build_mat()):")
+        print(f"  Average: {self.H_memory_stats['average_GB']:.6f} GB")
+        print(f"  Max:     {self.H_memory_stats['max_GB']:.6f} GB")
+        print(f"  Min:     {self.H_memory_stats['min_GB']:.6f} GB")
+        print(f"  Total:   {self.H_memory_stats['total_GB']:.6f} GB")
+        print("=" * 60)
+
+        self._built = True
+
+    def get_points_lst(self) -> list[np.ndarray]:
+        """
+        Get the list of spin position arrays for all realizations.
+
+        Returns stored points if available, otherwise regenerates them
+        deterministically using the stored seeds.
+
+        Returns
+        -------
+        list[np.ndarray]
+            List of length n_realizations, where each element is an array
+            of shape (L, 3) containing spin coordinates in meters.
+            Index 0 is the NV center; indices 1..L-1 are P1 centers.
+
+        Raises
+        ------
+        RuntimeError
+            If build_simulation() has not been called first.
+        """
+        if not self._built:
+            raise RuntimeError("build_simulation() must be called before get_points_lst()")
+
+        # Return stored points if available
+        if self._points_lst is not None:
+            return self._points_lst
+
+        # Regenerate points using stored seeds
+        physical = self.config["physical"]
+        N_p1 = physical["N_p1"]
+        d_min = physical["d_min"]
+
+        points_lst = place_points_M_samples(
+            N_p1,
+            self._box_size,
+            d_min=d_min,
+            M=self._n_realizations,
+            seed=self._point_seed,
+        )
+        return points_lst
+
+    def get_interaction_matrices_lst(self) -> tuple[list[np.ndarray], list[np.ndarray]]:
+        """
+        Get the interaction matrices for all realizations.
+
+        Returns stored matrices if available, otherwise regenerates them
+        deterministically using stored seeds (may call get_points_lst internally).
+
+        Returns
+        -------
+        Jpm_lst : list[np.ndarray]
+            List of flip-flop coupling matrices in MHz, each of shape (L, L).
+        Jzz_lst : list[np.ndarray]
+            List of Ising coupling matrices in MHz, each of shape (L, L).
+
+        Raises
+        ------
+        RuntimeError
+            If build_simulation() has not been called first.
+        """
+        if not self._built:
+            raise RuntimeError(
+                "build_simulation() must be called before get_interaction_matrices_lst()"
+            )
+
+        # Return stored matrices if available
+        if self._Jpm_lst is not None and self._Jzz_lst is not None:
+            return self._Jpm_lst, self._Jzz_lst
+
+        # Regenerate matrices from points
+        points_lst = self.get_points_lst()
+
+        Jpm_lst: list[np.ndarray] = []
+        Jzz_lst: list[np.ndarray] = []
+
+        for points in points_lst:
+            Jpm_raw, Jzz_raw = MakeInteractionMatrices(points, self._box_size)
+            Jpm_lst.append(Jpm_raw * 1e-6)  # Convert to MHz
+            Jzz_lst.append(Jzz_raw * 1e-6)
+
+        return Jpm_lst, Jzz_lst
+
+    def get_H_lst(self) -> list[Operator]:
+        """
+        Get the Hamiltonians for all realizations.
+
+        Returns stored Hamiltonians if available, otherwise regenerates them
+        deterministically using stored seeds (may call get_interaction_matrices_lst
+        internally).
+
+        Returns
+        -------
+        list[Operator]
+            List of dynamite Operator objects, one per realization.
+
+        Raises
+        ------
+        RuntimeError
+            If build_simulation() has not been called first.
+        """
+        if not self._built:
+            raise RuntimeError("build_simulation() must be called before get_H_lst()")
+
+        # Return stored Hamiltonians if available
+        if self._H_lst is not None:
+            return self._H_lst
+
+        # Regenerate Hamiltonians from interaction matrices
+        Jpm_lst, Jzz_lst = self.get_interaction_matrices_lst()
+        points_lst = self.get_points_lst()
+        Omega = self.config["physical"]["Omega"]
+
+        H_lst: list[Operator] = []
+
+        for Jpm, Jzz, points in zip(Jpm_lst, Jzz_lst, points_lst):
+            L = len(points)
+            set_config_L(L)
+            H = build_H(Jpm, Jzz, Omega)
+            H_lst.append(H)
+
+        return H_lst
+
+    def get_init_states_lst(self) -> list[list[State]]:
+        """
+        Get the initial states for all realizations.
+
+        Returns stored states if available, otherwise regenerates them
+        deterministically using stored seeds.
+
+        Returns
+        -------
+        list[list[State]]
+            Nested list of shape (n_realizations, n_init_states), where each
+            element is a dynamite State with NV polarized along -x and P1
+            centers in random computational basis states.
+
+        Raises
+        ------
+        RuntimeError
+            If build_simulation() has not been called first.
+        """
+        if not self._built:
+            raise RuntimeError(
+                "build_simulation() must be called before get_init_states_lst()"
+            )
+
+        # Return stored states if available
+        if self._init_states_lst is not None:
+            return self._init_states_lst
+
+        # Regenerate initial states using stored seeds
+        points_lst = self.get_points_lst()
+
+        init_states_lst: list[list[State]] = []
+
+        for i, points in enumerate(points_lst):
+            L = len(points)
+            set_config_L(L)
+
+            # Note: All realizations use the same set of init_state_seeds
+            state_seed = self._init_state_seed
+            init_states = build_rand_states(M=self._n_init_states, seed=state_seed)
+            init_states_lst.append(init_states)
+
+        return init_states_lst
+
+    def simulate(
+        self,
+        total_time: float,
+        dt: float,
+        observables_batch: list[list[tuple[Operator, str]]],
+    ) -> None:
+        """
+        Run time evolution for all realizations and initial states.
+
+        Performs Krylov-based time evolution using dynamite's H.evolve() method,
+        measuring the provided observables at each time step.
+
+        Parameters
+        ----------
+        total_time : float
+            Total simulation time in microseconds (μs).
+        dt : float
+            Time step for evolution in microseconds (μs).
+        observables_batch : list[list[tuple[Operator, str]]]
+            List of lists, where each sub-list corresponds to a specific realization.
+            Each sub-list contains (operator, name) tuples specifying which observables
+            to measure. This structure is required because spatial pruning may result
+            in different system sizes (L) per realization, requiring realization-specific
+            dynamite Operators.
+
+        Returns
+        -------
+        None
+            Results are stored in self.results with structure:
+            {(realization_seed, init_state_seed): {"times": array, "obs_name": array, ...}}
+
+        Raises
+        ------
+        RuntimeError
+            If build_simulation() has not been called first.
+        ValueError
+            If len(observables_batch) does not match the number of realizations.
+
+        Notes
+        -----
+        - Time arrays have shape (n_steps + 1,) including t=0.
+        - Observable arrays have shape (n_steps + 1,) for each measured quantity.
+        """
+        if not self._built:
+            raise RuntimeError("build_simulation() must be called before simulate()")
+
+        if len(observables_batch) != self._n_realizations:
+            raise ValueError(
+                f"len(observables_batch)={len(observables_batch)} does not match "
+                f"n_realizations={self._n_realizations}. Each realization requires "
+                "its own list of observables due to potentially different system sizes."
+            )
+
+        # Get data via lazy-loading getters (regenerates if not stored)
+        H_lst = self.get_H_lst()
+        init_states_lst = self.get_init_states_lst()
+        points_lst = self.get_points_lst()
+
+        n_steps = int(total_time / dt)
+        times = np.linspace(0, total_time, n_steps + 1)
+
+        # Initialize results storage
+        self.results = {}
+
+        total_runs = self._n_realizations * self._n_init_states
+        run_count = 0
+
+        print("=" * 60)
+        print("Starting Simulation")
+        print("=" * 60)
+        print(f"Realizations: {self._n_realizations}")
+        print(f"Initial states per realization: {self._n_init_states}")
+        print(f"Total runs: {total_runs}")
+        print(f"Time steps: {n_steps} (dt={dt} μs, total={total_time} μs)")
+        print("-" * 60)
+
+        sim_start = perf_counter()
+
+        for r_idx, (H, init_states, points) in enumerate(
+            zip(H_lst, init_states_lst, points_lst)
+        ):
+            realization_seed = self._realization_seeds[r_idx]
+            L = len(points)
+            set_config_L(L)
+
+            # Get observables for this specific realization
+            observables = observables_batch[r_idx]
+
+            for s_idx, init_state in enumerate(init_states):
+                run_count += 1
+                # Note: All realizations use the same set of init_state_seeds
+                init_state_seed = (
+                    self._init_state_seed + s_idx
+                    if self._init_state_seed is not None
+                    else None
+                )
+
+                # Time this run
+                run_start = perf_counter()
+
+                # Initialize observable storage
+                obs_data: dict[str, list[float]] = {name: [] for _, name in observables}
+
+                # Measure initial expectation values
+                for op, name in observables:
+                    obs_data[name].append(op.expectation(init_state).real)
+
+                # Time evolution
+                psi = init_state.copy()
+                result_state = init_state.copy()
+
+                for _ in tqdm(range(n_steps), desc="Evolving", unit="step"):
+                    H.evolve(psi, t=dt, result=result_state)
+                    # Measure observables
+                    for op, name in observables:
+                        obs_data[name].append(op.expectation(result_state).real)
+                    # Swap buffers
+                    psi, result_state = result_state, psi
+                    
+                # Store results as numpy arrays
+                result_entry: dict[str, np.ndarray] = {"times": times.copy()}
+                for name, values in obs_data.items():
+                    result_entry[name] = np.array(values)
+
+                self.results[(realization_seed, init_state_seed)] = result_entry
+
+                run_elapsed = perf_counter() - run_start
+                print(
+                    f"  Run {run_count}/{total_runs}: "
+                    f"realization_seed={realization_seed}, "
+                    f"init_state_seed={init_state_seed} "
+                    f"[{run_elapsed:.2f} s]"
+                )
+
+        sim_elapsed = perf_counter() - sim_start
+
+        print("-" * 60)
+        print(f"Simulation complete. {total_runs} runs stored in self.results.")
+        print(f"Total simulation time: {sim_elapsed:.2f} s")
+        print("=" * 60)
+
+
+    def simulate_batch(self):
+        return
+
+
+    def print_config(self) -> None:
+        """
+        Print a summary of the current simulation configuration and state.
+
+        Displays the loaded configuration parameters, number of realizations,
+        system sizes after pruning, and any stored results.
+
+        Returns
+        -------
+        None
+            Output is printed to stdout.
+
+        Notes
+        -----
+        - Safe to call at any point; will indicate which components are not yet loaded.
+        """
+        print("=" * 60)
+        print("Simulation Configuration Summary")
+        print("=" * 60)
+
+        # Config status
+        if self.config is None:
+            print("Config: NOT LOADED")
+        else:
+            print("Config: LOADED")
+            print("-" * 60)
+            print("Physical Parameters:")
+            physical = self.config.get("physical", {})
+            print(f"  N_p1:               {physical.get('N_p1', 'N/A')}")
+            print(f"  Omega:              {physical.get('Omega', 'N/A')} MHz")
+            print(f"  number_density_ppm: {physical.get('number_density_ppm', 'N/A')} ppm")
+            print(f"  d_min:              {physical.get('d_min', 'N/A')} m")
+
+            print("-" * 60)
+            print("Prunning Parameters:")
+            prunning = self.config.get("prunning", {})
+            print(f"  dimer_cutoff_ratio:    {prunning.get('dimer_cutoff_ratio', 'N/A')}")
+            print(f"  include_single_cutoff: {prunning.get('include_single_cutoff', 'N/A')}")
+            print(f"  truncate_ensemble:     {prunning.get('truncate_ensemble', 'N/A')}")
+
+            print("-" * 60)
+            print("Sampling Parameters:")
+            sampling = self.config.get("sampling", {})
+            print(f"  n_realizations:  {sampling.get('n_realizations', 'N/A')}")
+            print(f"  n_init_states:   {sampling.get('n_init_states', 'N/A')}")
+            print(f"  point_seed:      {sampling.get('point_seed', 'N/A')}")
+            print(f"  init_state_seed: {sampling.get('init_state_seed', 'N/A')}")
+
+            print("-" * 60)
+            print("Output Parameters:")
+            output = self.config.get("output", {})
+            print(f"  output_dir:      {output.get('output_dir', 'N/A')}")
+            print(f"  output_filename: {output.get('output_filename', 'N/A')}")
+
+        print("-" * 60)
+        print("Build Status:")
+        if not self._built:
+            print("  Simulation: NOT BUILT")
+        else:
+            print("  Simulation: BUILT")
+            print(f"  store_var: {self.store_var}")
+            print(f"  box_size: {self._box_size:.6e} m")
+            print(f"  n_realizations: {self._n_realizations}")
+            print(f"  n_init_states: {self._n_init_states}")
+            print(f"  Points stored: {self._points_lst is not None}")
+            print(f"  Matrices stored: {self._Jpm_lst is not None}")
+            print(f"  Hamiltonians stored: {self._H_lst is not None}")
+            print(f"  Init states stored: {self._init_states_lst is not None}")
+
+        if self.H_memory_stats is not None:
+            print("-" * 60)
+            print("Hamiltonian Memory Stats:")
+            print(f"  Average: {self.H_memory_stats['average_GB']:.6f} GB")
+            print(f"  Max:     {self.H_memory_stats['max_GB']:.6f} GB")
+            print(f"  Min:     {self.H_memory_stats['min_GB']:.6f} GB")
+            print(f"  Total:   {self.H_memory_stats['total_GB']:.6f} GB")
+
+        print("-" * 60)
+        print("Results Status:")
+        if self.results is None:
+            print("  Results: NOT AVAILABLE (run simulate() first)")
+        else:
+            print(f"  Results: {len(self.results)} entries stored")
+
+        print("=" * 60)
+
+    def save_results(self) -> None:
+        """
+        Save simulation results to an HDF5 file.
+
+        Writes all stored results to the HDF5 file specified in the configuration,
+        using the hierarchy:
+            /realization_seed_{seed}/init_state_seed_{seed}/
+                - times: 1D array of time points
+                - {observable_name}: 1D array of expectation values
+
+        Returns
+        -------
+        None
+            Results are written to disk at {output_dir}/{output_filename}.
+
+        Raises
+        ------
+        RuntimeError
+            If simulate() has not been called first.
+        OSError
+            If the output directory cannot be created or file cannot be written.
+
+        Notes
+        -----
+        - The output directory is created if it does not exist.
+        - Existing files with the same name are overwritten.
+        """
+        if self.results is None:
+            raise RuntimeError("simulate() must be called before save_results()")
+
+        # Get output configuration
+        output_config = self.config["output"]
+        output_dir = output_config["output_dir"]
+        output_filename = output_config["output_filename"]
+
+        # Create output directory if needed
+        os.makedirs(output_dir, exist_ok=True)
+
+        output_path = os.path.join(output_dir, output_filename)
+
+        print("=" * 60)
+        print("Saving Results to HDF5")
+        print("=" * 60)
+        print(f"Output path: {output_path}")
+        print(f"Number of entries: {len(self.results)}")
+        print("-" * 60)
+
+        with h5py.File(output_path, "w") as f:
+            # Add metadata at root level
+            f.attrs["n_realizations"] = self._n_realizations
+            f.attrs["n_init_states"] = self._n_init_states
+            if self._point_seed is not None:
+                f.attrs["point_seed_base"] = self._point_seed
+            if self._init_state_seed is not None:
+                f.attrs["init_state_seed_base"] = self._init_state_seed
+
+            for (realization_seed, init_state_seed), data in self.results.items():
+                # Create group hierarchy: /realization_seed_{}/init_state_seed_{}/
+                r_seed_str = str(realization_seed) if realization_seed is not None else "None"
+                i_seed_str = str(init_state_seed) if init_state_seed is not None else "None"
+
+                group_path = f"realization_seed_{r_seed_str}/init_state_seed_{i_seed_str}"
+                grp = f.create_group(group_path)
+
+                # Save each dataset
+                for key, array in data.items():
+                    grp.create_dataset(key, data=array)
+
+                print(f"  Saved: /{group_path}/ ({len(data)} datasets)")
+
+        print("-" * 60)
+        print(f"Results saved successfully to {output_path}")
+        print("=" * 60)
+
+
+# =============================================================================
+# Phase 4: BatchSimulation Class for HPC Cluster Execution
+# =============================================================================
+
+
+class BatchSimulation:
+    """
+    Single-job simulation wrapper for HPC cluster execution.
+
+    Unlike the Simulation class which handles multiple realizations and initial
+    states, BatchSimulation processes exactly one (realization_seed, init_state_seed)
+    pair. This enables embarrassingly parallel execution on SLURM clusters where
+    each array task handles one job.
+
+    Attributes
+    ----------
+    config : dict or None
+        Parsed simulation configuration from YAML file.
+    _points : np.ndarray or None
+        Spin position array for this realization.
+    _Jpm : np.ndarray or None
+        Flip-flop coupling matrix for this realization.
+    _Jzz : np.ndarray or None
+        Ising coupling matrix for this realization.
+    _H : Operator or None
+        Hamiltonian operator for this realization.
+    _init_state : State or None
+        Single initial state for this job.
+    _realization_seed : int or None
+        Random seed used for point generation.
+    _init_state_seed : int or None
+        Random seed used for initial state generation.
+    _results : dict or None
+        Simulation results with times and observable arrays.
+
+    Examples
+    --------
+    >>> batch_sim = BatchSimulation()
+    >>> config = batch_sim.load_config("sim_configs/config.yaml")
+    >>> batch_sim.build_single(config, realization_seed=309, init_state_seed=14)
+    >>> obs = [(H, "total energy")]  # Build observables based on system size
+    >>> results = batch_sim.simulate_single(total_time=20.0, dt=0.02, observables=obs)
+    >>> batch_sim.save_single("results/r309_i14.h5")
+    """
+
+    def __init__(self) -> None:
+        """Initialize an empty BatchSimulation object."""
+        self.config: Optional[dict] = None
+
+        # Internal storage for single realization
+        self._points: Optional[np.ndarray] = None
+        self._Jpm: Optional[np.ndarray] = None
+        self._Jzz: Optional[np.ndarray] = None
+        self._H: Optional[Operator] = None
+        self._init_state: Optional[State] = None
+
+        # Seeds for this job
+        self._realization_seed: Optional[int] = None
+        self._init_state_seed: Optional[int] = None
+
+        # Box size for interaction calculations
+        self._box_size: Optional[float] = None
+
+        # Build status
+        self._built: bool = False
+
+        # Results storage
+        self._results: Optional[dict[str, np.ndarray]] = None
+
+    def load_config(self, yaml_path: str) -> dict:
+        """
+        Load and parse a YAML configuration file.
+
+        Parameters
+        ----------
+        yaml_path : str
+            Path to the YAML configuration file.
+
+        Returns
+        -------
+        dict
+            Parsed configuration dictionary.
+        """
+        with open(yaml_path, "r") as f:
+            sim_config: dict = yaml.safe_load(f)
+        self.config = sim_config
+        return sim_config
+
+    def build_single(
+        self,
+        sim_config: dict,
+        realization_seed: int,
+        init_state_seed: int,
+        use_shell: bool = False,
+    ) -> None:
+        """
+        Build simulation for a single (realization_seed, init_state_seed) pair.
+
+        This method performs the following steps:
+        1. Generate P1 positions using realization_seed
+        2. Compute interaction matrices (Jpm, Jzz)
+        3. Build the dynamite Hamiltonian H
+        4. Generate a single initial state using init_state_seed
+
+        Parameters
+        ----------
+        sim_config : dict
+            Configuration dictionary with keys:
+            - "physical": N_p1, Omega, number_density_ppm, d_min
+            - "prunning": dimer_cutoff_ratio, include_single_cutoff, truncate_ensemble
+        realization_seed : int
+            Random seed for point generation.
+        init_state_seed : int
+            Random seed for initial state generation.
+        use_shell : bool, optional
+            If True, use shell (on-the-fly) matrix computation in dynamite.
+            Default is False.
+
+        Returns
+        -------
+        None
+        """
+        # Extract config parameters
+        physical = sim_config["physical"]
+
+        N_p1 = physical["N_p1"]
+        Omega = physical["Omega"]
+        number_density_ppm = physical["number_density_ppm"]
+        d_min = physical["d_min"]
+
+        # Store config and seeds
+        self.config = sim_config
+        self._realization_seed = realization_seed
+        self._init_state_seed = init_state_seed
+
+        # Compute box size from density
+        P1_density = number_density_ppm * density_conversion
+        box_size = (N_p1 / P1_density) ** (1 / 3)
+        self._box_size = box_size
+
+        # Generate points for this single realization
+        points_lst = place_points_M_samples(
+            N_p1, box_size, d_min=d_min, M=1, seed=realization_seed
+        )
+        self._points = points_lst[0]
+
+        # Compute interaction matrices (SI units -> MHz)
+        Jpm_raw, Jzz_raw = MakeInteractionMatrices(self._points, box_size)
+        self._Jpm = Jpm_raw * 1e-6
+        self._Jzz = Jzz_raw * 1e-6
+
+        # Set system size and build Hamiltonian
+        L = len(self._points)
+        set_config_L(L)
+        self._H = build_H(self._Jpm, self._Jzz, Omega)
+        self._H.shell = use_shell
+
+        # Build the matrix
+        self._H.build_mat()
+
+        # Generate single initial state
+        init_states = build_rand_states(M=1, seed=init_state_seed)
+        self._init_state = init_states[0]
+
+        self._built = True
+
+        print(f"BatchSimulation built: realization_seed={realization_seed}, "
+              f"init_state_seed={init_state_seed}, L={L}")
+
+    def simulate_single(
+        self,
+        total_time: float,
+        dt: float,
+        observables: list[tuple[Operator, str]],
+    ) -> dict[str, np.ndarray]:
+        """
+        Run time evolution for the single realization/init_state.
+
+        Performs Krylov-based time evolution using dynamite's H.evolve() method,
+        measuring the provided observables at each time step.
+
+        Parameters
+        ----------
+        total_time : float
+            Total simulation time in microseconds.
+        dt : float
+            Time step for evolution in microseconds.
+        observables : list[tuple[Operator, str]]
+            List of (operator, name) tuples specifying observables to measure.
+
+        Returns
+        -------
+        dict[str, np.ndarray]
+            Dictionary with 'times' array and one array per observable name.
+
+        Raises
+        ------
+        RuntimeError
+            If build_single() has not been called first.
+        """
+        if not self._built:
+            raise RuntimeError("build_single() must be called before simulate_single()")
+
+        n_steps = int(total_time / dt)
+        times = np.linspace(0, total_time, n_steps + 1)
+
+        # Set system size
+        L = len(self._points)
+        set_config_L(L)
+
+        # Initialize observable storage
+        obs_data: dict[str, list[float]] = {name: [] for _, name in observables}
+
+        # Measure initial expectation values
+        for op, name in observables:
+            obs_data[name].append(op.expectation(self._init_state).real)
+
+        # Time evolution
+        psi = self._init_state.copy()
+        result_state = self._init_state.copy()
+
+        print(f"Starting time evolution: {n_steps} steps, dt={dt} μs, total={total_time} μs")
+
+        for step in tqdm(range(n_steps), desc="Evolving", unit="step"):
+            self._H.evolve(psi, t=dt, result=result_state)
+            # Measure observables
+            for op, name in observables:
+                obs_data[name].append(op.expectation(result_state).real)
+            # Swap buffers
+            psi, result_state = result_state, psi
+
+        # Convert to numpy arrays
+        self._results = {"times": times}
+        for name, values in obs_data.items():
+            self._results[name] = np.array(values)
+
+        print(f"Simulation complete: {len(self._results) - 1} observables measured")
+
+        return self._results
+
+    def save_single(self, output_path: str) -> None:
+        """
+        Save simulation results to an HDF5 file.
+
+        Creates a flat HDF5 structure with times and observable arrays as
+        datasets, and realization_seed/init_state_seed as root attributes.
+
+        Parameters
+        ----------
+        output_path : str
+            Path to the output HDF5 file.
+
+        Raises
+        ------
+        RuntimeError
+            If simulate_single() has not been called first.
+        """
+        if self._results is None:
+            raise RuntimeError("simulate_single() must be called before save_single()")
+
+        # Ensure output directory exists
+        output_dir = os.path.dirname(output_path)
+        if output_dir:
+            os.makedirs(output_dir, exist_ok=True)
+
+        with h5py.File(output_path, "w") as f:
+            # Store seeds as attributes
+            f.attrs["realization_seed"] = self._realization_seed
+            f.attrs["init_state_seed"] = self._init_state_seed
+            f.attrs["L"] = len(self._points)
+
+            # Store simulation parameters
+            if self.config is not None:
+                sim_config = self.config.get("simulation", {})
+                if "dt" in sim_config:
+                    f.attrs["dt"] = sim_config["dt"]
+
+            # Save each dataset at root level (flat structure)
+            for key, array in self._results.items():
+                f.create_dataset(key, data=array)
+
+        print(f"Results saved to {output_path}")
+
+    def get_points(self) -> np.ndarray:
+        """
+        Return the spin position array for this realization.
+
+        Returns
+        -------
+        np.ndarray
+            Array of shape (L, 3) containing spin coordinates in meters.
+
+        Raises
+        ------
+        RuntimeError
+            If build_single() has not been called first.
+        """
+        if not self._built:
+            raise RuntimeError("build_single() must be called before get_points()")
+        return self._points
+
+    def get_interaction_matrices(self) -> tuple[np.ndarray, np.ndarray]:
+        """
+        Return (Jpm, Jzz) matrices for this realization.
+
+        Returns
+        -------
+        Jpm : np.ndarray
+            Flip-flop coupling matrix in MHz, shape (L, L).
+        Jzz : np.ndarray
+            Ising coupling matrix in MHz, shape (L, L).
+
+        Raises
+        ------
+        RuntimeError
+            If build_single() has not been called first.
+        """
+        if not self._built:
+            raise RuntimeError("build_single() must be called before get_interaction_matrices()")
+        return self._Jpm, self._Jzz
+
+    def get_H(self) -> Operator:
+        """
+        Return the Hamiltonian for this realization.
+
+        Returns
+        -------
+        Operator
+            The dynamite Hamiltonian operator.
+
+        Raises
+        ------
+        RuntimeError
+            If build_single() has not been called first.
+        """
+        if not self._built:
+            raise RuntimeError("build_single() must be called before get_H()")
+        return self._H
+
+    def get_init_state(self) -> State:
+        """
+        Return the single initial state.
+
+        Returns
+        -------
+        State
+            The dynamite State object with NV polarized along -x.
+
+        Raises
+        ------
+        RuntimeError
+            If build_single() has not been called first.
+        """
+        if not self._built:
+            raise RuntimeError("build_single() must be called before get_init_state()")
+        return self._init_state

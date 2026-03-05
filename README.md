@@ -1,0 +1,219 @@
+# NV-P1 Spin System Simulation
+
+Exact diagonalization simulation of NV center coupled to P1 bath spins in diamond using the [dynamite](https://dynamite.readthedocs.io/) library.
+
+## Overview
+
+This package provides:
+- **`dynamite_simulation.py`**: Core simulation classes (`Simulation`, `BatchSimulation`) and functions
+- **`submit_jobs.py`**: SLURM job submission for HPC clusters
+- **`run_single_job.py`**: Single job executor for cluster array tasks
+- **`process_results.py`**: Post-processing utilities for aggregating results
+
+## Requirements
+
+The simulation requires the `dynamite` library, which is available via Docker/Singularity:
+- **Local**: Docker with `gdmeyer/dynamite` image
+- **Cluster**: Singularity with `docker://gdmeyer/dynamite`
+
+## Configuration
+
+Create a YAML configuration file based on `sim_configs/config_template.yaml`:
+
+```yaml
+physical:
+  N_p1: 16              # Number of P1 centers
+  Omega: 0.1            # NV driving field (MHz)
+  number_density_ppm: 100
+  d_min: 1.0e-9         # Minimum spin separation (m)
+
+prunning:
+  dimer_cutoff_ratio: 1.33
+  include_single_cutoff: null
+  truncate_ensemble: null
+
+sampling:
+  n_realizations: 10    # Number of disorder realizations
+  n_init_states: 10     # Number of initial states per realization
+  point_seed: 309       # Base seed for point generation
+  init_state_seed: 14   # Base seed for initial states
+
+simulation:
+  total_time: 20.0      # Total time (μs)
+  dt: 0.02              # Time step (μs)
+
+output:
+  output_dir: "./results"
+  output_filename: "simulation_results.h5"
+
+hpc:
+  job_name: "nv_p1_sim"
+  partition: "shared"
+  # Time: use time_minutes OR hours
+  time_minutes: 240     # Time in minutes (e.g., 30, 90, 240)
+  # hours: 4            # Alternative: time in hours
+  # Memory: use mem_mb OR mem_gb
+  mem_mb: 8192          # Memory in MB (e.g., 500, 2048)
+  # mem_gb: 8           # Alternative: memory in GB
+  email: null           # Optional email for notifications
+```
+
+## Running Locally
+
+### Test a single job
+
+```bash
+python submit_jobs.py sim_configs/config_template.yaml --local 1
+```
+
+### Run all jobs locally
+
+```bash
+python submit_jobs.py sim_configs/config_template.yaml --local 100
+```
+
+This uses Docker internally:
+```bash
+docker run --rm -v $PWD:/home/dnm gdmeyer/dynamite python run_single_job.py ...
+```
+
+### Dry run (generate job file without submitting)
+
+```bash
+python submit_jobs.py sim_configs/config_template.yaml --dry-run
+```
+
+## Running on HPC Cluster (SLURM)
+
+### One-time setup
+
+Run the initialization script once when you start working on the cluster:
+
+```bash
+bash initiate_env.sh
+```
+
+This will:
+1. Pull the dynamite Docker image and save it as `dynamite.sif`
+2. Install Python dependencies (pyyaml, h5py, tqdm) to `python_libs/`
+
+### Submit jobs
+
+```bash
+python submit_jobs.py sim_configs/batch_config.yaml
+
+# Or dry-run to inspect the job file first
+python submit_jobs.py sim_configs/batch_config.yaml --dry-run
+```
+
+This creates and submits a SLURM job array where each task runs one (realization_seed, init_state_seed) pair using the local Singularity image:
+
+```bash
+export SINGULARITYENV_PYTHONPATH=./python_libs
+srun singularity exec ./dynamite.sif python run_single_job.py config.yaml $SLURM_ARRAY_TASK_ID
+```
+
+### Output structure
+
+Results are saved to `{output_dir}/{job_name}/`:
+```
+results/
+└── nv_p1_sim/
+    ├── r309_i14.h5
+    ├── r309_i15.h5
+    ├── r310_i14.h5
+    └── ...
+```
+
+Each HDF5 file contains:
+- `times`: Time array (1D)
+- `NV energy`, `NV-P1 energy`, `P1-P1 ZZ`, etc.: Observable arrays (1D)
+- Attributes: `realization_seed`, `init_state_seed`, `L`, `dt`
+
+### Monitor jobs
+
+```bash
+squeue -u $USER
+```
+
+### Check logs
+
+```bash
+ls log/{job_name}/
+tail -f log/{job_name}/*.out
+```
+
+## Post-Processing Results
+
+### Process and average results
+
+```bash
+python process_results.py results/MBC_batch_check processed_results
+```
+
+This:
+1. Loads all HDF5 files from the directory
+2. Averages observables over initial states (per realization)
+3. Averages over realizations
+4. Saves to `processed_results/{batch_name}_averaged.h5`
+
+### Using in Python
+
+```python
+from process_results import process_batch_results
+
+# Run full pipeline
+init_averaged, fully_averaged = process_batch_results(
+    "results/MBC_batch_check",
+    save_dir="processed_results"
+)
+
+# Access results
+times = fully_averaged["times"]
+total_energy = fully_averaged["total energy"]
+```
+
+### Individual functions
+
+```python
+from process_results import (
+    load_results_from_directory,
+    average_over_init_states,
+    average_over_realizations,
+)
+
+# Load all results
+results = load_results_from_directory("results/MBC_batch_check")
+
+# Average over init states (per realization)
+init_avg = average_over_init_states(results)
+
+# Average over realizations (with optional save)
+full_avg = average_over_realizations(init_avg, save_path="output.h5")
+```
+
+## File Structure
+
+```
+MBC_dynamite/
+├── dynamite_simulation.py   # Core simulation module
+├── submit_jobs.py           # SLURM job submission
+├── run_single_job.py        # Single job executor
+├── process_results.py       # Post-processing utilities
+├── sim_configs/
+│   ├── config_template.yaml
+│   └── batch_config_template.yaml
+├── results/                  # Raw simulation output
+├── processed_results/        # Averaged results
+├── jobs/                     # Generated SLURM scripts
+└── log/                      # SLURM logs
+```
+
+## Typical Workflow
+
+1. **Configure**: Edit `sim_configs/my_config.yaml`
+2. **Test locally**: `python submit_jobs.py my_config.yaml --local 1`
+3. **Dry run**: `python submit_jobs.py my_config.yaml --dry-run`
+4. **Submit**: `python submit_jobs.py my_config.yaml`
+5. **Monitor**: `squeue -u $USER`
+6. **Process**: `python process_results.py results/my_job processed_results`

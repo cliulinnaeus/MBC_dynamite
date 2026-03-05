@@ -1,0 +1,81 @@
+# =============================================================================
+# NV-P1 Spin System Simulation Configuration
+# =============================================================================
+# This template configures the dynamite-based exact diagonalization simulation
+# for NV center coupled to P1 bath spins in diamond.
+#
+# Units: Energies in MHz, times in microseconds (μs), lengths in meters (m).
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# Physical Parameters
+# -----------------------------------------------------------------------------
+physical:
+  N_p1: 3
+  Omega: 0.1
+  number_density_ppm: 100
+  d_min: 1.0e-9
+
+# -----------------------------------------------------------------------------
+# Truncation / Cutoff Parameters
+# -----------------------------------------------------------------------------
+prunning:
+  dimer_cutoff_ratio: 1.33
+  include_single_cutoff: null
+  truncate_ensemble: null
+
+# -----------------------------------------------------------------------------
+# Realization / Sampling Parameters
+# -----------------------------------------------------------------------------
+sampling:
+  n_realizations: 1
+  n_init_states: 1
+  point_seed: 309
+  init_state_seed: 14
+
+
+# -----------------------------------------------------------------------------
+# Simulation Time Parameters
+# -----------------------------------------------------------------------------
+simulation:
+  total_time: 20.0  # Total simulation time in microseconds
+  dt: 0.02          # Time step in microseconds
+
+# -----------------------------------------------------------------------------
+# Output Configuration
+# -----------------------------------------------------------------------------
+# For HPC parallelization, results are saved using a File-per-Task strategy.
+# Each specific initial state for a specific realization gets its own file to 
+# prevent file locking on the cluster.
+#
+# Output File Format: {output_dir}/{output_filename_base}_R{r_seed}_I{i_seed}.h5
+#
+# Internal HDF5 Structure (Flat):
+#   ├── times          (1D array)
+#   ├── {obs_name}     (1D array per observable)
+#   └── attrs: L, dt   (Saved as HDF5 root attributes)
+#
+output:
+  output_dir: "./results"
+  output_filename: "simulation_results.h5"
+
+# -----------------------------------------------------------------------------
+# HPC / Cluster Settings
+# -----------------------------------------------------------------------------
+# Configuration for SLURM job submission on HPC systems.
+# Each cluster job handles one (realization_seed, init_state_seed) pair.
+#
+# Time options (use one):
+#   - time_minutes: Total time in minutes (e.g., 30, 90, 240)
+#   - hours: Total time in hours (e.g., 4) - legacy option
+#
+# Memory options (use one):
+#   - mem_mb: Memory in MB (e.g., 500, 2048)
+#   - mem_gb: Memory in GB (e.g., 8) - legacy option
+#
+hpc:
+  job_name: "MBC_base_check"
+  partition: "shared"
+  time_minutes: 240    # 4 hours (or use 'hours: 4')
+  mem_mb: 8192         # 8 GB (or use 'mem_gb: 8')
+  email: cheliu@g.harvard.edu  # optional email for notifications

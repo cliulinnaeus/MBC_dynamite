@@ -1,0 +1,277 @@
+"""
+Post-processing utilities for NV-P1 simulation results.
+=======================================================
+
+This module provides functions for loading and aggregating HDF5 output files
+from batch simulations. Supports two levels of averaging:
+1. Initial state averaging: Average over init_state_seeds per realization
+2. Realization averaging: Average over realization_seeds
+
+Usage:
+    from process_results import process_batch_results
+
+    init_avg, full_avg = process_batch_results(
+        "results/MBC_batch_check",
+        save_dir="processed_results"
+    )
+"""
+
+import os
+import re
+from collections import defaultdict
+
+import h5py
+import numpy as np
+
+
+def load_results_from_directory(
+    results_dir: str,
+) -> dict[int, dict[int, dict[str, np.ndarray]]]:
+    """
+    Load all HDF5 result files from a directory.
+
+    Parameters
+    ----------
+    results_dir : str
+        Path to directory containing HDF5 files (e.g., "results/MBC_batch_check").
+        Files are expected to follow naming convention: r{realization_seed}_i{init_state_seed}.h5
+
+    Returns
+    -------
+    dict[int, dict[int, dict[str, np.ndarray]]]
+        Nested dictionary structure:
+        {realization_seed: {init_state_seed: {"times": array, "obs1": array, ...}}}
+
+    Raises
+    ------
+    FileNotFoundError
+        If results_dir does not exist.
+    ValueError
+        If no valid HDF5 files are found.
+    """
+    if not os.path.isdir(results_dir):
+        raise FileNotFoundError(f"Directory not found: {results_dir}")
+
+    # Pattern to match filenames like r309_i14.h5
+    pattern = re.compile(r"r(\d+)_i(\d+)\.h5$")
+
+    results: dict[int, dict[int, dict[str, np.ndarray]]] = defaultdict(dict)
+    file_count = 0
+
+    for filename in os.listdir(results_dir):
+        match = pattern.match(filename)
+        if match:
+            realization_seed = int(match.group(1))
+            init_state_seed = int(match.group(2))
+
+            filepath = os.path.join(results_dir, filename)
+
+            with h5py.File(filepath, "r") as f:
+                data: dict[str, np.ndarray] = {}
+                for key in f.keys():
+                    data[key] = f[key][:]
+                results[realization_seed][init_state_seed] = data
+
+            file_count += 1
+
+    if file_count == 0:
+        raise ValueError(f"No valid HDF5 files found in {results_dir}")
+
+    print(f"Loaded {file_count} files from {results_dir}")
+    print(f"  Realizations: {len(results)}")
+    print(f"  Init states per realization: {len(next(iter(results.values())))}")
+
+    return dict(results)
+
+
+def average_over_init_states(
+    results: dict[int, dict[int, dict[str, np.ndarray]]],
+) -> dict[int, dict[str, np.ndarray]]:
+    """
+    Average observables over initial state seeds for each realization.
+
+    Parameters
+    ----------
+    results : dict[int, dict[int, dict[str, np.ndarray]]]
+        Nested dictionary from load_results_from_directory().
+
+    Returns
+    -------
+    dict[int, dict[str, np.ndarray]]
+        Dictionary keyed by realization_seed, where each value contains:
+        {"times": array, "obs1": array, "obs2": array, ...}
+        All observable arrays are averaged over init_state_seeds.
+
+    Notes
+    -----
+    - "times" array is not averaged (assumed identical across init states).
+    - All other datasets are averaged element-wise.
+    """
+    init_averaged: dict[int, dict[str, np.ndarray]] = {}
+
+    for realization_seed, init_states_data in results.items():
+        # Get list of all init state results for this realization
+        init_state_seeds = list(init_states_data.keys())
+        n_init_states = len(init_state_seeds)
+
+        # Get observable keys from first init state
+        first_data = init_states_data[init_state_seeds[0]]
+        obs_keys = list(first_data.keys())
+
+        averaged_data: dict[str, np.ndarray] = {}
+
+        for key in obs_keys:
+            if key == "times":
+                # Times are identical, just copy
+                averaged_data[key] = first_data[key].copy()
+            else:
+                # Stack and average over init states
+                stacked = np.stack(
+                    [init_states_data[s][key] for s in init_state_seeds],
+                    axis=0,
+                )
+                averaged_data[key] = np.mean(stacked, axis=0)
+
+        init_averaged[realization_seed] = averaged_data
+
+    print(f"Averaged over init states: {n_init_states} states per realization")
+
+    return init_averaged
+
+
+def average_over_realizations(
+    init_averaged: dict[int, dict[str, np.ndarray]],
+    save_path: str | None = None,
+) -> dict[str, np.ndarray]:
+    """
+    Average observables over realization seeds.
+
+    Parameters
+    ----------
+    init_averaged : dict[int, dict[str, np.ndarray]]
+        Dictionary from average_over_init_states().
+    save_path : str | None, optional
+        If provided, save results to this HDF5 file path.
+        Directory will be created if it doesn't exist.
+        Default is None (no saving).
+
+    Returns
+    -------
+    dict[str, np.ndarray]
+        Dictionary containing:
+        {"times": array, "obs1": array, "obs2": array, ...}
+        All observable arrays are averaged over realization_seeds.
+
+    Notes
+    -----
+    - "times" array is not averaged (assumed identical across realizations).
+    - When save_path is provided, saves to HDF5 with flat structure:
+      - Datasets: times, obs1, obs2, ...
+      - Attributes: n_realizations (metadata)
+    """
+    realization_seeds = list(init_averaged.keys())
+    n_realizations = len(realization_seeds)
+
+    # Get observable keys from first realization
+    first_data = init_averaged[realization_seeds[0]]
+    obs_keys = list(first_data.keys())
+
+    fully_averaged: dict[str, np.ndarray] = {}
+
+    for key in obs_keys:
+        if key == "times":
+            # Times are identical, just copy
+            fully_averaged[key] = first_data[key].copy()
+        else:
+            # Stack and average over realizations
+            stacked = np.stack(
+                [init_averaged[r][key] for r in realization_seeds],
+                axis=0,
+            )
+            fully_averaged[key] = np.mean(stacked, axis=0)
+
+    print(f"Averaged over realizations: {n_realizations} realizations")
+
+    # Save if requested
+    if save_path is not None:
+        save_dir = os.path.dirname(save_path)
+        if save_dir:
+            os.makedirs(save_dir, exist_ok=True)
+
+        with h5py.File(save_path, "w") as f:
+            # Save datasets
+            for key, array in fully_averaged.items():
+                f.create_dataset(key, data=array)
+
+            # Save metadata
+            f.attrs["n_realizations"] = n_realizations
+
+        print(f"Saved averaged results to {save_path}")
+
+    return fully_averaged
+
+
+def process_batch_results(
+    results_dir: str,
+    save_dir: str | None = None,
+) -> tuple[dict[int, dict[str, np.ndarray]], dict[str, np.ndarray]]:
+    """
+    Convenience function to run the full processing pipeline.
+
+    Parameters
+    ----------
+    results_dir : str
+        Path to directory containing HDF5 files.
+    save_dir : str | None, optional
+        If provided, save final averaged results to {save_dir}/{batch_name}_averaged.h5
+        where batch_name is derived from results_dir.
+        Default is None (no saving).
+
+    Returns
+    -------
+    init_averaged : dict[int, dict[str, np.ndarray]]
+        Results averaged over initial states (per realization).
+    fully_averaged : dict[str, np.ndarray]
+        Results averaged over both initial states and realizations.
+    """
+    print("=" * 60)
+    print("Processing Batch Results")
+    print("=" * 60)
+    print(f"Source directory: {results_dir}")
+    print("-" * 60)
+
+    # Load all results
+    results = load_results_from_directory(results_dir)
+
+    # Average over init states
+    init_averaged = average_over_init_states(results)
+
+    # Determine save path if save_dir provided
+    save_path = None
+    if save_dir is not None:
+        batch_name = os.path.basename(os.path.normpath(results_dir))
+        save_path = os.path.join(save_dir, f"{batch_name}_averaged.h5")
+
+    # Average over realizations
+    fully_averaged = average_over_realizations(init_averaged, save_path=save_path)
+
+    print("-" * 60)
+    print("Processing complete.")
+    print(f"  Observables: {[k for k in fully_averaged.keys() if k != 'times']}")
+    print(f"  Time points: {len(fully_averaged['times'])}")
+    print("=" * 60)
+
+    return init_averaged, fully_averaged
+
+
+if __name__ == "__main__":
+    import sys
+
+    if len(sys.argv) < 2:
+        print("Usage: python process_results.py <results_dir> [save_dir]")
+        sys.exit(1)
+
+    results_dir = sys.argv[1]
+    save_dir = sys.argv[2] if len(sys.argv) > 2 else None
+
+    process_batch_results(results_dir, save_dir)

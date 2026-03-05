@@ -1,0 +1,220 @@
+"""
+Run Single NV-P1 Simulation Job
+================================
+Script executed by each SLURM array task. Takes job index and maps it
+to (realization_seed, init_state_seed) for a single simulation run.
+
+Usage:
+    python run_single_job.py config.yaml <job_index>
+
+Arguments:
+    config      Path to YAML configuration file
+    job_index   SLURM array task ID (integer)
+"""
+
+import argparse
+import os
+
+import yaml
+
+from dynamite_simulation import (
+    BatchSimulation,
+    build_energy_ops,
+    set_config_L,
+)
+
+
+def parse_args() -> argparse.Namespace:
+    """
+    Parse command-line arguments.
+
+    Returns
+    -------
+    argparse.Namespace
+        Parsed arguments with 'config' and 'job_index' attributes.
+    """
+    parser = argparse.ArgumentParser(
+        description="Run a single NV-P1 simulation job"
+    )
+    parser.add_argument(
+        "config",
+        type=str,
+        help="Path to YAML configuration file",
+    )
+    parser.add_argument(
+        "job_index",
+        type=int,
+        help="SLURM array task ID (linear job index)",
+    )
+    return parser.parse_args()
+
+
+def load_config(config_path: str) -> dict:
+    """
+    Load YAML configuration file.
+
+    Parameters
+    ----------
+    config_path : str
+        Path to the YAML configuration file.
+
+    Returns
+    -------
+    dict
+        Parsed configuration dictionary.
+    """
+    with open(config_path, "r") as f:
+        return yaml.safe_load(f)
+
+
+def job_index_to_seeds(config: dict, job_index: int) -> tuple[int, int]:
+    """
+    Convert linear job index to (realization_seed, init_state_seed).
+
+    The mapping uses row-major ordering:
+        job_index = r_idx * n_init_states + s_idx
+
+    Where:
+        - r_idx indexes realizations (0 to n_realizations-1)
+        - s_idx indexes initial states (0 to n_init_states-1)
+
+    Parameters
+    ----------
+    config : dict
+        Configuration dictionary with 'sampling' section containing
+        'n_realizations', 'n_init_states', 'point_seed', 'init_state_seed'.
+    job_index : int
+        Linear job index (SLURM_ARRAY_TASK_ID).
+
+    Returns
+    -------
+    tuple[int, int]
+        (realization_seed, init_state_seed) for this job.
+    """
+    sampling = config["sampling"]
+    n_init_states = sampling["n_init_states"]
+    point_seed_base = sampling["point_seed"]
+    init_state_seed_base = sampling["init_state_seed"]
+
+    # Decompose job_index into (r_idx, s_idx)
+    r_idx = job_index // n_init_states
+    s_idx = job_index % n_init_states
+
+    # Compute actual seeds
+    realization_seed = point_seed_base + r_idx
+    init_state_seed = init_state_seed_base + s_idx
+
+    return realization_seed, init_state_seed
+
+
+def get_output_path(
+    config: dict,
+    realization_seed: int,
+    init_state_seed: int,
+) -> str:
+    """
+    Generate output file path for this job.
+
+    Parameters
+    ----------
+    config : dict
+        Configuration dictionary with 'output' and 'hpc' sections.
+    realization_seed : int
+        Realization seed for this job.
+    init_state_seed : int
+        Initial state seed for this job.
+
+    Returns
+    -------
+    str
+        Output file path in format:
+        {output_dir}/{job_name}/r{realization_seed}_i{init_state_seed}.h5
+    """
+    output_config = config["output"]
+    hpc_config = config.get("hpc", {})
+
+    output_dir = output_config["output_dir"]
+    job_name = hpc_config.get("job_name", "nv_p1_sim")
+
+    # Create job-specific subdirectory
+    job_dir = os.path.join(output_dir, job_name)
+
+    filename = f"r{realization_seed}_i{init_state_seed}.h5"
+    return os.path.join(job_dir, filename)
+
+
+def main() -> None:
+    """
+    Main entry point for single job execution.
+
+    Steps:
+        1. Parse args (config, job_index)
+        2. Convert job_index to seeds
+        3. Create BatchSimulation instance
+        4. Load config, build, simulate, save
+    """
+    args = parse_args()
+
+    print("=" * 60)
+    print("NV-P1 Single Job Execution")
+    print("=" * 60)
+    print(f"Config file: {args.config}")
+    print(f"Job index:   {args.job_index}")
+
+    # Load configuration
+    config = load_config(args.config)
+
+    # Convert job index to seeds
+    realization_seed, init_state_seed = job_index_to_seeds(config, args.job_index)
+    print(f"Realization seed: {realization_seed}")
+    print(f"Init state seed:  {init_state_seed}")
+    print("-" * 60)
+
+    # Create BatchSimulation instance
+    batch_sim = BatchSimulation()
+
+    # Build simulation
+    batch_sim.build_single(
+        sim_config=config,
+        realization_seed=realization_seed,
+        init_state_seed=init_state_seed,
+        use_shell=False,
+    )
+
+    # Get system size and build observables
+    L = len(batch_sim.get_points())
+    set_config_L(L)
+
+    Jpm, Jzz = batch_sim.get_interaction_matrices()
+    Omega = config["physical"]["Omega"]
+
+    ops, ops_names = build_energy_ops(Omega, Jpm, Jzz)
+    observables = list(zip(ops, ops_names))
+
+    print(f"System size L: {L}")
+    print(f"Observables: {ops_names}")
+    print("-" * 60)
+
+    # Get simulation time parameters
+    sim_config = config.get("simulation", {})
+    total_time = sim_config.get("total_time", 20.0)
+    dt = sim_config.get("dt", 0.02)
+
+    # Run simulation
+    batch_sim.simulate_single(
+        total_time=total_time,
+        dt=dt,
+        observables=observables,
+    )
+
+    # Save results
+    output_path = get_output_path(config, realization_seed, init_state_seed)
+    batch_sim.save_single(output_path)
+
+    print("=" * 60)
+    print("Job completed successfully")
+    print("=" * 60)
+
+
+if __name__ == "__main__":
+    main()

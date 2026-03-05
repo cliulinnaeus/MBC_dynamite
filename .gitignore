@@ -1,0 +1,29 @@
+# OS files
+.DS_Store
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Jupyter
+.ipynb_checkpoints/
+.ipython/
+.jupyter/
+
+# Singularity/Docker
+dynamite.sif
+python_libs/
+
+# Local caches
+.cache/
+.local/
+.dynamite
+
+# Simulation outputs
+results/
+processed_results/
+log/
+
+# Job files (generated)
+jobs/
