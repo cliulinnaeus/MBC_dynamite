@@ -15,6 +15,7 @@ from itertools import combinations
 from time import perf_counter
 from typing import Optional
 from timeit import timeit
+import sys
 from tqdm import tqdm
 
 import h5py
@@ -917,7 +918,7 @@ class Simulation:
                 psi = init_state.copy()
                 result_state = init_state.copy()
 
-                for _ in tqdm(range(n_steps), desc="Evolving", unit="step"):
+                for _ in tqdm(range(n_steps), desc="Evolving", unit="step", file=sys.stdout):
                     H.evolve(psi, t=dt, result=result_state)
                     # Measure observables
                     for op, name in observables:
@@ -1336,7 +1337,7 @@ class BatchSimulation:
 
         print(f"Starting time evolution: {n_steps} steps, dt={dt} μs, total={total_time} μs")
 
-        for step in tqdm(range(n_steps), desc="Evolving", unit="step"):
+        for step in tqdm(range(n_steps), desc="Evolving", unit="step", file=sys.stdout):
             self._H.evolve(psi, t=dt, result=result_state)
             # Measure observables
             for op, name in observables:
