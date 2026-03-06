@@ -194,7 +194,7 @@ echo "=========================================="
 
 # Run simulation using local singularity image (created by initiate_env.sh)
 export SINGULARITYENV_PYTHONPATH={python_libs}
-srun singularity exec {sif_file} python {run_single_script} {config_abspath} $SLURM_ARRAY_TASK_ID
+singularity exec {sif_file} python {run_single_script} {config_abspath} $SLURM_ARRAY_TASK_ID
 
 echo "=========================================="
 echo "End time: $(date)"
