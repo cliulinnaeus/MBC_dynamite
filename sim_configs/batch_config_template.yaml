@@ -76,6 +76,6 @@ output:
 hpc:
   job_name: "MBC_batch_check"
   partition: "shared"
-  time_minutes: 30     # 30 minutes (L=4 completes in ~1 sec)
-  mem_mb: 300          # 300 MB (L=4 needs <100 MB)
+  time_minutes: 10     # 10 minutes (L=4 completes in ~3 sec)
+  mem_mb: 100          # 100 MB (L=4 needs <100 MB)
   email: cheliu@g.harvard.edu  # optional email for notifications
