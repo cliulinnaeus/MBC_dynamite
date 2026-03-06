@@ -27,3 +27,6 @@ log/
 
 # Job files (generated)
 jobs/
+
+# Local-only agent config
+CLAUDE.md
