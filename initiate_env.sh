@@ -39,7 +39,7 @@ singularity pull "${SIF_FILE}" docker://gdmeyer/dynamite
 # Install Python packages to local directory using the container
 echo ""
 echo "Installing Python packages to ${PYTHON_LIBS}..."
-singularity exec "${SIF_FILE}" pip install --target="${PYTHON_LIBS}" pyyaml h5py tqdm
+singularity exec --bind /etc/pki:/etc/pki --bind /etc/pki/tls/certs/ca-bundle.crt:/etc/ssl/certs/ca-bundle.crt "${SIF_FILE}" pip install --target="${PYTHON_LIBS}" pyyaml h5py tqdm
 
 echo ""
 echo "=========================================="
