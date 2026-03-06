@@ -36,6 +36,11 @@ echo ""
 echo "Pulling dynamite Docker image (this may take a few minutes)..."
 singularity pull "${SIF_FILE}" docker://gdmeyer/dynamite
 
+# Install pyyaml on login node (needed by submit_jobs.py outside container)
+echo ""
+echo "Installing pyyaml on login node..."
+pip install --user pyyaml
+
 # Install Python packages to local directory using the container
 echo ""
 echo "Installing Python packages to ${PYTHON_LIBS}..."
