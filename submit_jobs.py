@@ -4,12 +4,18 @@ Submit NV-P1 Simulation Jobs to SLURM
 Script for generating and submitting SLURM job arrays. Each array task runs
 one (realization_seed, init_state_seed) job using the BatchSimulation class.
 
+Supports two modes:
+  - Default: One job per (realization, init_state) pair.
+  - --batch-init-states: One job per realization (loops init states internally).
+
 Usage:
     python submit_jobs.py config.yaml [--dry-run] [--local N]
+    python submit_jobs.py config.yaml --batch-init-states [--dry-run] [--local N]
 
 Options:
-    --dry-run    Generate job file but don't submit
-    --local N    Run N jobs locally for testing
+    --dry-run              Generate job file but don't submit
+    --local N              Run N jobs locally for testing
+    --batch-init-states    Loop init states within each job
 """
 
 import argparse
@@ -27,7 +33,7 @@ def parse_args() -> argparse.Namespace:
     Returns
     -------
     argparse.Namespace
-        Parsed arguments with 'config', 'dry_run', and 'local' attributes.
+        Parsed arguments with 'config', 'dry_run', 'local', and 'batch_init_states' attributes.
     """
     parser = argparse.ArgumentParser(
         description="Submit NV-P1 simulation jobs to SLURM"
@@ -47,6 +53,11 @@ def parse_args() -> argparse.Namespace:
         type=int,
         default=0,
         help="Run N jobs locally for testing",
+    )
+    parser.add_argument(
+        "--batch-init-states",
+        action="store_true",
+        help="Loop init states within each job (one job per realization)",
     )
     return parser.parse_args()
 
@@ -100,10 +111,32 @@ def generate_job_list(config: dict) -> list[tuple[int, int]]:
     return jobs
 
 
+def generate_realization_list(config: dict) -> list[int]:
+    """
+    Generate list of realization seeds (batch-init-states mode).
+
+    Parameters
+    ----------
+    config : dict
+        Configuration dictionary with 'sampling' section.
+
+    Returns
+    -------
+    list[int]
+        List of realization seeds, one per job.
+    """
+    sampling = config["sampling"]
+    n_realizations = sampling["n_realizations"]
+    point_seed_base = sampling["point_seed"]
+
+    return [point_seed_base + r_idx for r_idx in range(n_realizations)]
+
+
 def create_slurm_jobfile(
     config: dict,
     config_path: str,
     output_dir: str,
+    batch_init_states: bool = False,
 ) -> tuple[str, int]:
     """
     Create SLURM job array submission script.
@@ -116,6 +149,9 @@ def create_slurm_jobfile(
         Path to the YAML configuration file (will be used in job script).
     output_dir : str
         Directory where job files and logs will be stored.
+    batch_init_states : bool, optional
+        If True, create job script for batch-init-states mode.
+        Default is False.
 
     Returns
     -------
@@ -127,7 +163,11 @@ def create_slurm_jobfile(
 
     n_realizations = sampling["n_realizations"]
     n_init_states = sampling["n_init_states"]
-    total_jobs = n_realizations * n_init_states
+
+    if batch_init_states:
+        total_jobs = n_realizations
+    else:
+        total_jobs = n_realizations * n_init_states
 
     # HPC settings with defaults
     job_name = hpc.get("job_name", "nv_p1_sim")
@@ -174,6 +214,13 @@ def create_slurm_jobfile(
 #SBATCH --mail-user={email}
 """
 
+    # Build the run command with optional --batch-init-states flag
+    batch_flag = " --batch-init-states" if batch_init_states else ""
+    run_cmd = (
+        f"singularity exec {sif_file} python "
+        f"{run_single_script} {config_abspath} $SLURM_ARRAY_TASK_ID{batch_flag}"
+    )
+
     jobfile_content = f"""#!/bin/bash
 #SBATCH --job-name={job_name}
 #SBATCH --array=0-{total_jobs - 1}
@@ -190,11 +237,12 @@ echo "Job ID: $SLURM_JOB_ID"
 echo "Array Task ID: $SLURM_ARRAY_TASK_ID"
 echo "Node: $SLURM_NODELIST"
 echo "Start time: $(date)"
+echo "Mode: {'batch-init-states' if batch_init_states else 'default'}"
 echo "=========================================="
 
 # Run simulation using local singularity image (created by initiate_env.sh)
 export SINGULARITYENV_PYTHONPATH={python_libs}
-singularity exec {sif_file} python {run_single_script} {config_abspath} $SLURM_ARRAY_TASK_ID
+{run_cmd}
 
 echo "=========================================="
 echo "End time: $(date)"
@@ -208,7 +256,7 @@ echo "=========================================="
     return jobfile_path, total_jobs
 
 
-def print_job_summary(config: dict, njobs: int) -> None:
+def print_job_summary(config: dict, njobs: int, batch_init_states: bool = False) -> None:
     """
     Print summary of jobs to be submitted.
 
@@ -218,6 +266,8 @@ def print_job_summary(config: dict, njobs: int) -> None:
         Configuration dictionary.
     njobs : int
         Total number of jobs.
+    batch_init_states : bool, optional
+        Whether batch-init-states mode is enabled,
     """
     sampling = config["sampling"]
     physical = config["physical"]
@@ -240,9 +290,12 @@ def print_job_summary(config: dict, njobs: int) -> None:
     else:
         mem_display = f"{hpc.get('mem_gb', 8)} GB"
 
+    mode_str = "batch-init-states" if batch_init_states else "default"
+
     print("\n" + "=" * 60)
     print("NV-P1 Simulation Job Summary")
     print("=" * 60)
+    print(f"Mode:            {mode_str}")
     print(f"Job name:        {hpc.get('job_name', 'nv_p1_sim')}")
     print(f"Total jobs:      {njobs}")
     print(f"Partition:       {hpc.get('partition', 'shared')}")
@@ -252,6 +305,8 @@ def print_job_summary(config: dict, njobs: int) -> None:
     print("Sampling parameters:")
     print(f"  n_realizations:     {sampling['n_realizations']}")
     print(f"  n_init_states:      {sampling['n_init_states']}")
+    if batch_init_states:
+        print(f"  (init states looped within each job)")
     print(f"  point_seed_base:    {sampling['point_seed']}")
     print(f"  init_state_seed:    {sampling['init_state_seed']}")
     print()
@@ -266,7 +321,12 @@ def print_job_summary(config: dict, njobs: int) -> None:
     print("=" * 60 + "\n")
 
 
-def run_local(config: dict, config_path: str, num_jobs: int) -> None:
+def run_local(
+    config: dict,
+    config_path: str,
+    num_jobs: int,
+    batch_init_states: bool = False,
+) -> None:
     """
     Run jobs locally for testing using Docker container.
 
@@ -278,9 +338,15 @@ def run_local(config: dict, config_path: str, num_jobs: int) -> None:
         Path to the YAML configuration file.
     num_jobs : int
         Number of jobs to run locally.
+    batch_init_states : bool, optional
+        If True, run in batch-init-states mode.
     """
-    jobs = generate_job_list(config)
-    num_jobs = min(num_jobs, len(jobs))
+    if batch_init_states:
+        realizations = generate_realization_list(config)
+        num_jobs = min(num_jobs, len(realizations))
+    else:
+        jobs = generate_job_list(config)
+        num_jobs = min(num_jobs, len(jobs))
 
     # Get the project root directory (where docker will mount)
     project_dir = os.path.dirname(os.path.abspath(__file__))
@@ -293,17 +359,23 @@ def run_local(config: dict, config_path: str, num_jobs: int) -> None:
     )
     run_script_container_path = "/home/dnm/run_single_job.py"
 
-    print(f"Running {num_jobs} jobs locally using Docker...")
+    mode_str = "batch-init-states" if batch_init_states else "default"
+    print(f"Running {num_jobs} jobs locally using Docker (mode: {mode_str})...")
     print(f"Project directory: {project_dir}")
     print(f"Config path in container: {config_container_path}")
 
     for i in range(num_jobs):
-        realization_seed, init_state_seed = jobs[i]
-        print(f"\n--- Running job {i} (r={realization_seed}, i={init_state_seed}) ---")
-        # Install dependencies and run script in container
+        if batch_init_states:
+            print(f"\n--- Running job {i} (realization_seed={realizations[i]}) ---")
+        else:
+            realization_seed, init_state_seed = jobs[i]
+            print(f"\n--- Running job {i} (r={realization_seed}, i={init_state_seed}) ---")
+
+        # Build run command with optional flag
+        batch_flag = " --batch-init-states" if batch_init_states else ""
         container_cmd = (
             f"pip install -q pyyaml h5py tqdm && "
-            f"python {run_script_container_path} {config_container_path} {i}"
+            f"python {run_script_container_path} {config_container_path} {i}{batch_flag}"
         )
         cmd = [
             "docker", "run", "--rm",
@@ -321,13 +393,17 @@ def main() -> None:
     print(f"Loading config: {args.config}")
     config = load_config(args.config)
 
-    jobs = generate_job_list(config)
-    njobs = len(jobs)
+    if args.batch_init_states:
+        realizations = generate_realization_list(config)
+        njobs = len(realizations)
+    else:
+        jobs = generate_job_list(config)
+        njobs = len(jobs)
 
-    print_job_summary(config, njobs)
+    print_job_summary(config, njobs, batch_init_states=args.batch_init_states)
 
     if args.local > 0:
-        run_local(config, args.config, args.local)
+        run_local(config, args.config, args.local, batch_init_states=args.batch_init_states)
         return
 
     # Determine output directory
@@ -339,7 +415,9 @@ def main() -> None:
         output_dir = "."
 
     # Create job file
-    jobfile_path, total_jobs = create_slurm_jobfile(config, args.config, output_dir)
+    jobfile_path, total_jobs = create_slurm_jobfile(
+        config, args.config, output_dir, batch_init_states=args.batch_init_states
+    )
     print(f"Created job file: {jobfile_path}")
 
     if args.dry_run:

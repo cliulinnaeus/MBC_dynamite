@@ -4,8 +4,14 @@ Run Single NV-P1 Simulation Job
 Script executed by each SLURM array task. Takes job index and maps it
 to (realization_seed, init_state_seed) for a single simulation run.
 
+Supports two modes:
+  - Default: Each job runs one (realization_seed, init_state_seed) pair.
+  - --batch-init-states: Each job runs one realization_seed and loops
+    over all init states internally, saving averaged results.
+
 Usage:
     python run_single_job.py config.yaml <job_index>
+    python run_single_job.py config.yaml <job_index> --batch-init-states
 
 Arguments:
     config      Path to YAML configuration file
@@ -31,7 +37,7 @@ def parse_args() -> argparse.Namespace:
     Returns
     -------
     argparse.Namespace
-        Parsed arguments with 'config' and 'job_index' attributes.
+        Parsed arguments with 'config', 'job_index', and 'batch_init_states' attributes.
     """
     parser = argparse.ArgumentParser(
         description="Run a single NV-P1 simulation job"
@@ -45,6 +51,11 @@ def parse_args() -> argparse.Namespace:
         "job_index",
         type=int,
         help="SLURM array task ID (linear job index)",
+    )
+    parser.add_argument(
+        "--batch-init-states",
+        action="store_true",
+        help="Loop over all init states within this job (one job per realization)",
     )
     return parser.parse_args()
 
@@ -107,13 +118,35 @@ def job_index_to_seeds(config: dict, job_index: int) -> tuple[int, int]:
     return realization_seed, init_state_seed
 
 
+def job_index_to_realization_seed(config: dict, job_index: int) -> int:
+    """
+    Convert job index to realization_seed (batch-init-states mode).
+
+    In this mode, job_index maps directly to the realization index.
+
+    Parameters
+    ----------
+    config : dict
+        Configuration dictionary with 'sampling' section.
+    job_index : int
+        Linear job index (SLURM_ARRAY_TASK_ID).
+
+    Returns
+    -------
+    int
+        Realization seed for this job.
+    """
+    point_seed_base = config["sampling"]["point_seed"]
+    return point_seed_base + job_index
+
+
 def get_output_path(
     config: dict,
     realization_seed: int,
     init_state_seed: int,
 ) -> str:
     """
-    Generate output file path for this job.
+    Generate output file path for this job (default mode).
 
     Parameters
     ----------
@@ -143,15 +176,46 @@ def get_output_path(
     return os.path.join(job_dir, filename)
 
 
+def get_output_path_batched(
+    config: dict,
+    realization_seed: int,
+) -> str:
+    """
+    Generate output file path for batch-init-states mode.
+
+    Parameters
+    ----------
+    config : dict
+        Configuration dictionary with 'output' and 'hpc' sections.
+    realization_seed : int
+        Realization seed for this job.
+
+    Returns
+    -------
+    str
+        Output file path in format:
+        {output_dir}/{job_name}/r{realization_seed}.h5
+    """
+    output_config = config["output"]
+    hpc_config = config.get("hpc", {})
+
+    output_dir = output_config["output_dir"]
+    job_name = hpc_config.get("job_name", "nv_p1_sim")
+
+    job_dir = os.path.join(output_dir, job_name)
+
+    filename = f"r{realization_seed}.h5"
+    return os.path.join(job_dir, filename)
+
+
 def main() -> None:
     """
     Main entry point for single job execution.
 
-    Steps:
-        1. Parse args (config, job_index)
-        2. Convert job_index to seeds
-        3. Create BatchSimulation instance
-        4. Load config, build, simulate, save
+    Supports two modes:
+        - Default: build + simulate + save for one (realization, init_state) pair.
+        - --batch-init-states: build realization once, loop over all init states,
+          save averaged results.
     """
     args = parse_args()
 
@@ -160,56 +224,104 @@ def main() -> None:
     print("=" * 60)
     print(f"Config file: {args.config}")
     print(f"Job index:   {args.job_index}")
+    print(f"Mode:        {'batch-init-states' if args.batch_init_states else 'default'}")
 
     # Load configuration
     config = load_config(args.config)
 
-    # Convert job index to seeds
-    realization_seed, init_state_seed = job_index_to_seeds(config, args.job_index)
-    print(f"Realization seed: {realization_seed}")
-    print(f"Init state seed:  {init_state_seed}")
-    print("-" * 60)
+    if args.batch_init_states:
+        # --- Batch init-states mode ---
+        realization_seed = job_index_to_realization_seed(config, args.job_index)
+        sampling = config["sampling"]
+        n_init_states = sampling["n_init_states"]
+        init_state_seed_base = sampling["init_state_seed"]
 
-    # Create BatchSimulation instance
-    batch_sim = BatchSimulation()
+        print(f"Realization seed: {realization_seed}")
+        print(f"Init states:      {n_init_states} (seeds {init_state_seed_base}..{init_state_seed_base + n_init_states - 1})")
+        print("-" * 60)
 
-    # Build simulation
-    batch_sim.build_single(
-        sim_config=config,
-        realization_seed=realization_seed,
-        init_state_seed=init_state_seed,
-        use_shell=False,
-    )
+        batch_sim = BatchSimulation()
 
-    # Get system size and build observables
-    L = len(batch_sim.get_points())
-    set_config_L(L)
+        # Build realization (Hamiltonian only, no init state)
+        batch_sim.build_realization(
+            sim_config=config,
+            realization_seed=realization_seed,
+            use_shell=False,
+        )
 
-    Jpm, Jzz = batch_sim.get_interaction_matrices()
-    Omega = config["physical"]["Omega"]
+        # Build observables
+        L = len(batch_sim.get_points())
+        set_config_L(L)
 
-    ops, ops_names = build_energy_ops(Omega, Jpm, Jzz)
-    observables = list(zip(ops, ops_names))
+        Jpm, Jzz = batch_sim.get_interaction_matrices()
+        Omega = config["physical"]["Omega"]
 
-    print(f"System size L: {L}")
-    print(f"Observables: {ops_names}")
-    print("-" * 60)
+        ops, ops_names = build_energy_ops(Omega, Jpm, Jzz)
+        observables = list(zip(ops, ops_names))
 
-    # Get simulation time parameters
-    sim_config = config.get("simulation", {})
-    total_time = sim_config.get("total_time", 20.0)
-    dt = sim_config.get("dt", 0.02)
+        print(f"System size L: {L}")
+        print(f"Observables: {ops_names}")
+        print("-" * 60)
 
-    # Run simulation
-    batch_sim.simulate_single(
-        total_time=total_time,
-        dt=dt,
-        observables=observables,
-    )
+        # Get simulation time parameters
+        sim_config = config.get("simulation", {})
+        total_time = sim_config.get("total_time", 20.0)
+        dt = sim_config.get("dt", 0.02)
 
-    # Save results
-    output_path = get_output_path(config, realization_seed, init_state_seed)
-    batch_sim.save_single(output_path)
+        # Run simulation over all init states
+        batch_sim.simulate_over_init_states(
+            total_time=total_time,
+            dt=dt,
+            observables=observables,
+            n_init_states=n_init_states,
+            init_state_seed_base=init_state_seed_base,
+        )
+
+        # Save averaged results
+        output_path = get_output_path_batched(config, realization_seed)
+        batch_sim.save_realization(output_path)
+
+    else:
+        # --- Default mode (one job per realization+init_state) ---
+        realization_seed, init_state_seed = job_index_to_seeds(config, args.job_index)
+        print(f"Realization seed: {realization_seed}")
+        print(f"Init state seed:  {init_state_seed}")
+        print("-" * 60)
+
+        batch_sim = BatchSimulation()
+
+        batch_sim.build_single(
+            sim_config=config,
+            realization_seed=realization_seed,
+            init_state_seed=init_state_seed,
+            use_shell=False,
+        )
+
+        L = len(batch_sim.get_points())
+        set_config_L(L)
+
+        Jpm, Jzz = batch_sim.get_interaction_matrices()
+        Omega = config["physical"]["Omega"]
+
+        ops, ops_names = build_energy_ops(Omega, Jpm, Jzz)
+        observables = list(zip(ops, ops_names))
+
+        print(f"System size L: {L}")
+        print(f"Observables: {ops_names}")
+        print("-" * 60)
+
+        sim_config = config.get("simulation", {})
+        total_time = sim_config.get("total_time", 20.0)
+        dt = sim_config.get("dt", 0.02)
+
+        batch_sim.simulate_single(
+            total_time=total_time,
+            dt=dt,
+            observables=observables,
+        )
+
+        output_path = get_output_path(config, realization_seed, init_state_seed)
+        batch_sim.save_single(output_path)
 
     print("=" * 60)
     print("Job completed successfully")

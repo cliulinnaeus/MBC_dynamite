@@ -3,9 +3,15 @@ Post-processing utilities for NV-P1 simulation results.
 =======================================================
 
 This module provides functions for loading and aggregating HDF5 output files
-from batch simulations. Supports two levels of averaging:
-1. Initial state averaging: Average over init_state_seeds per realization
-2. Realization averaging: Average over realization_seeds
+from batch simulations. Supports two input formats:
+
+1. Default mode files: r{seed}_i{seed}.h5 (one per realization+init_state)
+   - Requires two-level averaging: init states, then realizations.
+
+2. Batch-init-states mode files: r{seed}.h5 (one per realization, pre-averaged)
+   - Requires only realization averaging.
+
+The format is auto-detected based on filenames.
 
 Usage:
     from process_results import process_batch_results
@@ -24,11 +30,60 @@ import h5py
 import numpy as np
 
 
+def detect_result_format(results_dir: str) -> str:
+    """
+    Detect whether results are from default or batch-init-states mode.
+
+    Parameters
+    ----------
+    results_dir : str
+        Path to directory containing HDF5 files.
+
+    Returns
+    -------
+    str
+        "default" if files match r{seed}_i{seed}.h5 pattern,
+        "batched" if files match r{seed}.h5 pattern.
+
+    Raises
+    ------
+    FileNotFoundError
+        If results_dir does not exist.
+    ValueError
+        If no valid HDF5 files are found or formats are mixed.
+    """
+    if not os.path.isdir(results_dir):
+        raise FileNotFoundError(f"Directory not found: {results_dir}")
+
+    default_pattern = re.compile(r"r\d+_i\d+\.h5$")
+    batched_pattern = re.compile(r"r\d+\.h5$")
+
+    has_default = False
+    has_batched = False
+
+    for filename in os.listdir(results_dir):
+        if default_pattern.match(filename):
+            has_default = True
+        elif batched_pattern.match(filename):
+            has_batched = True
+
+    if has_default and has_batched:
+        raise ValueError(
+            f"Mixed file formats in {results_dir}: found both "
+            "r{{seed}}_i{{seed}}.h5 and r{{seed}}.h5 files"
+        )
+    if has_default:
+        return "default"
+    if has_batched:
+        return "batched"
+    raise ValueError(f"No valid HDF5 files found in {results_dir}")
+
+
 def load_results_from_directory(
     results_dir: str,
 ) -> dict[int, dict[int, dict[str, np.ndarray]]]:
     """
-    Load all HDF5 result files from a directory.
+    Load all HDF5 result files from a directory (default mode).
 
     Parameters
     ----------
@@ -82,6 +137,64 @@ def load_results_from_directory(
     print(f"  Init states per realization: {len(next(iter(results.values())))}")
 
     return dict(results)
+
+
+def load_batched_results_from_directory(
+    results_dir: str,
+) -> dict[int, dict[str, np.ndarray]]:
+    """
+    Load HDF5 result files from batch-init-states mode.
+
+    These files are already averaged over init states at simulation time.
+
+    Parameters
+    ----------
+    results_dir : str
+        Path to directory containing HDF5 files.
+        Files follow naming convention: r{realization_seed}.h5
+
+    Returns
+    -------
+    dict[int, dict[str, np.ndarray]]
+        Dictionary keyed by realization_seed:
+        {realization_seed: {"times": array, "obs1": array, ...}}
+
+    Raises
+    ------
+    FileNotFoundError
+        If results_dir does not exist.
+    ValueError
+        If no valid HDF5 files are found.
+    """
+    if not os.path.isdir(results_dir):
+        raise FileNotFoundError(f"Directory not found: {results_dir}")
+
+    pattern = re.compile(r"r(\d+)\.h5$")
+
+    results: dict[int, dict[str, np.ndarray]] = {}
+    file_count = 0
+
+    for filename in os.listdir(results_dir):
+        match = pattern.match(filename)
+        if match:
+            realization_seed = int(match.group(1))
+            filepath = os.path.join(results_dir, filename)
+
+            with h5py.File(filepath, "r") as f:
+                data: dict[str, np.ndarray] = {}
+                for key in f.keys():
+                    data[key] = f[key][:]
+                results[realization_seed] = data
+
+            file_count += 1
+
+    if file_count == 0:
+        raise ValueError(f"No valid HDF5 files found in {results_dir}")
+
+    print(f"Loaded {file_count} batched files from {results_dir}")
+    print(f"  Realizations: {len(results)}")
+
+    return results
 
 
 def average_over_init_states(
@@ -149,7 +262,7 @@ def average_over_realizations(
     Parameters
     ----------
     init_averaged : dict[int, dict[str, np.ndarray]]
-        Dictionary from average_over_init_states().
+        Dictionary from average_over_init_states() or load_batched_results_from_directory().
     save_path : str | None, optional
         If provided, save results to this HDF5 file path.
         Directory will be created if it doesn't exist.
@@ -218,6 +331,9 @@ def process_batch_results(
     """
     Convenience function to run the full processing pipeline.
 
+    Auto-detects whether results are from default or batch-init-states mode
+    based on file naming patterns.
+
     Parameters
     ----------
     results_dir : str
@@ -231,6 +347,7 @@ def process_batch_results(
     -------
     init_averaged : dict[int, dict[str, np.ndarray]]
         Results averaged over initial states (per realization).
+        For batched mode, this is the loaded data directly (already averaged).
     fully_averaged : dict[str, np.ndarray]
         Results averaged over both initial states and realizations.
     """
@@ -238,13 +355,19 @@ def process_batch_results(
     print("Processing Batch Results")
     print("=" * 60)
     print(f"Source directory: {results_dir}")
+
+    # Auto-detect format
+    result_format = detect_result_format(results_dir)
+    print(f"Detected format: {result_format}")
     print("-" * 60)
 
-    # Load all results
-    results = load_results_from_directory(results_dir)
-
-    # Average over init states
-    init_averaged = average_over_init_states(results)
+    if result_format == "batched":
+        # Batch-init-states mode: files already averaged over init states
+        init_averaged = load_batched_results_from_directory(results_dir)
+    else:
+        # Default mode: need to average over init states first
+        results = load_results_from_directory(results_dir)
+        init_averaged = average_over_init_states(results)
 
     # Determine save path if save_dir provided
     save_path = None

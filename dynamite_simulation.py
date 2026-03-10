@@ -1470,3 +1470,206 @@ class BatchSimulation:
         if not self._built:
             raise RuntimeError("build_single() must be called before get_init_state()")
         return self._init_state
+
+    # -----------------------------------------------------------------
+    # Batch-init-states mode: one job per realization, loop init states
+    # -----------------------------------------------------------------
+
+    def build_realization(
+        self,
+        sim_config: dict,
+        realization_seed: int,
+        use_shell: bool = False,
+    ) -> None:
+        """
+        Build Hamiltonian for a single position realization (no init state).
+
+        Performs steps 1-3 of build_single but skips initial state generation,
+        so the Hamiltonian can be reused across multiple init states.
+
+        Parameters
+        ----------
+        sim_config : dict
+            Configuration dictionary with keys:
+            - "physical": N_p1, Omega, number_density_ppm, d_min
+            - "prunning": dimer_cutoff_ratio, include_single_cutoff, truncate_ensemble
+        realization_seed : int
+            Random seed for point generation.
+        use_shell : bool, optional
+            If True, use shell (on-the-fly) matrix computation in dynamite.
+            Default is False.
+        """
+        physical = sim_config["physical"]
+
+        N_p1 = physical["N_p1"]
+        Omega = physical["Omega"]
+        number_density_ppm = physical["number_density_ppm"]
+        d_min = physical["d_min"]
+
+        self.config = sim_config
+        self._realization_seed = realization_seed
+
+        # Compute box size from density
+        P1_density = number_density_ppm * density_conversion
+        box_size = (N_p1 / P1_density) ** (1 / 3)
+        self._box_size = box_size
+
+        # Generate points for this single realization
+        points_lst = place_points_M_samples(
+            N_p1, box_size, d_min=d_min, M=1, seed=realization_seed
+        )
+        self._points = points_lst[0]
+
+        # Compute interaction matrices (SI units -> MHz)
+        Jpm_raw, Jzz_raw = MakeInteractionMatrices(self._points, box_size)
+        self._Jpm = Jpm_raw * 1e-6
+        self._Jzz = Jzz_raw * 1e-6
+
+        # Set system size and build Hamiltonian
+        L = len(self._points)
+        set_config_L(L)
+        self._H = build_H(self._Jpm, self._Jzz, Omega)
+        self._H.shell = use_shell
+
+        # Build the matrix
+        self._H.build_mat()
+
+        self._built = True
+
+        print(f"BatchSimulation built realization: realization_seed={realization_seed}, L={L}")
+
+    def simulate_over_init_states(
+        self,
+        total_time: float,
+        dt: float,
+        observables: list[tuple[Operator, str]],
+        n_init_states: int,
+        init_state_seed_base: int,
+    ) -> dict[str, np.ndarray]:
+        """
+        Loop over init states, evolve each, and return averaged results.
+
+        For each init state seed, generates a random initial state, runs
+        time evolution, and accumulates observable measurements. Returns
+        the average over all init states.
+
+        Parameters
+        ----------
+        total_time : float
+            Total simulation time in microseconds.
+        dt : float
+            Time step for evolution in microseconds.
+        observables : list[tuple[Operator, str]]
+            List of (operator, name) tuples specifying observables to measure.
+        n_init_states : int
+            Number of initial states to average over.
+        init_state_seed_base : int
+            Base seed for initial state generation. States use seeds
+            init_state_seed_base, init_state_seed_base+1, ..., init_state_seed_base+n_init_states-1.
+
+        Returns
+        -------
+        dict[str, np.ndarray]
+            Dictionary with 'times' array and one array per observable name,
+            averaged over all init states.
+
+        Raises
+        ------
+        RuntimeError
+            If build_realization() has not been called first.
+        """
+        if not self._built:
+            raise RuntimeError(
+                "build_realization() must be called before simulate_over_init_states()"
+            )
+
+        n_steps = int(total_time / dt)
+        times = np.linspace(0, total_time, n_steps + 1)
+
+        L = len(self._points)
+        set_config_L(L)
+
+        # Accumulator for averaging
+        obs_accum: dict[str, np.ndarray] = {
+            name: np.zeros(n_steps + 1) for _, name in observables
+        }
+
+        print(
+            f"Batch init-states mode: {n_init_states} init states, "
+            f"{n_steps} steps, dt={dt} μs, total={total_time} μs"
+        )
+
+        for s_idx in range(n_init_states):
+            init_state_seed = init_state_seed_base + s_idx
+            print(f"\n  Init state {s_idx + 1}/{n_init_states} (seed={init_state_seed})")
+
+            # Generate init state
+            init_state = build_rand_states(M=1, seed=init_state_seed)[0]
+
+            # Measure initial expectation values
+            for op, name in observables:
+                obs_accum[name][0] += op.expectation(init_state).real
+
+            # Time evolution
+            psi = init_state.copy()
+            result_state = init_state.copy()
+
+            for step in tqdm(
+                range(n_steps), desc=f"  Evolving (seed={init_state_seed})",
+                unit="step", file=sys.stdout
+            ):
+                self._H.evolve(psi, t=dt, result=result_state)
+                for op, name in observables:
+                    obs_accum[name][step + 1] += op.expectation(result_state).real
+                psi, result_state = result_state, psi
+
+        # Average over init states
+        for name in obs_accum:
+            obs_accum[name] /= n_init_states
+
+        self._results = {"times": times}
+        self._results.update(obs_accum)
+
+        print(f"\nSimulation complete: averaged over {n_init_states} init states")
+        return self._results
+
+    def save_realization(self, output_path: str) -> None:
+        """
+        Save init-state-averaged results to an HDF5 file.
+
+        Parameters
+        ----------
+        output_path : str
+            Path to the output HDF5 file (e.g., results/job/r309.h5).
+
+        Raises
+        ------
+        RuntimeError
+            If simulate_over_init_states() has not been called first.
+        """
+        if self._results is None:
+            raise RuntimeError(
+                "simulate_over_init_states() must be called before save_realization()"
+            )
+
+        output_dir = os.path.dirname(output_path)
+        if output_dir:
+            os.makedirs(output_dir, exist_ok=True)
+
+        with h5py.File(output_path, "w") as f:
+            f.attrs["realization_seed"] = self._realization_seed
+            f.attrs["L"] = len(self._points)
+            f.attrs["batched_init_states"] = True
+
+            if self.config is not None:
+                sampling = self.config.get("sampling", {})
+                f.attrs["n_init_states"] = sampling.get("n_init_states", 0)
+                f.attrs["init_state_seed_base"] = sampling.get("init_state_seed", 0)
+                sim_config = self.config.get("simulation", {})
+                if "dt" in sim_config:
+                    f.attrs["dt"] = sim_config["dt"]
+
+            for key, array in self._results.items():
+                f.create_dataset(key, data=array)
+
+        print(f"Results saved to {output_path}")
