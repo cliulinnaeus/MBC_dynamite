@@ -1,0 +1,35 @@
+# =============================================================================
+# Test config: L=18 (N_p1=17) single job for benchmarking runtime and memory
+# =============================================================================
+
+physical:
+  N_p1: 17
+  Omega: 5
+  number_density_ppm: 100
+  d_min: 1.0e-9
+
+prunning:
+  dimer_cutoff_ratio: 1.33
+  include_single_cutoff: null
+  truncate_ensemble: null
+
+sampling:
+  n_realizations: 1
+  n_init_states: 300
+  point_seed: 308
+  init_state_seed: 14
+
+simulation:
+  total_time: 2.0
+  dt: 0.2
+
+output:
+  output_dir: "./results"
+  output_filename: "simulation_results.h5"
+
+hpc:
+  job_name: "test_L18_short_time_r308"
+  partition: "shared"
+  time_minutes: 10
+  mem_mb: 4096
+  email: cheliu@g.harvard.edu
