@@ -99,36 +99,53 @@ This will:
 
 ### Submit jobs
 
+Two submission modes are available:
+
+**Default mode** — one SLURM job per (realization, init_state) pair:
 ```bash
 python submit_jobs.py sim_configs/batch_config.yaml
-
-# Or dry-run to inspect the job file first
-python submit_jobs.py sim_configs/batch_config.yaml --dry-run
+# Total jobs = n_realizations × n_init_states
 ```
 
-This creates and submits a SLURM job array where each task runs one (realization_seed, init_state_seed) pair using the local Singularity image:
-
+**Batch-init-states mode** — one SLURM job per realization, looping over init states internally:
 ```bash
-export SINGULARITYENV_PYTHONPATH=./python_libs
-srun singularity exec ./dynamite.sif python run_single_job.py config.yaml $SLURM_ARRAY_TASK_ID
+python submit_jobs.py sim_configs/batch_config.yaml --batch-init-states
+# Total jobs = n_realizations
+```
+
+The `--batch-init-states` mode reduces SLURM scheduling overhead by batching all init states into each job. The Hamiltonian is built once per realization and reused across init states. Each job takes longer but total compute is the same. Remember to scale `time_minutes` in the config by approximately `n_init_states` when using this mode.
+
+Both modes support `--dry-run` and `--local N`:
+```bash
+python submit_jobs.py sim_configs/batch_config.yaml --batch-init-states --dry-run
+python submit_jobs.py sim_configs/batch_config.yaml --batch-init-states --local 1
 ```
 
 ### Output structure
 
 Results are saved to `{output_dir}/{job_name}/`:
+
+**Default mode:**
 ```
-results/
-└── nv_p1_sim/
-    ├── r309_i14.h5
-    ├── r309_i15.h5
-    ├── r310_i14.h5
-    └── ...
+results/nv_p1_sim/
+├── r309_i14.h5       # One file per (realization, init_state)
+├── r309_i15.h5
+├── r310_i14.h5
+└── ...
+```
+
+**Batch-init-states mode:**
+```
+results/nv_p1_sim/
+├── r309.h5           # One file per realization (averaged over init states)
+├── r310.h5
+└── ...
 ```
 
 Each HDF5 file contains:
 - `times`: Time array (1D)
 - `NV energy`, `NV-P1 energy`, `P1-P1 ZZ`, etc.: Observable arrays (1D)
-- Attributes: `realization_seed`, `init_state_seed`, `L`, `dt`
+- Attributes: `realization_seed`, `L`, `dt` (and `init_state_seed` in default mode, `n_init_states`/`batched_init_states` in batch mode)
 
 ### Monitor jobs
 
@@ -151,18 +168,18 @@ tail -f log/{job_name}/*.out
 python process_results.py results/MBC_batch_check processed_results
 ```
 
-This:
-1. Loads all HDF5 files from the directory
-2. Averages observables over initial states (per realization)
-3. Averages over realizations
-4. Saves to `processed_results/{batch_name}_averaged.h5`
+The post-processor **auto-detects** the file format based on naming patterns:
+- `r{seed}_i{seed}.h5` → default mode (averages over init states, then realizations)
+- `r{seed}.h5` → batch-init-states mode (skips init-state averaging, averages over realizations only)
+
+Both formats produce the same final output: `processed_results/{batch_name}_averaged.h5`.
 
 ### Using in Python
 
 ```python
 from process_results import process_batch_results
 
-# Run full pipeline
+# Run full pipeline (auto-detects format)
 init_averaged, fully_averaged = process_batch_results(
     "results/MBC_batch_check",
     save_dir="processed_results"
@@ -177,18 +194,19 @@ total_energy = fully_averaged["total energy"]
 
 ```python
 from process_results import (
-    load_results_from_directory,
+    load_results_from_directory,          # Default mode files
+    load_batched_results_from_directory,  # Batch-init-states mode files
     average_over_init_states,
     average_over_realizations,
 )
 
-# Load all results
+# Default mode
 results = load_results_from_directory("results/MBC_batch_check")
-
-# Average over init states (per realization)
 init_avg = average_over_init_states(results)
+full_avg = average_over_realizations(init_avg, save_path="output.h5")
 
-# Average over realizations (with optional save)
+# Batch-init-states mode (already averaged over init states)
+init_avg = load_batched_results_from_directory("results/MBC_batch_check")
 full_avg = average_over_realizations(init_avg, save_path="output.h5")
 ```
 
@@ -212,8 +230,8 @@ MBC_dynamite/
 ## Typical Workflow
 
 1. **Configure**: Edit `sim_configs/my_config.yaml`
-2. **Test locally**: `python submit_jobs.py my_config.yaml --local 1`
+2. **Test locally**: `python submit_jobs.py my_config.yaml --local 1` (add `--batch-init-states` for batch mode)
 3. **Dry run**: `python submit_jobs.py my_config.yaml --dry-run`
-4. **Submit**: `python submit_jobs.py my_config.yaml`
+4. **Submit**: `python submit_jobs.py my_config.yaml` (or `--batch-init-states`)
 5. **Monitor**: `squeue -u $USER`
-6. **Process**: `python process_results.py results/my_job processed_results`
+6. **Process**: `python process_results.py results/my_job processed_results` (auto-detects format)
