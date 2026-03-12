@@ -47,10 +47,17 @@ echo ""
 echo "Installing pyyaml on login node..."
 pip install --user pyyaml
 
-# Install Python packages to local directory using the container
+# Install Python packages to local directory using the CPU container
 echo ""
-echo "Installing Python packages to ${PYTHON_LIBS}..."
+echo "Installing Python packages (CPU) to ${PYTHON_LIBS}..."
 singularity exec --bind /etc/pki:/etc/pki --bind /etc/pki/tls/certs/ca-bundle.crt:/etc/ssl/certs/ca-bundle.crt "${SIF_FILE}" pip install --target="${PYTHON_LIBS}" "numpy<2" pyyaml h5py tqdm
+
+# Install Python packages for CUDA container (different Python version)
+PYTHON_LIBS_CUDA="${SCRIPT_DIR}/python_libs_cuda"
+echo ""
+echo "Installing Python packages (CUDA) to ${PYTHON_LIBS_CUDA}..."
+mkdir -p "${PYTHON_LIBS_CUDA}"
+singularity exec --bind /etc/pki:/etc/pki --bind /etc/pki/tls/certs/ca-bundle.crt:/etc/ssl/certs/ca-bundle.crt "${SIF_FILE_CUDA}" pip install --target="${PYTHON_LIBS_CUDA}" "numpy<2" pyyaml h5py tqdm
 
 echo ""
 echo "=========================================="

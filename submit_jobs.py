@@ -200,9 +200,10 @@ def create_slurm_jobfile(
     # Singularity paths (created by initiate_env.sh)
     if use_gpu:
         sif_file = os.path.join(script_dir, "dynamite-cuda.sif")
+        python_libs = os.path.join(script_dir, "python_libs_cuda")
     else:
         sif_file = os.path.join(script_dir, "dynamite.sif")
-    python_libs = os.path.join(script_dir, "python_libs")
+        python_libs = os.path.join(script_dir, "python_libs")
 
     # Create directories
     jobs_dir = os.path.join(output_dir, "jobs")
