@@ -194,8 +194,14 @@ def create_slurm_jobfile(
     script_dir = os.path.dirname(os.path.abspath(__file__))
     run_single_script = os.path.join(script_dir, "run_single_job.py")
 
+    # GPU support
+    use_gpu = hpc.get("gpu", False)
+
     # Singularity paths (created by initiate_env.sh)
-    sif_file = os.path.join(script_dir, "dynamite.sif")
+    if use_gpu:
+        sif_file = os.path.join(script_dir, "dynamite-cuda.sif")
+    else:
+        sif_file = os.path.join(script_dir, "dynamite.sif")
     python_libs = os.path.join(script_dir, "python_libs")
 
     # Create directories
@@ -214,10 +220,14 @@ def create_slurm_jobfile(
 #SBATCH --mail-user={email}
 """
 
+    # GPU SLURM directive
+    gpu_sbatch_line = "#SBATCH --gres=gpu:1\n" if use_gpu else ""
+
     # Build the run command with optional --batch-init-states flag
     batch_flag = " --batch-init-states" if batch_init_states else ""
+    nv_flag = " --nv" if use_gpu else ""
     run_cmd = (
-        f"singularity exec {sif_file} python "
+        f"singularity exec{nv_flag} {sif_file} python "
         f"{run_single_script} {config_abspath} $SLURM_ARRAY_TASK_ID{batch_flag}"
     )
 
@@ -231,7 +241,7 @@ def create_slurm_jobfile(
 #SBATCH --error=log/{job_name}/%x_%A_%a.err
 #SBATCH --cpus-per-task=1
 #SBATCH --mem={mem_str}
-{email_lines}
+{gpu_sbatch_line}{email_lines}
 echo "=========================================="
 echo "Job ID: $SLURM_JOB_ID"
 echo "Array Task ID: $SLURM_ARRAY_TASK_ID"
@@ -291,11 +301,13 @@ def print_job_summary(config: dict, njobs: int, batch_init_states: bool = False)
         mem_display = f"{hpc.get('mem_gb', 8)} GB"
 
     mode_str = "batch-init-states" if batch_init_states else "default"
+    use_gpu = hpc.get("gpu", False)
 
     print("\n" + "=" * 60)
     print("NV-P1 Simulation Job Summary")
     print("=" * 60)
     print(f"Mode:            {mode_str}")
+    print(f"GPU:             {'enabled' if use_gpu else 'disabled'}")
     print(f"Job name:        {hpc.get('job_name', 'nv_p1_sim')}")
     print(f"Total jobs:      {njobs}")
     print(f"Partition:       {hpc.get('partition', 'shared')}")
@@ -359,10 +371,15 @@ def run_local(
     )
     run_script_container_path = "/home/dnm/run_single_job.py"
 
+    use_gpu = config.get("hpc", {}).get("gpu", False)
+    docker_image = "gdmeyer/dynamite:latest-cuda" if use_gpu else "gdmeyer/dynamite"
+
     mode_str = "batch-init-states" if batch_init_states else "default"
-    print(f"Running {num_jobs} jobs locally using Docker (mode: {mode_str})...")
+    gpu_str = " [GPU]" if use_gpu else ""
+    print(f"Running {num_jobs} jobs locally using Docker{gpu_str} (mode: {mode_str})...")
     print(f"Project directory: {project_dir}")
     print(f"Config path in container: {config_container_path}")
+    print(f"Docker image: {docker_image}")
 
     for i in range(num_jobs):
         if batch_init_states:
@@ -379,8 +396,12 @@ def run_local(
         )
         cmd = [
             "docker", "run", "--rm",
+        ]
+        if use_gpu:
+            cmd += ["--gpus", "all"]
+        cmd += [
             "-v", f"{project_dir}:/home/dnm",
-            "gdmeyer/dynamite",
+            docker_image,
             "sh", "-c", container_cmd,
         ]
         subprocess.run(cmd)

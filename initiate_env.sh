@@ -33,8 +33,14 @@ mkdir -p "${PYTHON_LIBS}"
 # Pull the dynamite Docker image and save as .sif file
 SIF_FILE="${SCRIPT_DIR}/dynamite.sif"
 echo ""
-echo "Pulling dynamite Docker image (this may take a few minutes)..."
+echo "Pulling dynamite CPU Docker image (this may take a few minutes)..."
 singularity pull "${SIF_FILE}" docker://gdmeyer/dynamite
+
+# Pull the dynamite CUDA Docker image for GPU support
+SIF_FILE_CUDA="${SCRIPT_DIR}/dynamite-cuda.sif"
+echo ""
+echo "Pulling dynamite CUDA Docker image (this may take a few minutes)..."
+singularity pull "${SIF_FILE_CUDA}" docker://gdmeyer/dynamite:latest-cuda
 
 # Install pyyaml on login node (needed by submit_jobs.py outside container)
 echo ""

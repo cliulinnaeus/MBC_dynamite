@@ -23,12 +23,6 @@ import os
 
 import yaml
 
-from dynamite_simulation import (
-    BatchSimulation,
-    build_energy_ops,
-    set_config_L,
-)
-
 
 def parse_args() -> argparse.Namespace:
     """
@@ -228,6 +222,21 @@ def main() -> None:
 
     # Load configuration
     config = load_config(args.config)
+
+    # GPU initialization (must happen before importing dynamite_simulation)
+    use_gpu = config.get("hpc", {}).get("gpu", False)
+    if use_gpu:
+        from dynamite import config as dnm_config
+        dnm_config.initialize(gpu=True)
+        print("GPU mode: enabled")
+    else:
+        print("GPU mode: disabled")
+
+    from dynamite_simulation import (
+        BatchSimulation,
+        build_energy_ops,
+        set_config_L,
+    )
 
     if args.batch_init_states:
         # --- Batch init-states mode ---
