@@ -1,0 +1,42 @@
+# =============================================================================
+# Production run: L=9 (N_p1=8), Omega = 10*sqrt(2) MHz
+# 300 realizations × 300 init states for convergence.
+# Uses --batch-init-states mode (300 SLURM jobs, each loops 300 init states).
+#
+# Resource estimate per job:
+#   L=9, dt=0.2, 100 steps/init × 300 init states = 30000 steps
+#   ~45 min runtime, <200 MB memory
+#   Allocated: 90 min, 512 MB
+# =============================================================================
+
+physical:
+  N_p1: 8
+  Omega: 14.14213562        # 10.0 * sqrt(2)
+  number_density_ppm: 100
+  d_min: 1.0e-9
+
+prunning:
+  dimer_cutoff_ratio: 1.33
+  include_single_cutoff: null
+  truncate_ensemble: null
+
+sampling:
+  n_realizations: 300
+  n_init_states: 300
+  point_seed: 309
+  init_state_seed: 14
+
+simulation:
+  total_time: 20.0
+  dt: 0.2
+
+output:
+  output_dir: "./results"
+  output_filename: "simulation_results.h5"
+
+hpc:
+  job_name: "prod_L9_Omega14.142_300"
+  partition: "shared"
+  time_minutes: 90
+  mem_mb: 512
+  email: cheliu@g.harvard.edu
