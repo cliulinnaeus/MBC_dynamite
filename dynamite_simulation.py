@@ -26,7 +26,7 @@ from dynamite import config
 from dynamite.operators import Operator, op_sum, sigmax, sigmay, sigmaz
 from dynamite.states import State
 from dynamite.tools import get_memory_usage
-
+from dynamite.subspaces import Auto, Explicit
 
 # Import permitted legacy functions for spatial setup (per CLAUDE.md)
 from EDevolution_selectedcluster import (
