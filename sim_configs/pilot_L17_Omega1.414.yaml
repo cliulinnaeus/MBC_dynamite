@@ -1,0 +1,42 @@
+# =============================================================================
+# Pilot run: L=17 (N_p1=16), Omega = 1.0*sqrt(2) MHz
+# 5 realizations × 10 init states to validate resource estimates for L=17.
+# Uses --batch-init-states mode (5 SLURM jobs, each loops 10 init states).
+#
+# Resource estimate per job:
+#   L=17, dt=0.2, 100 steps/init × 10 init states = 1000 steps
+#   ~80 min runtime (interpolated), ~1.4 GB memory
+#   Allocated: 300 min, 2048 MB (generous buffer for first L=17 run)
+# =============================================================================
+
+physical:
+  N_p1: 16
+  Omega: 1.41421356        # 1.0 * sqrt(2)
+  number_density_ppm: 100
+  d_min: 1.0e-9
+
+prunning:
+  dimer_cutoff_ratio: 1.33
+  include_single_cutoff: null
+  truncate_ensemble: null
+
+sampling:
+  n_realizations: 5
+  n_init_states: 10
+  point_seed: 309
+  init_state_seed: 14
+
+simulation:
+  total_time: 20.0
+  dt: 0.2
+
+output:
+  output_dir: "./results"
+  output_filename: "simulation_results.h5"
+
+hpc:
+  job_name: "pilot_L17_Omega1.414"
+  partition: "shared"
+  time_minutes: 300
+  mem_mb: 2048
+  email: cheliu@g.harvard.edu
