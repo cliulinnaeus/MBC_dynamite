@@ -6,7 +6,7 @@
 # Resource estimate per job:
 #   L=17, dt=0.2, 100 steps/init × 100 init states
 #   ~400-750 min runtime (node-dependent), ~1.4 GB memory
-#   Allocated: 1080 min, 2048 MB
+#   Allocated: 960 min, 2048 MB
 # =============================================================================
 
 physical:
@@ -37,6 +37,6 @@ output:
 hpc:
   job_name: "prod_L17_Omega0"
   partition: "shared"
-  time_minutes: 1080
+  time_minutes: 960
   mem_mb: 2048
   email: cheliu@g.harvard.edu
