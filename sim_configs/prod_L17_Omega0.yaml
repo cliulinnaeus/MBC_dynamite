@@ -1,0 +1,42 @@
+# =============================================================================
+# Production run: L=17 (N_p1=16), Omega ≈ 0 MHz
+# 200 realizations × 100 init states.
+# Uses --batch-init-states mode (200 SLURM jobs, each loops 100 init states).
+#
+# Resource estimate per job:
+#   L=17, dt=0.2, 100 steps/init × 100 init states
+#   ~400-750 min runtime (node-dependent), ~1.4 GB memory
+#   Allocated: 1080 min, 2048 MB
+# =============================================================================
+
+physical:
+  N_p1: 16
+  Omega: 2.47023e-15          # ~0 × sqrt(2)
+  number_density_ppm: 100
+  d_min: 1.0e-9
+
+prunning:
+  dimer_cutoff_ratio: 1.33
+  include_single_cutoff: null
+  truncate_ensemble: null
+
+sampling:
+  n_realizations: 200
+  n_init_states: 100
+  point_seed: 309
+  init_state_seed: 14
+
+simulation:
+  total_time: 20.0
+  dt: 0.2
+
+output:
+  output_dir: "./results"
+  output_filename: "simulation_results.h5"
+
+hpc:
+  job_name: "prod_L17_Omega0"
+  partition: "shared"
+  time_minutes: 1080
+  mem_mb: 2048
+  email: cheliu@g.harvard.edu
