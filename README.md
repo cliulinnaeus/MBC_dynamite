@@ -42,6 +42,9 @@ simulation:
   total_time: 20.0      # Total time (μs)
   dt: 0.02              # Time step (μs)
 
+observables:
+  pairwise: false       # If true, save per-pair energy for every spin pair
+
 output:
   output_dir: "./results"
   output_filename: "simulation_results.h5"
@@ -144,8 +147,24 @@ results/nv_p1_sim/
 
 Each HDF5 file contains:
 - `times`: Time array (1D)
-- `NV energy`, `NV-P1 energy`, `P1-P1 ZZ`, etc.: Observable arrays (1D)
+- `NV energy`, `NV-P1 energy`, `P1-P1 ZZ`, `P1-P1 flip-flop`, `P1-P1 energy`, `total energy`: Observable arrays (1D)
 - Attributes: `realization_seed`, `L`, `dt` (and `init_state_seed` in default mode, `n_init_states`/`batched_init_states` in batch mode)
+
+When `observables.pairwise: true` is set in the config, the file also contains per-pair energy matrices under a `pairwise/` group:
+
+```
+pairwise/
+├── NV-P1/
+│   ├── ZZ          [n_nv_p1_pairs, n_time_points]   # e.g. [16, 101] for L=17
+│   └── pairs attr  [[0,1], [0,2], ...]              # row index → spin pair (i,j)
+└── P1-P1/
+    ├── ZZ          [n_p1_p1_pairs, n_time_points]   # e.g. [120, 101] for L=17
+    ├── pm          [n_p1_p1_pairs, n_time_points]
+    ├── pairs_ZZ    [[1,2], [1,3], ...]
+    └── pairs_pm    [[1,2], [1,3], ...]
+```
+
+Each row of a matrix is the energy time trace for one pair. The `pairs` attributes map row indices to spin indices `(i, j)`.
 
 ### Monitor jobs
 
