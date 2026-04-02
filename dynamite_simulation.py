@@ -11,7 +11,7 @@ Units: Energies in MHz, times in microseconds.
 from __future__ import annotations
 
 import os
-from itertools import combinations
+from itertools import combinations, product
 from time import perf_counter
 from typing import Optional
 from timeit import timeit
@@ -145,6 +145,7 @@ def build_H(
 def build_rand_states(
     M: int = 1,
     seed: Optional[int] = None,
+    use_Haar: bool = False,
 ) -> list[State]:
     """
     Build M random initial states with NV polarized along -x.
@@ -181,17 +182,48 @@ def build_rand_states(
     # Operator to rotate NV from |1> to |-x>: (sigmaz + sigmax)/sqrt(2)
     hadamard_nv: Operator = (sigmaz(0) + sigmax(0)) / np.sqrt(2)
 
+
+
+    def _binary_strings(N):
+        for combo in product('01', repeat=N):
+            yield '1' + ''.join(combo)    # add the NV in 1 state
+
+
+    def _complex_normal_gen(N):
+        for _ in range(N):
+            yield npr.normal(0, np.sqrt(0.5)) + 1j * npr.normal(0, np.sqrt(0.5))
+
+
+
+
+
+
     for _ in range(M):
-        # Random bit string for P1 centers (indices 1 to L-1)
-        bit_string = npr.randint(0, 2, size=L - 1)
-        bit_string_str = "".join(map(str, bit_string))
+        if use_Haar:
 
-        # NV starts in |1>, P1s in random basis states
-        init_state = State(state="1" + bit_string_str)
+            # Usage:
+            binary_s = _binary_strings(L - 1)
+            coeff_c = _complex_normal_gen(2 ** (L - 1))
 
-        # Apply rotation to put NV in -x eigenstate
-        init_state = hadamard_nv * init_state
-        init_states.append(init_state)
+            init_state = State(next(binary_s)) * next(coeff_c)
+            for s, coeff in zip(binary_s, coeff_c):
+                init_state += State(s) * coeff    
+
+            init_state = hadamard_nv * init_state
+            init_state.normalize()
+            init_states.append(init_state)
+
+        else:
+            # Random bit string for P1 centers (indices 1 to L-1)
+            bit_string = npr.randint(0, 2, size=L - 1)
+            bit_string_str = "".join(map(str, bit_string))
+
+            # NV starts in |1>, P1s in random basis states
+            init_state = State(state="1" + bit_string_str)
+
+            # Apply rotation to put NV in -x eigenstate
+            init_state = hadamard_nv * init_state
+            init_states.append(init_state)
 
     return init_states
 
@@ -615,10 +647,12 @@ class Simulation:
         n_init_states = sampling["n_init_states"]
         point_seed = sampling["point_seed"]
         init_state_seed = sampling["init_state_seed"]
+        use_Haar = sampling.get("use_Haar", False)
 
         # Store config for later use
         self.config = sim_config
         self.store_var = store_var
+        self._use_Haar = use_Haar
 
         # Compute box size from density
         P1_density = number_density_ppm * density_conversion
@@ -684,7 +718,7 @@ class Simulation:
             # Generate initial states for this realization
             # Note: All realizations use the same set of init_state_seeds
             state_seed = init_state_seed
-            init_states = build_rand_states(M=n_init_states, seed=state_seed)
+            init_states = build_rand_states(M=n_init_states, seed=state_seed, use_Haar=use_Haar)
 
             if store_var:
                 self._init_states_lst.append(init_states)
@@ -882,7 +916,7 @@ class Simulation:
 
             # Note: All realizations use the same set of init_state_seeds
             state_seed = self._init_state_seed
-            init_states = build_rand_states(M=self._n_init_states, seed=state_seed)
+            init_states = build_rand_states(M=self._n_init_states, seed=state_seed, use_Haar=self._use_Haar)
             init_states_lst.append(init_states)
 
         return init_states_lst
@@ -1355,7 +1389,8 @@ class BatchSimulation:
         self._H.build_mat()
 
         # Generate single initial state
-        init_states = build_rand_states(M=1, seed=init_state_seed)
+        use_Haar = sim_config.get("sampling", {}).get("use_Haar", False)
+        init_states = build_rand_states(M=1, seed=init_state_seed, use_Haar=use_Haar)
         self._init_state = init_states[0]
 
         self._built = True
@@ -1624,6 +1659,7 @@ class BatchSimulation:
         observables: list[tuple[Operator, str]],
         n_init_states: int,
         init_state_seed_base: int,
+        use_Haar: bool = False,
     ) -> dict[str, np.ndarray]:
         """
         Loop over init states, evolve each, and return averaged results.
@@ -1683,7 +1719,7 @@ class BatchSimulation:
             print(f"\n  Init state {s_idx + 1}/{n_init_states} (seed={init_state_seed})")
 
             # Generate init state
-            init_state = build_rand_states(M=1, seed=init_state_seed)[0]
+            init_state = build_rand_states(M=1, seed=init_state_seed, use_Haar=use_Haar)[0]
 
             # Measure initial expectation values
             for op, name in observables:

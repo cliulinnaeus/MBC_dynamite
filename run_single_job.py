@@ -270,12 +270,14 @@ def main() -> None:
         dt = sim_config.get("dt", 0.02)
 
         # Run simulation over all init states
+        use_Haar = config.get("sampling", {}).get("use_Haar", False)
         batch_sim.simulate_over_init_states(
             total_time=total_time,
             dt=dt,
             observables=observables,
             n_init_states=n_init_states,
             init_state_seed_base=init_state_seed_base,
+            use_Haar=use_Haar,
         )
 
         # Save averaged results
