@@ -28,8 +28,12 @@ output:
   output_dir: "./results"
   output_filename: "simulation_results.h5"
 
+observables:
+  pairwise: true
+
 hpc:
-  job_name: "test_batch_init_L4"
+  job_name: "test_pairwise_L4"
+
   partition: "shared"
   time_minutes: 10
   mem_mb: 100

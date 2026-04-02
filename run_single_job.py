@@ -255,12 +255,13 @@ def main() -> None:
 
         Jpm, Jzz = batch_sim.get_interaction_matrices()
         Omega = config["physical"]["Omega"]
+        pairwise = config.get("observables", {}).get("pairwise", False)
 
-        ops, ops_names = build_energy_ops(Omega, Jpm, Jzz)
+        ops, ops_names = build_energy_ops(Omega, Jpm, Jzz, pairwise=pairwise)
         observables = list(zip(ops, ops_names))
 
         print(f"System size L: {L}")
-        print(f"Observables: {ops_names}")
+        print(f"Observables ({len(ops_names)}): {ops_names}")
         print("-" * 60)
 
         # Get simulation time parameters
@@ -302,12 +303,13 @@ def main() -> None:
 
         Jpm, Jzz = batch_sim.get_interaction_matrices()
         Omega = config["physical"]["Omega"]
+        pairwise = config.get("observables", {}).get("pairwise", False)
 
-        ops, ops_names = build_energy_ops(Omega, Jpm, Jzz)
+        ops, ops_names = build_energy_ops(Omega, Jpm, Jzz, pairwise=pairwise)
         observables = list(zip(ops, ops_names))
 
         print(f"System size L: {L}")
-        print(f"Observables: {ops_names}")
+        print(f"Observables ({len(ops_names)}): {ops_names}")
         print("-" * 60)
 
         sim_config = config.get("simulation", {})

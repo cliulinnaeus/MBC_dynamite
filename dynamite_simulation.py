@@ -196,10 +196,68 @@ def build_rand_states(
     return init_states
 
 
+import re as _re
+
+_PAIRWISE_NV_P1_RE = _re.compile(r"^NV-P1 pair \((\d+),(\d+)\)$")
+_PAIRWISE_P1_ZZ_RE = _re.compile(r"^P1-P1 ZZ pair \((\d+),(\d+)\)$")
+_PAIRWISE_P1_PM_RE = _re.compile(r"^P1-P1 pm pair \((\d+),(\d+)\)$")
+
+
+def _save_results_to_hdf5(f: h5py.File, results: dict[str, np.ndarray]) -> None:
+    """Write results dict to an open HDF5 file.
+
+    Collective observables are saved as flat root-level datasets.
+    Pairwise observables are grouped under /pairwise/NV-P1/ and /pairwise/P1-P1/
+    as 2D matrices with a 'pairs' attribute listing (i, j) indices per row.
+    """
+    # Separate collective vs pairwise results
+    nv_p1_pairs: list[tuple[int, int]] = []
+    nv_p1_data: list[np.ndarray] = []
+    p1_zz_pairs: list[tuple[int, int]] = []
+    p1_zz_data: list[np.ndarray] = []
+    p1_pm_pairs: list[tuple[int, int]] = []
+    p1_pm_data: list[np.ndarray] = []
+
+    for key, array in results.items():
+        m = _PAIRWISE_NV_P1_RE.match(key)
+        if m:
+            nv_p1_pairs.append((int(m.group(1)), int(m.group(2))))
+            nv_p1_data.append(array)
+            continue
+        m = _PAIRWISE_P1_ZZ_RE.match(key)
+        if m:
+            p1_zz_pairs.append((int(m.group(1)), int(m.group(2))))
+            p1_zz_data.append(array)
+            continue
+        m = _PAIRWISE_P1_PM_RE.match(key)
+        if m:
+            p1_pm_pairs.append((int(m.group(1)), int(m.group(2))))
+            p1_pm_data.append(array)
+            continue
+        # Collective observable — save flat
+        f.create_dataset(key, data=array)
+
+    # Save pairwise as grouped 2D matrices
+    if nv_p1_data:
+        grp = f.create_group("pairwise/NV-P1")
+        grp.create_dataset("ZZ", data=np.stack(nv_p1_data))
+        grp.attrs["pairs"] = np.array(nv_p1_pairs, dtype=np.int32)
+
+    if p1_zz_data or p1_pm_data:
+        grp = f.create_group("pairwise/P1-P1")
+        if p1_zz_data:
+            grp.create_dataset("ZZ", data=np.stack(p1_zz_data))
+            grp.attrs["pairs_ZZ"] = np.array(p1_zz_pairs, dtype=np.int32)
+        if p1_pm_data:
+            grp.create_dataset("pm", data=np.stack(p1_pm_data))
+            grp.attrs["pairs_pm"] = np.array(p1_pm_pairs, dtype=np.int32)
+
+
 def build_energy_ops(
     Omega: float,
     Jpm: np.ndarray,
     Jzz: np.ndarray,
+    pairwise: bool = False,
 ) -> tuple[list[Operator], list[str]]:
     """
     Build energy observable operators for measuring system dynamics.
@@ -216,6 +274,10 @@ def build_energy_ops(
         Flip-flop coupling matrix, shape: (L, L).
     Jzz : np.ndarray
         Ising coupling matrix, shape: (L, L).
+    pairwise : bool
+        If True, also include per-pair energy operators:
+        - 'NV-P1 pair (0,j)' for each P1 center j
+        - 'P1-P1 ZZ pair (i,j)' and 'P1-P1 pm pair (i,j)' for each P1-P1 pair
 
     Returns
     -------
@@ -301,6 +363,23 @@ def build_energy_ops(
     ops.append(H_total)
     ops_names.append("total energy")
 
+    # Per-pair energy operators (optional)
+    if pairwise:
+        # NV-P1 pairs: Jzz[0,j] * σ_z(0)σ_z(j) / 4
+        for j in range(1, L):
+            ops.append(Jzz[0, j] * sigmaz(0) * sigmaz(j) / 4)
+            ops_names.append(f"NV-P1 pair (0,{j})")
+
+        # P1-P1 pairs: ZZ and flip-flop separately
+        for i, j in combinations(range(1, L), 2):
+            ops.append(Jzz[i, j] * sigmaz(i) * sigmaz(j) / 4)
+            ops_names.append(f"P1-P1 ZZ pair ({i},{j})")
+
+            ops.append(
+                Jpm[i, j] * (sigmax(i) * sigmax(j) + sigmay(i) * sigmay(j)) / 2
+            )
+            ops_names.append(f"P1-P1 pm pair ({i},{j})")
+
     return ops, ops_names
 
 
@@ -308,6 +387,7 @@ def build_energy_ops_batch(
     Jpm_lst: list[np.ndarray],
     Jzz_lst: list[np.ndarray],
     Omega: float,
+    pairwise: bool = False,
 ) -> list[list[tuple[Operator, str]]]:
     """
     Build energy observable operators for multiple realizations.
@@ -366,7 +446,7 @@ def build_energy_ops_batch(
         set_config_L(L)
 
         # Build operators for this realization
-        ops, ops_names = build_energy_ops(Omega, Jpm, Jzz)
+        ops, ops_names = build_energy_ops(Omega, Jpm, Jzz, pairwise=pairwise)
 
         # Convert to list of (Operator, name) tuples
         obs_list: list[tuple[Operator, str]] = list(zip(ops, ops_names))
@@ -1391,9 +1471,8 @@ class BatchSimulation:
                 if "dt" in sim_config:
                     f.attrs["dt"] = sim_config["dt"]
 
-            # Save each dataset at root level (flat structure)
-            for key, array in self._results.items():
-                f.create_dataset(key, data=array)
+            # Save results (collective flat, pairwise grouped)
+            _save_results_to_hdf5(f, self._results)
 
         print(f"Results saved to {output_path}")
 
@@ -1669,7 +1748,7 @@ class BatchSimulation:
                 if "dt" in sim_config:
                     f.attrs["dt"] = sim_config["dt"]
 
-            for key, array in self._results.items():
-                f.create_dataset(key, data=array)
+            # Save results (collective flat, pairwise grouped)
+            _save_results_to_hdf5(f, self._results)
 
         print(f"Results saved to {output_path}")

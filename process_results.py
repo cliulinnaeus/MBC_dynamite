@@ -79,6 +79,47 @@ def detect_result_format(results_dir: str) -> str:
     raise ValueError(f"No valid HDF5 files found in {results_dir}")
 
 
+def _load_hdf5_data(f: h5py.File) -> dict[str, np.ndarray]:
+    """Load all datasets from an HDF5 file, including pairwise groups.
+
+    Flat root-level datasets are loaded as-is. Pairwise groups under
+    /pairwise/NV-P1/ and /pairwise/P1-P1/ are unpacked into individual
+    keyed arrays (e.g., 'NV-P1 pair (0,1)', 'P1-P1 ZZ pair (1,2)').
+    """
+    data: dict[str, np.ndarray] = {}
+
+    for key in f.keys():
+        if key == "pairwise":
+            continue
+        item = f[key]
+        if isinstance(item, h5py.Dataset):
+            data[key] = item[:]
+
+    if "pairwise" in f:
+        pw = f["pairwise"]
+        if "NV-P1" in pw:
+            grp = pw["NV-P1"]
+            pairs = grp.attrs["pairs"]
+            zz_matrix = grp["ZZ"][:]
+            for row_idx, (i, j) in enumerate(pairs):
+                data[f"NV-P1 pair ({i},{j})"] = zz_matrix[row_idx]
+
+        if "P1-P1" in pw:
+            grp = pw["P1-P1"]
+            if "ZZ" in grp:
+                pairs_zz = grp.attrs["pairs_ZZ"]
+                zz_matrix = grp["ZZ"][:]
+                for row_idx, (i, j) in enumerate(pairs_zz):
+                    data[f"P1-P1 ZZ pair ({i},{j})"] = zz_matrix[row_idx]
+            if "pm" in grp:
+                pairs_pm = grp.attrs["pairs_pm"]
+                pm_matrix = grp["pm"][:]
+                for row_idx, (i, j) in enumerate(pairs_pm):
+                    data[f"P1-P1 pm pair ({i},{j})"] = pm_matrix[row_idx]
+
+    return data
+
+
 def load_results_from_directory(
     results_dir: str,
 ) -> dict[int, dict[int, dict[str, np.ndarray]]]:
@@ -122,10 +163,7 @@ def load_results_from_directory(
             filepath = os.path.join(results_dir, filename)
 
             with h5py.File(filepath, "r") as f:
-                data: dict[str, np.ndarray] = {}
-                for key in f.keys():
-                    data[key] = f[key][:]
-                results[realization_seed][init_state_seed] = data
+                results[realization_seed][init_state_seed] = _load_hdf5_data(f)
 
             file_count += 1
 
@@ -181,10 +219,7 @@ def load_batched_results_from_directory(
             filepath = os.path.join(results_dir, filename)
 
             with h5py.File(filepath, "r") as f:
-                data: dict[str, np.ndarray] = {}
-                for key in f.keys():
-                    data[key] = f[key][:]
-                results[realization_seed] = data
+                results[realization_seed] = _load_hdf5_data(f)
 
             file_count += 1
 
