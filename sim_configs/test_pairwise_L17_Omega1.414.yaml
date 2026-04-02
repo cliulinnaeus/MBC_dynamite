@@ -36,5 +36,5 @@ hpc:
   job_name: "test_pairwise_L17_Omega1.414"
   partition: "shared"
   time_minutes: 120
-  mem_mb: 2048
+  mem_mb: 8192
   email: cheliu@g.harvard.edu
