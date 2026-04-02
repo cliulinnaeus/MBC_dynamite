@@ -6,7 +6,7 @@
 # Resource estimate per job (with pairwise observables):
 #   L=17, dt=0.2, 100 steps/init × 100 init states, 262 observables
 #   ~770 min runtime, ~4-6 GB memory
-#   Allocated: 1080 min (18h), 8192 MB
+#   Allocated: 1620 min (27h), 8192 MB
 # =============================================================================
 
 physical:
@@ -40,6 +40,6 @@ output:
 hpc:
   job_name: "prod_L17_pairwise_Omega1.414"
   partition: "shared"
-  time_minutes: 1080
+  time_minutes: 1620
   mem_mb: 8192
   email: cheliu@g.harvard.edu
