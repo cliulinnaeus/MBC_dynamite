@@ -1,7 +1,7 @@
 # =============================================================================
 # Test: L=17 Haar random init states, Omega = 1.0*sqrt(2) MHz
-# 1 realization × 5 init states, batch mode.
-# Purpose: verify Haar random states work at L=17 on cluster.
+# 1 realization × 200 init states, individual jobs (no batch mode).
+# Purpose: Haar random state convergence test at L=17.
 # =============================================================================
 
 physical:
@@ -17,7 +17,7 @@ prunning:
 
 sampling:
   n_realizations: 1
-  n_init_states: 5
+  n_init_states: 200
   point_seed: 309
   init_state_seed: 14
   use_Haar: true
@@ -27,7 +27,7 @@ simulation:
   dt: 0.2
 
 observables:
-  pairwise: true
+  pairwise: false
 
 output:
   output_dir: "./results"
@@ -36,6 +36,6 @@ output:
 hpc:
   job_name: "test_Haar_L17_Omega1.414"
   partition: "shared"
-  time_minutes: 120
-  mem_mb: 8192
+  time_minutes: 30
+  mem_mb: 4096
   email: cheliu@g.harvard.edu
