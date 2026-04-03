@@ -36,6 +36,6 @@ output:
 hpc:
   job_name: "test_Haar_realconv_L17_Omega1.414"
   partition: "shared"
-  time_minutes: 90
+  time_minutes: 180
   mem_mb: 4096
   email: cheliu@g.harvard.edu
