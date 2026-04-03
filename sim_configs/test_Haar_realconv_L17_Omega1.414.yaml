@@ -1,0 +1,41 @@
+# =============================================================================
+# Test: L=17, Omega = 1.0*sqrt(2) MHz, Haar init states
+# 200 realizations × 50 Haar init states, batch mode.
+# Purpose: test convergence in number of disordered realizations.
+# =============================================================================
+
+physical:
+  N_p1: 16
+  Omega: 1.41421356           # 1.0 × sqrt(2)
+  number_density_ppm: 100
+  d_min: 1.0e-9
+
+prunning:
+  dimer_cutoff_ratio: 1.33
+  include_single_cutoff: null
+  truncate_ensemble: null
+
+sampling:
+  n_realizations: 200
+  n_init_states: 50
+  point_seed: 309
+  init_state_seed: 14
+  use_Haar: true
+
+simulation:
+  total_time: 20.0
+  dt: 0.2
+
+observables:
+  pairwise: false
+
+output:
+  output_dir: "./results"
+  output_filename: "simulation_results.h5"
+
+hpc:
+  job_name: "test_Haar_realconv_L17_Omega1.414"
+  partition: "shared"
+  time_minutes: 300
+  mem_mb: 4096
+  email: cheliu@g.harvard.edu
