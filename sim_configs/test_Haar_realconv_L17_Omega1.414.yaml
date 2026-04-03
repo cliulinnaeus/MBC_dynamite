@@ -24,7 +24,7 @@ sampling:
 
 simulation:
   total_time: 20.0
-  dt: 0.2
+  dt: 1.0
 
 observables:
   pairwise: false
@@ -36,6 +36,6 @@ output:
 hpc:
   job_name: "test_Haar_realconv_L17_Omega1.414"
   partition: "shared"
-  time_minutes: 300
+  time_minutes: 150
   mem_mb: 4096
   email: cheliu@g.harvard.edu
