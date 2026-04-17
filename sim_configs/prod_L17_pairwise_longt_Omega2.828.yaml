@@ -39,6 +39,6 @@ output:
 hpc:
   job_name: "prod_L17_pairwise_longt_Omega2.828"
   partition: "shared"
-  time_minutes: 30
+  time_minutes: 45
   mem_mb: 4096
   email: cheliu@g.harvard.edu
