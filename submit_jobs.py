@@ -249,6 +249,7 @@ def create_slurm_jobfile(
 #SBATCH --error=log/{job_name}/%x_%A_%a.err
 #SBATCH --cpus-per-task=1
 #SBATCH --mem={mem_str}
+#SBATCH --requeue
 {account_line}{gpu_sbatch_line}{email_lines}
 echo "=========================================="
 echo "Job ID: $SLURM_JOB_ID"
