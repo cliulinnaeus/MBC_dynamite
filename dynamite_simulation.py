@@ -227,6 +227,63 @@ _PAIRWISE_P1_ZZ_RE = _re.compile(r"^P1-P1 ZZ pair \((\d+),(\d+)\)$")
 _PAIRWISE_P1_PM_RE = _re.compile(r"^P1-P1 pm pair \((\d+),(\d+)\)$")
 
 
+def _atomic_write_progress(
+    path: str,
+    attrs: dict,
+    datasets: dict[str, np.ndarray],
+) -> None:
+    """Write a progress HDF5 file atomically (.tmp + os.replace).
+
+    Flat layout: each key in `datasets` becomes a top-level dataset; each key
+    in `attrs` becomes a root attribute. Used for both mid-evolve checkpoints
+    (default mode) and outer-loop checkpoints (batch mode); semantics are
+    encoded in `attrs`.
+    """
+    tmp = path + ".tmp"
+    with h5py.File(tmp, "w") as f:
+        for k, v in attrs.items():
+            f.attrs[k] = v
+        for k, arr in datasets.items():
+            f.create_dataset(k, data=np.asarray(arr))
+    os.replace(tmp, path)
+
+
+def _load_progress(path: str) -> tuple[dict, dict[str, np.ndarray]]:
+    """Read a progress HDF5 file; return (attrs, datasets)."""
+    attrs: dict = {}
+    datasets: dict[str, np.ndarray] = {}
+    with h5py.File(path, "r") as f:
+        for k in f.attrs:
+            attrs[k] = f.attrs[k]
+        for k in f.keys():
+            datasets[k] = f[k][:]
+    return attrs, datasets
+
+
+def _cleanup_default_checkpoint(ckpt_dir: str) -> None:
+    """Remove psi state files + progress.h5 + the dir itself. Idempotent."""
+    if not ckpt_dir or not os.path.isdir(ckpt_dir):
+        return
+    for fname in os.listdir(ckpt_dir):
+        try:
+            os.remove(os.path.join(ckpt_dir, fname))
+        except OSError:
+            pass
+    try:
+        os.rmdir(ckpt_dir)
+    except OSError:
+        pass
+
+
+def _cleanup_batch_checkpoint(ckpt_path: str) -> None:
+    """Remove a single batch-mode checkpoint file. Idempotent."""
+    if ckpt_path and os.path.exists(ckpt_path):
+        try:
+            os.remove(ckpt_path)
+        except OSError:
+            pass
+
+
 def _save_results_to_hdf5(f: h5py.File, results: dict[str, np.ndarray]) -> None:
     """Write results dict to an open HDF5 file.
 
@@ -1395,6 +1452,8 @@ class BatchSimulation:
         total_time: float,
         dt: float,
         observables: list[tuple[Operator, str]],
+        checkpoint_dir: Optional[str] = None,
+        checkpoint_every: int = 0,
     ) -> dict[str, np.ndarray]:
         """
         Run time evolution for the single realization/init_state.
@@ -1410,6 +1469,13 @@ class BatchSimulation:
             Time step for evolution in microseconds.
         observables : list[tuple[Operator, str]]
             List of (operator, name) tuples specifying observables to measure.
+        checkpoint_dir : str, optional
+            Directory to write/read mid-evolve checkpoints. If a valid
+            checkpoint exists at start, evolution resumes from it. Disabled
+            when None.
+        checkpoint_every : int, optional
+            Write a checkpoint every N steps. ``0`` disables periodic writes
+            (resume-from-existing is still honored). Default 0.
 
         Returns
         -------
@@ -1434,23 +1500,86 @@ class BatchSimulation:
         # Initialize observable storage
         obs_data: dict[str, list[float]] = {name: [] for _, name in observables}
 
-        # Measure initial expectation values
-        for op, name in observables:
-            obs_data[name].append(op.expectation(self._init_state).real)
-
-        # Time evolution
+        # Time evolution buffers
         psi = self._init_state.copy()
         result_state = self._init_state.copy()
 
+        # Try to resume from checkpoint
+        start_step = 0
+        progress_path = (
+            os.path.join(checkpoint_dir, "progress.h5") if checkpoint_dir else None
+        )
+        psi_path = (
+            os.path.join(checkpoint_dir, "psi") if checkpoint_dir else None
+        )
+        if (
+            progress_path
+            and os.path.exists(progress_path)
+            and os.path.exists(psi_path + ".vec")
+            and os.path.exists(psi_path + ".metadata")
+        ):
+            attrs, datasets = _load_progress(progress_path)
+            start_step = int(attrs.get("step_done", 0))
+            if start_step > 0 and start_step <= n_steps:
+                # Restore state and observable buffer
+                loaded = State.from_file(psi_path)
+                psi = loaded
+                result_state = loaded.copy()
+                for name in obs_data.keys():
+                    if name in datasets:
+                        obs_data[name] = list(datasets[name])
+                print(
+                    f"Resumed from checkpoint at step {start_step}/{n_steps} "
+                    f"({progress_path})"
+                )
+            else:
+                # Stale or out-of-range checkpoint — discard
+                start_step = 0
+
+        # If starting fresh, measure initial expectation values
+        if start_step == 0:
+            for op, name in observables:
+                obs_data[name].append(op.expectation(self._init_state).real)
+
         print(f"Starting time evolution: {n_steps} steps, dt={dt} μs, total={total_time} μs")
 
-        for step in tqdm(range(n_steps), desc="Evolving", unit="step", file=sys.stdout):
+        for step in tqdm(
+            range(start_step, n_steps),
+            desc="Evolving", unit="step", file=sys.stdout,
+            initial=start_step, total=n_steps,
+        ):
             self._H.evolve(psi, t=dt, result=result_state)
             # Measure observables
             for op, name in observables:
                 obs_data[name].append(op.expectation(result_state).real)
             # Swap buffers
             psi, result_state = result_state, psi
+
+            # Periodic checkpoint
+            if (
+                checkpoint_dir
+                and checkpoint_every > 0
+                and (step + 1) % checkpoint_every == 0
+                and (step + 1) < n_steps
+            ):
+                os.makedirs(checkpoint_dir, exist_ok=True)
+                psi.save(psi_path)  # writes psi.vec + psi.metadata
+                _atomic_write_progress(
+                    progress_path,
+                    attrs={
+                        "step_done": step + 1,
+                        "n_steps": n_steps,
+                        "realization_seed": self._realization_seed,
+                        "init_state_seed": self._init_state_seed,
+                        "L": L,
+                        "dt": dt,
+                        "total_time": total_time,
+                    },
+                    datasets={
+                        "times": times[: step + 2],
+                        **{name: np.array(vals) for name, vals in obs_data.items()},
+                    },
+                )
 
         # Convert to numpy arrays
         self._results = {"times": times}
@@ -1461,17 +1590,27 @@ class BatchSimulation:
 
         return self._results
 
-    def save_single(self, output_path: str) -> None:
+    def save_single(
+        self,
+        output_path: str,
+        checkpoint_dir: Optional[str] = None,
+    ) -> None:
         """
         Save simulation results to an HDF5 file.
 
         Creates a flat HDF5 structure with times and observable arrays as
         datasets, and realization_seed/init_state_seed as root attributes.
 
+        If ``checkpoint_dir`` is provided, its checkpoint artifacts are
+        deleted after the final HDF5 has been successfully written.
+
         Parameters
         ----------
         output_path : str
             Path to the output HDF5 file.
+        checkpoint_dir : str, optional
+            Directory containing mid-evolve checkpoint artifacts to clean up
+            on success. Idempotent: missing dir is fine.
 
         Raises
         ------
@@ -1502,6 +1641,9 @@ class BatchSimulation:
             _save_results_to_hdf5(f, self._results)
 
         print(f"Results saved to {output_path}")
+
+        if checkpoint_dir:
+            _cleanup_default_checkpoint(checkpoint_dir)
 
     def get_points(self) -> np.ndarray:
         """
@@ -1652,6 +1794,8 @@ class BatchSimulation:
         n_init_states: int,
         init_state_seed_base: int,
         use_Haar: bool = False,
+        checkpoint_path: Optional[str] = None,
+        checkpoint_every_init_states: int = 0,
     ) -> dict[str, np.ndarray]:
         """
         Loop over init states, evolve each, and return averaged results.
@@ -1696,17 +1840,32 @@ class BatchSimulation:
         L = len(self._points)
         set_config_L(L)
 
-        # Accumulator for averaging
+        # Accumulator for averaging (un-normalized running sum)
         obs_accum: dict[str, np.ndarray] = {
             name: np.zeros(n_steps + 1) for _, name in observables
         }
+
+        # Try to resume from checkpoint
+        s_idx_start = 0
+        if checkpoint_path and os.path.exists(checkpoint_path):
+            attrs, datasets = _load_progress(checkpoint_path)
+            n_done = int(attrs.get("n_init_states_done", 0))
+            if 0 < n_done < n_init_states:
+                for name in obs_accum.keys():
+                    if name in datasets:
+                        obs_accum[name] = np.asarray(datasets[name], dtype=float)
+                s_idx_start = n_done
+                print(
+                    f"Resumed from checkpoint at init-state {n_done}/{n_init_states} "
+                    f"({checkpoint_path})"
+                )
 
         print(
             f"Batch init-states mode: {n_init_states} init states, "
             f"{n_steps} steps, dt={dt} μs, total={total_time} μs"
         )
 
-        for s_idx in range(n_init_states):
+        for s_idx in range(s_idx_start, n_init_states):
             init_state_seed = init_state_seed_base + s_idx
             print(f"\n  Init state {s_idx + 1}/{n_init_states} (seed={init_state_seed})")
 
@@ -1730,6 +1889,31 @@ class BatchSimulation:
                     obs_accum[name][step + 1] += op.expectation(result_state).real
                 psi, result_state = result_state, psi
 
+            # Periodic outer-loop checkpoint
+            if (
+                checkpoint_path
+                and checkpoint_every_init_states > 0
+                and ((s_idx + 1) % checkpoint_every_init_states == 0)
+                and ((s_idx + 1) < n_init_states)
+            ):
+                os.makedirs(os.path.dirname(checkpoint_path) or ".", exist_ok=True)
+                _atomic_write_progress(
+                    checkpoint_path,
+                    attrs={
+                        "n_init_states_done": s_idx + 1,
+                        "n_init_states": n_init_states,
+                        "realization_seed": self._realization_seed,
+                        "init_state_seed_base": init_state_seed_base,
+                        "L": L,
+                        "dt": dt,
+                        "total_time": total_time,
+                    },
+                    datasets={
+                        "times": times,
+                        **obs_accum,
+                    },
+                )
+
         # Average over init states
         for name in obs_accum:
             obs_accum[name] /= n_init_states
@@ -1740,14 +1924,23 @@ class BatchSimulation:
         print(f"\nSimulation complete: averaged over {n_init_states} init states")
         return self._results
 
-    def save_realization(self, output_path: str) -> None:
+    def save_realization(
+        self,
+        output_path: str,
+        checkpoint_path: Optional[str] = None,
+    ) -> None:
         """
         Save init-state-averaged results to an HDF5 file.
+
+        If ``checkpoint_path`` is provided, the checkpoint file is deleted
+        after the final HDF5 has been successfully written.
 
         Parameters
         ----------
         output_path : str
             Path to the output HDF5 file (e.g., results/job/r309.h5).
+        checkpoint_path : str, optional
+            Outer-loop checkpoint file to clean up on success. Idempotent.
 
         Raises
         ------
@@ -1780,3 +1973,6 @@ class BatchSimulation:
             _save_results_to_hdf5(f, self._results)
 
         print(f"Results saved to {output_path}")
+
+        if checkpoint_path:
+            _cleanup_batch_checkpoint(checkpoint_path)

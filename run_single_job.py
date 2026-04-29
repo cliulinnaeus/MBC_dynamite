@@ -242,12 +242,29 @@ def main() -> None:
         set_config_L,
     )
 
+    sim_config = config.get("simulation", {})
+    checkpoint_every = int(sim_config.get("checkpoint_every_steps", 50))
+    checkpoint_every_init_states = int(
+        sim_config.get("checkpoint_every_init_states", 1)
+    )
+
     if args.batch_init_states:
         # --- Batch init-states mode ---
         realization_seed = job_index_to_realization_seed(config, args.job_index)
         sampling = config["sampling"]
         n_init_states = sampling["n_init_states"]
         init_state_seed_base = sampling["init_state_seed"]
+
+        # Early-exit guard: skip already-completed task on SLURM requeue
+        output_path = get_output_path_batched(config, realization_seed)
+        if os.path.exists(output_path):
+            print(f"Output already exists, skipping: {output_path}")
+            return
+        # r{rs}.h5 -> r{rs}.ckpt.h5
+        checkpoint_path = (
+            output_path[:-3] + ".ckpt.h5" if output_path.endswith(".h5")
+            else output_path + ".ckpt.h5"
+        )
 
         print(f"Realization seed: {realization_seed}")
         print(f"Init states:      {n_init_states} (seeds {init_state_seed_base}..{init_state_seed_base + n_init_states - 1})")
@@ -278,7 +295,6 @@ def main() -> None:
         print("-" * 60)
 
         # Get simulation time parameters
-        sim_config = config.get("simulation", {})
         total_time = sim_config.get("total_time", 20.0)
         dt = sim_config.get("dt", 0.02)
 
@@ -291,15 +307,24 @@ def main() -> None:
             n_init_states=n_init_states,
             init_state_seed_base=init_state_seed_base,
             use_Haar=use_Haar,
+            checkpoint_path=checkpoint_path,
+            checkpoint_every_init_states=checkpoint_every_init_states,
         )
 
-        # Save averaged results
-        output_path = get_output_path_batched(config, realization_seed)
-        batch_sim.save_realization(output_path)
+        # Save averaged results (cleans up checkpoint on success)
+        batch_sim.save_realization(output_path, checkpoint_path=checkpoint_path)
 
     else:
         # --- Default mode (one job per realization+init_state) ---
         realization_seed, init_state_seed = job_index_to_seeds(config, args.job_index)
+
+        # Early-exit guard: skip already-completed task on SLURM requeue
+        output_path = get_output_path(config, realization_seed, init_state_seed)
+        if os.path.exists(output_path):
+            print(f"Output already exists, skipping: {output_path}")
+            return
+        checkpoint_dir = output_path[:-3] + ".ckpt" if output_path.endswith(".h5") else output_path + ".ckpt"
+
         print(f"Realization seed: {realization_seed}")
         print(f"Init state seed:  {init_state_seed}")
         print("-" * 60)
@@ -327,7 +352,6 @@ def main() -> None:
         print(f"Observables ({len(ops_names)}): {ops_names}")
         print("-" * 60)
 
-        sim_config = config.get("simulation", {})
         total_time = sim_config.get("total_time", 20.0)
         dt = sim_config.get("dt", 0.02)
 
@@ -335,10 +359,12 @@ def main() -> None:
             total_time=total_time,
             dt=dt,
             observables=observables,
+            checkpoint_dir=checkpoint_dir,
+            checkpoint_every=checkpoint_every,
         )
 
-        output_path = get_output_path(config, realization_seed, init_state_seed)
-        batch_sim.save_single(output_path)
+        # Save (cleans up checkpoint dir on success)
+        batch_sim.save_single(output_path, checkpoint_dir=checkpoint_dir)
 
     print("=" * 60)
     print("Job completed successfully")
