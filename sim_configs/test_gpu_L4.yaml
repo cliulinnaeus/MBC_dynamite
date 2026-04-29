@@ -33,6 +33,7 @@ hpc:
   partition: "gpu_test"
   account: "yao_lab"
   gpu: true
+  use_shell: true
   time_minutes: 10
   mem_mb: 500
   email: cheliu@g.harvard.edu

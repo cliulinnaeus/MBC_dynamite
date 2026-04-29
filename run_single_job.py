@@ -225,6 +225,7 @@ def main() -> None:
 
     # GPU initialization (must happen before importing dynamite_simulation)
     use_gpu = config.get("hpc", {}).get("gpu", False)
+    use_shell = config.get("hpc", {}).get("use_shell", False)
     if use_gpu:
         from dynamite import config as dnm_config
         # -bv_type vecs: SLEPc workaround for slow BV ops on GPU
@@ -258,7 +259,7 @@ def main() -> None:
         batch_sim.build_realization(
             sim_config=config,
             realization_seed=realization_seed,
-            use_shell=False,
+            use_shell=use_shell,
         )
 
         # Build observables
@@ -309,7 +310,7 @@ def main() -> None:
             sim_config=config,
             realization_seed=realization_seed,
             init_state_seed=init_state_seed,
-            use_shell=False,
+            use_shell=use_shell,
         )
 
         L = len(batch_sim.get_points())
