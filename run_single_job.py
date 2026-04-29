@@ -227,7 +227,10 @@ def main() -> None:
     use_gpu = config.get("hpc", {}).get("gpu", False)
     if use_gpu:
         from dynamite import config as dnm_config
-        dnm_config.initialize(gpu=True)
+        # -bv_type vecs: SLEPc workaround for slow BV ops on GPU
+        # (https://gitlab.com/slepc/slepc/-/issues/72). Affects MFN-based
+        # evolve() as well as eigsolve(), so applied unconditionally.
+        dnm_config.initialize(gpu=True, slepc_args=["-bv_type", "vecs"])
         print("GPU mode: enabled")
     else:
         print("GPU mode: disabled")
