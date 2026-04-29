@@ -224,6 +224,10 @@ def create_slurm_jobfile(
     # GPU SLURM directive
     gpu_sbatch_line = "#SBATCH --gres=gpu:1\n" if use_gpu else ""
 
+    # Optional SLURM account (e.g. yao_lab for lab fairshare)
+    account = hpc.get("account", None)
+    account_line = f"#SBATCH --account={account}\n" if account else ""
+
     # Build the run command with optional --batch-init-states flag
     batch_flag = " --batch-init-states" if batch_init_states else ""
     nv_flag = " --nv" if use_gpu else ""
@@ -242,7 +246,7 @@ def create_slurm_jobfile(
 #SBATCH --error=log/{job_name}/%x_%A_%a.err
 #SBATCH --cpus-per-task=1
 #SBATCH --mem={mem_str}
-{gpu_sbatch_line}{email_lines}
+{account_line}{gpu_sbatch_line}{email_lines}
 echo "=========================================="
 echo "Job ID: $SLURM_JOB_ID"
 echo "Array Task ID: $SLURM_ARRAY_TASK_ID"
@@ -309,6 +313,9 @@ def print_job_summary(config: dict, njobs: int, batch_init_states: bool = False)
     print("=" * 60)
     print(f"Mode:            {mode_str}")
     print(f"GPU:             {'enabled' if use_gpu else 'disabled'}")
+    account = hpc.get("account", None)
+    if account:
+        print(f"Account:         {account}")
     print(f"Job name:        {hpc.get('job_name', 'nv_p1_sim')}")
     print(f"Total jobs:      {njobs}")
     print(f"Partition:       {hpc.get('partition', 'shared')}")

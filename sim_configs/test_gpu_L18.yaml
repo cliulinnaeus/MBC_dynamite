@@ -30,6 +30,7 @@ output:
 hpc:
   job_name: "test_gpu_L18"
   partition: "gpu_test"
+  account: "yao_lab"
   gpu: true
   time_minutes: 30
   mem_mb: 4096
