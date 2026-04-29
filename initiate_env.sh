@@ -36,11 +36,10 @@ echo ""
 echo "Pulling dynamite CPU Docker image (this may take a few minutes)..."
 singularity pull "${SIF_FILE}" docker://gdmeyer/dynamite
 
-# Pull the dynamite CUDA Docker image for GPU support
-SIF_FILE_CUDA="${SCRIPT_DIR}/dynamite-cuda.sif"
-echo ""
-echo "Pulling dynamite CUDA Docker image (this may take a few minutes)..."
-singularity pull "${SIF_FILE_CUDA}" docker://gdmeyer/dynamite:latest-cuda
+# GPU runs use the shared lab sif (no local pull needed):
+#   /n/holystore01/LABS/yao_lab/Lab/dynamite/sifs/dynamite_latest-cuda.sif
+# This is referenced directly by submit_jobs.py when hpc.gpu=true.
+SIF_FILE_CUDA="/n/holystore01/LABS/yao_lab/Lab/dynamite/sifs/dynamite_latest-cuda.sif"
 
 # Install pyyaml on login node (needed by submit_jobs.py outside container)
 echo ""
@@ -52,7 +51,8 @@ echo ""
 echo "Installing Python packages (CPU) to ${PYTHON_LIBS}..."
 singularity exec --bind /etc/pki:/etc/pki --bind /etc/pki/tls/certs/ca-bundle.crt:/etc/ssl/certs/ca-bundle.crt "${SIF_FILE}" pip install --target="${PYTHON_LIBS}" "numpy<2" pyyaml h5py tqdm
 
-# Install Python packages for CUDA container (different Python version)
+# Install Python packages for CUDA container (Python 3.10, vs CPU's 3.11).
+# Built against the shared lab sif so wheels match the runtime image.
 PYTHON_LIBS_CUDA="${SCRIPT_DIR}/python_libs_cuda"
 echo ""
 echo "Installing Python packages (CUDA) to ${PYTHON_LIBS_CUDA}..."

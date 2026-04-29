@@ -197,9 +197,12 @@ def create_slurm_jobfile(
     # GPU support
     use_gpu = hpc.get("gpu", False)
 
-    # Singularity paths (created by initiate_env.sh)
+    # Singularity paths
+    # GPU: use the shared lab sif (kept up to date by yao_lab); python deps
+    # still live in our project-local python_libs_cuda/ since the shared sif
+    # ships only numpy. CPU: fully project-local (created by initiate_env.sh).
     if use_gpu:
-        sif_file = os.path.join(script_dir, "dynamite-cuda.sif")
+        sif_file = "/n/holystore01/LABS/yao_lab/Lab/dynamite/sifs/dynamite_latest-cuda.sif"
         python_libs = os.path.join(script_dir, "python_libs_cuda")
     else:
         sif_file = os.path.join(script_dir, "dynamite.sif")
