@@ -182,21 +182,13 @@ def build_rand_states(
     # Operator to rotate NV from |1> to |-x>: (sigmaz + sigmax)/sqrt(2)
     hadamard_nv: Operator = (sigmaz(0) + sigmax(0)) / np.sqrt(2)
 
-
-
     def _binary_strings(N):
         for combo in product('01', repeat=N):
             yield '1' + ''.join(combo)    # add the NV in 1 state
 
-
     def _complex_normal_gen(N):
         for _ in range(N):
             yield npr.normal(0, np.sqrt(0.5)) + 1j * npr.normal(0, np.sqrt(0.5))
-
-
-
-
-
 
     for _ in range(M):
         if use_Haar:
