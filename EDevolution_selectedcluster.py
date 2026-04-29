@@ -63,7 +63,7 @@ def place_points_M_samples(N, box_size, d_min=0., M=1, seed=None):
     Parameters
     ----------
     N : int
-        Number of points per sample
+        Number of P1 centers per sample (total points = N+1 including NV at center)
     box_size : float
         Size of the box
     d_min : float
@@ -72,11 +72,11 @@ def place_points_M_samples(N, box_size, d_min=0., M=1, seed=None):
         Number of random samples to generate
     seed : int, optional
         Random seed for reproducibility
-        
+
     Returns
     -------
     list of arrays
-        List of M point arrays, each of shape (N, 3)
+        List of M point arrays, each of shape (N+1, 3)
     """
     if seed is not None:
         np.random.seed(seed)

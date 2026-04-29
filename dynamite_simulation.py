@@ -11,7 +11,7 @@ Units: Energies in MHz, times in microseconds.
 from __future__ import annotations
 
 import os
-from itertools import combinations
+from itertools import combinations, product
 from time import perf_counter
 from typing import Optional
 from timeit import timeit
@@ -26,7 +26,7 @@ from dynamite import config
 from dynamite.operators import Operator, op_sum, sigmax, sigmay, sigmaz
 from dynamite.states import State
 from dynamite.tools import get_memory_usage
-
+from dynamite.subspaces import Auto, Explicit
 
 # Import permitted legacy functions for spatial setup (per CLAUDE.md)
 from EDevolution_selectedcluster import (
@@ -145,6 +145,7 @@ def build_H(
 def build_rand_states(
     M: int = 1,
     seed: Optional[int] = None,
+    use_Haar: bool = False,
 ) -> list[State]:
     """
     Build M random initial states with NV polarized along -x.
@@ -181,25 +182,106 @@ def build_rand_states(
     # Operator to rotate NV from |1> to |-x>: (sigmaz + sigmax)/sqrt(2)
     hadamard_nv: Operator = (sigmaz(0) + sigmax(0)) / np.sqrt(2)
 
+    def _binary_strings(N):
+        for combo in product('01', repeat=N):
+            yield '1' + ''.join(combo)    # add the NV in 1 state
+
+    def _complex_normal_gen(N):
+        for _ in range(N):
+            yield npr.normal(0, np.sqrt(0.5)) + 1j * npr.normal(0, np.sqrt(0.5))
+
     for _ in range(M):
-        # Random bit string for P1 centers (indices 1 to L-1)
-        bit_string = npr.randint(0, 2, size=L - 1)
-        bit_string_str = "".join(map(str, bit_string))
+        if use_Haar:
 
-        # NV starts in |1>, P1s in random basis states
-        init_state = State(state="1" + bit_string_str)
+            # Usage:
+            binary_s = _binary_strings(L - 1)
+            coeff_c = _complex_normal_gen(2 ** (L - 1))
 
-        # Apply rotation to put NV in -x eigenstate
-        init_state = hadamard_nv * init_state
-        init_states.append(init_state)
+            init_state = State(next(binary_s)) * next(coeff_c)
+            for s, coeff in zip(binary_s, coeff_c):
+                init_state += State(s) * coeff    
+
+            init_state = hadamard_nv * init_state
+            init_state.normalize()
+            init_states.append(init_state)
+
+        else:
+            # Random bit string for P1 centers (indices 1 to L-1)
+            bit_string = npr.randint(0, 2, size=L - 1)
+            bit_string_str = "".join(map(str, bit_string))
+
+            # NV starts in |1>, P1s in random basis states
+            init_state = State(state="1" + bit_string_str)
+
+            # Apply rotation to put NV in -x eigenstate
+            init_state = hadamard_nv * init_state
+            init_states.append(init_state)
 
     return init_states
+
+
+import re as _re
+
+_PAIRWISE_NV_P1_RE = _re.compile(r"^NV-P1 pair \((\d+),(\d+)\)$")
+_PAIRWISE_P1_ZZ_RE = _re.compile(r"^P1-P1 ZZ pair \((\d+),(\d+)\)$")
+_PAIRWISE_P1_PM_RE = _re.compile(r"^P1-P1 pm pair \((\d+),(\d+)\)$")
+
+
+def _save_results_to_hdf5(f: h5py.File, results: dict[str, np.ndarray]) -> None:
+    """Write results dict to an open HDF5 file.
+
+    Collective observables are saved as flat root-level datasets.
+    Pairwise observables are grouped under /pairwise/NV-P1/ and /pairwise/P1-P1/
+    as 2D matrices with a 'pairs' attribute listing (i, j) indices per row.
+    """
+    # Separate collective vs pairwise results
+    nv_p1_pairs: list[tuple[int, int]] = []
+    nv_p1_data: list[np.ndarray] = []
+    p1_zz_pairs: list[tuple[int, int]] = []
+    p1_zz_data: list[np.ndarray] = []
+    p1_pm_pairs: list[tuple[int, int]] = []
+    p1_pm_data: list[np.ndarray] = []
+
+    for key, array in results.items():
+        m = _PAIRWISE_NV_P1_RE.match(key)
+        if m:
+            nv_p1_pairs.append((int(m.group(1)), int(m.group(2))))
+            nv_p1_data.append(array)
+            continue
+        m = _PAIRWISE_P1_ZZ_RE.match(key)
+        if m:
+            p1_zz_pairs.append((int(m.group(1)), int(m.group(2))))
+            p1_zz_data.append(array)
+            continue
+        m = _PAIRWISE_P1_PM_RE.match(key)
+        if m:
+            p1_pm_pairs.append((int(m.group(1)), int(m.group(2))))
+            p1_pm_data.append(array)
+            continue
+        # Collective observable — save flat
+        f.create_dataset(key, data=array)
+
+    # Save pairwise as grouped 2D matrices
+    if nv_p1_data:
+        grp = f.create_group("pairwise/NV-P1")
+        grp.create_dataset("ZZ", data=np.stack(nv_p1_data))
+        grp.attrs["pairs"] = np.array(nv_p1_pairs, dtype=np.int32)
+
+    if p1_zz_data or p1_pm_data:
+        grp = f.create_group("pairwise/P1-P1")
+        if p1_zz_data:
+            grp.create_dataset("ZZ", data=np.stack(p1_zz_data))
+            grp.attrs["pairs_ZZ"] = np.array(p1_zz_pairs, dtype=np.int32)
+        if p1_pm_data:
+            grp.create_dataset("pm", data=np.stack(p1_pm_data))
+            grp.attrs["pairs_pm"] = np.array(p1_pm_pairs, dtype=np.int32)
 
 
 def build_energy_ops(
     Omega: float,
     Jpm: np.ndarray,
     Jzz: np.ndarray,
+    pairwise: bool = False,
 ) -> tuple[list[Operator], list[str]]:
     """
     Build energy observable operators for measuring system dynamics.
@@ -216,6 +298,10 @@ def build_energy_ops(
         Flip-flop coupling matrix, shape: (L, L).
     Jzz : np.ndarray
         Ising coupling matrix, shape: (L, L).
+    pairwise : bool
+        If True, also include per-pair energy operators:
+        - 'NV-P1 pair (0,j)' for each P1 center j
+        - 'P1-P1 ZZ pair (i,j)' and 'P1-P1 pm pair (i,j)' for each P1-P1 pair
 
     Returns
     -------
@@ -301,6 +387,23 @@ def build_energy_ops(
     ops.append(H_total)
     ops_names.append("total energy")
 
+    # Per-pair energy operators (optional)
+    if pairwise:
+        # NV-P1 pairs: Jzz[0,j] * σ_z(0)σ_z(j) / 4
+        for j in range(1, L):
+            ops.append(Jzz[0, j] * sigmaz(0) * sigmaz(j) / 4)
+            ops_names.append(f"NV-P1 pair (0,{j})")
+
+        # P1-P1 pairs: ZZ and flip-flop separately
+        for i, j in combinations(range(1, L), 2):
+            ops.append(Jzz[i, j] * sigmaz(i) * sigmaz(j) / 4)
+            ops_names.append(f"P1-P1 ZZ pair ({i},{j})")
+
+            ops.append(
+                Jpm[i, j] * (sigmax(i) * sigmax(j) + sigmay(i) * sigmay(j)) / 2
+            )
+            ops_names.append(f"P1-P1 pm pair ({i},{j})")
+
     return ops, ops_names
 
 
@@ -308,6 +411,7 @@ def build_energy_ops_batch(
     Jpm_lst: list[np.ndarray],
     Jzz_lst: list[np.ndarray],
     Omega: float,
+    pairwise: bool = False,
 ) -> list[list[tuple[Operator, str]]]:
     """
     Build energy observable operators for multiple realizations.
@@ -366,7 +470,7 @@ def build_energy_ops_batch(
         set_config_L(L)
 
         # Build operators for this realization
-        ops, ops_names = build_energy_ops(Omega, Jpm, Jzz)
+        ops, ops_names = build_energy_ops(Omega, Jpm, Jzz, pairwise=pairwise)
 
         # Convert to list of (Operator, name) tuples
         obs_list: list[tuple[Operator, str]] = list(zip(ops, ops_names))
@@ -535,10 +639,12 @@ class Simulation:
         n_init_states = sampling["n_init_states"]
         point_seed = sampling["point_seed"]
         init_state_seed = sampling["init_state_seed"]
+        use_Haar = sampling.get("use_Haar", False)
 
         # Store config for later use
         self.config = sim_config
         self.store_var = store_var
+        self._use_Haar = use_Haar
 
         # Compute box size from density
         P1_density = number_density_ppm * density_conversion
@@ -604,7 +710,7 @@ class Simulation:
             # Generate initial states for this realization
             # Note: All realizations use the same set of init_state_seeds
             state_seed = init_state_seed
-            init_states = build_rand_states(M=n_init_states, seed=state_seed)
+            init_states = build_rand_states(M=n_init_states, seed=state_seed, use_Haar=use_Haar)
 
             if store_var:
                 self._init_states_lst.append(init_states)
@@ -802,7 +908,7 @@ class Simulation:
 
             # Note: All realizations use the same set of init_state_seeds
             state_seed = self._init_state_seed
-            init_states = build_rand_states(M=self._n_init_states, seed=state_seed)
+            init_states = build_rand_states(M=self._n_init_states, seed=state_seed, use_Haar=self._use_Haar)
             init_states_lst.append(init_states)
 
         return init_states_lst
@@ -1275,7 +1381,8 @@ class BatchSimulation:
         self._H.build_mat()
 
         # Generate single initial state
-        init_states = build_rand_states(M=1, seed=init_state_seed)
+        use_Haar = sim_config.get("sampling", {}).get("use_Haar", False)
+        init_states = build_rand_states(M=1, seed=init_state_seed, use_Haar=use_Haar)
         self._init_state = init_states[0]
 
         self._built = True
@@ -1391,9 +1498,8 @@ class BatchSimulation:
                 if "dt" in sim_config:
                     f.attrs["dt"] = sim_config["dt"]
 
-            # Save each dataset at root level (flat structure)
-            for key, array in self._results.items():
-                f.create_dataset(key, data=array)
+            # Save results (collective flat, pairwise grouped)
+            _save_results_to_hdf5(f, self._results)
 
         print(f"Results saved to {output_path}")
 
@@ -1545,6 +1651,7 @@ class BatchSimulation:
         observables: list[tuple[Operator, str]],
         n_init_states: int,
         init_state_seed_base: int,
+        use_Haar: bool = False,
     ) -> dict[str, np.ndarray]:
         """
         Loop over init states, evolve each, and return averaged results.
@@ -1604,7 +1711,7 @@ class BatchSimulation:
             print(f"\n  Init state {s_idx + 1}/{n_init_states} (seed={init_state_seed})")
 
             # Generate init state
-            init_state = build_rand_states(M=1, seed=init_state_seed)[0]
+            init_state = build_rand_states(M=1, seed=init_state_seed, use_Haar=use_Haar)[0]
 
             # Measure initial expectation values
             for op, name in observables:
@@ -1669,7 +1776,7 @@ class BatchSimulation:
                 if "dt" in sim_config:
                     f.attrs["dt"] = sim_config["dt"]
 
-            for key, array in self._results.items():
-                f.create_dataset(key, data=array)
+            # Save results (collective flat, pairwise grouped)
+            _save_results_to_hdf5(f, self._results)
 
         print(f"Results saved to {output_path}")

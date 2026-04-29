@@ -1,0 +1,41 @@
+# =============================================================================
+# Test run: L=17 (N_p1=16), Omega = 2.0*sqrt(2) MHz, PAIRWISE, LONG TIME
+# 1 realization × 5 Haar init states, t=200, dt=2.0, 100 steps.
+# Purpose: measure runtime to estimate production allocation.
+# =============================================================================
+
+physical:
+  N_p1: 16
+  Omega: 2.82842712           # 2.0 × sqrt(2)
+  number_density_ppm: 100
+  d_min: 1.0e-9
+
+prunning:
+  dimer_cutoff_ratio: 1.33
+  include_single_cutoff: null
+  truncate_ensemble: null
+
+sampling:
+  n_realizations: 1
+  n_init_states: 5
+  point_seed: 312
+  init_state_seed: 14
+  use_Haar: true
+
+simulation:
+  total_time: 200.0
+  dt: 2.0
+
+observables:
+  pairwise: true
+
+output:
+  output_dir: "./results"
+  output_filename: "simulation_results.h5"
+
+hpc:
+  job_name: "test_L17_pairwise_longt_Omega2.828"
+  partition: "shared"
+  time_minutes: 180
+  mem_mb: 4096
+  email: cheliu@g.harvard.edu

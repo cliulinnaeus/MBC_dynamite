@@ -1,0 +1,46 @@
+# =============================================================================
+# Production run: L=17 (N_p1=16), Omega = 5.0*sqrt(2) MHz, PAIRWISE
+# 200 realizations × 50 Haar init states.
+# Uses --batch-init-states mode (200 SLURM jobs, each loops 50 init states).
+#
+# Resource estimate per job (with pairwise observables):
+#   L=17, dt=0.2, 100 steps/init × 50 init states, 262 observables
+#   ~385 min runtime, ~4-6 GB memory
+#   Allocated: 1620 min (27h), 8192 MB
+# =============================================================================
+
+physical:
+  N_p1: 16
+  Omega: 7.07106781           # 5.0 × sqrt(2)
+  number_density_ppm: 100
+  d_min: 1.0e-9
+
+prunning:
+  dimer_cutoff_ratio: 1.33
+  include_single_cutoff: null
+  truncate_ensemble: null
+
+sampling:
+  n_realizations: 200
+  n_init_states: 50
+  point_seed: 309
+  init_state_seed: 14
+  use_Haar: true
+
+simulation:
+  total_time: 20.0
+  dt: 0.2
+
+observables:
+  pairwise: true
+
+output:
+  output_dir: "./results"
+  output_filename: "simulation_results.h5"
+
+hpc:
+  job_name: "prod_L17_pairwise_Omega7.071"
+  partition: "shared"
+  time_minutes: 1620
+  mem_mb: 8192
+  email: cheliu@g.harvard.edu

@@ -264,12 +264,13 @@ def main() -> None:
 
         Jpm, Jzz = batch_sim.get_interaction_matrices()
         Omega = config["physical"]["Omega"]
+        pairwise = config.get("observables", {}).get("pairwise", False)
 
-        ops, ops_names = build_energy_ops(Omega, Jpm, Jzz)
+        ops, ops_names = build_energy_ops(Omega, Jpm, Jzz, pairwise=pairwise)
         observables = list(zip(ops, ops_names))
 
         print(f"System size L: {L}")
-        print(f"Observables: {ops_names}")
+        print(f"Observables ({len(ops_names)}): {ops_names}")
         print("-" * 60)
 
         # Get simulation time parameters
@@ -278,12 +279,14 @@ def main() -> None:
         dt = sim_config.get("dt", 0.02)
 
         # Run simulation over all init states
+        use_Haar = config.get("sampling", {}).get("use_Haar", False)
         batch_sim.simulate_over_init_states(
             total_time=total_time,
             dt=dt,
             observables=observables,
             n_init_states=n_init_states,
             init_state_seed_base=init_state_seed_base,
+            use_Haar=use_Haar,
         )
 
         # Save averaged results
@@ -311,12 +314,13 @@ def main() -> None:
 
         Jpm, Jzz = batch_sim.get_interaction_matrices()
         Omega = config["physical"]["Omega"]
+        pairwise = config.get("observables", {}).get("pairwise", False)
 
-        ops, ops_names = build_energy_ops(Omega, Jpm, Jzz)
+        ops, ops_names = build_energy_ops(Omega, Jpm, Jzz, pairwise=pairwise)
         observables = list(zip(ops, ops_names))
 
         print(f"System size L: {L}")
-        print(f"Observables: {ops_names}")
+        print(f"Observables ({len(ops_names)}): {ops_names}")
         print("-" * 60)
 
         sim_config = config.get("simulation", {})
