@@ -31,6 +31,6 @@ hpc:
   job_name: "test_cpu_L18"
   partition: "shared"
   gpu: false
-  time_minutes: 30
+  time_minutes: 60
   mem_mb: 4096
   email: cheliu@g.harvard.edu
