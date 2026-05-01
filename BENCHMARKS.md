@@ -1,0 +1,75 @@
+# Job Benchmarks — time + memory estimates per configuration
+
+Reference table of measured per-step rates, setup overhead, RAM, and VRAM for
+typical (L, mode, observables) combinations. **Consult this before sizing
+`time_minutes` / `mem_mb` for a new job.** **Append new measurements after each
+representative run** (especially when L changes, when observable count changes,
+or when the dynamite/SLEPc stack is updated).
+
+All numbers below are GPU `gpu_test` partition (A100 MIG 3g.20GB) unless noted.
+"Per-step rate" = tqdm `step/s` at steady state mid-evolve. "Setup overhead" =
+job-end timestamp − evolve-loop start, includes container startup, dynamite
+init, Hamiltonian build, observable construction, HDF5 save.
+
+## How to read this
+
+For a new sweep:
+1. Find the row matching your `L`, observables (collective only vs +pairwise),
+   and shell mode.
+2. Compute expected per-task evolve time = `n_steps / step_rate`.
+3. **Default mode** total per-task wall = setup_overhead + evolve_time. Each
+   task gets one GPU.
+4. **Batch mode** total per-task wall = setup_overhead + n_init_states ×
+   evolve_time. Setup amortized across init states.
+5. Set `time_minutes` ≥ 1.5× expected (margin for variance + checkpoint writes).
+6. Set `mem_mb` ≥ 5× measured `MaxRSS` (margin for OS overhead and dynamite
+   internal allocs).
+
+## Measured runs
+
+| Date | L | Hilbert dim | Observables | Shell | Step rate (step/s) | Setup overhead | Per-task RAM (MaxRSS) | Per-task VRAM | Source |
+|------|---|-------------|-------------|-------|--------------------|----------------|-----------------------|---------------|--------|
+| 2026-04-29 | 18 | 2¹⁸ | 6 collective | true  | **9.84**  | ~17 s | n/a | <1 GB | `test_gpu_L18` (job 9307170) |
+| 2026-04-29 | 18 | 2¹⁸ | 6 collective | false | 3.36      | ~18 s | n/a | <1 GB | `test_gpu_L18_noshell` (job 9308615) |
+| 2026-05-01 | 17 | 2¹⁷ | 262 (6 collective + 256 pairwise) | true  | **4.0**   | **~225 s** | **170 MB** | <1 GB | `test_pairwise_L17_haar_calib` (job 9587115) |
+| 2026-04-29 | 18 | 2¹⁸ | 6 collective | n/a (CPU) | 0.083 (≈12 s/step) | ~30 s | n/a | n/a | `test_cpu_L18` shared partition (job 9586011) |
+
+## Recommendations derived from above
+
+| Sweep | Mode | Tasks | Per-task wall | `time_minutes` | `mem_mb` | Notes |
+|-------|------|-------|---------------|----------------|----------|-------|
+| L=17 pairwise haar, 3 real × 150 inits, 100 steps, dt=2 | batch | 3 | ~70 min (3.8 min setup + 150 × 25 s evolve) | **120** | **2048** | shell=true, partition `gpu` recommended (A100 80 GB, no preempt). Concurrent wall ≈ 70 min total. |
+| L=17 pairwise haar, same | default | 450 | ~3.8 min each (94% setup) | 15 | 1024 | only useful if you want max parallelism and accept 12× compute waste from setup. |
+| L=18 collective, 1 real × 1 init, 100 steps, dt=0.2 | default | 1 | ~30 s | 5 | 1024 | shell=true. CPU equivalent ≈ 20 min. |
+
+## CPU vs GPU speedup (L=18, 100 steps, collective only, dt=0.2)
+
+| Configuration | s/step | Wall (100 steps) | Speedup vs CPU |
+|---------------|--------|------------------|----------------|
+| CPU (shared) | 12 | ~20 min | 1× |
+| GPU shell=false | 0.30 | ~30 s | 40× |
+| GPU shell=true | 0.10 | ~10 s | **120×** |
+
+Note: prior CLAUDE.md table reported only ~36× for L=18. The improvement comes
+from `slepc_args=['-bv_type','vecs']` (added 2026-04-29) and shell-mode adoption.
+
+## Notes on overhead structure
+
+- **Container startup**: ~5–10 s — fixed.
+- **dynamite GPU init** (`config.initialize(gpu=True, slepc_args=['-bv_type','vecs'])`): ~10–20 s — fixed.
+- **Hamiltonian build** (`build_realization`/`build_single`): scales with operator complexity. L=18 collective ≈ 1 s; L=17 pairwise (262 ops) ≈ ~150 s — dominated by op construction loop, not L.
+- **HDF5 save**: <1 s for collective; few seconds for pairwise (262 datasets).
+- **Pairwise observable construction is the dominant cost at L=17** (~150 s of the 225 s setup). If pairwise sweeps become routine, consider caching constructed operators across array tasks (Tier 3 work, not currently done).
+
+## How to update this file
+
+After a representative job completes:
+1. Pull `MaxRSS` from `sacct -j <jobid> --format=JobID,State,Elapsed,MaxRSS`.
+2. Pull steady-state step rate from the tqdm tail in the `.out` log.
+3. Compute setup overhead = `End - Start - evolve_wall_from_log`.
+4. Append a row to **Measured runs** with the date, config name, and job ID.
+5. If the sweep is a new shape (new L, new observable mix), also add a row in
+   **Recommendations**.
+
+Keep rows even when superseded — historical entries help spot regressions in
+the dynamite/SLEPc stack across versions.
