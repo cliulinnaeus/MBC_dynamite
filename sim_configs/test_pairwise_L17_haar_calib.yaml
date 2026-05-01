@@ -1,0 +1,45 @@
+# =============================================================================
+# Calibration: minimal pairwise L=17 GPU run to measure per-step rate before
+# committing to the full 3 realizations × 150 init states sweep.
+# 10 time steps, 1 init state, 1 realization. Otherwise mirrors
+# test_pairwise_L17_haar_Omega2.828.yaml.
+# =============================================================================
+
+physical:
+  N_p1: 16
+  Omega: 2.8284271247461903   # 2 * sqrt(2)
+  number_density_ppm: 100
+  d_min: 1.0e-9
+
+prunning:
+  dimer_cutoff_ratio: 1.33
+  include_single_cutoff: null
+  truncate_ensemble: null
+
+sampling:
+  n_realizations: 1
+  n_init_states: 1
+  point_seed: 312
+  init_state_seed: 14
+  use_Haar: true
+
+simulation:
+  total_time: 20.0
+  dt: 2.0
+
+observables:
+  pairwise: true
+
+output:
+  output_dir: "./results"
+  output_filename: "simulation_results.h5"
+
+hpc:
+  job_name: "test_pairwise_L17_haar_calib"
+  partition: "gpu_test"
+  account: "yao_lab"
+  gpu: true
+  use_shell: true
+  time_minutes: 15
+  mem_mb: 4096
+  email: cheliu@g.harvard.edu
