@@ -39,6 +39,7 @@ hpc:
   partition: "gpu_requeue"
   account: "yao_lab"
   gpu: true
+  gpu_constraint: "a100|a40|v100"   # Yao lab wiki: dynamite-compatible GPU set on gpu_requeue
   use_shell: true
   time_minutes: 120
   mem_mb: 8192

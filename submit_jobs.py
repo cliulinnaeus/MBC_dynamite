@@ -231,6 +231,13 @@ def create_slurm_jobfile(
     account = hpc.get("account", None)
     account_line = f"#SBATCH --account={account}\n" if account else ""
 
+    # Optional GPU model constraint (e.g. "a100|a40|v100" to skip
+    # dynamite-incompatible GPUs on gpu_requeue, per Yao lab Odyssey wiki).
+    gpu_constraint = hpc.get("gpu_constraint", None)
+    constraint_line = (
+        f"#SBATCH --constraint=\"{gpu_constraint}\"\n" if gpu_constraint else ""
+    )
+
     # Build the run command with optional --batch-init-states flag
     batch_flag = " --batch-init-states" if batch_init_states else ""
     nv_flag = " --nv" if use_gpu else ""
@@ -250,7 +257,7 @@ def create_slurm_jobfile(
 #SBATCH --cpus-per-task=1
 #SBATCH --mem={mem_str}
 #SBATCH --requeue
-{account_line}{gpu_sbatch_line}{email_lines}
+{account_line}{gpu_sbatch_line}{constraint_line}{email_lines}
 echo "=========================================="
 echo "Job ID: $SLURM_JOB_ID"
 echo "Array Task ID: $SLURM_ARRAY_TASK_ID"
@@ -320,6 +327,9 @@ def print_job_summary(config: dict, njobs: int, batch_init_states: bool = False)
     account = hpc.get("account", None)
     if account:
         print(f"Account:         {account}")
+    gpu_constraint = hpc.get("gpu_constraint", None)
+    if gpu_constraint:
+        print(f"GPU constraint:  {gpu_constraint}")
     print(f"Job name:        {hpc.get('job_name', 'nv_p1_sim')}")
     print(f"Total jobs:      {njobs}")
     print(f"Partition:       {hpc.get('partition', 'shared')}")
