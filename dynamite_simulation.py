@@ -339,6 +339,7 @@ def build_energy_ops(
     Jpm: np.ndarray,
     Jzz: np.ndarray,
     pairwise: bool = False,
+    use_shell: bool = False,
 ) -> tuple[list[Operator], list[str]]:
     """
     Build energy observable operators for measuring system dynamics.
@@ -359,6 +360,11 @@ def build_energy_ops(
         If True, also include per-pair energy operators:
         - 'NV-P1 pair (0,j)' for each P1 center j
         - 'P1-P1 ZZ pair (i,j)' and 'P1-P1 pm pair (i,j)' for each P1-P1 pair
+    use_shell : bool
+        If True, set ``op.shell = True`` on every returned Operator so that
+        ``op.expectation()`` runs matrix-free (no cached sparse matrix).
+        Recommended for GPU runs with many observables to avoid materializing
+        large per-op caches.
 
     Returns
     -------
@@ -461,6 +467,10 @@ def build_energy_ops(
             )
             ops_names.append(f"P1-P1 pm pair ({i},{j})")
 
+    # Apply shell mode uniformly to all ops if requested
+    for op in ops:
+        op.shell = use_shell
+
     return ops, ops_names
 
 
@@ -469,6 +479,7 @@ def build_energy_ops_batch(
     Jzz_lst: list[np.ndarray],
     Omega: float,
     pairwise: bool = False,
+    use_shell: bool = False,
 ) -> list[list[tuple[Operator, str]]]:
     """
     Build energy observable operators for multiple realizations.
@@ -527,7 +538,9 @@ def build_energy_ops_batch(
         set_config_L(L)
 
         # Build operators for this realization
-        ops, ops_names = build_energy_ops(Omega, Jpm, Jzz, pairwise=pairwise)
+        ops, ops_names = build_energy_ops(
+            Omega, Jpm, Jzz, pairwise=pairwise, use_shell=use_shell
+        )
 
         # Convert to list of (Operator, name) tuples
         obs_list: list[tuple[Operator, str]] = list(zip(ops, ops_names))

@@ -287,7 +287,7 @@ def main() -> None:
         Omega = config["physical"]["Omega"]
         pairwise = config.get("observables", {}).get("pairwise", False)
 
-        ops, ops_names = build_energy_ops(Omega, Jpm, Jzz, pairwise=pairwise)
+        ops, ops_names = build_energy_ops(Omega, Jpm, Jzz, pairwise=pairwise, use_shell=use_shell)
         observables = list(zip(ops, ops_names))
 
         print(f"System size L: {L}")
@@ -345,7 +345,7 @@ def main() -> None:
         Omega = config["physical"]["Omega"]
         pairwise = config.get("observables", {}).get("pairwise", False)
 
-        ops, ops_names = build_energy_ops(Omega, Jpm, Jzz, pairwise=pairwise)
+        ops, ops_names = build_energy_ops(Omega, Jpm, Jzz, pairwise=pairwise, use_shell=use_shell)
         observables = list(zip(ops, ops_names))
 
         print(f"System size L: {L}")
