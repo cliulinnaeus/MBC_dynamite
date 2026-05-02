@@ -34,12 +34,14 @@ For a new sweep:
 | 2026-05-01 | 17 | 2¹⁷ | 262 (6 collective + 256 pairwise) | true  | **4.0**   | **~225 s** | **170 MB** (1 init, 10 steps — UNDERESTIMATE for batch) | <1 GB | `test_pairwise_L17_haar_calib` (job 9587115) |
 | 2026-05-02 | 17 | 2¹⁷ | 262 (6 collective + 256 pairwise) | true  | n/a (OOM-killed) | n/a | **~2 GB** (batch, ~10 init states in, 100 steps each) | <1 GB | `test_pairwise_L17_haar_Omega2.828` (job 9587513, batch mode, OOM at `mem=2G`) — host RSS grows with init-state iterations; 10-step / 1-init calibration severely underestimated batch-mode footprint. |
 | 2026-04-29 | 18 | 2¹⁸ | 6 collective | n/a (CPU) | 0.083 (≈12 s/step) | ~30 s | n/a | n/a | `test_cpu_L18` shared partition (job 9586011) |
+| 2026-05-02 | 17 | 2¹⁷ | 262 (collective + pairwise), shell-on-OBSERVABLES (commit ba7c9a1) | true  | **4.0** | ~225 s | **201 MB** | <1 GB | `test_pairwise_L17_haar_memprobe` (job 9721319, batch 5 inits). Confirms `Operator.shell = True` on every observable kills the ~2 GB matrix cache → host plateau drops to <250 MB. |
+| 2026-05-02 | 17 | 2¹⁷ | 262 (collective + pairwise), shell-on-OBSERVABLES, vectorized Haar gen (commit ed84cde) | true  | **4.0** | ~225 s | **196 MB** | <1 GB | `test_pairwise_L17_haar_memprobe` (job 9725221, batch 5 inits). Per-init wall: 25 s (was 211 s). Haar block dropped from 187 s/iter to 0.08–0.20 s/iter (~1500× on GPU due to eliminated PETSc-Vec sync overhead). 5-init job in 2:12 (was 17:42). 150-init batch now ~66 min/realization. |
 
 ## Recommendations derived from above
 
 | Sweep | Mode | Tasks | Per-task wall | `time_minutes` | `mem_mb` | Notes |
 |-------|------|-------|---------------|----------------|----------|-------|
-| L=17 pairwise haar, 3 real × 150 inits, 100 steps, dt=2 | batch | 3 | ~70 min (3.8 min setup + 150 × 25 s evolve) | **120** | **8192** | shell=true. Initial 2048 MB ask OOM'd at ~10 init states in (host RSS ≈ 2 GB at scale; calib dramatically underestimated). 8 GB margin keeps headroom in case footprint keeps growing past 10 inits. |
+| L=17 pairwise haar, 3 real × 150 inits, 100 steps, dt=2 | batch | 3 | ~66 min (3.8 min setup + 150 × 25 s per-init) | **120** | **2048** | shell=true on H *and* observables (commit ba7c9a1) + vectorized Haar gen (commit ed84cde). Memory plateau ~200 MB (10× margin in 2 GB). Per-init wall: 25 s (haar 0.1 s + obs0 0.1 s + evolve 25 s + ckpt 0.05 s). Earlier without these fixes: 211 s/init (88% in Haar gen) and 2 GB plateau (matrix-cached observables). |
 | L=17 pairwise haar, same | default | 450 | ~3.8 min each (94% setup) | 15 | 1024 | only useful if you want max parallelism and accept 12× compute waste from setup. |
 | L=18 collective, 1 real × 1 init, 100 steps, dt=0.2 | default | 1 | ~30 s | 5 | 1024 | shell=true. CPU equivalent ≈ 20 min. |
 
