@@ -41,5 +41,5 @@ hpc:
   gpu: true
   use_shell: true
   time_minutes: 120
-  mem_mb: 2048
+  mem_mb: 8192
   email: cheliu@g.harvard.edu
