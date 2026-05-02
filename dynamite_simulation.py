@@ -11,6 +11,7 @@ Units: Energies in MHz, times in microseconds.
 from __future__ import annotations
 
 import os
+import time
 from itertools import combinations, product
 from time import perf_counter
 from typing import Optional
@@ -1882,17 +1883,25 @@ class BatchSimulation:
             init_state_seed = init_state_seed_base + s_idx
             print(f"\n  Init state {s_idx + 1}/{n_init_states} (seed={init_state_seed})")
 
-            # Generate init state
+            # (a) Haar / random init-state generation
+            _t0 = time.perf_counter()
             init_state = build_rand_states(M=1, seed=init_state_seed, use_Haar=use_Haar)[0]
+            _t_haar = time.perf_counter() - _t0
 
-            # Measure initial expectation values
+            # (b) t=0 observable measurement
+            _t0 = time.perf_counter()
             for op, name in observables:
                 obs_accum[name][0] += op.expectation(init_state).real
+            _t_obs0 = time.perf_counter() - _t0
 
-            # Time evolution
+            # (c) state copies
+            _t0 = time.perf_counter()
             psi = init_state.copy()
             result_state = init_state.copy()
+            _t_copy = time.perf_counter() - _t0
 
+            # (d) evolve loop
+            _t0 = time.perf_counter()
             for step in tqdm(
                 range(n_steps), desc=f"  Evolving (seed={init_state_seed})",
                 unit="step", file=sys.stdout
@@ -1901,14 +1910,17 @@ class BatchSimulation:
                 for op, name in observables:
                     obs_accum[name][step + 1] += op.expectation(result_state).real
                 psi, result_state = result_state, psi
+            _t_evolve = time.perf_counter() - _t0
 
-            # Periodic outer-loop checkpoint
+            # (e) periodic outer-loop checkpoint
+            _t_ckpt = 0.0
             if (
                 checkpoint_path
                 and checkpoint_every_init_states > 0
                 and ((s_idx + 1) % checkpoint_every_init_states == 0)
                 and ((s_idx + 1) < n_init_states)
             ):
+                _t0 = time.perf_counter()
                 os.makedirs(os.path.dirname(checkpoint_path) or ".", exist_ok=True)
                 _atomic_write_progress(
                     checkpoint_path,
@@ -1926,6 +1938,15 @@ class BatchSimulation:
                         **obs_accum,
                     },
                 )
+                _t_ckpt = time.perf_counter() - _t0
+
+            print(
+                f"[time] iter {s_idx + 1}/{n_init_states} "
+                f"haar={_t_haar:.2f}s obs0={_t_obs0:.2f}s copy={_t_copy:.2f}s "
+                f"evolve={_t_evolve:.2f}s ckpt={_t_ckpt:.2f}s "
+                f"total={_t_haar + _t_obs0 + _t_copy + _t_evolve + _t_ckpt:.2f}s",
+                flush=True,
+            )
 
         # Average over init states
         for name in obs_accum:
