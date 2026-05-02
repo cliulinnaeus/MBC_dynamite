@@ -1,0 +1,48 @@
+# =============================================================================
+# Fresh-start counterpart to test_pairwise_L17_haar_Omega2.828.yaml.
+# Same physics, sampling, simulation, and HPC parameters. Differs only in
+# job_name → separate results/log/checkpoint directory. Used to validate
+# that the checkpoint-resume path (which the main config exercises after
+# 32-33 inits already completed) produces identical averaged observables
+# to a brand-new run that does all 150 inits in one process.
+# =============================================================================
+
+physical:
+  N_p1: 16
+  Omega: 2.8284271247461903   # 2 * sqrt(2)
+  number_density_ppm: 100
+  d_min: 1.0e-9
+
+prunning:
+  dimer_cutoff_ratio: 1.33
+  include_single_cutoff: null
+  truncate_ensemble: null
+
+sampling:
+  n_realizations: 3
+  n_init_states: 150
+  point_seed: 312
+  init_state_seed: 14
+  use_Haar: true
+
+simulation:
+  total_time: 200.0
+  dt: 2.0
+
+observables:
+  pairwise: true
+
+output:
+  output_dir: "./results"
+  output_filename: "simulation_results.h5"
+
+hpc:
+  job_name: "test_pairwise_L17_haar_Omega2.828_fresh"
+  partition: "gpu_requeue"
+  account: "yao_lab"
+  gpu: true
+  gpu_constraint: "a100|a40|v100"
+  use_shell: true
+  time_minutes: 120
+  mem_mb: 2048
+  email: cheliu@g.harvard.edu
