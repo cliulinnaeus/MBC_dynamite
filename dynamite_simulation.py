@@ -143,6 +143,36 @@ def build_H(
     return H
 
 
+# Cache for dynamite's basis-string -> Vec index convention. Probed once
+# (per process) the first time a Haar state needs to be assembled.
+_BASIS_CONVENTION: dict[str, Optional[bool]] = {"msb_first": None}
+
+
+def _str_to_vec_idx(s: str) -> int:
+    """Map a dynamite basis-state string to its underlying Vec index.
+
+    dynamite's mapping between a basis-state string passed to ``State(state=s)``
+    and the integer index of the nonzero amplitude in the underlying PETSc Vec
+    is one of two conventions: MSB-first (``int(s, 2)``) or LSB-first
+    (``int(s[::-1], 2)``). We probe the convention empirically on first use
+    and cache the result.
+    """
+    if _BASIS_CONVENTION["msb_first"] is None:
+        # Probe with a known string. config.L must be set.
+        L_probe = config.L
+        probe_s = "1" + "0" * (L_probe - 1)
+        nz = int(np.nonzero(State(state=probe_s).to_numpy())[0][0])
+        if nz == int(probe_s, 2):
+            _BASIS_CONVENTION["msb_first"] = True
+        elif nz == int(probe_s[::-1], 2):
+            _BASIS_CONVENTION["msb_first"] = False
+        else:
+            raise RuntimeError(
+                f"unexpected dynamite Vec convention: '{probe_s}' -> idx {nz}"
+            )
+    return int(s, 2) if _BASIS_CONVENTION["msb_first"] else int(s[::-1], 2)
+
+
 def build_rand_states(
     M: int = 1,
     seed: Optional[int] = None,
@@ -194,13 +224,29 @@ def build_rand_states(
     for _ in range(M):
         if use_Haar:
 
-            # Usage:
-            binary_s = _binary_strings(L - 1)
-            coeff_c = _complex_normal_gen(2 ** (L - 1))
+            # Vectorized Haar state generation. Produces the same Vec content
+            # as the equivalent loop
+            #     init_state = State(s_0) * c_0
+            #     for s, c in zip(rest_of_strings, rest_of_coeffs):
+            #         init_state += State(s) * c
+            # with the same numpy seed (the legacy _complex_normal_gen drew
+            # one (real, imag) pair per iter, so the flat real-Gaussian
+            # sequence is [r_0, i_0, r_1, i_1, ...]). Avoids 2^(L-1)
+            # individual PETSc Vec allocations + axpys.
+            n_amp = 2 ** (L - 1)
+            flat = npr.normal(0, np.sqrt(0.5), size=2 * n_amp)
+            coeffs = flat[0::2] + 1j * flat[1::2]
 
-            init_state = State(next(binary_s)) * next(coeff_c)
-            for s, coeff in zip(binary_s, coeff_c):
-                init_state += State(s) * coeff    
+            full = np.zeros(2 ** L, dtype=complex)
+            for j in range(n_amp):
+                s = "1" + format(j, f"0{L - 1}b")
+                full[_str_to_vec_idx(s)] = coeffs[j]
+
+            # Init via a known basis state so dynamite marks the State as
+            # initialized, then overwrite the underlying Vec in one shot.
+            init_state = State(state="0" * L)
+            init_state.vec.setArray(full)
+            init_state.vec.assemble()
 
             init_state = hadamard_nv * init_state
             init_state.normalize()
