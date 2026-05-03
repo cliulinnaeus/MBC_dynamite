@@ -43,6 +43,6 @@ hpc:
   gpu: true
   gpu_constraint: "a100|a40|v100"
   use_shell: true
-  time_minutes: 120
+  time_minutes: 180
   mem_mb: 2048
   email: cheliu@g.harvard.edu
