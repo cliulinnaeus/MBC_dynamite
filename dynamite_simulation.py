@@ -351,6 +351,19 @@ def _cleanup_default_checkpoint(ckpt_dir: str) -> None:
         pass
 
 
+def _save_state(state: State, path: str) -> None:
+    """Persist a dynamite State to disk via state.save(path).
+
+    dynamite writes paired files <path>.vec and <path>.metadata. Ensures
+    the parent directory exists; overwrites any prior files at the same
+    base path.
+    """
+    parent = os.path.dirname(path)
+    if parent:
+        os.makedirs(parent, exist_ok=True)
+    state.save(path)
+
+
 def _cleanup_batch_checkpoint(ckpt_path: str) -> None:
     """Remove a single batch-mode checkpoint file. Idempotent."""
     if ckpt_path and os.path.exists(ckpt_path):
@@ -1546,6 +1559,8 @@ class BatchSimulation:
         observables: list[tuple[Operator, str]],
         checkpoint_dir: Optional[str] = None,
         checkpoint_every: int = 0,
+        save_final_state: bool = False,
+        final_state_path: Optional[str] = None,
     ) -> dict[str, np.ndarray]:
         """
         Run time evolution for the single realization/init_state.
@@ -1677,6 +1692,11 @@ class BatchSimulation:
         self._results = {"times": times}
         for name, values in obs_data.items():
             self._results[name] = np.array(values)
+
+        # Optional: persist the final state (psi after the last evolve+swap)
+        if save_final_state and final_state_path is not None:
+            _save_state(psi, final_state_path)
+            print(f"Final state saved to {final_state_path}.{{vec,metadata}}")
 
         print(f"Simulation complete: {len(self._results) - 1} observables measured")
 
@@ -1889,6 +1909,8 @@ class BatchSimulation:
         checkpoint_path: Optional[str] = None,
         checkpoint_every_init_states: int = 0,
         NV_state: str = "-X",
+        save_final_state: bool = False,
+        final_state_path_template: Optional[str] = None,
     ) -> dict[str, np.ndarray]:
         """
         Loop over init states, evolve each, and return averaged results.
@@ -1993,6 +2015,16 @@ class BatchSimulation:
                 psi, result_state = result_state, psi
             _t_evolve = time.perf_counter() - _t0
 
+            # Optional: persist this init state's final psi.
+            _t_save = 0.0
+            if save_final_state and final_state_path_template is not None:
+                _t0 = time.perf_counter()
+                _save_state(
+                    psi,
+                    final_state_path_template.format(is_seed=init_state_seed),
+                )
+                _t_save = time.perf_counter() - _t0
+
             # (e) periodic outer-loop checkpoint
             _t_ckpt = 0.0
             if (
@@ -2024,8 +2056,8 @@ class BatchSimulation:
             print(
                 f"[time] iter {s_idx + 1}/{n_init_states} "
                 f"haar={_t_haar:.2f}s obs0={_t_obs0:.2f}s copy={_t_copy:.2f}s "
-                f"evolve={_t_evolve:.2f}s ckpt={_t_ckpt:.2f}s "
-                f"total={_t_haar + _t_obs0 + _t_copy + _t_evolve + _t_ckpt:.2f}s",
+                f"evolve={_t_evolve:.2f}s save={_t_save:.2f}s ckpt={_t_ckpt:.2f}s "
+                f"total={_t_haar + _t_obs0 + _t_copy + _t_evolve + _t_save + _t_ckpt:.2f}s",
                 flush=True,
             )
 

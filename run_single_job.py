@@ -202,6 +202,29 @@ def get_output_path_batched(
     return os.path.join(job_dir, filename)
 
 
+def get_state_save_path(
+    config: dict,
+    realization_seed: int,
+    init_state_seed: int,
+) -> str:
+    """Return the per-(realization, init-state) path used to persist the
+    final state via dynamite's State.save(path).
+
+    Layout: ``<output.state_output_dir>/<hpc.job_name>/r{rs}_i{is}.psi``.
+    dynamite will write paired files at ``<path>.vec`` and
+    ``<path>.metadata``.
+    """
+    output_config = config.get("output", {})
+    hpc_config = config.get("hpc", {})
+
+    state_output_dir = output_config["state_output_dir"]
+    job_name = hpc_config.get("job_name", "nv_p1_sim")
+
+    job_dir = os.path.join(state_output_dir, job_name)
+    filename = f"r{realization_seed}_i{init_state_seed}.psi"
+    return os.path.join(job_dir, filename)
+
+
 def main() -> None:
     """
     Main entry point for single job execution.
@@ -264,6 +287,14 @@ def main() -> None:
             "(no loaded state to inherit NV from)."
         )
 
+    # Final-state save (Patch 2).
+    out_cfg = config.get("output", {})
+    save_final_state = bool(out_cfg.get("save_final_state", False))
+    if save_final_state and "state_output_dir" not in out_cfg:
+        raise ValueError(
+            "output.save_final_state: true requires output.state_output_dir to be set."
+        )
+
     if args.batch_init_states:
         # --- Batch init-states mode ---
         realization_seed = job_index_to_realization_seed(config, args.job_index)
@@ -314,6 +345,17 @@ def main() -> None:
         total_time = sim_config.get("total_time", 20.0)
         dt = sim_config.get("dt", 0.02)
 
+        # Final-state save path template (resolved per-iter inside the loop).
+        # We replace the literal {is_seed} placeholder using the same
+        # get_state_save_path layout, with the init-state seed substituted in.
+        if save_final_state:
+            template_probe = get_state_save_path(config, realization_seed, 0)
+            final_state_path_template = template_probe.replace(
+                "_i0.psi", "_i{is_seed}.psi"
+            )
+        else:
+            final_state_path_template = None
+
         # Run simulation over all init states
         use_Haar = config.get("sampling", {}).get("use_Haar", False)
         batch_sim.simulate_over_init_states(
@@ -326,6 +368,8 @@ def main() -> None:
             checkpoint_path=checkpoint_path,
             checkpoint_every_init_states=checkpoint_every_init_states,
             NV_state=NV_state,
+            save_final_state=save_final_state,
+            final_state_path_template=final_state_path_template,
         )
 
         # Save averaged results (cleans up checkpoint on success)
@@ -373,12 +417,19 @@ def main() -> None:
         total_time = sim_config.get("total_time", 20.0)
         dt = sim_config.get("dt", 0.02)
 
+        final_state_path = (
+            get_state_save_path(config, realization_seed, init_state_seed)
+            if save_final_state else None
+        )
+
         batch_sim.simulate_single(
             total_time=total_time,
             dt=dt,
             observables=observables,
             checkpoint_dir=checkpoint_dir,
             checkpoint_every=checkpoint_every,
+            save_final_state=save_final_state,
+            final_state_path=final_state_path,
         )
 
         # Save (cleans up checkpoint dir on success)
