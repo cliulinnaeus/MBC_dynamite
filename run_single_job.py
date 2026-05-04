@@ -202,6 +202,25 @@ def get_output_path_batched(
     return os.path.join(job_dir, filename)
 
 
+def get_state_load_path(
+    config: dict,
+    realization_seed: int,
+    init_state_seed: int,
+) -> str:
+    """Return the per-(realization, init-state) path used to load a
+    previously-saved state via ``State.from_file(path)``.
+
+    Layout: ``<input.state_input_dir>/r{rs}_i{is}.psi``. Note: no
+    ``<job_name>`` segment — the user is expected to set
+    ``input.state_input_dir`` to point at the source job's saved-state
+    directory directly (e.g. ``./final_state/<source_job>``).
+    """
+    in_cfg = config.get("input", {})
+    state_input_dir = in_cfg["state_input_dir"]
+    filename = f"r{realization_seed}_i{init_state_seed}.psi"
+    return os.path.join(state_input_dir, filename)
+
+
 def get_state_save_path(
     config: dict,
     realization_seed: int,
@@ -280,11 +299,16 @@ def main() -> None:
         raise ValueError(
             f"simulation.NV_state must be one of '+X', '-X', 'same'; got {NV_state!r}"
         )
-    use_saved_state = config.get("input", {}).get("use_saved_state", False)
+    in_cfg = config.get("input", {})
+    use_saved_state = bool(in_cfg.get("use_saved_state", False))
     if NV_state == "same" and not use_saved_state:
         raise ValueError(
             "simulation.NV_state == 'same' requires input.use_saved_state: true "
             "(no loaded state to inherit NV from)."
+        )
+    if use_saved_state and "state_input_dir" not in in_cfg:
+        raise ValueError(
+            "input.use_saved_state: true requires input.state_input_dir to be set."
         )
 
     # Final-state save (Patch 2).
@@ -356,6 +380,15 @@ def main() -> None:
         else:
             final_state_path_template = None
 
+        # State-load template (per-iter resolution mirrors save side).
+        if use_saved_state:
+            load_probe = get_state_load_path(config, realization_seed, 0)
+            state_load_path_template = load_probe.replace(
+                "_i0.psi", "_i{is_seed}.psi"
+            )
+        else:
+            state_load_path_template = None
+
         # Run simulation over all init states
         use_Haar = config.get("sampling", {}).get("use_Haar", False)
         batch_sim.simulate_over_init_states(
@@ -370,6 +403,8 @@ def main() -> None:
             NV_state=NV_state,
             save_final_state=save_final_state,
             final_state_path_template=final_state_path_template,
+            use_saved_state=use_saved_state,
+            state_load_path_template=state_load_path_template,
         )
 
         # Save averaged results (cleans up checkpoint on success)
@@ -392,12 +427,19 @@ def main() -> None:
 
         batch_sim = BatchSimulation()
 
+        state_load_path = (
+            get_state_load_path(config, realization_seed, init_state_seed)
+            if use_saved_state else None
+        )
+
         batch_sim.build_single(
             sim_config=config,
             realization_seed=realization_seed,
             init_state_seed=init_state_seed,
             use_shell=use_shell,
             NV_state=NV_state,
+            use_saved_state=use_saved_state,
+            state_load_path=state_load_path,
         )
 
         L = len(batch_sim.get_points())

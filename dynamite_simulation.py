@@ -364,6 +364,38 @@ def _save_state(state: State, path: str) -> None:
     state.save(path)
 
 
+def _load_state(path: str) -> State:
+    """Load a dynamite State from paired files written by ``_save_state``.
+
+    Verifies both <path>.vec and <path>.metadata exist; raises
+    FileNotFoundError naming the missing component otherwise.
+    """
+    for ext in (".vec", ".metadata"):
+        p = path + ext
+        if not os.path.exists(p):
+            raise FileNotFoundError(
+                f"missing dynamite State component: {p} "
+                f"(expected pair: {path}.vec + {path}.metadata)"
+            )
+    return State.from_file(path)
+
+
+def _nv_reset_on_loaded(state: State, NV_state: str) -> State:
+    """Reset NV (qubit 0) of a loaded state into NV_state ("+X" or "-X")
+    while leaving the P1 part untouched.
+
+    NOT YET IMPLEMENTED. The exact mathematical operation (partial-trace +
+    reproject? measurement-style projection + renormalize? something else?)
+    is awaiting user spec. Caller is expected to set NV_state="same" when
+    use_saved_state=True until this routine is filled in.
+    """
+    raise NotImplementedError(
+        "NV reset on loaded state (NV_state != 'same') is not yet implemented. "
+        "Set simulation.NV_state: 'same' to use the loaded state verbatim, or "
+        "set input.use_saved_state: false to generate a fresh init state."
+    )
+
+
 def _cleanup_batch_checkpoint(ckpt_path: str) -> None:
     """Remove a single batch-mode checkpoint file. Idempotent."""
     if ckpt_path and os.path.exists(ckpt_path):
@@ -1474,6 +1506,8 @@ class BatchSimulation:
         init_state_seed: int,
         use_shell: bool = False,
         NV_state: str = "-X",
+        use_saved_state: bool = False,
+        state_load_path: Optional[str] = None,
     ) -> None:
         """
         Build simulation for a single (realization_seed, init_state_seed) pair.
@@ -1540,12 +1574,22 @@ class BatchSimulation:
         # Build the matrix
         self._H.build_mat()
 
-        # Generate single initial state
-        use_Haar = sim_config.get("sampling", {}).get("use_Haar", False)
-        init_states = build_rand_states(
-            M=1, seed=init_state_seed, use_Haar=use_Haar, NV_state=NV_state
-        )
-        self._init_state = init_states[0]
+        # Generate or load the initial state.
+        if use_saved_state:
+            if state_load_path is None:
+                raise ValueError(
+                    "build_single: use_saved_state=True requires state_load_path"
+                )
+            init_state = _load_state(state_load_path)
+            if NV_state != "same":
+                init_state = _nv_reset_on_loaded(init_state, NV_state)
+            self._init_state = init_state
+        else:
+            use_Haar = sim_config.get("sampling", {}).get("use_Haar", False)
+            init_states = build_rand_states(
+                M=1, seed=init_state_seed, use_Haar=use_Haar, NV_state=NV_state
+            )
+            self._init_state = init_states[0]
 
         self._built = True
 
@@ -1911,6 +1955,8 @@ class BatchSimulation:
         NV_state: str = "-X",
         save_final_state: bool = False,
         final_state_path_template: Optional[str] = None,
+        use_saved_state: bool = False,
+        state_load_path_template: Optional[str] = None,
     ) -> dict[str, np.ndarray]:
         """
         Loop over init states, evolve each, and return averaged results.
@@ -1984,11 +2030,22 @@ class BatchSimulation:
             init_state_seed = init_state_seed_base + s_idx
             print(f"\n  Init state {s_idx + 1}/{n_init_states} (seed={init_state_seed})")
 
-            # (a) Haar / random init-state generation
+            # (a) Haar / random init-state generation, or load from disk.
             _t0 = time.perf_counter()
-            init_state = build_rand_states(
-                M=1, seed=init_state_seed, use_Haar=use_Haar, NV_state=NV_state
-            )[0]
+            if use_saved_state:
+                if state_load_path_template is None:
+                    raise ValueError(
+                        "simulate_over_init_states: use_saved_state=True "
+                        "requires state_load_path_template"
+                    )
+                load_path = state_load_path_template.format(is_seed=init_state_seed)
+                init_state = _load_state(load_path)
+                if NV_state != "same":
+                    init_state = _nv_reset_on_loaded(init_state, NV_state)
+            else:
+                init_state = build_rand_states(
+                    M=1, seed=init_state_seed, use_Haar=use_Haar, NV_state=NV_state
+                )[0]
             _t_haar = time.perf_counter() - _t0
 
             # (b) t=0 observable measurement

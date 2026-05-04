@@ -1,0 +1,51 @@
+# =============================================================================
+
+# =============================================================================
+
+physical:
+  N_p1: 16
+  Omega: 2.8284271247461903   # 2 * sqrt(2)
+  number_density_ppm: 100
+  d_min: 1.0e-9
+
+prunning:
+  dimer_cutoff_ratio: 1.33
+  include_single_cutoff: null
+  truncate_ensemble: null
+
+sampling:
+  n_realizations: 3
+  n_init_states: 150
+  point_seed: 312
+  init_state_seed: 14
+  use_Haar: true
+
+simulation:
+  NV_state: "-X"    # +X for heating, -X for cooling, same for don't reset (inherit from last save)
+  total_time: 200.0   
+  dt: 2.0
+  
+observables:
+  pairwise: true
+
+input:
+  state_input_dir: "./final_state"    # load initial state from this dir
+  use_saved_state: false              # if true, hydrate init state from state_input_dir/r{rs}_i{is}.psi
+                                      # (overrides Haar/random generation)
+
+output:
+  output_dir: "./results"
+  output_filename: "simulation_results.h5"
+  state_output_dir: "./final_state"
+  save_final_state: false     # option to dump the final state to disk
+
+hpc:
+  job_name: "template_full_MBC_setting"
+  partition: "gpu_requeue"
+  account: "yao_lab"
+  gpu: true
+  gpu_constraint: "a100|a40|v100"
+  use_shell: true
+  time_minutes: 180
+  mem_mb: 2048
+  email: cheliu@g.harvard.edu
