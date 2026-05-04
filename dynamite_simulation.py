@@ -173,16 +173,37 @@ def _str_to_vec_idx(s: str) -> int:
     return int(s, 2) if _BASIS_CONVENTION["msb_first"] else int(s[::-1], 2)
 
 
+def _nv_bit(NV_state: str) -> str:
+    """Return the basis-state character for NV before the hadamard rotation.
+
+    "+X" -> "0"  (hadamard maps |0> to (|0> + |1>)/sqrt(2) = |+x>)
+    "-X" -> "1"  (hadamard maps |1> to (|0> - |1>)/sqrt(2) = |-x>)
+
+    Raises ValueError on anything else (including "same"). Only called on
+    the fresh-init path; "same" is a higher-layer sentinel that routes to
+    the loaded-state branch before this function is reached.
+    """
+    if NV_state == "+X":
+        return "0"
+    if NV_state == "-X":
+        return "1"
+    raise ValueError(
+        f"NV_state must be '+X' or '-X' on the fresh-init path; got {NV_state!r}"
+    )
+
+
 def build_rand_states(
     M: int = 1,
     seed: Optional[int] = None,
     use_Haar: bool = False,
+    NV_state: str = "-X",
 ) -> list[State]:
     """
-    Build M random initial states with NV polarized along -x.
+    Build M random initial states with NV polarized along the chosen X-axis.
 
-    Each state has the NV center in the -x eigenstate and each P1 center
-    in a random computational basis state.
+    Each state has the NV center in the +X or -X eigenstate (per NV_state)
+    and each P1 center in a random |0> / |1> computational basis state (or
+    Haar-distributed, when use_Haar=True).
 
     Parameters
     ----------
@@ -190,19 +211,25 @@ def build_rand_states(
         Number of random states to generate. Default is 1.
     seed : int, optional
         Random seed for reproducibility. If None, uses current RNG state.
+    use_Haar : bool, optional
+        If True, generate Haar-distributed states over the (L-1)-spin
+        subspace tensored with the chosen NV branch.
+    NV_state : str, optional
+        "+X" -> NV in |+x> = (|0> + |1>)/sqrt(2).
+        "-X" (default) -> NV in |-x> = (|0> - |1>)/sqrt(2).
+        Any other value raises ValueError.
 
     Returns
     -------
     list[State]
-        List of M dynamite State objects, each with:
-        - NV in the |-> = (|0> - |1>)/sqrt(2) state (pointing along -x)
-        - P1 centers in random |0> or |1> states
+        List of M dynamite State objects.
 
     Notes
     -----
     - config.L must be set before calling this function.
-    - The Hadamard-like rotation (sigmaz + sigmax)/sqrt(2) transforms
-      |1> -> |-> = (|0> - |1>)/sqrt(2), the -x eigenstate.
+    - The Hadamard-like rotation (sigmaz + sigmax)/sqrt(2) is applied to
+      every generated state. NV_state selects whether the pre-rotation
+      basis-state has NV in |0> ("+X") or |1> ("-X").
     """
     if seed is not None:
         npr.seed(seed)
@@ -210,12 +237,14 @@ def build_rand_states(
     L = config.L
     init_states: list[State] = []
 
-    # Operator to rotate NV from |1> to |-x>: (sigmaz + sigmax)/sqrt(2)
+    nv_bit = _nv_bit(NV_state)
+
+    # Operator: (sigmaz + sigmax)/sqrt(2). Maps |0> -> |+x>, |1> -> |-x>.
     hadamard_nv: Operator = (sigmaz(0) + sigmax(0)) / np.sqrt(2)
 
     def _binary_strings(N):
         for combo in product('01', repeat=N):
-            yield '1' + ''.join(combo)    # add the NV in 1 state
+            yield nv_bit + ''.join(combo)
 
     def _complex_normal_gen(N):
         for _ in range(N):
@@ -239,7 +268,7 @@ def build_rand_states(
 
             full = np.zeros(2 ** L, dtype=complex)
             for j in range(n_amp):
-                s = "1" + format(j, f"0{L - 1}b")
+                s = nv_bit + format(j, f"0{L - 1}b")
                 full[_str_to_vec_idx(s)] = coeffs[j]
 
             # Init via a known basis state so dynamite marks the State as
@@ -257,10 +286,10 @@ def build_rand_states(
             bit_string = npr.randint(0, 2, size=L - 1)
             bit_string_str = "".join(map(str, bit_string))
 
-            # NV starts in |1>, P1s in random basis states
-            init_state = State(state="1" + bit_string_str)
+            # NV starts in |0> or |1> (per NV_state), P1s in random basis states.
+            init_state = State(state=nv_bit + bit_string_str)
 
-            # Apply rotation to put NV in -x eigenstate
+            # Apply rotation to put NV in +x or -x eigenstate.
             init_state = hadamard_nv * init_state
             init_states.append(init_state)
 
@@ -1431,6 +1460,7 @@ class BatchSimulation:
         realization_seed: int,
         init_state_seed: int,
         use_shell: bool = False,
+        NV_state: str = "-X",
     ) -> None:
         """
         Build simulation for a single (realization_seed, init_state_seed) pair.
@@ -1499,7 +1529,9 @@ class BatchSimulation:
 
         # Generate single initial state
         use_Haar = sim_config.get("sampling", {}).get("use_Haar", False)
-        init_states = build_rand_states(M=1, seed=init_state_seed, use_Haar=use_Haar)
+        init_states = build_rand_states(
+            M=1, seed=init_state_seed, use_Haar=use_Haar, NV_state=NV_state
+        )
         self._init_state = init_states[0]
 
         self._built = True
@@ -1856,6 +1888,7 @@ class BatchSimulation:
         use_Haar: bool = False,
         checkpoint_path: Optional[str] = None,
         checkpoint_every_init_states: int = 0,
+        NV_state: str = "-X",
     ) -> dict[str, np.ndarray]:
         """
         Loop over init states, evolve each, and return averaged results.
@@ -1931,7 +1964,9 @@ class BatchSimulation:
 
             # (a) Haar / random init-state generation
             _t0 = time.perf_counter()
-            init_state = build_rand_states(M=1, seed=init_state_seed, use_Haar=use_Haar)[0]
+            init_state = build_rand_states(
+                M=1, seed=init_state_seed, use_Haar=use_Haar, NV_state=NV_state
+            )[0]
             _t_haar = time.perf_counter() - _t0
 
             # (b) t=0 observable measurement

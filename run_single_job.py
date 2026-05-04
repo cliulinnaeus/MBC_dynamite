@@ -248,6 +248,22 @@ def main() -> None:
         sim_config.get("checkpoint_every_init_states", 1)
     )
 
+    # NV initialization mode (Patch 1).
+    # Validation here is hard: any value outside the allowed set raises.
+    # "same" is only meaningful when use_saved_state=True (a future patch);
+    # for now use_saved_state is not yet wired, so "same" is rejected.
+    NV_state = sim_config.get("NV_state", "-X")
+    if NV_state not in ("+X", "-X", "same"):
+        raise ValueError(
+            f"simulation.NV_state must be one of '+X', '-X', 'same'; got {NV_state!r}"
+        )
+    use_saved_state = config.get("input", {}).get("use_saved_state", False)
+    if NV_state == "same" and not use_saved_state:
+        raise ValueError(
+            "simulation.NV_state == 'same' requires input.use_saved_state: true "
+            "(no loaded state to inherit NV from)."
+        )
+
     if args.batch_init_states:
         # --- Batch init-states mode ---
         realization_seed = job_index_to_realization_seed(config, args.job_index)
@@ -309,6 +325,7 @@ def main() -> None:
             use_Haar=use_Haar,
             checkpoint_path=checkpoint_path,
             checkpoint_every_init_states=checkpoint_every_init_states,
+            NV_state=NV_state,
         )
 
         # Save averaged results (cleans up checkpoint on success)
@@ -336,6 +353,7 @@ def main() -> None:
             realization_seed=realization_seed,
             init_state_seed=init_state_seed,
             use_shell=use_shell,
+            NV_state=NV_state,
         )
 
         L = len(batch_sim.get_points())
