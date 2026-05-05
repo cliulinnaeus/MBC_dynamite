@@ -22,9 +22,10 @@ from tqdm import tqdm
 import h5py
 import numpy as np
 import numpy.random as npr
+from numpy.random import Generator
 import yaml
 from dynamite import config
-from dynamite.operators import Operator, op_sum, sigmax, sigmay, sigmaz
+from dynamite.operators import Operator, op_sum, sigmax, sigmay, sigmaz, identity
 from dynamite.states import State
 from dynamite.tools import get_memory_usage
 from dynamite.subspaces import Auto, Explicit
@@ -380,20 +381,52 @@ def _load_state(path: str) -> State:
     return State.from_file(path)
 
 
-def _nv_reset_on_loaded(state: State, NV_state: str) -> State:
-    """Reset NV (qubit 0) of a loaded state into NV_state ("+X" or "-X")
-    while leaving the P1 part untouched.
+# TODO: modify this function to implement NV reset
+def _nv_reset_on_loaded(state: State, NV_state: str, reset_seed: int) -> State:
+    """X-basis measurement-based NV reset on a loaded state.
 
-    NOT YET IMPLEMENTED. The exact mathematical operation (partial-trace +
-    reproject? measurement-style projection + renormalize? something else?)
-    is awaiting user spec. Caller is expected to set NV_state="same" when
-    use_saved_state=True until this routine is filled in.
+    Simulates a real NV X-basis measurement: sample the outcome from the
+    Born distribution, project + renormalize, then apply ``sigmaz(0)``
+    if the outcome doesn't match the requested ``NV_state``. The P1 part
+    of the loaded state is preserved up to measurement back-action and
+    the unitary ``sigmaz ⊗ I_P1``.
+
+    NV_state must be ``"+X"`` or ``"-X"`` (caller is expected to
+    short-circuit ``"same"``). reset_seed must be a concrete int —
+    reproducibility is non-negotiable; ``None`` raises ``ValueError``.
     """
-    raise NotImplementedError(
-        "NV reset on loaded state (NV_state != 'same') is not yet implemented. "
-        "Set simulation.NV_state: 'same' to use the loaded state verbatim, or "
-        "set input.use_saved_state: false to generate a fresh init state."
+    if NV_state not in ("+X", "-X"):
+        raise ValueError(
+            f"_nv_reset_on_loaded: NV_state must be '+X' or '-X'; got {NV_state!r}"
+        )
+    if reset_seed is None:
+        raise ValueError(
+            "_nv_reset_on_loaded: reset_seed is required for reproducibility"
+        )
+
+    proj_X = (sigmax(0) + identity()) / 2     # projector onto NV's |+x> eigenspace
+    proj_mX = (-sigmax(0) + identity()) / 2   # projector onto NV's |-x> eigenspace
+
+    prob_X = float(proj_X.expectation(state))
+    prob_mX = float(proj_mX.expectation(state))
+    assert abs(prob_X + prob_mX - 1.0) < 1e-10, (
+        f"NV X-basis projector probabilities do not sum to 1 "
+        f"(prob_X={prob_X:.6e}, prob_mX={prob_mX:.6e}, "
+        f"sum={prob_X + prob_mX:.6e}); loaded state may not be normalized."
     )
+
+    rng = np.random.default_rng(seed=reset_seed)
+    is_X = rng.random() < prob_X
+
+    post_proj_state = (proj_X * state) if is_X else (proj_mX * state)
+    post_proj_state.normalize()
+
+    # sigma_z(0) swaps |+x> and |-x>: apply iff the sampled branch is the wrong one.
+    if (is_X and NV_state == "-X") or ((not is_X) and NV_state == "+X"):
+        post_proj_state = sigmaz(0) * post_proj_state
+
+    return post_proj_state
+
 
 
 def _cleanup_batch_checkpoint(ckpt_path: str) -> None:
@@ -1582,7 +1615,9 @@ class BatchSimulation:
                 )
             init_state = _load_state(state_load_path)
             if NV_state != "same":
-                init_state = _nv_reset_on_loaded(init_state, NV_state)
+                init_state = _nv_reset_on_loaded(
+                    init_state, NV_state, reset_seed=self._init_state_seed
+                )
             self._init_state = init_state
         else:
             use_Haar = sim_config.get("sampling", {}).get("use_Haar", False)
@@ -2041,7 +2076,9 @@ class BatchSimulation:
                 load_path = state_load_path_template.format(is_seed=init_state_seed)
                 init_state = _load_state(load_path)
                 if NV_state != "same":
-                    init_state = _nv_reset_on_loaded(init_state, NV_state)
+                    init_state = _nv_reset_on_loaded(
+                        init_state, NV_state, reset_seed=init_state_seed
+                    )
             else:
                 init_state = build_rand_states(
                     M=1, seed=init_state_seed, use_Haar=use_Haar, NV_state=NV_state
