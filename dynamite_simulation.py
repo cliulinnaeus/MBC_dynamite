@@ -1992,6 +1992,8 @@ class BatchSimulation:
         final_state_path_template: Optional[str] = None,
         use_saved_state: bool = False,
         state_load_path_template: Optional[str] = None,
+        save_convergence: bool = False,
+        convergence_path: Optional[str] = None,
     ) -> dict[str, np.ndarray]:
         """
         Loop over init states, evolve each, and return averaged results.
@@ -2040,6 +2042,18 @@ class BatchSimulation:
         obs_accum: dict[str, np.ndarray] = {
             name: np.zeros(n_steps + 1) for _, name in observables
         }
+
+        # Per-iter running mean snapshots: (n_init_states, n_steps + 1) per
+        # observable. Populated only when save_convergence is True. Resumed
+        # iterations cannot reconstruct pre-resume snapshots (cumulative sum
+        # is preserved but per-iter history is gone) — we leave those rows as
+        # zeros and warn so the consumer knows.
+        obs_running_means: Optional[dict[str, np.ndarray]] = None
+        if save_convergence:
+            obs_running_means = {
+                name: np.zeros((n_init_states, n_steps + 1))
+                for _, name in observables
+            }
 
         # Try to resume from checkpoint
         s_idx_start = 0
@@ -2109,6 +2123,13 @@ class BatchSimulation:
                 psi, result_state = result_state, psi
             _t_evolve = time.perf_counter() - _t0
 
+            # Snapshot running mean for convergence study (after this init's
+            # contribution has been added to obs_accum).
+            if obs_running_means is not None:
+                divisor = float(s_idx + 1)
+                for name in obs_accum:
+                    obs_running_means[name][s_idx] = obs_accum[name] / divisor
+
             # Optional: persist this init state's final psi.
             _t_save = 0.0
             if save_final_state and final_state_path_template is not None:
@@ -2161,6 +2182,41 @@ class BatchSimulation:
 
         self._results = {"times": times}
         self._results.update(obs_accum)
+
+        # Optional: persist per-init-state running-mean snapshots for a
+        # convergence-vs-n_init study. Each dataset has shape
+        # (n_init_states, n_steps + 1). Pre-resume rows are zeros (we only
+        # have the cumulative sum at resume entry, not the per-iter history)
+        # — skip writing if any rows would be zeros AND we want clean data;
+        # for now write whatever we have and warn.
+        if save_convergence and obs_running_means is not None:
+            if convergence_path is None:
+                raise ValueError(
+                    "simulate_over_init_states: save_convergence=True "
+                    "requires convergence_path"
+                )
+            if s_idx_start > 0:
+                print(
+                    f"WARNING: convergence record incomplete — resumed at "
+                    f"init-state {s_idx_start}, so rows [0:{s_idx_start}] "
+                    f"are zeros (pre-resume per-iter snapshots are lost)."
+                )
+            os.makedirs(os.path.dirname(convergence_path) or ".", exist_ok=True)
+            with h5py.File(convergence_path, "w") as f:
+                f.attrs["realization_seed"] = self._realization_seed
+                f.attrs["n_init_states"] = n_init_states
+                f.attrs["init_state_seed_base"] = init_state_seed_base
+                f.attrs["L"] = L
+                f.attrs["dt"] = dt
+                f.attrs["total_time"] = total_time
+                f.attrs["s_idx_start"] = s_idx_start
+                f.create_dataset("times", data=times)
+                f.create_dataset(
+                    "n_init_done", data=np.arange(1, n_init_states + 1, dtype=np.int32)
+                )
+                for name, arr_2d in obs_running_means.items():
+                    f.create_dataset(name, data=arr_2d)
+            print(f"Convergence record saved to {convergence_path}")
 
         print(f"\nSimulation complete: averaged over {n_init_states} init states")
         return self._results

@@ -221,6 +221,22 @@ def get_state_load_path(
     return os.path.join(state_input_dir, filename)
 
 
+def get_convergence_path(
+    config: dict,
+    realization_seed: int,
+) -> str:
+    """Return the per-realization path for the convergence-vs-n_init record.
+
+    Layout: ``<output.output_dir>/<hpc.job_name>/r{rs}_convergence.h5``.
+    """
+    output_config = config.get("output", {})
+    hpc_config = config.get("hpc", {})
+    output_dir = output_config["output_dir"]
+    job_name = hpc_config.get("job_name", "nv_p1_sim")
+    job_dir = os.path.join(output_dir, job_name)
+    return os.path.join(job_dir, f"r{realization_seed}_convergence.h5")
+
+
 def get_state_save_path(
     config: dict,
     realization_seed: int,
@@ -319,6 +335,9 @@ def main() -> None:
             "output.save_final_state: true requires output.state_output_dir to be set."
         )
 
+    # Convergence-vs-n_init recording (batch mode only).
+    save_convergence = bool(out_cfg.get("save_convergence", False))
+
     if args.batch_init_states:
         # --- Batch init-states mode ---
         realization_seed = job_index_to_realization_seed(config, args.job_index)
@@ -405,6 +424,11 @@ def main() -> None:
             final_state_path_template=final_state_path_template,
             use_saved_state=use_saved_state,
             state_load_path_template=state_load_path_template,
+            save_convergence=save_convergence,
+            convergence_path=(
+                get_convergence_path(config, realization_seed)
+                if save_convergence else None
+            ),
         )
 
         # Save averaged results (cleans up checkpoint on success)
