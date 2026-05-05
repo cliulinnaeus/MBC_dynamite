@@ -1,0 +1,40 @@
+# End-to-end load test with NV reset: NV_state="+X" applied to loaded state
+# via _nv_reset_on_loaded (X-basis measurement + conditional σz flip).
+
+physical:
+  N_p1: 3
+  Omega: 0.1
+  number_density_ppm: 100
+  d_min: 1.0e-9
+
+prunning:
+  dimer_cutoff_ratio: 1.33
+  include_single_cutoff: null
+  truncate_ensemble: null
+
+sampling:
+  n_realizations: 1
+  n_init_states: 1
+  point_seed: 309
+  init_state_seed: 14
+
+simulation:
+  NV_state: "+X"
+  total_time: 1.0
+  dt: 0.2
+
+input:
+  state_input_dir: "./final_state/test_e2e_save_L4"
+  use_saved_state: true
+
+output:
+  output_dir: "./results"
+  output_filename: "simulation_results.h5"
+
+hpc:
+  job_name: "test_e2e_load_resetX_L4"
+  partition: "shared"
+  gpu: false
+  time_minutes: 5
+  mem_mb: 1024
+  email: cheliu@g.harvard.edu
