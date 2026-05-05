@@ -1,0 +1,50 @@
+# Production run C — reload run A's final state, reset NV to +X via
+# X-basis measurement + conditional sigma_z flip, then evolve another t=200.
+# Saves new final states (in case future chaining is desired).
+
+physical:
+  N_p1: 16
+  Omega: 2.8284271247461903   # 2 * sqrt(2)
+  number_density_ppm: 100
+  d_min: 1.0e-9
+
+prunning:
+  dimer_cutoff_ratio: 1.33
+  include_single_cutoff: null
+  truncate_ensemble: null
+
+sampling:
+  n_realizations: 3
+  n_init_states: 150
+  point_seed: 312
+  init_state_seed: 14
+  use_Haar: true
+
+simulation:
+  NV_state: "+X"
+  total_time: 200.0
+  dt: 2.0
+
+input:
+  state_input_dir: "./final_state/prod_cooling_L17_Omega2.828"
+  use_saved_state: true
+
+observables:
+  pairwise: true
+
+output:
+  output_dir: "./results"
+  output_filename: "simulation_results.h5"
+  state_output_dir: "./final_state"
+  save_final_state: true
+
+hpc:
+  job_name: "prod_cooling_L17_Omega2.828_resetpX"
+  partition: "gpu_requeue"
+  account: "yao_lab"
+  gpu: true
+  gpu_constraint: "a100|a40|v100"
+  use_shell: true
+  time_minutes: 180
+  mem_mb: 4096
+  email: cheliu@g.harvard.edu
