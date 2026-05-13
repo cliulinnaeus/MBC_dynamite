@@ -338,6 +338,17 @@ def main() -> None:
     # Convergence-vs-n_init recording (batch mode only).
     save_convergence = bool(out_cfg.get("save_convergence", False))
 
+    # Onsite-disorder validation (early failure before SLURM warm-up).
+    disorder_cfg = config.get("disorder", {}) or {}
+    if disorder_cfg.get("onsite_enabled", False):
+        if "W" not in disorder_cfg:
+            raise ValueError(
+                "disorder.onsite_enabled: true requires disorder.W to be set."
+            )
+        W_val = float(disorder_cfg["W"])
+        if W_val < 0:
+            raise ValueError(f"disorder.W must be ≥ 0, got {W_val}")
+
     if args.batch_init_states:
         # --- Batch init-states mode ---
         realization_seed = job_index_to_realization_seed(config, args.job_index)

@@ -193,6 +193,56 @@ def _nv_bit(NV_state: str) -> str:
     )
 
 
+def _resolve_onsite_disorder(sim_config: dict, realization_seed: int, n_p1: int) -> Optional[np.ndarray]:
+    """Return the per-P1 onsite-disorder array from the sim_config, or None.
+
+    Reads ``sim_config["disorder"]``:
+      - ``onsite_enabled: false`` (or missing section) → returns None.
+      - ``onsite_enabled: true``  → returns ``generate_onsite_disorders(...)``.
+
+    Validation is strict on the enabled path (missing ``W``, ``W < 0`` raise).
+    """
+    disorder_cfg = sim_config.get("disorder", {}) or {}
+    if not disorder_cfg.get("onsite_enabled", False):
+        return None
+    if "W" not in disorder_cfg:
+        raise ValueError(
+            "disorder.onsite_enabled: true requires disorder.W to be set."
+        )
+    W = float(disorder_cfg["W"])
+    if W < 0:
+        raise ValueError(
+            f"disorder.W must be ≥ 0, got {W}"
+        )
+    return generate_onsite_disorders(seed=realization_seed, W=W, n_p1=n_p1)
+
+
+def generate_onsite_disorders(seed: int, W: float, n_p1: int) -> np.ndarray:
+    """Draw ``n_p1`` onsite-disorder strengths uniformly from ``[-W, W]``.
+
+    Uses an independent RNG (``np.random.default_rng``) keyed by ``seed``
+    so the output does not depend on prior numpy global RNG state. Returns
+    a 1D array of length ``n_p1`` suitable for the ``omegas`` kwarg of
+    :func:`build_H`.
+
+    Parameters
+    ----------
+    seed : int
+        Disorder seed. Reproducibility is required — None is not accepted.
+    W : float
+        Half-width of the uniform distribution. Must be ≥ 0. ``W=0``
+        yields all-zeros (equivalent to disabled disorder).
+    n_p1 : int
+        Number of P1 spins (``L − 1``).
+    """
+    if seed is None:
+        raise ValueError("generate_onsite_disorders: seed must be a concrete int")
+    if W < 0:
+        raise ValueError(f"generate_onsite_disorders: W must be ≥ 0, got {W}")
+    rng = np.random.default_rng(seed=seed)
+    return rng.uniform(-W, W, size=n_p1)
+
+
 def build_rand_states(
     M: int = 1,
     seed: Optional[int] = None,
@@ -915,9 +965,10 @@ class Simulation:
             # Set system size and build Hamiltonian
             L = len(points)
             set_config_L(L)
-            H = build_H(Jpm, Jzz, Omega)
+            omegas = _resolve_onsite_disorder(sim_config, realization_seed, n_p1=L - 1)
+            H = build_H(Jpm, Jzz, Omega, omegas=omegas)
             H.shell = use_shell
-                
+
             # Profile H.build_mat()
             mem_before = get_memory_usage()
             dur = timeit(H.build_mat, number=1, globals=globals())
@@ -1085,10 +1136,15 @@ class Simulation:
 
         H_lst: list[Operator] = []
 
-        for Jpm, Jzz, points in zip(Jpm_lst, Jzz_lst, points_lst):
+        for idx, (Jpm, Jzz, points) in enumerate(zip(Jpm_lst, Jzz_lst, points_lst)):
             L = len(points)
             set_config_L(L)
-            H = build_H(Jpm, Jzz, Omega)
+            r_seed = self._realization_seeds[idx] if self._realization_seeds else None
+            omegas = (
+                _resolve_onsite_disorder(self.config, r_seed, n_p1=L - 1)
+                if r_seed is not None else None
+            )
+            H = build_H(Jpm, Jzz, Omega, omegas=omegas)
             H_lst.append(H)
 
         return H_lst
@@ -1601,7 +1657,8 @@ class BatchSimulation:
         # Set system size and build Hamiltonian
         L = len(self._points)
         set_config_L(L)
-        self._H = build_H(self._Jpm, self._Jzz, Omega)
+        omegas = _resolve_onsite_disorder(sim_config, realization_seed, n_p1=L - 1)
+        self._H = build_H(self._Jpm, self._Jzz, Omega, omegas=omegas)
         self._H.shell = use_shell
 
         # Build the matrix
@@ -1967,7 +2024,8 @@ class BatchSimulation:
         # Set system size and build Hamiltonian
         L = len(self._points)
         set_config_L(L)
-        self._H = build_H(self._Jpm, self._Jzz, Omega)
+        omegas = _resolve_onsite_disorder(sim_config, realization_seed, n_p1=L - 1)
+        self._H = build_H(self._Jpm, self._Jzz, Omega, omegas=omegas)
         self._H.shell = use_shell
 
         # Build the matrix

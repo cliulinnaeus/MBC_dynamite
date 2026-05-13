@@ -28,6 +28,10 @@ simulation:
 observables:
   pairwise: true
 
+disorder:
+  onsite_enabled: false   # if true, add per-P1 onsite Zeeman term  Σ_i (ω_i/2) σ_z^{P1_i}
+  W: 0.0                  # MHz; uniform draw range [-W, W] (only used when onsite_enabled)
+
 input:
   state_input_dir: "./final_state"    # load initial state from this dir
   use_saved_state: false              # if true, hydrate init state from state_input_dir/r{rs}_i{is}.psi

@@ -1,0 +1,41 @@
+# Onsite-disorder smoke test (L=4). Mirrors test_cpu_L4 plus disorder.
+
+physical:
+  N_p1: 3
+  Omega: 0.1
+  number_density_ppm: 100
+  d_min: 1.0e-9
+
+prunning:
+  dimer_cutoff_ratio: 1.33
+  include_single_cutoff: null
+  truncate_ensemble: null
+
+sampling:
+  n_realizations: 1
+  n_init_states: 1
+  point_seed: 309
+  init_state_seed: 14
+
+simulation:
+  total_time: 1.0
+  dt: 0.2
+
+observables:
+  pairwise: false
+
+disorder:
+  onsite_enabled: true
+  W: 0.5
+
+output:
+  output_dir: "./results"
+  output_filename: "simulation_results.h5"
+
+hpc:
+  job_name: "test_disorder_L4"
+  partition: "shared"
+  gpu: false
+  time_minutes: 10
+  mem_mb: 1024
+  email: cheliu@g.harvard.edu
