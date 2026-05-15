@@ -1,0 +1,48 @@
+# CPU timing probe for L=17 pairwise + disorder cooling.
+# Default mode (1 realization × 1 init × 100 steps) to measure per-step
+# rate on shared partition with shell-mode + W=1.0 onsite disorder.
+# No final-state save; pure benchmark.
+
+physical:
+  N_p1: 16
+  Omega: 2.8284271247461903   # 2 * sqrt(2)
+  number_density_ppm: 100
+  d_min: 1.0e-9
+
+prunning:
+  dimer_cutoff_ratio: 1.33
+  include_single_cutoff: null
+  truncate_ensemble: null
+
+sampling:
+  n_realizations: 1
+  n_init_states: 1
+  point_seed: 309
+  init_state_seed: 14
+  use_Haar: true
+
+simulation:
+  NV_state: "-X"
+  total_time: 200.0
+  dt: 2.0
+
+observables:
+  pairwise: true
+
+disorder:
+  onsite_enabled: true
+  W: 1.0
+
+output:
+  output_dir: "./results"
+  output_filename: "simulation_results.h5"
+  save_final_state: false
+
+hpc:
+  job_name: "test_cpu_cooling_disorder_L17"
+  partition: "shared"
+  gpu: false
+  use_shell: true
+  time_minutes: 120
+  mem_mb: 2048
+  email: cheliu@g.harvard.edu
