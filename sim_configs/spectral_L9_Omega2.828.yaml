@@ -1,0 +1,59 @@
+# =============================================================================
+# Time-resolved energy spectral density P(E_i, t) = |<E_i|psi(t)>|^2.
+#
+# L=9 (N_p1=8), clean bath (W=0), Omega = 2*sqrt(2) MHz, NV reset to -X.
+# |E_i> are eigenstates of the P1-only Hamiltonian H_pp; psi(t) evolves under the
+# full driven H. Small-L analysis feature (dense diag of H_pp, 2^8 = 256).
+#
+# DEFAULT mode (one file per realization+init_state). No --batch-init-states.
+# Checkpointing disabled (spectral arrays are not checkpointed in v1).
+#
+# Run:  python submit_jobs.py sim_configs/spectral_L9_Omega2.828.yaml --local 1
+# =============================================================================
+
+physical:
+  N_p1: 8
+  Omega: 2.8284271247461903   # 2 * sqrt(2)
+  number_density_ppm: 100
+  d_min: 1.0e-9
+
+prunning:
+  dimer_cutoff_ratio: 1.33
+  include_single_cutoff: null
+  truncate_ensemble: null
+
+sampling:
+  n_realizations: 5
+  n_init_states: 1
+  point_seed: 309
+  init_state_seed: 14
+  use_Haar: true
+
+simulation:
+  NV_state: "-X"
+  total_time: 50.0
+  dt: 1.0
+  checkpoint_every_steps: 0     # spectral runs are not checkpointed in v1
+
+observables:
+  pairwise: false
+
+# New dedicated section: time-resolved energy spectral density.
+spectral_density:
+  enabled: true
+  method: eigenvalue_projection   # only method for now; future: e.g. kpm, ...
+
+disorder:
+  onsite_enabled: false
+
+output:
+  output_dir: "./results"
+  output_filename: "simulation_results.h5"
+
+hpc:
+  job_name: "spectral_L9_Omega2.828"
+  gpu: false
+  use_shell: false
+  time_minutes: 30
+  mem_mb: 1024
+  email: cheliu@g.harvard.edu

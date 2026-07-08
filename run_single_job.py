@@ -491,6 +491,22 @@ def main() -> None:
         print(f"Observables ({len(ops_names)}): {ops_names}")
         print("-" * 60)
 
+        # Optional: energy spectral density P(E_i, t) onto the P1 eigenbasis.
+        sd_cfg = config.get("spectral_density", {})
+        spectral_enabled = sd_cfg.get("enabled", False)
+        spectral_eigvecs = None
+        spectral_eigvals = None
+        if spectral_enabled:
+            from spectral_projection import build_p1_eigsystem
+            method = sd_cfg.get("method", "eigenvalue_projection")
+            print(f"Spectral density enabled (method={method}); diagonalizing P1 Hamiltonian...")
+            spectral_eigvals, spectral_eigvecs = build_p1_eigsystem(
+                Jzz, Jpm, L, method=method, use_shell=use_shell
+            )
+            set_config_L(L)  # build_p1_eigsystem restores L, but be explicit
+            print(f"P1 eigenbasis: {len(spectral_eigvals)} eigenstates")
+            print("-" * 60)
+
         total_time = sim_config.get("total_time", 20.0)
         dt = sim_config.get("dt", 0.02)
 
@@ -507,6 +523,8 @@ def main() -> None:
             checkpoint_every=checkpoint_every,
             save_final_state=save_final_state,
             final_state_path=final_state_path,
+            spectral_eigvecs=spectral_eigvecs,
+            spectral_eigvals=spectral_eigvals,
         )
 
         # Save (cleans up checkpoint dir on success)

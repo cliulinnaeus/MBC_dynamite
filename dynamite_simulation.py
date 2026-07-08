@@ -503,7 +503,13 @@ def _save_results_to_hdf5(f: h5py.File, results: dict[str, np.ndarray]) -> None:
     p1_pm_pairs: list[tuple[int, int]] = []
     p1_pm_data: list[np.ndarray] = []
 
+    # Reserved keys for the energy spectral density (written as a grouped block below).
+    spectral_P = results.get("spectral_density")
+    spectral_eigvals = results.get("spectral_eigvals")
+
     for key, array in results.items():
+        if key in ("spectral_density", "spectral_eigvals"):
+            continue  # handled as a grouped /spectral_density/ block
         m = _PAIRWISE_NV_P1_RE.match(key)
         if m:
             nv_p1_pairs.append((int(m.group(1)), int(m.group(2))))
@@ -536,6 +542,13 @@ def _save_results_to_hdf5(f: h5py.File, results: dict[str, np.ndarray]) -> None:
         if p1_pm_data:
             grp.create_dataset("pm", data=np.stack(p1_pm_data))
             grp.attrs["pairs_pm"] = np.array(p1_pm_pairs, dtype=np.int32)
+
+    # Energy spectral density: P[t, i] = |<E_i|psi(t)>|^2 + the P1 eigenvalues.
+    if spectral_P is not None:
+        grp = f.create_group("spectral_density")
+        grp.create_dataset("P", data=np.asarray(spectral_P))          # (n_steps+1, dim_P1)
+        if spectral_eigvals is not None:
+            grp.create_dataset("eigvals", data=np.asarray(spectral_eigvals))  # (dim_P1,)
 
 
 def build_energy_ops(
@@ -1697,6 +1710,8 @@ class BatchSimulation:
         checkpoint_every: int = 0,
         save_final_state: bool = False,
         final_state_path: Optional[str] = None,
+        spectral_eigvecs: Optional[np.ndarray] = None,
+        spectral_eigvals: Optional[np.ndarray] = None,
     ) -> dict[str, np.ndarray]:
         """
         Run time evolution for the single realization/init_state.
@@ -1743,6 +1758,19 @@ class BatchSimulation:
         # Initialize observable storage
         obs_data: dict[str, list[float]] = {name: [] for _, name in observables}
 
+        # Spectral density (optional): P(E_i, t) = |<E_i|psi(t)>|^2 onto the P1 eigenbasis.
+        # Not checkpointed in v1 -> a spectral run always evolves fresh (no resume).
+        spectral_on = spectral_eigvecs is not None
+        spectral_rows: list[np.ndarray] = []
+        if spectral_on:
+            from spectral_projection import spectral_density
+            if checkpoint_every > 0:
+                print(
+                    "WARNING: spectral density enabled; disabling checkpointing "
+                    "(spectral arrays are not checkpointed in v1)."
+                )
+                checkpoint_every = 0
+
         # Time evolution buffers
         psi = self._init_state.copy()
         result_state = self._init_state.copy()
@@ -1756,7 +1784,8 @@ class BatchSimulation:
             os.path.join(checkpoint_dir, "psi") if checkpoint_dir else None
         )
         if (
-            progress_path
+            not spectral_on
+            and progress_path
             and os.path.exists(progress_path)
             and os.path.exists(psi_path + ".vec")
             and os.path.exists(psi_path + ".metadata")
@@ -1783,6 +1812,10 @@ class BatchSimulation:
         if start_step == 0:
             for op, name in observables:
                 obs_data[name].append(op.expectation(self._init_state).real)
+            if spectral_on:
+                spectral_rows.append(
+                    spectral_density(self._init_state.to_numpy(), spectral_eigvecs)
+                )
 
         print(f"Starting time evolution: {n_steps} steps, dt={dt} μs, total={total_time} μs")
 
@@ -1795,6 +1828,10 @@ class BatchSimulation:
             # Measure observables
             for op, name in observables:
                 obs_data[name].append(op.expectation(result_state).real)
+            if spectral_on:
+                spectral_rows.append(
+                    spectral_density(result_state.to_numpy(), spectral_eigvecs)
+                )
             # Swap buffers
             psi, result_state = result_state, psi
 
@@ -1828,6 +1865,12 @@ class BatchSimulation:
         self._results = {"times": times}
         for name, values in obs_data.items():
             self._results[name] = np.array(values)
+
+        # Spectral density: (n_steps+1, dim_P1) matrix + the P1 eigenvalues (reserved keys,
+        # written under /spectral_density/ by _save_results_to_hdf5).
+        if spectral_on:
+            self._results["spectral_density"] = np.array(spectral_rows)
+            self._results["spectral_eigvals"] = np.asarray(spectral_eigvals)
 
         # Optional: persist the final state (psi after the last evolve+swap)
         if save_final_state and final_state_path is not None:
