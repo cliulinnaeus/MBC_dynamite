@@ -1,0 +1,52 @@
+# Detection after cooling cycle 3. Ω = 1.9375·√2 MHz, NV → -X, W = 10.0 MHz.
+# Loads from ./final_state/cool_cycle3_W10_Omega2.828, projects NV to -X, evolves 200 μs. No state save.
+
+physical:
+  N_p1: 16
+  Omega: 2.7399948302254876
+  number_density_ppm: 100
+  d_min: 1.0e-9
+
+prunning:
+  dimer_cutoff_ratio: 1.33
+  include_single_cutoff: null
+  truncate_ensemble: null
+
+sampling:
+  n_realizations: 150
+  n_init_states: 50
+  point_seed: 309
+  init_state_seed: 14
+  use_Haar: true
+
+simulation:
+  NV_state: "-X"
+  total_time: 200.0
+  dt: 2.0
+
+input:
+  state_input_dir: "./final_state/cool_cycle3_W10_Omega2.828"
+  use_saved_state: true
+
+observables:
+  pairwise: false
+
+disorder:
+  onsite_enabled: true
+  W: 10.0
+
+output:
+  output_dir: "./results"
+  output_filename: "simulation_results.h5"
+  save_final_state: false
+
+hpc:
+  job_name: "detect_cycle3_W10_Omega2.740_resetmX"
+  partition: "gpu_requeue"
+  account: "yao_lab"
+  gpu: true
+  gpu_constraint: "a100|a40|v100"
+  use_shell: true
+  time_minutes: 60
+  mem_mb: 2048
+  email: cheliu@g.harvard.edu
