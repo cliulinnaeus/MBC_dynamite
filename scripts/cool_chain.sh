@@ -38,7 +38,9 @@ STATE=chain_state.txt
 DRY_RUN=0
 [ "${1:-}" = "--dry-run" ] && DRY_RUN=1
 
-log() { printf '[%s] %s\n' "$(date '+%F %T')" "$*"; }
+# Logs go to stderr so they can never contaminate a $(...) capture such as
+# jid=$(submit ...). SLURM merges both streams into the controller .out file.
+log() { printf '[%s] %s\n' "$(date '+%F %T')" "$*" >&2; }
 
 notify() {
     # notify <subject> <body>

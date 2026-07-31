@@ -7,7 +7,6 @@
 #SBATCH --mem=1G
 #SBATCH -D /n/netscratch/yao_lab/Lab/cheliu/MBC_dynamite_gpu
 #SBATCH --output=log/chain/ctl_%j.out
-#SBATCH --error=log/chain/ctl_%j.err
 #SBATCH --open-mode=append
 #SBATCH --mail-type=END,FAIL
 #SBATCH --mail-user=cheliu@g.harvard.edu
