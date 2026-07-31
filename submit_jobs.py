@@ -238,6 +238,12 @@ def create_slurm_jobfile(
         f"#SBATCH --constraint=\"{gpu_constraint}\"\n" if gpu_constraint else ""
     )
 
+    # Optional node blacklist (comma-separated hostnames). Nodes that abort
+    # dynamite with cudaErrorIllegalAddress / SEGV or preempt persistently;
+    # see memory/project_gpu_bad_nodes.md for the evidence behind each entry.
+    exclude = hpc.get("exclude", None)
+    exclude_line = f"#SBATCH --exclude={exclude}\n" if exclude else ""
+
     # Build the run command with optional --batch-init-states flag
     batch_flag = " --batch-init-states" if batch_init_states else ""
     nv_flag = " --nv" if use_gpu else ""
@@ -257,7 +263,7 @@ def create_slurm_jobfile(
 #SBATCH --cpus-per-task=1
 #SBATCH --mem={mem_str}
 #SBATCH --requeue
-{account_line}{gpu_sbatch_line}{constraint_line}{email_lines}
+{account_line}{gpu_sbatch_line}{constraint_line}{exclude_line}{email_lines}
 echo "=========================================="
 echo "Job ID: $SLURM_JOB_ID"
 echo "Array Task ID: $SLURM_ARRAY_TASK_ID"
@@ -330,6 +336,9 @@ def print_job_summary(config: dict, njobs: int, batch_init_states: bool = False)
     gpu_constraint = hpc.get("gpu_constraint", None)
     if gpu_constraint:
         print(f"GPU constraint:  {gpu_constraint}")
+    exclude = hpc.get("exclude", None)
+    if exclude:
+        print(f"Excluded nodes:  {exclude}")
     print(f"Job name:        {hpc.get('job_name', 'nv_p1_sim')}")
     print(f"Total jobs:      {njobs}")
     print(f"Partition:       {hpc.get('partition', 'shared')}")
