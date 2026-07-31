@@ -31,7 +31,7 @@ NINIT=50            # sampling.n_init_states
 MAX_ROUNDS=5        # rerun rounds per cycle before halting the chain
 POLL=300            # seconds between squeue polls
 RESUBMIT_MARGIN=120 # minutes of controller walltime left before self-resubmit
-MAILTO=cheliu@g.harvard.edu
+MAILTO=cheliu@g.harvard.edu   # informational; see notify() for why mail is not sent here
 CFG_DIR=sim_configs/prod_disorder_sweep
 STATE=chain_state.txt
 
@@ -42,13 +42,22 @@ DRY_RUN=0
 # jid=$(submit ...). SLURM merges both streams into the controller .out file.
 log() { printf '[%s] %s\n' "$(date '+%F %T')" "$*" >&2; }
 
+# notify <subject> <body>
+#
+# Email is NOT sent from here. The cluster's MTA is an unconfigured
+# esmtp-wrapper and no SMTP relay is reachable from login or compute nodes
+# (localhost / smtp.fas / mailhub.rc / smtp.rc all refuse :25), so `mail`
+# discards the message and prints an esmtprc warning. Only slurmctld can
+# deliver mail, so notifications ride on SLURM --mail-type instead:
+#   - per-cycle array BEGIN/END/FAIL  <- hpc.email in each cool_cycle*.yaml
+#   - chain finished / chain halted   <- --mail-type=END,FAIL on the controller
+# This function keeps the detailed narrative on disk for follow-up.
 notify() {
-    # notify <subject> <body>
-    if [ "$DRY_RUN" = 1 ]; then
-        log "MAIL(skipped): $1"
-        return
-    fi
-    printf '%s\n' "$2" | mail -s "[cool_chain] $1" "$MAILTO"
+    local line
+    line="[$(date '+%F %T')] $1"
+    log "NOTE: $1"
+    [ "$DRY_RUN" = 1 ] && return
+    { echo "$line"; printf '%s\n\n' "$2" | sed 's/^/    /'; } >>log/chain/notifications.txt
 }
 
 job_name() { echo "cool_cycle${1}_W10_Omega2.828"; }

@@ -52,3 +52,4 @@ hpc:
   use_shell: true
   time_minutes: 90
   mem_mb: 2048
+  email: cheliu@g.harvard.edu
