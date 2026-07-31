@@ -1,0 +1,67 @@
+# H200 validation run: cooling cycle 2 at Ω = 2·√2 MHz, W = 10.0 MHz.
+#
+# Byte-identical physics to sim_configs/prod_disorder_sweep/cool_cycle2_W10_Omega2.828.yaml,
+# run on H200 (cc9.0) hardware instead of A100/V100. Cycle 2 loads its init states from disk
+# (use_saved_state), and the Hamiltonian and disorder field come from host-side numpy RNG keyed
+# on point_seed, so both runs start from bit-identical inputs — the only variable is the GPU.
+# Diff the two results/ trees with scripts/compare_runs.py.
+#
+# Purpose: the repo-wide gpu_constraint "a100|a40|v100" comes from the Yao lab wiki, which
+# presents it as a known-safe set (guarding against *old* GPUs), not as a support matrix. It
+# predates H100/H200 on Cannon and now hides ~3/4 of gpu_requeue.
+#
+# save_final_state is FALSE: this run must stay read-only with respect to every final_state/
+# directory the production cooling chain depends on.
+
+physical:
+  N_p1: 16
+  Omega: 2.8284271247461903
+  number_density_ppm: 100
+  d_min: 1.0e-9
+
+prunning:
+  dimer_cutoff_ratio: 1.33
+  include_single_cutoff: null
+  truncate_ensemble: null
+
+sampling:
+  n_realizations: 150
+  n_init_states: 50
+  point_seed: 309
+  init_state_seed: 14
+  use_Haar: true
+
+simulation:
+  NV_state: "-X"
+  total_time: 200.0
+  dt: 2.0
+
+input:
+  state_input_dir: "./final_state/prod_cooling_L17_Omega2.828_W10"
+  use_saved_state: true
+
+observables:
+  pairwise: false
+
+disorder:
+  onsite_enabled: true
+  W: 10.0
+
+output:
+  output_dir: "./results"
+  output_filename: "simulation_results.h5"
+  state_output_dir: "./final_state"
+  save_final_state: false
+
+hpc:
+  job_name: "h200_cycle2_W10_Omega2.828"
+  partition: "gpu_h200"
+  account: "yao_lab"
+  gpu: true
+  gpu_constraint: "h200"
+  # No `exclude:` — the five blacklisted nodes are all A100/V100 and are
+  # unreachable under an h200 constraint anyway.
+  use_shell: true
+  time_minutes: 90
+  mem_mb: 2048
+  email: cheliu@g.harvard.edu
