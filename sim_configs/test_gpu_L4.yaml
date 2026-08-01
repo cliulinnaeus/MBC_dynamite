@@ -33,6 +33,7 @@ hpc:
   partition: "gpu_test"
   account: "yao_lab"
   gpu: true
+  cuda_sif: "/n/holystore01/LABS/yao_lab/Lab/dynamite/sifs/dynamite_latest-cuda-updated.sif"
   use_shell: true
   time_minutes: 10
   mem_mb: 500

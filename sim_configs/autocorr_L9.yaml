@@ -1,0 +1,69 @@
+# =============================================================================
+# Autocorrelation C(t') of B_loc, recorded at snapshot times (NO FFT; user FFTs downstream).
+#
+#   C(t') = <psi(t)| e^{i H_P1 t'} B_loc e^{-i H_P1 t'} B_loc |psi(t)>
+#
+# B_loc = sum_i (Jzz[0,i]/4) sigma_z(i) (NV-P1 field, NV operator dropped); H_P1 is the P1-only
+# Hamiltonian (same P1 physics + disorder as the evolution H, reused from build_H). At each
+# snapshot time t the state is frozen and the inner-t' autocorrelation C(t') is recorded.
+# Haar average = averaging C over init states (batch mode averages inline; default mode in post).
+#
+# L=9 (N_p1=8), clean bath (W=0), Omega = 2*sqrt(2) MHz, NV reset to -X.
+# Works in DEFAULT mode (one file per realization+init_state) and --batch-init-states mode.
+#
+# Cost: n_snapshots (3) x n_tprime (2000) = 6000 extra evolutions per state.
+#
+# Run:  python submit_jobs.py sim_configs/autocorr_L9.yaml --local 1
+#       python submit_jobs.py sim_configs/autocorr_L9.yaml --local 1 --batch-init-states
+# =============================================================================
+
+physical:
+  N_p1: 8
+  Omega: 2.8284271247461903   # 2 * sqrt(2)
+  number_density_ppm: 100
+  d_min: 1.0e-9
+
+prunning:
+  dimer_cutoff_ratio: 1.33
+  include_single_cutoff: null
+  truncate_ensemble: null
+
+sampling:
+  n_realizations: 5
+  n_init_states: 1
+  point_seed: 309
+  init_state_seed: 14
+  use_Haar: true
+
+simulation:
+  NV_state: "-X"
+  total_time: 50.0
+  dt: 1.0
+  checkpoint_every_steps: 0     # autocorr not checkpointed in default mode
+
+observables:
+  pairwise: false
+
+# ==== AUTOCORR: config (START) ====
+# Autocorrelation of B_loc under H_P1, recorded at snapshot times. FFT is done downstream.
+autocorr:
+  enabled: true
+  tprime_max: 100.0             # inner t' window (µs) -> downstream omega resolution ~ 2pi/tprime_max
+  n_tprime: 2000                # inner t' grid points
+  snapshot_times: [0.0, 25.0, 50.0]   # measurement times t (µs) at which to record C(t')
+# ==== AUTOCORR: config (END) ====
+
+disorder:
+  onsite_enabled: false
+
+output:
+  output_dir: "./results"
+  output_filename: "simulation_results.h5"
+
+hpc:
+  job_name: "autocorr_L9"
+  gpu: false
+  use_shell: false
+  time_minutes: 60              # extra n_snap x n_tprime evolutions vs plain L=9
+  mem_mb: 1024
+  email: cheliu@g.harvard.edu

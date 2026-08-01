@@ -1,0 +1,50 @@
+# =============================================================================
+# Lightweight LOCAL test: L=9 (N_p1=8), NO onsite disorder (clean bath).
+# Baseline for verifying the single-ancilla cooling mechanism before adding W.
+#
+# 2^9 = 512-dim Hilbert space — runs in seconds locally under Docker.
+# Omega = 2*sqrt(2) MHz (matches the W-sweep cooling drive), NV reset to -X.
+#
+# Run:  python submit_jobs.py sim_configs/local_L9_nodisorder.yaml --local 1
+# =============================================================================
+
+physical:
+  N_p1: 8
+  Omega: 2.8284271247461903   # 2 * sqrt(2)
+  number_density_ppm: 100
+  d_min: 1.0e-9
+
+prunning:
+  dimer_cutoff_ratio: 1.33
+  include_single_cutoff: null
+  truncate_ensemble: null
+
+sampling:
+  n_realizations: 150
+  n_init_states: 150
+  point_seed: 309
+  init_state_seed: 14
+  use_Haar: true
+
+simulation:
+  NV_state: "-X"
+  total_time: 200.0
+  dt: 2.0
+
+observables:
+  pairwise: false
+
+disorder:
+  onsite_enabled: false
+
+output:
+  output_dir: "./results"
+  output_filename: "simulation_results.h5"
+
+hpc:
+  job_name: "local_L9_nodisorder"
+  gpu: false
+  use_shell: false
+  time_minutes: 30
+  mem_mb: 512
+  email: cheliu@g.harvard.edu

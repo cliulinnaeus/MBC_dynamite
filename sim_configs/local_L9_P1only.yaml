@@ -1,0 +1,53 @@
+# =============================================================================
+# Lightweight LOCAL test: L=9 (N_p1=8), P1-only evolution (bath sector only).
+# Same setup as local_L9_nodisorder.yaml but evolves under H = P1 sector only
+# (P1-P1 Ising + flip-flop + onsite), dropping the NV drive and NV-P1 coupling.
+#
+# 2^9 = 512-dim Hilbert space — runs in seconds locally under Docker.
+#
+# Run:  python submit_jobs.py sim_configs/local_L9_P1only.yaml --local 1
+# =============================================================================
+
+physical:
+  N_p1: 8
+  Omega: 2.8284271247461903   # 2 * sqrt(2)  (ignored under P1_only, no NV drive)
+  number_density_ppm: 100
+  d_min: 1.0e-9
+
+prunning:
+  dimer_cutoff_ratio: 1.33
+  include_single_cutoff: null
+  truncate_ensemble: null
+
+sampling:
+  n_realizations: 150
+  n_init_states: 150
+  point_seed: 309
+  init_state_seed: 14
+  use_Haar: true
+
+simulation:
+  NV_state: "-X"
+  total_time: 200.0
+  dt: 2.0
+
+observables:
+  pairwise: false
+
+hamiltonian:
+  type: P1_only   # bath sector only: no NV drive, no NV-P1 coupling
+
+disorder:
+  onsite_enabled: false
+
+output:
+  output_dir: "./results"
+  output_filename: "simulation_results.h5"
+
+hpc:
+  job_name: "local_L9_P1only"
+  gpu: false
+  use_shell: false
+  time_minutes: 30
+  mem_mb: 512
+  email: cheliu@g.harvard.edu

@@ -28,6 +28,10 @@ simulation:
 observables:
   pairwise: true
 
+hamiltonian:
+  type: full_H   # full_H = NV drive + NV-P1 + P1-P1 + onsite (default);
+                 # P1_only = bath sector only (P1-P1 Ising + flip-flop + onsite, no NV terms)
+
 disorder:
   onsite_enabled: false   # if true, add per-P1 onsite Zeeman term  Σ_i (ω_i/2) σ_z^{P1_i}
   W: 0.0                  # MHz; uniform draw range [-W, W] (only used when onsite_enabled)
@@ -48,7 +52,8 @@ hpc:
   partition: "gpu_requeue"
   account: "yao_lab"
   gpu: true
-  gpu_constraint: "a100|a40|v100"
+  gpu_constraint: "a100|h100|h200|v100"
+  cuda_sif: "/n/holystore01/LABS/yao_lab/Lab/dynamite/sifs/dynamite_latest-cuda-updated.sif"
   use_shell: true
   time_minutes: 180
   mem_mb: 2048

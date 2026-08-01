@@ -47,7 +47,8 @@ hpc:
   partition: "gpu_requeue"
   account: "yao_lab"
   gpu: true
-  gpu_constraint: "a100|a40|v100"
+  gpu_constraint: "a100|h100|h200|v100"
+  cuda_sif: "/n/holystore01/LABS/yao_lab/Lab/dynamite/sifs/dynamite_latest-cuda-updated.sif"
   exclude: "holygpu7c0530,holygpu7c0522,holygpu8a19102,holygpu7c0709,holygpu8a31105"
   use_shell: true
   time_minutes: 90

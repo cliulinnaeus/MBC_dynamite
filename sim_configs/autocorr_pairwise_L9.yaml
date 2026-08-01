@@ -1,0 +1,76 @@
+# =============================================================================
+# Pairwise P1-P1 spin cross-correlators (+ optional default B_loc autocorrelation).
+#
+#   C^{ab}_{ij}(t') = <psi(t)| e^{i H_P1 t'} sigma_i^a e^{-i H_P1 t'} sigma_j^b |psi(t)>
+#
+# a on spin i (evolved to t'), b on spin j (t'=0); bare Pauli (no 1/2). H_P1 = P1-only sector of
+# the evolution Hamiltonian (reused from build_H). Recorded at snapshot times; NO FFT (downstream).
+# Haar average = averaging C over init states (batch mode averages inline).
+#
+# L=9 (N_p1=8), clean bath (W=0), Omega = 2*sqrt(2) MHz, NV reset to -X.
+# Works in DEFAULT and --batch-init-states modes.
+#
+# COST: pairwise stores n_snap x n_comp x n_pairs x n_tprime complex128. all-9 x all_ordered(64)
+#       x 3 snap x 2000 t' ~ 55 MB/file and ~1+3*N_p1 trajectories x n_tprime evolutions per snapshot.
+#       Subset `components`/`pairs` or reduce n_tprime for large/long runs.
+#
+# Run:  python submit_jobs.py sim_configs/autocorr_pairwise_L9.yaml --local 1
+#       python submit_jobs.py sim_configs/autocorr_pairwise_L9.yaml --local 1 --batch-init-states
+# =============================================================================
+
+physical:
+  N_p1: 8
+  Omega: 2.8284271247461903   # 2 * sqrt(2)
+  number_density_ppm: 100
+  d_min: 1.0e-9
+
+prunning:
+  dimer_cutoff_ratio: 1.33
+  include_single_cutoff: null
+  truncate_ensemble: null
+
+sampling:
+  n_realizations: 5
+  n_init_states: 1
+  point_seed: 309
+  init_state_seed: 14
+  use_Haar: true
+
+simulation:
+  NV_state: "-X"
+  total_time: 50.0
+  dt: 1.0
+  checkpoint_every_steps: 0     # autocorr not checkpointed in default mode
+
+observables:
+  pairwise: false
+
+# ==== AUTOCORR: config (START) ====
+autocorr:
+  enabled: true
+  tprime_max: 100.0
+  n_tprime: 2000
+  snapshot_times: [0.0, 25.0, 50.0]
+  observable:
+    default: B_loc              # null -> no default; or a named obs (registry in auto_corr.py)
+    pairwise:
+      enabled: true             # record pairwise correlators IN ADDITION to `default`
+      # 2-letter "ab": a on spin i (evolved to t'), b on spin j (t'=0). Letters {X,Y,Z}.
+      components: [ZZ, ZX, ZY, XZ, XX, XY, YZ, YX, YY]
+      pairs: all_ordered        # all_ordered | offdiag | upper | upper_incl_diag  (P1 sites 1..L-1)
+# ==== AUTOCORR: config (END) ====
+
+disorder:
+  onsite_enabled: false
+
+output:
+  output_dir: "./results"
+  output_filename: "simulation_results.h5"
+
+hpc:
+  job_name: "autocorr_pairwise_L9"
+  gpu: false
+  use_shell: false
+  time_minutes: 120             # pairwise adds many evolutions vs plain L=9
+  mem_mb: 2048
+  email: cheliu@g.harvard.edu
