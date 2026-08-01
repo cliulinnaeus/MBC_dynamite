@@ -39,6 +39,40 @@ For a new sweep:
 | 2026-05-04 → 06 | 17 | 2¹⁷ | 262 (collective + pairwise), shell-on-obs, vec-Haar | true | **4.0** | ~225 s | **200–225 MB** | <1 GB | `prod_cooling_L17_Omega2.828` full sweep (jobs 10048485 + 10150428): 150 realizations × 150 inits × 100 steps. Median wall = **~1h 8m**; range 45 min ↔ 120 min depending on per-realization Krylov-iteration variance (e.g. r313 spans the upper end of the distribution). 5/150 hit 120-min TIMEOUT, all completed on retry from checkpoint. MaxRSS plateau confirmed at scale (200–225 MB across tasks); 3 GB ask was **15× margin**. |
 | 2026-05-04 → 06 | 17 | 2¹⁷ | same; load + NV-reset on saved state | true | 4.0 | ~225 s | 200–225 MB | <1 GB | `prod_cooling_L17_Omega2.828_reset{m,p}X` full sweeps (10181399 + 10680271, 10181405 + 10680273): same shape as above. Median wall ~1h 4m (B), ~1h 6m (C). Loader replaces Haar gen at iter start, otherwise identical cost; reset routine adds <0.1 s/iter. 14/150 (B) and 18/150 (C) hit TIMEOUT in original 120-min window; all completed on retry. |
 
+| 2026-07-31 | 17 | 2¹⁷ | 6 collective; load + NV-reset on saved state | true | **4.25** (A100), 4.18 (V100S), 3.71 (V100), **2.06 (A40)** | ~30 s | ~170 MB | <1 GB | `cool_cycle{6..10}_W10_Omega2.828` chain (jobs 36568927, 36590325, 36608752, 36631976, 36636672), 150 real × 50 inits each, driven unattended by `scripts/cool_chain.sh`. Per-cycle wall: **285 / 330 / 270 / 110 / 75 min**, **0 rerun rounds** in all five. Step rates are a census over 180 tasks of cycles 2/6/7 grouped by GPU model: A100 and V100S are indistinguishable, node-to-node scatter (2.0–6.0) dwarfs the model gap, and **A40 is the only real outlier at ~half throughput** — worth dropping from `gpu_constraint`. |
+| 2026-08-01 | 17 | 2¹⁷ | 6 collective; load + NV-reset on saved state | true | **6.53 median** (min 3.19, max 7.95, n=30) | ~30 s | **382 MB** | <1 GB | `h200_cycle2_W10_Omega2.828` (job 36665443) — **H200 under `dynamite_latest-cuda-updated.sif`**. ~1.5× the A100 median on identical work. 150/150 tasks clean, zero errors. Per-task wall 11–18 min vs ~25 min on A100. MaxRSS ~382 MB vs ~200 MB under the older image — still ~5× margin inside `mem_mb: 2048`, but note the increase if you tighten memory. |
+
+## GPU architecture support (the `a100|a40|v100` constraint)
+
+The wiki's `--constraint="a40|a100|v100"` is a property of the **default container**, not of dynamite.
+`dynamite_latest-cuda.sif` has no device code for cc9.0, so Hopper aborts before the first step:
+
+```
+thrust:  This program was not compiled for SM 90   : cudaErrorInvalidDevice
+PETSc:   cuda error 209 (cudaErrorNoKernelImageForDevice)
+```
+
+Its CUDA toolkit is 12.3 and *does* support `sm_90`; the limit is the gencode flags PETSc was built
+with, so no runtime flag or SLURM option works around it. Measured with `scripts/gpu_arch_probe.sh`
+(jobs 36621015/16/17), which runs `build_mat` → cuSPARSE, a matvec and an evolve:
+
+| Image | CUDA | V100 7.0 | A100 8.0 | A40 8.6 | H100 9.0 | H200 9.0 |
+|-------|------|----------|----------|---------|----------|----------|
+| `dynamite_latest-cuda.sif` (default) | 12.3 | ok | ok | ok | **SM 90 fail** | **SM 90 fail** |
+| `dynamite_latest-cuda-updated.sif` | 12.6 | — | ok | — | **ok** | **ok** |
+| `dynamite_latest-cuda-new.sif` | 12.6 | — | **numpy 2.0 fail** | — | fail | fail |
+
+Select an image per-config with `hpc.cuda_sif`. Both usable images are Python 3.10.12 / numpy 1.26.4,
+so `python_libs_cuda/` works with either. `-new.sif` is unusable on every GPU — numpy 2.0 breaks
+dynamite's own `validate.py`.
+
+**Numerics validated**: cooling cycle 2 re-run on H200 under `-updated.sif` and diffed against the
+A100/V100 baseline over all 150 realizations (`scripts/compare_runs.py`,
+`notebooks/analysis/gpu_validation/h200_cycle2_validation.ipynb`). Worst relative deviation
+**2.7e-11** against a 1e-6 threshold; disorder-averaged curves agree to ~1e-15..1e-14. Deviations sit
+at the final timestep, consistent with accumulated floating-point reordering rather than different
+dynamics.
+
 ## Recommendations derived from above
 
 | Sweep | Mode | Tasks | Per-task wall | `time_minutes` | `mem_mb` | Notes |
