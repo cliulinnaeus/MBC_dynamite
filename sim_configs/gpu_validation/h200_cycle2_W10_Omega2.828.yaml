@@ -55,10 +55,15 @@ output:
 
 hpc:
   job_name: "h200_cycle2_W10_Omega2.828"
-  partition: "gpu_h200"
+  # gpu_requeue reaches ~185 H200 nodes vs the 22-node gpu_h200 partition, which
+  # took over an hour to place 10 tasks. Preemption here does not spoil the timing
+  # measurement: step rate is read from tqdm's instantaneous rate, not wall time.
+  partition: "gpu_requeue"
   account: "yao_lab"
   gpu: true
   gpu_constraint: "h200"
+  # Default image is not compiled for SM 90; this one is. See scripts/gpu_arch_probe.sh.
+  cuda_sif: "/n/holystore01/LABS/yao_lab/Lab/dynamite/sifs/dynamite_latest-cuda-updated.sif"
   # No `exclude:` — the five blacklisted nodes are all A100/V100 and are
   # unreachable under an h200 constraint anyway.
   use_shell: true

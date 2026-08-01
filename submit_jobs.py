@@ -201,8 +201,21 @@ def create_slurm_jobfile(
     # GPU: use the shared lab sif (kept up to date by yao_lab); python deps
     # still live in our project-local python_libs_cuda/ since the shared sif
     # ships only numpy. CPU: fully project-local (created by initiate_env.sh).
+    #
+    # `hpc.cuda_sif` overrides the GPU image. The default image's PETSc carries no
+    # device code for cc9.0, so it aborts on H100/H200 with "This program was not
+    # compiled for SM 90" / cuda error 209. dynamite_latest-cuda-updated.sif
+    # (CUDA 12.6) runs on A100, H100 and H200 alike — measured by
+    # scripts/gpu_arch_probe.sh. It is a different dynamite/PETSc build though, so
+    # validate numerics with scripts/compare_runs.py before moving production onto
+    # it. Both images are Python 3.10.12 / numpy 1.26.4, so python_libs_cuda/ works
+    # with either. (dynamite_latest-cuda-new.sif is unusable: numpy 2.0 breaks
+    # dynamite's own validate.py on every GPU.)
     if use_gpu:
-        sif_file = "/n/holystore01/LABS/yao_lab/Lab/dynamite/sifs/dynamite_latest-cuda.sif"
+        sif_file = hpc.get(
+            "cuda_sif",
+            "/n/holystore01/LABS/yao_lab/Lab/dynamite/sifs/dynamite_latest-cuda.sif",
+        )
         python_libs = os.path.join(script_dir, "python_libs_cuda")
     else:
         sif_file = os.path.join(script_dir, "dynamite.sif")
@@ -339,6 +352,9 @@ def print_job_summary(config: dict, njobs: int, batch_init_states: bool = False)
     exclude = hpc.get("exclude", None)
     if exclude:
         print(f"Excluded nodes:  {exclude}")
+    cuda_sif = hpc.get("cuda_sif", None)
+    if cuda_sif:
+        print(f"CUDA image:      {cuda_sif}")
     print(f"Job name:        {hpc.get('job_name', 'nv_p1_sim')}")
     print(f"Total jobs:      {njobs}")
     print(f"Partition:       {hpc.get('partition', 'shared')}")
