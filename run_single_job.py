@@ -260,6 +260,78 @@ def get_state_save_path(
     return os.path.join(job_dir, filename)
 
 
+# ==== AUTOCORR: gating helper (shared by DEFAULT + BATCH branches) ====
+def _build_autocorr_inputs(batch_sim, config, realization_seed, total_time, dt, use_shell):
+    """Build the autocorrelation inputs from the ``autocorr`` config section.
+
+    Returns ``(autocorr_A, autocorr_H, autocorr_tprime, autocorr_snapshot_steps, autocorr_pairwise)``
+    or all-None when autocorr is off / nothing is selected. Reuses the realization's cached P1
+    Hamiltonian (``batch_sim.get_H_P1()``) for the evolution — no rebuild.
+
+    ``observable`` section (optional; absent -> back-compat single B_loc default):
+      - ``default``: named observable (e.g. "B_loc") or null.
+      - ``pairwise``: {enabled, components, pairs} -> P1-P1 cross-correlators.
+    """
+    import numpy as np
+    from auto_corr import build_named_observable, expand_pairs, parse_components
+
+    ac_cfg = config.get("autocorr", {})
+    none5 = (None, None, None, None, None)
+    if not ac_cfg.get("enabled", False):
+        return none5
+
+    _, Jzz = batch_sim.get_interaction_matrices()
+    autocorr_H = batch_sim.get_H_P1()                 # cached P1 sector (built with H)
+    L = len(batch_sim.get_points())
+
+    # Resolve observable selection. No `observable` section -> back-compat B_loc default, no pairwise.
+    if "observable" in ac_cfg:
+        obs_cfg = ac_cfg["observable"] or {}
+        default_name = obs_cfg.get("default", None)
+        pw_cfg = obs_cfg.get("pairwise", {}) or {}
+    else:
+        default_name = "B_loc"
+        pw_cfg = {}
+
+    autocorr_A = (
+        build_named_observable(default_name, Jzz, use_shell=use_shell)
+        if default_name else None
+    )
+    autocorr_pairwise = None
+    if pw_cfg.get("enabled", False):
+        autocorr_pairwise = {
+            "pairs": expand_pairs(pw_cfg.get("pairs", "all_ordered"), L),
+            "components": parse_components(pw_cfg["components"]),
+        }
+
+    # No-op: enabled but nothing selected (default null + pairwise off).
+    if autocorr_A is None and autocorr_pairwise is None:
+        print("Autocorrelation enabled but no default observable and no pairwise -> nothing to record.")
+        print("-" * 60)
+        return none5
+
+    autocorr_tprime = np.linspace(0.0, ac_cfg["tprime_max"], int(ac_cfg["n_tprime"]))
+    # Map requested measurement times (µs) -> nearest main-loop step index in [0, n_steps].
+    n_steps = int(total_time / dt)
+    snaps = ac_cfg.get("snapshot_times", [total_time])
+    autocorr_snapshot_steps = {
+        min(max(int(round(t / dt)), 0), n_steps) for t in snaps
+    }
+    parts = []
+    if autocorr_A is not None:
+        parts.append(f"default={default_name}")
+    if autocorr_pairwise is not None:
+        parts.append(f"pairwise({len(autocorr_pairwise['components'])} comp x "
+                     f"{len(autocorr_pairwise['pairs'])} pairs)")
+    print(
+        f"Autocorrelation enabled [{', '.join(parts)}]; snapshot steps "
+        f"{sorted(autocorr_snapshot_steps)}, n_tprime={len(autocorr_tprime)}, "
+        f"tprime_max={ac_cfg['tprime_max']} µs"
+    )
+    print("-" * 60)
+    return autocorr_A, autocorr_H, autocorr_tprime, autocorr_snapshot_steps, autocorr_pairwise
+
+
 def main() -> None:
     """
     Main entry point for single job execution.
@@ -407,6 +479,12 @@ def main() -> None:
         total_time = sim_config.get("total_time", 20.0)
         dt = sim_config.get("dt", 0.02)
 
+        # ==== AUTOCORR: gating (BATCH branch) ====
+        (autocorr_A, autocorr_H, autocorr_tprime, autocorr_snapshot_steps,
+         autocorr_pairwise) = _build_autocorr_inputs(
+            batch_sim, config, realization_seed, total_time, dt, use_shell
+        )
+
         # Final-state save path template (resolved per-iter inside the loop).
         # We replace the literal {is_seed} placeholder using the same
         # get_state_save_path layout, with the init-state seed substituted in.
@@ -448,6 +526,12 @@ def main() -> None:
                 get_convergence_path(config, realization_seed)
                 if save_convergence else None
             ),
+            # ==== AUTOCORR: call args ====
+            autocorr_A=autocorr_A,
+            autocorr_H=autocorr_H,
+            autocorr_tprime=autocorr_tprime,
+            autocorr_snapshot_steps=autocorr_snapshot_steps,
+            autocorr_pairwise=autocorr_pairwise,
         )
 
         # Save averaged results (cleans up checkpoint on success)
@@ -518,6 +602,12 @@ def main() -> None:
         total_time = sim_config.get("total_time", 20.0)
         dt = sim_config.get("dt", 0.02)
 
+        # ==== AUTOCORR: gating (DEFAULT branch) ====
+        (autocorr_A, autocorr_H, autocorr_tprime, autocorr_snapshot_steps,
+         autocorr_pairwise) = _build_autocorr_inputs(
+            batch_sim, config, realization_seed, total_time, dt, use_shell
+        )
+
         final_state_path = (
             get_state_save_path(config, realization_seed, init_state_seed)
             if save_final_state else None
@@ -533,6 +623,12 @@ def main() -> None:
             final_state_path=final_state_path,
             spectral_eigvecs=spectral_eigvecs,
             spectral_eigvals=spectral_eigvals,
+            # ==== AUTOCORR: call args ====
+            autocorr_A=autocorr_A,
+            autocorr_H=autocorr_H,
+            autocorr_tprime=autocorr_tprime,
+            autocorr_snapshot_steps=autocorr_snapshot_steps,
+            autocorr_pairwise=autocorr_pairwise,
         )
 
         # Save (cleans up checkpoint dir on success)

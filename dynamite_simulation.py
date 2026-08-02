@@ -547,9 +547,19 @@ def _save_results_to_hdf5(f: h5py.File, results: dict[str, np.ndarray]) -> None:
     spectral_P = results.get("spectral_density")
     spectral_eigvals = results.get("spectral_eigvals")
 
+    # ==== AUTOCORR: save skip-keys (START) ====
+    # Reserved keys for the autocorrelation (written as a grouped /autocorr/ block below).
+    _AUTOCORR_KEYS = (
+        "autocorr_C", "autocorr_tprime", "autocorr_snapshot_times",
+        "autocorr_pw_C", "autocorr_pw_components", "autocorr_pw_pairs",
+    )
+    # ==== AUTOCORR: save skip-keys (END) ====
+
     for key, array in results.items():
         if key in ("spectral_density", "spectral_eigvals"):
             continue  # handled as a grouped /spectral_density/ block
+        if key in _AUTOCORR_KEYS:
+            continue  # handled as a grouped /autocorr/ block  # AUTOCORR
         m = _PAIRWISE_NV_P1_RE.match(key)
         if m:
             nv_p1_pairs.append((int(m.group(1)), int(m.group(2))))
@@ -589,6 +599,27 @@ def _save_results_to_hdf5(f: h5py.File, results: dict[str, np.ndarray]) -> None:
         grp.create_dataset("P", data=np.asarray(spectral_P))          # (n_steps+1, dim_P1)
         if spectral_eigvals is not None:
             grp.create_dataset("eigvals", data=np.asarray(spectral_eigvals))  # (dim_P1,)
+
+    # ==== AUTOCORR: save group write (START) ====
+    # Autocorrelation C(t') at each snapshot time (NO FFT; spectrum computed downstream).
+    #   /autocorr/tprime, /autocorr/snapshot_times        -- shared axes
+    #   /autocorr/default/C (n_snap, n_t')                -- default single observable
+    #   /autocorr/pairwise/{C, components, pairs}         -- P1-P1 cross-correlators
+    autocorr_default = results.get("autocorr_C")
+    autocorr_pw = results.get("autocorr_pw_C")
+    if autocorr_default is not None or autocorr_pw is not None:
+        grp = f.create_group("autocorr")
+        grp.create_dataset("tprime", data=np.asarray(results["autocorr_tprime"]))         # (n_t',)
+        grp.create_dataset("snapshot_times", data=np.asarray(results["autocorr_snapshot_times"]))  # (n_snap,)
+        if autocorr_default is not None:
+            dgrp = grp.create_group("default")
+            dgrp.create_dataset("C", data=np.asarray(autocorr_default))                    # (n_snap, n_t') complex
+        if autocorr_pw is not None:
+            pgrp = grp.create_group("pairwise")
+            pgrp.create_dataset("C", data=np.asarray(autocorr_pw))                         # (n_snap, n_comp, n_pairs, n_t')
+            pgrp.create_dataset("components", data=np.asarray(results["autocorr_pw_components"]))  # (n_comp,) S2
+            pgrp.create_dataset("pairs", data=np.asarray(results["autocorr_pw_pairs"]))    # (n_pairs, 2) int32
+    # ==== AUTOCORR: save group write (END) ====
 
 
 def build_energy_ops(
@@ -1761,6 +1792,13 @@ class BatchSimulation:
         final_state_path: Optional[str] = None,
         spectral_eigvecs: Optional[np.ndarray] = None,
         spectral_eigvals: Optional[np.ndarray] = None,
+        # ==== AUTOCORR: params (START) ====
+        autocorr_A: Optional[Operator] = None,
+        autocorr_H: Optional[Operator] = None,
+        autocorr_tprime: Optional[np.ndarray] = None,
+        autocorr_snapshot_steps: Optional[set[int]] = None,
+        autocorr_pairwise: Optional[dict] = None,  # {"pairs": [(i,j)], "components": [(a,b)]}
+        # ==== AUTOCORR: params (END) ====
     ) -> dict[str, np.ndarray]:
         """
         Run time evolution for the single realization/init_state.
@@ -1820,6 +1858,38 @@ class BatchSimulation:
                 )
                 checkpoint_every = 0
 
+        # ==== AUTOCORR: setup (START) ====
+        # Autocorrelation (optional): C(t') at each snapshot time via an inner-t' evolution under
+        # H_P1. Records the default single-observable autocorrelation and/or the pairwise P1-P1
+        # cross-correlators. One-shot post-freeze compute at snapshot steps; not checkpointed in
+        # default mode -> an autocorr run always evolves fresh (no resume). FFT left to caller.
+        autocorr_pw_on = autocorr_pairwise is not None
+        autocorr_on = autocorr_A is not None or autocorr_pw_on
+        autocorr_rows: list[tuple[int, np.ndarray]] = []      # (step, C_default)
+        autocorr_pw_rows: list[tuple[int, np.ndarray]] = []   # (step, C_pairwise)
+        if autocorr_on:
+            from auto_corr import compute_autocorr, compute_pairwise_autocorr
+            if autocorr_snapshot_steps is None:
+                autocorr_snapshot_steps = {n_steps}
+            # Extra-evolution warning: per-snapshot inner-evolution counts for this single task.
+            n_snap = len(autocorr_snapshot_steps)
+            msg = f"Autocorrelation enabled: {n_snap} snapshot(s)"
+            if autocorr_A is not None:
+                msg += f"; default ~{n_snap * len(autocorr_tprime)} evolutions"
+            if autocorr_pw_on:
+                n_v = len({(j, b) for (_, j) in autocorr_pairwise["pairs"]
+                           for (_, b) in autocorr_pairwise["components"]})
+                msg += (f"; pairwise {len(autocorr_pairwise['components'])} comp x "
+                        f"{len(autocorr_pairwise['pairs'])} pairs, ~{n_snap * (1 + n_v) * len(autocorr_tprime)} evolutions")
+            print(msg + ".")
+            if checkpoint_every > 0:
+                print(
+                    "WARNING: autocorrelation enabled; disabling checkpointing "
+                    "(autocorr arrays are not checkpointed in default mode)."
+                )
+                checkpoint_every = 0
+        # ==== AUTOCORR: setup (END) ====
+
         # Time evolution buffers
         psi = self._init_state.copy()
         result_state = self._init_state.copy()
@@ -1834,6 +1904,7 @@ class BatchSimulation:
         )
         if (
             not spectral_on
+            and not autocorr_on  # AUTOCORR: resume guard (autocorr runs evolve fresh)
             and progress_path
             and os.path.exists(progress_path)
             and os.path.exists(psi_path + ".vec")
@@ -1865,6 +1936,17 @@ class BatchSimulation:
                 spectral_rows.append(
                     spectral_density(self._init_state.to_numpy(), spectral_eigvecs)
                 )
+            # ==== AUTOCORR: init snapshot hook (t'=0 on init state) (START) ====
+            if autocorr_on and 0 in autocorr_snapshot_steps:
+                if autocorr_A is not None:
+                    autocorr_rows.append((0, compute_autocorr(
+                        self._init_state, autocorr_A, autocorr_H, autocorr_tprime)))
+                if autocorr_pw_on:
+                    autocorr_pw_rows.append((0, compute_pairwise_autocorr(
+                        self._init_state, autocorr_H, autocorr_tprime,
+                        autocorr_pairwise["pairs"], autocorr_pairwise["components"])))
+            # ==== AUTOCORR: init snapshot hook (END) ====
+
         print(f"Starting time evolution: {n_steps} steps, dt={dt} μs, total={total_time} μs")
 
         for step in tqdm(
@@ -1880,6 +1962,16 @@ class BatchSimulation:
                 spectral_rows.append(
                     spectral_density(result_state.to_numpy(), spectral_eigvecs)
                 )
+            # ==== AUTOCORR: loop snapshot hook (per-step on result_state) (START) ====
+            if autocorr_on and (step + 1) in autocorr_snapshot_steps:
+                if autocorr_A is not None:
+                    autocorr_rows.append((step + 1, compute_autocorr(
+                        result_state, autocorr_A, autocorr_H, autocorr_tprime)))
+                if autocorr_pw_on:
+                    autocorr_pw_rows.append((step + 1, compute_pairwise_autocorr(
+                        result_state, autocorr_H, autocorr_tprime,
+                        autocorr_pairwise["pairs"], autocorr_pairwise["components"])))
+            # ==== AUTOCORR: loop snapshot hook (END) ====
             # Swap buffers
             psi, result_state = result_state, psi
 
@@ -1919,6 +2011,29 @@ class BatchSimulation:
         if spectral_on:
             self._results["spectral_density"] = np.array(spectral_rows)
             self._results["spectral_eigvals"] = np.asarray(spectral_eigvals)
+
+        # ==== AUTOCORR: store reserved keys (START) ====
+        # Autocorrelation: stack snapshots in ascending time order (reserved keys, written under
+        # /autocorr/ by _save_results_to_hdf5). No FFT (S/omega dropped). default C (n_snap, n_t');
+        # pairwise C (n_snap, n_comp, n_pairs, n_t').
+        if autocorr_on and (autocorr_rows or autocorr_pw_rows):
+            self._results["autocorr_tprime"] = np.asarray(autocorr_tprime)
+            ref_rows = autocorr_rows if autocorr_rows else autocorr_pw_rows
+            snap_steps = sorted(r[0] for r in ref_rows)
+            self._results["autocorr_snapshot_times"] = times[np.asarray(snap_steps)]
+            if autocorr_rows:
+                autocorr_rows.sort(key=lambda r: r[0])
+                self._results["autocorr_C"] = np.array([r[1] for r in autocorr_rows])
+            if autocorr_pw_rows:
+                autocorr_pw_rows.sort(key=lambda r: r[0])
+                self._results["autocorr_pw_C"] = np.array([r[1] for r in autocorr_pw_rows])
+                self._results["autocorr_pw_components"] = np.array(
+                    [a + b for (a, b) in autocorr_pairwise["components"]], dtype="S2"
+                )
+                self._results["autocorr_pw_pairs"] = np.array(
+                    autocorr_pairwise["pairs"], dtype=np.int32
+                )
+        # ==== AUTOCORR: store reserved keys (END) ====
 
         # Optional: persist the final state (psi after the last evolve+swap)
         if save_final_state and final_state_path is not None:
@@ -2170,6 +2285,13 @@ class BatchSimulation:
         state_load_path_template: Optional[str] = None,
         save_convergence: bool = False,
         convergence_path: Optional[str] = None,
+        # ==== AUTOCORR: params (START) ====
+        autocorr_A: Optional[Operator] = None,
+        autocorr_H: Optional[Operator] = None,
+        autocorr_tprime: Optional[np.ndarray] = None,
+        autocorr_snapshot_steps: Optional[set[int]] = None,
+        autocorr_pairwise: Optional[dict] = None,  # {"pairs": [(i,j)], "components": [(a,b)]}
+        # ==== AUTOCORR: params (END) ====
     ) -> dict[str, np.ndarray]:
         """
         Loop over init states, evolve each, and return averaged results.
@@ -2219,6 +2341,39 @@ class BatchSimulation:
             name: np.zeros(n_steps + 1) for _, name in observables
         }
 
+        # ==== AUTOCORR: setup (accumulate C over init states = Haar average) (START) ====
+        autocorr_pw_on = autocorr_pairwise is not None
+        autocorr_on = autocorr_A is not None or autocorr_pw_on
+        autocorr_accum: Optional[np.ndarray] = None      # default (n_snap, n_t')
+        autocorr_pw_accum: Optional[np.ndarray] = None   # pairwise (n_snap, n_comp, n_pairs, n_t')
+        snap_steps_sorted: list[int] = []
+        snap_row: dict[int, int] = {}
+        if autocorr_on:
+            from auto_corr import compute_autocorr, compute_pairwise_autocorr
+            if autocorr_snapshot_steps is None:
+                autocorr_snapshot_steps = {n_steps}
+            snap_steps_sorted = sorted(
+                s for s in autocorr_snapshot_steps if 0 <= s <= n_steps
+            )
+            snap_row = {s: r for r, s in enumerate(snap_steps_sorted)}
+            n_snap = len(snap_steps_sorted)
+            n_tp = len(autocorr_tprime)
+            msg = f"Autocorrelation enabled: {n_snap} snapshot(s) x {n_init_states} init states"
+            if autocorr_A is not None:
+                autocorr_accum = np.zeros((n_snap, n_tp), dtype=np.complex128)
+                msg += f"; default ~{n_snap * n_tp * n_init_states} evolutions"
+            if autocorr_pw_on:
+                n_comp = len(autocorr_pairwise["components"])
+                n_pair = len(autocorr_pairwise["pairs"])
+                autocorr_pw_accum = np.zeros((n_snap, n_comp, n_pair, n_tp), dtype=np.complex128)
+                n_v = len({(j, b) for (_, j) in autocorr_pairwise["pairs"]
+                           for (_, b) in autocorr_pairwise["components"]})
+                mb = autocorr_pw_accum.nbytes / 1e6
+                msg += (f"; pairwise {n_comp} comp x {n_pair} pairs "
+                        f"(~{n_snap * (1 + n_v) * n_tp * n_init_states} evolutions, accum {mb:.0f} MB, checkpointed)")
+            print(msg + ".")
+        # ==== AUTOCORR: setup (END) ====
+
         # Per-iter running mean snapshots: (n_init_states, n_steps + 1) per
         # observable. Populated only when save_convergence is True. Resumed
         # iterations cannot reconstruct pre-resume snapshots (cumulative sum
@@ -2240,6 +2395,15 @@ class BatchSimulation:
                 for name in obs_accum.keys():
                     if name in datasets:
                         obs_accum[name] = np.asarray(datasets[name], dtype=float)
+                # AUTOCORR: restore the complex accumulators (summed over first n_done init states)
+                if autocorr_accum is not None and "autocorr_accum" in datasets:
+                    autocorr_accum = np.asarray(
+                        datasets["autocorr_accum"], dtype=np.complex128
+                    )
+                if autocorr_pw_accum is not None and "autocorr_pw_accum" in datasets:
+                    autocorr_pw_accum = np.asarray(
+                        datasets["autocorr_pw_accum"], dtype=np.complex128
+                    )
                 s_idx_start = n_done
                 print(
                     f"Resumed from checkpoint at init-state {n_done}/{n_init_states} "
@@ -2279,6 +2443,15 @@ class BatchSimulation:
             _t0 = time.perf_counter()
             for op, name in observables:
                 obs_accum[name][0] += op.expectation(init_state).real
+            # AUTOCORR: t'=0 snapshot on the init state (accumulate C over init states)
+            if autocorr_on and 0 in snap_row:
+                if autocorr_accum is not None:
+                    autocorr_accum[snap_row[0]] += compute_autocorr(
+                        init_state, autocorr_A, autocorr_H, autocorr_tprime)
+                if autocorr_pw_accum is not None:
+                    autocorr_pw_accum[snap_row[0]] += compute_pairwise_autocorr(
+                        init_state, autocorr_H, autocorr_tprime,
+                        autocorr_pairwise["pairs"], autocorr_pairwise["components"])
             _t_obs0 = time.perf_counter() - _t0
 
             # (c) state copies
@@ -2296,6 +2469,15 @@ class BatchSimulation:
                 self._H.evolve(psi, t=dt, result=result_state)
                 for op, name in observables:
                     obs_accum[name][step + 1] += op.expectation(result_state).real
+                # AUTOCORR: snapshot on result_state (ψ at step+1) before the buffer swap
+                if autocorr_on and (step + 1) in snap_row:
+                    if autocorr_accum is not None:
+                        autocorr_accum[snap_row[step + 1]] += compute_autocorr(
+                            result_state, autocorr_A, autocorr_H, autocorr_tprime)
+                    if autocorr_pw_accum is not None:
+                        autocorr_pw_accum[snap_row[step + 1]] += compute_pairwise_autocorr(
+                            result_state, autocorr_H, autocorr_tprime,
+                            autocorr_pairwise["pairs"], autocorr_pairwise["components"])
                 psi, result_state = result_state, psi
             _t_evolve = time.perf_counter() - _t0
 
@@ -2340,6 +2522,9 @@ class BatchSimulation:
                     datasets={
                         "times": times,
                         **obs_accum,
+                        # AUTOCORR: checkpoint the complex accumulators so autocorr batch jobs resume.
+                        **({"autocorr_accum": autocorr_accum} if autocorr_accum is not None else {}),
+                        **({"autocorr_pw_accum": autocorr_pw_accum} if autocorr_pw_accum is not None else {}),
                     },
                 )
                 _t_ckpt = time.perf_counter() - _t0
@@ -2358,6 +2543,22 @@ class BatchSimulation:
 
         self._results = {"times": times}
         self._results.update(obs_accum)
+
+        # ==== AUTOCORR: average C over init states (Haar average) + store (START) ====
+        if autocorr_on:
+            self._results["autocorr_tprime"] = np.asarray(autocorr_tprime)     # (n_t',)
+            self._results["autocorr_snapshot_times"] = times[np.asarray(snap_steps_sorted)]  # (n_snap,)
+            if autocorr_accum is not None:
+                self._results["autocorr_C"] = autocorr_accum / n_init_states   # (n_snap, n_t') complex
+            if autocorr_pw_accum is not None:
+                self._results["autocorr_pw_C"] = autocorr_pw_accum / n_init_states  # (n_snap,n_comp,n_pair,n_t')
+                self._results["autocorr_pw_components"] = np.array(
+                    [a + b for (a, b) in autocorr_pairwise["components"]], dtype="S2"
+                )
+                self._results["autocorr_pw_pairs"] = np.array(
+                    autocorr_pairwise["pairs"], dtype=np.int32
+                )
+        # ==== AUTOCORR: average C over init states (Haar average) + store (END) ====
 
         # Optional: persist per-init-state running-mean snapshots for a
         # convergence-vs-n_init study. Each dataset has shape
