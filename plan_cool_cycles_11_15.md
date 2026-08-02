@@ -29,12 +29,15 @@ Dynamics are unaffected: `hamiltonian.type` defaults to `full_H`, autocorr is of
       (header comment, `hpc.job_name`, `input.state_input_dir` — nothing else)
 - [x] 2. `scripts/cool_chain.sh` `CYCLES` default → `"11 12 13 14 15"`; controller comment refreshed
 - [x] 3. Local dry run: jobfile for cycle 11 diffs against cycle 10 only in job name, log paths, config path
-- [ ] 4. Commit and push to `branch-b`
-- [ ] 5. Cluster: clean `scripts/gpu_arch_probe.sh`, `git pull`, confirm the five new yamls landed
-- [ ] 6. `CYCLES="11 12 13 14 15" bash scripts/cool_chain.sh --dry-run`, then `sbatch scripts/chain_controller.sbatch`
+- [x] 4. Commit and push to `branch-b` (`b8d24f3`, `c4b1b38`)
+- [x] 5. Cluster pulled to `c4b1b38`; the only dirty file was a chmod on `scripts/gpu_arch_probe.sh`,
+      which the incoming commits do not touch, so the fast-forward was clean
+- [x] 6. Chain dry-run passed; controller launched as SLURM job **36693361** on `shared`
 - [ ] 7. Download `results/cool_cycle{11..15}_W10_Omega2.828`; verify 150 h5 / 0 ckpt per cycle,
       `total energy` conservation, `NV energy[t=0] = −Ω/√2 = −2.0`
-- [ ] 8. Notebook `cool_cycles_10_W10.ipynb`: `N_CYCLES → 15`, handle the mixed `total energy` definition
+- [x] 8. Notebook renamed to `cool_cycles_15_W10.ipynb`: `N_CYCLES = 15`, NaN-padded `P1 onsite energy`,
+      derived `total energy (pre-fix def.)`, 2×4 panel grid, and a per-realization ⟨H⟩-conservation
+      cell. Verified against the existing 10 cycles — reports 11–15 MISSING until they download.
 - [ ] 9. Append a BENCHMARKS.md row (first production data on the 7-observable build)
 
 ## Sizing
