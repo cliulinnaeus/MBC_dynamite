@@ -24,7 +24,7 @@ set -uo pipefail
 ROOT=/n/netscratch/yao_lab/Lab/cheliu/MBC_dynamite_gpu
 cd "$ROOT" || exit 1
 
-CYCLES=${CYCLES:-"6 7 8 9 10"}
+CYCLES=${CYCLES:-"11 12 13 14 15"}
 SEED0=309           # sampling.point_seed
 NSEED=150           # sampling.n_realizations
 NINIT=50            # sampling.n_init_states
