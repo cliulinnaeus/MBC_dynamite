@@ -349,6 +349,14 @@ def main() -> None:
         if W_val < 0:
             raise ValueError(f"disorder.W must be ≥ 0, got {W_val}")
 
+    # Hamiltonian selection (early failure before SLURM warm-up).
+    ham_cfg = config.get("hamiltonian", {}) or {}
+    _ham_types = ("full_H", "P1_only", "P1+NV-P1_ising")
+    if "type" in ham_cfg and ham_cfg["type"] not in _ham_types:
+        raise ValueError(
+            f"hamiltonian.type must be one of {_ham_types}, got {ham_cfg['type']!r}"
+        )
+
     if args.batch_init_states:
         # --- Batch init-states mode ---
         realization_seed = job_index_to_realization_seed(config, args.job_index)

@@ -66,7 +66,9 @@ def build_H(
     Jzz: np.ndarray,
     Omega: float,
     omegas: Optional[np.ndarray] = None,
-) -> Operator:
+    return_p1: bool = False,
+    hamiltonian_type: str = "full_H",
+):
     """
     Build the full NV-P1 system Hamiltonian using dynamite operators.
 
@@ -93,11 +95,27 @@ def build_H(
     omegas : np.ndarray, optional
         On-site disorder for P1 centers, shape: (L-1,). If provided,
         adds sum_i (omegas[i]/2) * sigma_z^{P1_i} terms. Default is None.
+    return_p1 : bool, optional
+        If True, also return the P1-only sub-Hamiltonian H_p1 (P1-P1 interaction + onsite,
+        no NV self-energy, no NV-P1 coupling) so callers can cache it for the autocorrelation
+        evolution without rebuilding. Default False.
+    hamiltonian_type : str, optional
+        Selects which Hamiltonian is returned as the evolution operator ``H``:
+        - ``"full_H"`` (default): full system = NV sector (drive + NV-P1) + P1 sector.
+        - ``"P1_only"``: only the P1 sector (P1-P1 Ising + flip-flop + onsite), no NV terms.
+        - ``"P1+NV-P1_ising"``: P1 sector + NV-P1 Ising coupling, but no NV transverse
+          drive (Omega). NV is a static Ising-coupled spin.
+        The returned ``H_p1`` (when ``return_p1`` is True) is always the P1 sector,
+        regardless of this flag. Any other value raises ValueError.
 
     Returns
     -------
     Operator
-        The full system Hamiltonian as a dynamite Operator.
+        The selected system Hamiltonian ``H`` (when ``return_p1`` is False).
+    tuple[Operator, Operator]
+        ``(H, H_p1)`` when ``return_p1`` is True, where ``H_p1`` is the P1-only sector
+        (identical to :func:`auto_corr.build_H_P1`). Note that for
+        ``hamiltonian_type="P1_only"`` the returned ``H`` *is* ``H_p1``.
 
     Notes
     -----
@@ -107,40 +125,63 @@ def build_H(
     """
     L = config.L
 
-    # Start with NV self-energy: (Omega / sqrt(2)) * sigma_x^{NV}
-    H: Operator = (Omega / np.sqrt(2)) * sigmax(0)
-
-    # NV-P1 interaction: sum_i (Jzz[0,i]/4) * sigma_z^{NV} * sigma_z^{P1_i}
-    nv_p1_terms = [Jzz[0, i] * sigmaz(0) * sigmaz(i) / 4 for i in range(1, L)]
-    if nv_p1_terms:
-        H = H + op_sum(nv_p1_terms)
-
-    # P1-P1 Ising: sum_{i<j} (Jzz[i,j]/4) * sigma_z^i * sigma_z^j
-    p1_zz_terms = [
+    # --- P1-only sector: P1-P1 Ising + flip-flop + onsite disorder (sites 1..L-1) ---
+    p1_terms = [
         Jzz[i, j] * sigmaz(i) * sigmaz(j) / 4
         for i, j in combinations(range(1, L), 2)
     ]
-    if p1_zz_terms:
-        H = H + op_sum(p1_zz_terms)
-
-    # P1-P1 flip-flop: sum_{i<j} (Jpm[i,j]/2) * (sigma_x^i sigma_x^j + sigma_y^i sigma_y^j)
-    p1_pm_terms = [
+    p1_terms += [
         Jpm[i, j] * (sigmax(i) * sigmax(j) + sigmay(i) * sigmay(j)) / 2
         for i, j in combinations(range(1, L), 2)
     ]
-    if p1_pm_terms:
-        H = H + op_sum(p1_pm_terms)
-
-    # P1 on-site disorder (optional)
     if omegas is not None:
         if len(omegas) != L - 1:
             raise ValueError(
                 f"omegas must have length L-1={L - 1}, got {len(omegas)}"
             )
-        onsite_terms = [omegas[i - 1] * sigmaz(i) / 2 for i in range(1, L)]
-        if onsite_terms:
-            H = H + op_sum(onsite_terms)
+        p1_terms += [omegas[i - 1] * sigmaz(i) / 2 for i in range(1, L)]
 
+    H_p1: Optional[Operator] = op_sum(p1_terms) if p1_terms else None
+
+    if hamiltonian_type == "P1_only":
+        # Evolve under the bath sector only; NV drive + NV-P1 coupling dropped.
+        if H_p1 is None:
+            raise ValueError(
+                "hamiltonian_type='P1_only' but the P1 sector is empty "
+                "(no P1-P1 pairs and no onsite terms). Need L>=2 or onsite disorder."
+            )
+        H = H_p1
+    elif hamiltonian_type == "full_H":
+        # --- NV sector: self-energy + NV-P1 coupling ---
+        H = (Omega / np.sqrt(2)) * sigmax(0)
+        nv_p1_terms = [Jzz[0, i] * sigmaz(0) * sigmaz(i) / 4 for i in range(1, L)]
+        if nv_p1_terms:
+            H = H + op_sum(nv_p1_terms)
+        # Full Hamiltonian = NV sector + P1 sector
+        if H_p1 is not None:
+            H = H + H_p1
+    elif hamiltonian_type == "P1+NV-P1_ising":
+        # P1 sector + NV-P1 Ising coupling, but NO NV transverse drive.
+        nv_p1_terms = [Jzz[0, i] * sigmaz(0) * sigmaz(i) / 4 for i in range(1, L)]
+        parts = []
+        if H_p1 is not None:
+            parts.append(H_p1)
+        if nv_p1_terms:
+            parts.append(op_sum(nv_p1_terms))
+        if not parts:
+            raise ValueError(
+                "hamiltonian_type='P1+NV-P1_ising' but both the P1 sector and "
+                "NV-P1 coupling are empty. Need L>=2."
+            )
+        H = op_sum(parts)
+    else:
+        raise ValueError(
+            "hamiltonian_type must be 'full_H', 'P1_only', or 'P1+NV-P1_ising', "
+            f"got {hamiltonian_type!r}"
+        )
+
+    if return_p1:
+        return H, H_p1
     return H
 
 
@@ -431,7 +472,6 @@ def _load_state(path: str) -> State:
     return State.from_file(path)
 
 
-# TODO: modify this function to implement NV reset
 def _nv_reset_on_loaded(state: State, NV_state: str, reset_seed: int) -> State:
     """X-basis measurement-based NV reset on a loaded state.
 
@@ -979,7 +1019,8 @@ class Simulation:
             L = len(points)
             set_config_L(L)
             omegas = _resolve_onsite_disorder(sim_config, realization_seed, n_p1=L - 1)
-            H = build_H(Jpm, Jzz, Omega, omegas=omegas)
+            ham_type = sim_config.get("hamiltonian", {}).get("type", "full_H")
+            H = build_H(Jpm, Jzz, Omega, omegas=omegas, hamiltonian_type=ham_type)
             H.shell = use_shell
 
             # Profile H.build_mat()
@@ -1157,7 +1198,8 @@ class Simulation:
                 _resolve_onsite_disorder(self.config, r_seed, n_p1=L - 1)
                 if r_seed is not None else None
             )
-            H = build_H(Jpm, Jzz, Omega, omegas=omegas)
+            ham_type = self.config.get("hamiltonian", {}).get("type", "full_H")
+            H = build_H(Jpm, Jzz, Omega, omegas=omegas, hamiltonian_type=ham_type)
             H_lst.append(H)
 
         return H_lst
@@ -1567,6 +1609,7 @@ class BatchSimulation:
         self._Jpm: Optional[np.ndarray] = None
         self._Jzz: Optional[np.ndarray] = None
         self._H: Optional[Operator] = None
+        self._H_P1: Optional[Operator] = None  # cached P1-only sector (for autocorr evolution)
         self._init_state: Optional[State] = None
 
         # Seeds for this job
@@ -1671,8 +1714,14 @@ class BatchSimulation:
         L = len(self._points)
         set_config_L(L)
         omegas = _resolve_onsite_disorder(sim_config, realization_seed, n_p1=L - 1)
-        self._H = build_H(self._Jpm, self._Jzz, Omega, omegas=omegas)
+        ham_type = sim_config.get("hamiltonian", {}).get("type", "full_H")
+        self._H, self._H_P1 = build_H(
+            self._Jpm, self._Jzz, Omega, omegas=omegas, return_p1=True,
+            hamiltonian_type=ham_type,
+        )
         self._H.shell = use_shell
+        if self._H_P1 is not None:
+            self._H_P1.shell = use_shell  # cached P1 sector for autocorr evolution
 
         # Build the matrix
         self._H.build_mat()
@@ -1816,7 +1865,6 @@ class BatchSimulation:
                 spectral_rows.append(
                     spectral_density(self._init_state.to_numpy(), spectral_eigvecs)
                 )
-
         print(f"Starting time evolution: {n_steps} steps, dt={dt} μs, total={total_time} μs")
 
         for step in tqdm(
@@ -1992,6 +2040,27 @@ class BatchSimulation:
             raise RuntimeError("build_single() must be called before get_H()")
         return self._H
 
+    def get_H_P1(self) -> Optional[Operator]:
+        """
+        Return the cached P1-only sub-Hamiltonian for this realization.
+
+        This is the P1-P1 interaction + onsite-disorder sector of the full Hamiltonian (no NV
+        self-energy, no NV-P1 coupling), built alongside ``get_H`` and reused for the
+        autocorrelation evolution (no rebuild). ``None`` if there are no P1-P1 terms (L < 2).
+
+        Raises
+        ------
+        RuntimeError
+            If build_single()/build_realization() has not been called first.
+        """
+        if not self._built:
+            raise RuntimeError("build_realization()/build_single() must be called before get_H_P1()")
+        return self._H_P1
+
+
+
+
+
     def get_init_state(self) -> State:
         """
         Return the single initial state.
@@ -2068,8 +2137,14 @@ class BatchSimulation:
         L = len(self._points)
         set_config_L(L)
         omegas = _resolve_onsite_disorder(sim_config, realization_seed, n_p1=L - 1)
-        self._H = build_H(self._Jpm, self._Jzz, Omega, omegas=omegas)
+        ham_type = sim_config.get("hamiltonian", {}).get("type", "full_H")
+        self._H, self._H_P1 = build_H(
+            self._Jpm, self._Jzz, Omega, omegas=omegas, return_p1=True,
+            hamiltonian_type=ham_type,
+        )
         self._H.shell = use_shell
+        if self._H_P1 is not None:
+            self._H_P1.shell = use_shell  # cached P1 sector for autocorr evolution
 
         # Build the matrix
         self._H.build_mat()
