@@ -628,6 +628,7 @@ def build_energy_ops(
     Jzz: np.ndarray,
     pairwise: bool = False,
     use_shell: bool = False,
+    omegas: Optional[np.ndarray] = None,
 ) -> tuple[list[Operator], list[str]]:
     """
     Build energy observable operators for measuring system dynamics.
@@ -653,6 +654,12 @@ def build_energy_ops(
         ``op.expectation()`` runs matrix-free (no cached sparse matrix).
         Recommended for GPU runs with many observables to avoid materializing
         large per-op caches.
+    omegas : np.ndarray, optional
+        Per-P1 onsite-disorder strengths, shape ``(L-1,)`` — the same array
+        handed to :func:`build_H`. When provided (and L > 1) an extra
+        ``"P1 onsite energy"`` operator is returned and folded into
+        ``"total energy"``. Pass ``None`` (the default) to reproduce the
+        pre-2026-08 behaviour exactly.
 
     Returns
     -------
@@ -665,6 +672,7 @@ def build_energy_ops(
         - H_p1_zz: P1-P1 Ising energy
         - H_p1_pm: P1-P1 flip-flop energy
         - H_p1_total: Total P1-P1 energy
+        - H_onsite: P1 onsite-disorder energy (only when ``omegas`` is given)
     ops_names : list[str]
         Descriptive names for each operator (same length as ops).
 
@@ -676,7 +684,13 @@ def build_energy_ops(
     - The number of returned operators depends on L:
       - L=1: Only NV energy and total energy (2 operators)
       - L=2: NV energy, NV-P1 energy, total energy (3 operators)
-      - L>=3: All 6 operators
+      - L>=3: All 6 operators (7 with ``omegas``)
+    - **"total energy" is ⟨H⟩ only when ``omegas`` matches what was passed to**
+      :func:`build_H`. H is time-independent, so a correct "total energy" is
+      conserved along an evolution; drift means a term is missing. Files written
+      before this parameter existed carry a "total energy" that excludes the
+      onsite term — the presence of a "P1 onsite energy" dataset is the marker
+      for which definition an h5 uses.
     """
     L = config.L
 
@@ -734,6 +748,20 @@ def build_energy_ops(
         ops.append(H_p1_pm)
         ops_names.append("P1-P1 energy")
 
+    # P1 onsite-disorder energy. Must stay term-for-term identical to the onsite
+    # block in build_H, or "total energy" stops measuring the Hamiltonian that is
+    # actually being evolved. L > 1 guard: at L=1 range(1, 1) is empty and
+    # op_sum([]) raises.
+    if omegas is not None and L > 1:
+        if len(omegas) != L - 1:
+            raise ValueError(
+                f"omegas must have length L-1={L - 1}, got {len(omegas)}"
+            )
+        H_onsite = op_sum([omegas[i - 1] * sigmaz(i) / 2 for i in range(1, L)])
+        ops.append(H_onsite)
+        ops_names.append("P1 onsite energy")
+        H_total = H_total + H_onsite
+
     # Total energy (always present)
     ops.append(H_total)
     ops_names.append("total energy")
@@ -768,6 +796,7 @@ def build_energy_ops_batch(
     Omega: float,
     pairwise: bool = False,
     use_shell: bool = False,
+    omegas_lst: Optional[list[np.ndarray]] = None,
 ) -> list[list[tuple[Operator, str]]]:
     """
     Build energy observable operators for multiple realizations.
@@ -818,16 +847,23 @@ def build_energy_ops_batch(
             "Interaction matrix lists must have the same length."
         )
 
+    if omegas_lst is not None and len(omegas_lst) != len(Jpm_lst):
+        raise ValueError(
+            f"len(omegas_lst)={len(omegas_lst)} != len(Jpm_lst)={len(Jpm_lst)}. "
+            "Onsite-disorder list must have one entry per realization."
+        )
+
     observables_batch: list[list[tuple[Operator, str]]] = []
 
-    for Jpm, Jzz in zip(Jpm_lst, Jzz_lst):
+    for idx, (Jpm, Jzz) in enumerate(zip(Jpm_lst, Jzz_lst)):
         # Set config.L based on matrix size
         L = Jpm.shape[0]
         set_config_L(L)
 
         # Build operators for this realization
         ops, ops_names = build_energy_ops(
-            Omega, Jpm, Jzz, pairwise=pairwise, use_shell=use_shell
+            Omega, Jpm, Jzz, pairwise=pairwise, use_shell=use_shell,
+            omegas=None if omegas_lst is None else omegas_lst[idx],
         )
 
         # Convert to list of (Operator, name) tuples
@@ -1639,6 +1675,7 @@ class BatchSimulation:
         self._points: Optional[np.ndarray] = None
         self._Jpm: Optional[np.ndarray] = None
         self._Jzz: Optional[np.ndarray] = None
+        self._omegas: Optional[np.ndarray] = None  # onsite disorder used to build H
         self._H: Optional[Operator] = None
         self._H_P1: Optional[Operator] = None  # cached P1-only sector (for autocorr evolution)
         self._init_state: Optional[State] = None
@@ -1745,6 +1782,9 @@ class BatchSimulation:
         L = len(self._points)
         set_config_L(L)
         omegas = _resolve_onsite_disorder(sim_config, realization_seed, n_p1=L - 1)
+        # Retained so observables can be built from the SAME disorder that went
+        # into H (see get_onsite_disorders / build_energy_ops).
+        self._omegas = omegas
         ham_type = sim_config.get("hamiltonian", {}).get("type", "full_H")
         self._H, self._H_P1 = build_H(
             self._Jpm, self._Jzz, Omega, omegas=omegas, return_p1=True,
@@ -2137,6 +2177,31 @@ class BatchSimulation:
             raise RuntimeError("build_single() must be called before get_interaction_matrices()")
         return self._Jpm, self._Jzz
 
+    def get_onsite_disorders(self) -> Optional[np.ndarray]:
+        """
+        Return the per-P1 onsite-disorder array that was used to build H.
+
+        Pass this straight to :func:`build_energy_ops` so the observables measure
+        the same Hamiltonian that is being evolved. Re-deriving it at the call
+        site would duplicate the seed logic and could silently drift out of sync.
+
+        Returns
+        -------
+        np.ndarray or None
+            Shape (L-1,) onsite strengths in MHz, or None when onsite disorder
+            is disabled for this run.
+
+        Raises
+        ------
+        RuntimeError
+            If build_single() / build_realization() has not been called first.
+        """
+        if not self._built:
+            raise RuntimeError(
+                "build_single() must be called before get_onsite_disorders()"
+            )
+        return self._omegas
+
     def get_H(self) -> Operator:
         """
         Return the Hamiltonian for this realization.
@@ -2252,6 +2317,9 @@ class BatchSimulation:
         L = len(self._points)
         set_config_L(L)
         omegas = _resolve_onsite_disorder(sim_config, realization_seed, n_p1=L - 1)
+        # Retained so observables can be built from the SAME disorder that went
+        # into H (see get_onsite_disorders / build_energy_ops).
+        self._omegas = omegas
         ham_type = sim_config.get("hamiltonian", {}).get("type", "full_H")
         self._H, self._H_P1 = build_H(
             self._Jpm, self._Jzz, Omega, omegas=omegas, return_p1=True,
