@@ -66,6 +66,30 @@ NV reset at the cycle boundary puts back more than that, so the cycle-start valu
 (−0.165 → −0.117) while the per-reset heating is not, so on this observable the chain is not at a
 steady state at 3000 μs. Worth a look before deciding whether more cycles are the right next move.
 
+## Follow-up: 400 μs re-run of cycle 15
+
+Decided against cycles 16–20. The open question is whether relaxation *finishes* inside a 200 μs
+cycle, and one double-length cycle answers that directly for ~1/5 the GPU time.
+
+`sim_configs/prod_disorder_sweep/cool_cycle15_t400_W10_Omega2.828.yaml` — cycle 15's config with
+`total_time: 400.0` (dt unchanged ⇒ 200 steps / 201 points), its own `job_name`, and
+`time_minutes: 90 → 180`. `input.state_input_dir` deliberately still points at cycle 14, so the run
+starts exactly where cycle 15 did and its **first 101 points must reproduce cycle 15 to ~1e-12** —
+the evolution is deterministic from the loaded states, so this is a free regression check.
+Separate `job_name` keeps the 200 μs results and t=200 final states intact.
+
+- [x] Config authored, dry-run clean (jobfile differs from cycle 11's only in name, log paths,
+      config path, and `--time`), committed and pushed as `4af5f3b`
+- [ ] Cluster `git pull`, verify `final_state/cool_cycle14_W10_Omega2.828/` still has 7500 `.vec`,
+      submit `python submit_jobs.py <cfg> --batch-init-states` (single 150-task array, no chain)
+- [ ] On-disk completeness: 150 `r*.h5`, 0 `.ckpt.h5`, 7500 `.vec` — never from `sacct`
+- [ ] Download; prefix check vs cycle 15, ⟨H⟩ conservation over 200 steps, `NV energy[t=0] = −2.0`,
+      201 points, `times[-1] == 400.0`
+- [ ] New notebook `cool_cycle15_t400_W10.ipynb`: prefix agreement, 0–400 μs traces, and whether
+      the relaxation flattens in 200–400 μs (reuse `stretched_exp` / `fit_stretched` from
+      `cool_cycles_W10.ipynb`)
+- [ ] BENCHMARKS.md row — first 200-step L=17 entry in the table
+
 ## Sizing
 
 Unchanged from cycles 6–10 (BENCHMARKS.md rows 2026-07-31, 2026-08-01): `time_minutes: 90`,
