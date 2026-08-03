@@ -33,12 +33,38 @@ Dynamics are unaffected: `hamiltonian.type` defaults to `full_H`, autocorr is of
 - [x] 5. Cluster pulled to `c4b1b38`; the only dirty file was a chmod on `scripts/gpu_arch_probe.sh`,
       which the incoming commits do not touch, so the fast-forward was clean
 - [x] 6. Chain dry-run passed; controller launched as SLURM job **36693361** on `shared`
-- [ ] 7. Download `results/cool_cycle{11..15}_W10_Omega2.828`; verify 150 h5 / 0 ckpt per cycle,
-      `total energy` conservation, `NV energy[t=0] = −Ω/√2 = −2.0`
+- [x] 7. Downloaded. All 5 cycles: 150 h5, 0 ckpt, 7500 `.vec`. ⟨H⟩ peak-to-peak within a cycle
+      ≤ 2.9e-12 MHz (tol 1e-6) on all 750 realizations; `sum(parts) − total energy` = 3.1e-15;
+      `NV energy[t=0] = −2.0000` exactly on every cycle
 - [x] 8. Notebook renamed to `cool_cycles_15_W10.ipynb`: `N_CYCLES = 15`, NaN-padded `P1 onsite energy`,
       derived `total energy (pre-fix def.)`, 2×4 panel grid, and a per-realization ⟨H⟩-conservation
       cell. Verified against the existing 10 cycles — reports 11–15 MISSING until they download.
-- [ ] 9. Append a BENCHMARKS.md row (first production data on the 7-observable build)
+- [x] 9. BENCHMARKS.md row appended: 50/45/50/40/40 min per cycle, 0 rerun rounds, MaxRSS 294 MB
+      median / 398 MB max (n=750), median task 878 s
+
+## Result
+
+The chain ran 21:55 → 01:41 (3h46m) with zero rerun rounds — 4–7× faster per cycle than 6–10, because
+the widened `gpu_constraint` landed most tasks on H100/H200 rather than A100.
+
+NV relaxation per cycle keeps shrinking and is close to flat by cycle 15:
+
+```
+cycle    end NV     Δ vs prev
+   10   -1.1576      -0.01357
+   11   -1.1678      -0.01016
+   12   -1.1751      -0.00738
+   13   -1.1804      -0.00530
+   14   -1.1847      -0.00421
+   15   -1.1885      -0.00381
+```
+
+The new `P1 onsite energy` observable shows something the old runs could not: **the bath's onsite
+energy falls within each cycle but rises across cycles.** Within cycle 11 it drops −0.165 MHz; the
+NV reset at the cycle boundary puts back more than that, so the cycle-start value climbs
+−2.090 → −1.880 from cycle 11 to 15, and ⟨H⟩ climbs −4.747 → −4.267. Per-cycle cooling is shrinking
+(−0.165 → −0.117) while the per-reset heating is not, so on this observable the chain is not at a
+steady state at 3000 μs. Worth a look before deciding whether more cycles are the right next move.
 
 ## Sizing
 
