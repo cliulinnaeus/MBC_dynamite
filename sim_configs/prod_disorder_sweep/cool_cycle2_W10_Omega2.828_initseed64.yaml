@@ -1,0 +1,64 @@
+# Cooling cycle 2 at Ω = 2·√2 MHz, W = 10.0 MHz — 100 init states.
+#
+# Loads the 100-init-state cycle 1 (prod_cooling_L17_Omega2.828_W10_initseed64), resets NV → -X,
+# evolves 200 μs. Init-state seeds 64..163, disjoint from the 14..63 block used by the original
+# chain, so this is an independent measurement of the same quantity.
+#
+# Purpose: cycle 2 is where the end-of-cycle spike first becomes measurable (rms 0.0099 MHz with
+# 50 init states, against 0.0023 for cycle 1). If that spike is init-state sampling noise it should
+# shrink by sqrt(2) here; if it is a coherent revival at the 200 μs protocol period it should not
+# move. Compare against results/cool_cycle2_W10_Omega2.828.
+#
+# save_final_state is off: nothing chains off this run, and skipping it saves ~30 GB.
+
+physical:
+  N_p1: 16
+  Omega: 2.8284271247461903
+  number_density_ppm: 100
+  d_min: 1.0e-9
+
+prunning:
+  dimer_cutoff_ratio: 1.33
+  include_single_cutoff: null
+  truncate_ensemble: null
+
+sampling:
+  n_realizations: 150
+  n_init_states: 100
+  point_seed: 309
+  init_state_seed: 64
+  use_Haar: true
+
+simulation:
+  NV_state: "-X"
+  total_time: 200.0
+  dt: 2.0
+
+input:
+  state_input_dir: "./final_state/prod_cooling_L17_Omega2.828_W10_initseed64"
+  use_saved_state: true
+
+observables:
+  pairwise: false
+
+disorder:
+  onsite_enabled: true
+  W: 10.0
+
+output:
+  output_dir: "./results"
+  output_filename: "simulation_results.h5"
+  save_final_state: false
+
+hpc:
+  job_name: "cool_cycle2_W10_Omega2.828_initseed64"
+  partition: "gpu_requeue"
+  account: "yao_lab"
+  gpu: true
+  gpu_constraint: "a100|h100|h200|v100"
+  cuda_sif: "/n/holystore01/LABS/yao_lab/Lab/dynamite/sifs/dynamite_latest-cuda-updated.sif"
+  exclude: "holygpu7c0530,holygpu7c0522,holygpu8a19102,holygpu7c0709,holygpu8a31105"
+  use_shell: true
+  time_minutes: 180
+  mem_mb: 2048
+  email: cheliu@g.harvard.edu
