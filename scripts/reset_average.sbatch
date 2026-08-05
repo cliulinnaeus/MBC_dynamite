@@ -68,6 +68,6 @@ export SINGULARITYENV_PYTHONPATH="$PROJECT/python_libs_cuda"
 singularity exec --nv "$CUDA_SIF" python "$PROJECT/reset_average_test.py" \
   "$CONFIG" "$STATE_DIR" "$OUT" \
   --realization-seed "$SEED" --total-time "$TOTAL_TIME" --dt "$DT" \
-  --NV-state "$NV_STATE" $SHELL_FLAG ${EXTRA:-}
+  --NV-state="$NV_STATE" $SHELL_FLAG ${EXTRA:-}
 
 echo "==== done seed=$SEED  end=$(date) ===="
