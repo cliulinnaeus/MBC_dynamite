@@ -15,9 +15,12 @@ generated the saved states -- so there are no seed override arguments.
 
 import os
 import re
+import sys
 import glob
+import time
 
 import yaml
+from tqdm import tqdm
 
 # dynamite is imported LAZILY (see _init_dynamite): on GPU, config.initialize(gpu=True)
 # MUST run before dynamite is first imported, so we cannot import it at module top.
@@ -249,12 +252,17 @@ def reset_average_single_seed(config_path, state_dir, realization_seed, total_ti
     observables = list(zip(ops, names))
     L = config.L
 
+    n_steps = int(total_time / dt)
     times = None
     init_accum = None                # {name: array}, summed over init states
     n_init = 0
+    total_evolves = 0                # branch-trajectories x n_steps, for step-rate
+    t_start = time.perf_counter()
 
     # Average over this seed's init states -- equal weight.
-    for _iseed, base_path in init_list:
+    for _iseed, base_path in tqdm(
+        init_list, desc=f"r{realization_seed} init states", unit="init", file=sys.stdout
+    ):
         psi0 = _load_state(base_path)            # config.L already set above
         branches = project_nv_branches(psi0, NV_state)   # [(state, born_weight), ...]
 
@@ -263,12 +271,18 @@ def reset_average_single_seed(config_path, state_dir, realization_seed, total_ti
         for branch_state, w in branches:
             times, obs_traj = evolve_track(H, branch_state, observables, total_time, dt)
             per_init = _accumulate(per_init, obs_traj, scale=w)   # += w * traj
+            total_evolves += n_steps
 
         init_accum = _accumulate(init_accum, per_init, scale=1.0)
         n_init += 1
 
     init_accum = _divide(init_accum, n_init)     # equal avg over init states
-    print(f"reset_average: r={realization_seed} done ({n_init} init states)")
+    elapsed = time.perf_counter() - t_start
+    rate = total_evolves / elapsed if elapsed > 0 else float("nan")
+    print(
+        f"reset_average: r={realization_seed} done ({n_init} init states) "
+        f"in {elapsed:.1f}s | {total_evolves} branch-steps | {rate:.2f} step/s"
+    )
 
     meta = {
         "reset_method": "born_weighted_deterministic",
