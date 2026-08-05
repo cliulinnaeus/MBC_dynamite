@@ -54,6 +54,9 @@ def _init_dynamite(config_path):
         g[name] = getattr(_ds, name)
     g["_load_state"] = _ds._load_state                    # underscore: not re-exported
     g["_save_results_to_hdf5"] = _ds._save_results_to_hdf5
+    g["_atomic_write_progress"] = _ds._atomic_write_progress
+    g["_load_progress"] = _ds._load_progress
+    g["_cleanup_batch_checkpoint"] = _ds._cleanup_batch_checkpoint
     return cfg
 
 
@@ -212,7 +215,8 @@ def _divide(acc, denom):
 
 
 def reset_average_single_seed(config_path, state_dir, realization_seed, total_time, dt,
-                              NV_state="-X", pairwise=False, use_shell=False):
+                              NV_state="-X", pairwise=False, use_shell=False,
+                              checkpoint_path=None, checkpoint_every_init_states=5):
     """Deterministic Born-weighted reset average for ONE Hamiltonian seed.
 
     Processes a single realization seed (one job): rebuild H, build energy observables, and
@@ -222,6 +226,12 @@ def reset_average_single_seed(config_path, state_dir, realization_seed, total_ti
 
     The init-state seed set is taken from the config's ``sampling`` block -- the same yaml
     that generated the saved states.
+
+    Checkpointing (for preemptible partitions): when ``checkpoint_path`` is set, the
+    UNDIVIDED running sum + ``n_init_states_done`` are written every
+    ``checkpoint_every_init_states`` init states via ``_atomic_write_progress``. A requeued
+    task resumes by loading that sum and skipping the completed init states. Mirrors
+    ``BatchSimulation.simulate_over_init_states``.
 
     Returns
     -------
@@ -253,15 +263,36 @@ def reset_average_single_seed(config_path, state_dir, realization_seed, total_ti
     L = config.L
 
     n_steps = int(total_time / dt)
+    n_states = len(init_list)
     times = None
-    init_accum = None                # {name: array}, summed over init states
+    init_accum = None                # {name: array}, UNDIVIDED sum over init states
     n_init = 0
     total_evolves = 0                # branch-trajectories x n_steps, for step-rate
     t_start = time.perf_counter()
 
-    # Average over this seed's init states -- equal weight.
+    # Ensure the checkpoint's parent dir exists before the loop (the final .h5 dir is only
+    # created later by save_reset_average, but checkpoints are written mid-loop).
+    if checkpoint_path:
+        parent = os.path.dirname(checkpoint_path)
+        if parent:
+            os.makedirs(parent, exist_ok=True)
+
+    # Resume from checkpoint: restore the running SUM, the times axis, and the count of
+    # completed init states. Guard against an empty/zero or fully-done checkpoint.
+    if checkpoint_path and os.path.exists(checkpoint_path):
+        attrs, datasets = _load_progress(checkpoint_path)
+        nd = int(attrs.get("n_init_states_done", 0))
+        if 0 < nd < n_states:
+            init_accum = {name: np.asarray(datasets[name], dtype=float)
+                          for _, name in observables}
+            times = np.asarray(datasets["times"])   # times is None until first evolve
+            n_init = nd
+            print(f"Resumed at init-state {nd}/{n_states} ({checkpoint_path})")
+
+    # Average over this seed's init states -- equal weight. Skip already-done ones on resume.
     for _iseed, base_path in tqdm(
-        init_list, desc=f"r{realization_seed} init states", unit="init", file=sys.stdout
+        init_list[n_init:], desc=f"r{realization_seed} init states",
+        unit="init", file=sys.stdout, initial=n_init, total=n_states
     ):
         psi0 = _load_state(base_path)            # config.L already set above
         branches = project_nv_branches(psi0, NV_state)   # [(state, born_weight), ...]
@@ -275,6 +306,23 @@ def reset_average_single_seed(config_path, state_dir, realization_seed, total_ti
 
         init_accum = _accumulate(init_accum, per_init, scale=1.0)
         n_init += 1
+
+        # Periodic checkpoint: write the UNDIVIDED sum. Skip the last init state (the final
+        # .h5 is written right after anyway; a full-count ckpt would be ignored on resume).
+        if (checkpoint_path and checkpoint_every_init_states > 0
+                and n_init % checkpoint_every_init_states == 0 and n_init < n_states):
+            _atomic_write_progress(
+                checkpoint_path,
+                attrs={
+                    "n_init_states_done": n_init,
+                    "n_init_states": n_states,
+                    "realization_seed": int(realization_seed),
+                    "L": L,
+                    "dt": dt,
+                    "total_time": total_time,
+                },
+                datasets={"times": times, **init_accum},
+            )
 
     init_accum = _divide(init_accum, n_init)     # equal avg over init states
     elapsed = time.perf_counter() - t_start
@@ -335,14 +383,33 @@ if __name__ == "__main__":
     p.add_argument("--NV-state", default="-X", choices=["+X", "-X"])
     p.add_argument("--pairwise", action="store_true")
     p.add_argument("--use-shell", action="store_true")
+    p.add_argument("--checkpoint-every-init-states", type=int, default=5,
+                   help="write a resume checkpoint every N init states (0 disables)")
     args = p.parse_args()
+
+    # Idempotent requeue: a completed task's final result already exists -> skip immediately.
+    if os.path.exists(args.output_path):
+        print(f"Output already exists, skipping: {args.output_path}")
+        sys.exit(0)
+
+    # Checkpoint sits next to the result: r{seed}.h5 -> r{seed}.ckpt.h5
+    checkpoint_path = (
+        args.output_path[:-3] + ".ckpt.h5" if args.output_path.endswith(".h5")
+        else args.output_path + ".ckpt.h5"
+    )
 
     times, avg, meta = reset_average_single_seed(
         args.config_path, args.state_dir, args.realization_seed,
         args.total_time, args.dt,
         NV_state=args.NV_state, pairwise=args.pairwise, use_shell=args.use_shell,
+        checkpoint_path=checkpoint_path,
+        checkpoint_every_init_states=args.checkpoint_every_init_states,
     )
     save_reset_average(args.output_path, times, avg, meta)
+
+    # Completeness contract: final .h5 is written above; delete the checkpoint AFTER, so a
+    # lingering r{seed}.ckpt.h5 always marks an incomplete run.
+    _cleanup_batch_checkpoint(checkpoint_path)
 
     # Correctness check: total energy is conserved (H time-independent).
     if "total energy" in avg:
