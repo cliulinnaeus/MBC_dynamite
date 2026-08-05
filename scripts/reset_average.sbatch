@@ -3,9 +3,9 @@
 # array job: one array task = one realization seed. Averaging across seeds is left to
 # post-processing (download the r{seed}.h5 files, average locally).
 #
-# Submit from the project root (so $(pwd) is the repo). SBATCH directives below are
-# production defaults for gpu_requeue; override on the sbatch line if needed. Seed set and
-# GPU image are read from the config at runtime (no editing this file per run).
+# Submit from the project root (so $(pwd) is the repo). This job has NO checkpointing, so
+# it runs on the non-preemptible gpu_h200 partition (NOT gpu_requeue). Seed set and GPU
+# image are read from the config at runtime (no editing this file per run).
 #
 #   mkdir -p log/reset_avg
 #   sbatch --array=0-$((N_REALIZATIONS-1)) \
@@ -18,12 +18,9 @@
 #               EXTRA (extra flags passed through, e.g. --pairwise).
 #
 #SBATCH --job-name=reset_avg
-#SBATCH --partition=gpu_requeue
+#SBATCH --partition=gpu_h200
 #SBATCH --account=yao_lab
 #SBATCH --gres=gpu:1
-#SBATCH --constraint="a100|h100|h200|v100"
-#SBATCH --exclude=holygpu7c0530,holygpu7c0522,holygpu8a19102,holygpu7c0709,holygpu8a31105
-#SBATCH --requeue
 #SBATCH --time=02:00:00
 #SBATCH --cpus-per-task=1
 #SBATCH --mem=4000
