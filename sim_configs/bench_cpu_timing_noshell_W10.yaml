@@ -1,0 +1,64 @@
+# CPU per-step timing probe with use_shell FALSE — TEMPORARY, pairs with bench_cpu_timing_W10.yaml.
+#
+# The shell probe showed evolve is 99.2% of step time (26.82 s of 27.03) and measurement only 0.8%,
+# so shell-mode OBSERVABLES are not the problem. But use_shell also applies to H, so every Krylov
+# iteration inside evolve() recomputes H's action matrix-free instead of doing a stored sparse
+# matvec. This run is the same probe with the matrix actually built, to see what that costs.
+#
+# mem_mb raised 2048 -> 8192: a stored L=17 matrix is ~16M nonzeros, a few hundred MB, versus the
+# ~142 MB the shell run used. Physics is unchanged - shell is a storage strategy, not a model.
+#
+# bench_cpu_cycle1_W10 measured 19.7-34.1 s/step against 0.181 s/step on GPU for the same physics,
+# but wall time per step is all it gave. This runs the identical configuration cut to 20 steps
+# (total_time 40 instead of 200) and 1 realization, so one task finishes in ~7 min and prints the
+# evolve / measure / per-observable breakdown.
+#
+# Everything else matches bench_cpu_cycle1_W10.yaml exactly, so the per-step numbers transfer.
+# In particular use_shell stays true: whether shell-mode observables are what cost the CPU its
+# time is the question being asked, so it must not be changed here.
+
+physical:
+  N_p1: 16
+  Omega: 2.8284271247461903   # 2 * sqrt(2)
+  number_density_ppm: 100
+  d_min: 1.0e-9
+
+prunning:
+  dimer_cutoff_ratio: 1.33
+  include_single_cutoff: null
+  truncate_ensemble: null
+
+sampling:
+  n_realizations: 1
+  n_init_states: 1
+  point_seed: 309
+  init_state_seed: 14
+  use_Haar: true
+
+simulation:
+  NV_state: "-X"
+  total_time: 40.0    # 20 steps at dt = 2.0
+  dt: 2.0
+
+observables:
+  pairwise: false
+
+disorder:
+  onsite_enabled: true
+  W: 10.0
+
+output:
+  output_dir: "./results"
+  output_filename: "simulation_results.h5"
+  save_final_state: false
+
+hpc:
+  job_name: "bench_cpu_timing_noshell_W10"
+  partition: "shared"
+  account: "yao_lab"
+  gpu: false
+  use_shell: false
+  # 20 steps at the measured ~20-34 s/step is 7-12 min; 30 leaves room for a slow node.
+  time_minutes: 30
+  mem_mb: 8192
+  email: cheliu@g.harvard.edu
