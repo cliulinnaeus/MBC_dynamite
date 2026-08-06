@@ -1,71 +1,81 @@
 #!/bin/bash
-# Find a way to run the CPU dynamite image inside a SLURM allocation again.
+# Find why the CPU dynamite image dies at MPI_Init_thread when it runs run_single_job.py.
 #
-# As of 2026-08-06 every task of a plain `singularity exec dynamite.sif python ...` on the shared
-# partition dies at startup with:
+# bench_cpu_cycle1_W10 (jobs 37519264 and 37519692) lost all five tasks in ~16 s to:
 #
 #   OPAL ERROR: Unreachable in file ext3x_client.c at line 112
 #   The application appears to have been direct launched using "srun", but OMPI was not built
 #   with SLURM's PMI support and therefore cannot execute.
 #   *** An error occurred in MPI_Init_thread
 #
-# Nothing on our side changed: dynamite.sif is the same Apr 29 image, and the May 15 probe
-# (job 13138048) ran clean on holy7c24601, one of the very nodes that now fails. The cluster's
-# SLURM/PMIx was evidently upgraded past what the image's Open MPI can talk to. Open MPI sees the
-# SLURM_* variables in the environment, concludes it was launched by srun, and tries to attach to a
-# PMI server it cannot speak to — instead of initialising as a singleton, which is all a
-# single-rank job needs.
+# Round 1 of this probe could NOT reproduce it: a bare `singularity exec dynamite.sif python -c
+# "from dynamite import config; ..."` succeeded, both as a single job and as a concurrent 5-task
+# array, on holy7c24601 and holy7c24602 — the same nodes that fail. So it is not the node, not the
+# SLURM version, and not concurrency.
 #
-# Each variant below tries to stop that detection. The job is a no-op physics-wise: build a tiny
-# L=4 operator and print its dimension. Whichever variant prints OK is the fix to wire into
-# submit_jobs.py.
+# What the real job does differently is run run_single_job.py, which imports yaml and then (via
+# dynamite_simulation) h5py and numpy out of python_libs/ BEFORE dynamite. If that h5py were built
+# against a parallel HDF5 / a different MPI than the container's, importing it first would
+# initialise the wrong MPI stack. That is what section A and B test. Sections C-E then run the
+# actual failing command under each candidate workaround.
+#
+# The real command cannot be allowed to run to completion (100 steps of L=17 is ~30 min), so it is
+# wrapped in `timeout 90`. Exit 124 means it got past MPI init and started evolving — that counts
+# as SUCCESS here. An OPAL/MPI error in the output is the failure being hunted.
 #
 # Submit with:
-#   sbatch --partition=shared --account=yao_lab --time=15 --mem=2G -c 1 -D $PWD \
+#   sbatch --partition=shared --account=yao_lab --time=20 --mem=2G -c 1 -D $PWD \
 #          --output=log/chain/cpumpi_%j.out scripts/cpu_mpi_probe.sh
 
 SIF="$PWD/dynamite.sif"
 LIBS="$PWD/python_libs"
-SNIP='from dynamite import config; config.L = 4
-from dynamite.operators import sigmax
-print("OK dim =", sigmax(0).dim)'
+CFG="$PWD/sim_configs/bench_cpu_cycle1_W10.yaml"
+RUNNER="$PWD/run_single_job.py"
 
 echo "NODE=${SLURMD_NODENAME:-unknown}"
-echo "SLURM_JOB_ID=${SLURM_JOB_ID:-unset}  SLURM_STEP_ID=${SLURM_STEP_ID:-unset}"
-echo "PMI/PMIX vars present:"
-env | grep -E '^(PMI|PMIX|SLURM_STEP|SLURM_JOB_ID)' | cut -c1-70 | sed 's/^/    /'
-
-run() {
-    echo "================ $1"
-    shift
-    "$@" 2>&1 | tail -4
-    echo "  -> exit ${PIPESTATUS[0]}"
-}
-
 export SINGULARITYENV_PYTHONPATH="$LIBS"
 
-# 0. Control: reproduce the failure so the comparison is honest.
-run "plain (control, expected to fail)" \
-    singularity exec "$SIF" python -c "$SNIP"
+echo "================ A. is python_libs' h5py MPI-enabled?"
+singularity exec "$SIF" python -c "
+import h5py, numpy, sys
+print('h5py     ', h5py.__version__, h5py.__file__)
+print('mpi build', h5py.get_config().mpi)
+print('numpy    ', numpy.__version__, numpy.__file__)
+print('hdf5     ', h5py.version.hdf5_version)
+" 2>&1 | tail -8
+echo "  -> exit ${PIPESTATUS[0]}"
 
-# 1. --cleanenv: singularity does not forward the host environment, so OMPI never sees SLURM_*.
-#    SINGULARITYENV_* injections still apply, so PYTHONPATH survives.
-run "singularity --cleanenv" \
-    singularity exec --cleanenv "$SIF" python -c "$SNIP"
+echo "================ B. import order: yaml, h5py, numpy, THEN dynamite"
+singularity exec "$SIF" python -c "
+import yaml, h5py, numpy
+from dynamite import config
+config.L = 4
+from dynamite.operators import sigmax
+print('OK dim =', sigmax(0).dim)
+" 2>&1 | tail -6
+echo "  -> exit ${PIPESTATUS[0]}"
 
-# 2. Strip only the variables OMPI keys off, keeping the rest of the environment intact.
-run "env -u SLURM_JOB_ID -u SLURM_JOBID -u SLURM_STEP_ID -u SLURM_STEPID" \
-    env -u SLURM_JOB_ID -u SLURM_JOBID -u SLURM_STEP_ID -u SLURM_STEPID \
-    singularity exec "$SIF" python -c "$SNIP"
+# C-E: the actual failing command, under each candidate fix. 124 == got past init == good.
+try_real() {
+    echo "================ $1"
+    shift
+    "$@" 2>&1 | grep -E 'OPAL ERROR|MPI_Init|Job index|GPU mode|Traceback|Error' | head -4
+    local rc=${PIPESTATUS[0]}
+    if [ "$rc" = "124" ]; then
+        echo "  -> exit 124 (timed out while running == PASSED MPI init)"
+    else
+        echo "  -> exit $rc"
+    fi
+}
 
-# 3. Tell OMPI explicitly to use the singleton startup path.
-run "OMPI_MCA_ess=singleton" \
-    env SINGULARITYENV_OMPI_MCA_ess=singleton \
-    singularity exec "$SIF" python -c "$SNIP"
+try_real "C. real runner, plain (control)" \
+    timeout 90 singularity exec "$SIF" python "$RUNNER" "$CFG" 0
 
-# 4. Disable OMPI's PMI(x) components outright.
-run "OMPI_MCA_pmix=^s1,s2,cray,isolated" \
-    env SINGULARITYENV_OMPI_MCA_pmix='^s1,s2,cray,isolated' \
-    singularity exec "$SIF" python -c "$SNIP"
+try_real "D. real runner, singularity --cleanenv" \
+    timeout 90 singularity exec --cleanenv "$SIF" python "$RUNNER" "$CFG" 0
+
+try_real "E. real runner, SLURM job/step vars stripped" \
+    timeout 90 env -u SLURM_JOB_ID -u SLURM_JOBID -u SLURM_STEP_ID -u SLURM_STEPID \
+    -u SLURM_STEPMGR singularity exec "$SIF" python "$RUNNER" "$CFG" 0
 
 echo "================ done"
