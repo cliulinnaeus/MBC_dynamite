@@ -33,6 +33,7 @@ simulation:
   NV_state: "-X"
   total_time: 200.0
   dt: 2.0
+  checkpoint_every_init_states: 5
 
 input:
   state_input_dir: "./final_state/prod_cooling_L17_Omega2.828_W10"
