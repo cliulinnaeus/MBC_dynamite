@@ -1,4 +1,4 @@
-# CPU per-step timing probe with use_shell FALSE — TEMPORARY, pairs with bench_cpu_timing_W10.yaml.
+# CPU per-step timing probe with use_shell FALSE — the twin of bench_cpu_timing_W10.yaml.
 #
 # The shell probe showed evolve is 99.2% of step time (26.82 s of 27.03) and measurement only 0.8%,
 # so shell-mode OBSERVABLES are not the problem. But use_shell also applies to H, so every Krylov

@@ -693,7 +693,7 @@ def build_energy_ops(
       for which definition an h5 uses.
     """
     L = config.L
-    _t_ops = _tic()  # TEMP TIMING
+    _t_ops = _tic()  # timing
 
     ops: list[Operator] = []
     ops_names: list[str] = []
@@ -785,14 +785,14 @@ def build_energy_ops(
             ops_names.append(f"P1-P1 pm pair ({i},{j})")
 
     # Apply shell mode uniformly to all ops if requested
-    _add("setup:build_energy_ops", _t_ops)  # TEMP TIMING
-    _t_ops = _tic()  # TEMP TIMING
+    _add("setup:build_energy_ops", _t_ops)  # timing
+    _t_ops = _tic()  # timing
     for op in ops:
         op.shell = use_shell
-    # TEMP TIMING: shell=True here is the thing under suspicion. It makes every observable
-    # matrix-free, so each expectation() recomputes the operator action instead of doing a
-    # stored-matrix matvec. Cheap to set, potentially very expensive per step on CPU.
-    _add(f"setup:obs_shell={use_shell}", _t_ops)  # TEMP TIMING
+    # shell=True makes every observable matrix-free, so each expectation() recomputes the operator
+    # action instead of doing a stored-matrix matvec. Setting it is free; measured cost per step is
+    # small (0.8% of a CPU step) — see the STEP TIMING notes below.
+    _add(f"setup:obs_shell={use_shell}", _t_ops)  # timing
 
     return ops, ops_names
 
@@ -880,17 +880,30 @@ def build_energy_ops_batch(
     return observables_batch
 
 
-# ==== TEMP TIMING (START) ====
-# Throwaway instrumentation to find out why the CPU runs at ~20-34 s/step against 0.18 s/step on
-# GPU for the same physics (jobs 37520276 vs 37261640). Wall time per step is all we have; this
-# splits it into evolve vs measure, with a per-observable breakdown.
+# ==== STEP TIMING (START) ====
+# Always-on breakdown of where a run's wall time goes, printed at the end of every simulate_*
+# call so it lands in the job's .out log. Splits one-time setup from per-step cost, and each step
+# into evolve vs measure with a per-observable breakdown.
 #
-# The suspicion it is meant to test: hpc.use_shell is passed straight through to build_energy_ops
-# (run_single_job.py:582), so all 7 observables are shell/matrix-free, not just H. Every
-# expectation() then recomputes the operator action from scratch, seven times per step. Shell mode
-# was adopted for its GPU memory win; its CPU cost has never been measured.
+# Overhead is a handful of perf_counter() calls per step: nanoseconds against a step that takes
+# 0.18 s on GPU and ~27 s on CPU. Cheap enough to leave on everywhere.
 #
-# Delete everything between the TEMP TIMING markers to remove.
+# What it established when it was added (L=17, dt=2.0, 7 collective observables, W=10):
+#   - The Krylov exponentiation inside evolve() is ~99% of every step on CPU. Measurement of all
+#     7 observables is 0.8% (0.21 s against 26.8 s), so shell-mode observables are NOT the reason
+#     CPU runs are slow — a natural suspicion that this instrumentation killed.
+#   - Turning hpc.use_shell off buys ~11% (27.03 -> 24.04 s/step) for 10x the memory
+#     (140 MB -> 1378 MB), because H becomes a stored sparse matrix instead of matrix-free.
+#   - Within the 0.8% spent measuring, the three observables carrying flip-flop terms cost ~65x
+#     the purely diagonal ones; a sigma_z-only operator needs no matvec.
+# See the "Where the CPU time actually goes" section of BENCHMARKS.md.
+#
+# Reading the report: `step:` rows are the per-step phases and are the ones that matter at scale;
+# `setup:` rows are paid once per task; `obs:` rows break the measure phase down by observable.
+#
+# The accumulators are module-level, so they aggregate over everything a single process runs. That
+# matches how we submit — one task is one realization — but a process looping over several
+# realizations would sum them together rather than report each separately.
 
 _TIMING: dict[str, float] = {}      # phase -> accumulated seconds
 _TIMING_STEPS: dict[str, list] = {}  # phase -> per-step seconds, for spread not just the mean
@@ -918,7 +931,7 @@ def _timing_report(header: str, n_steps: Optional[int] = None) -> None:
     obs = {k: v for k, v in _TIMING.items() if k.startswith("obs:")}
 
     print("\n" + "=" * 72)
-    print(f"TEMP TIMING — {header}")
+    print(f"STEP TIMING — {header}")
     print("=" * 72)
 
     if setup:
@@ -957,7 +970,7 @@ def _timing_report(header: str, n_steps: Optional[int] = None) -> None:
     print("returns a value and must synchronise; kernels are otherwise asynchronous. On the")
     print("CPU path these numbers are exact.")
     print("=" * 72 + "\n")
-# ==== TEMP TIMING (END) ====
+# ==== STEP TIMING (END) ====
 
 
 # =============================================================================
@@ -1855,7 +1868,7 @@ class BatchSimulation:
         self._box_size = box_size
 
         # Generate points for this single realization
-        _t_setup = _tic()  # TEMP TIMING
+        _t_setup = _tic()  # timing
         points_lst = place_points_M_samples(
             N_p1, box_size, d_min=d_min, M=1, seed=realization_seed
         )
@@ -1865,10 +1878,10 @@ class BatchSimulation:
         Jpm_raw, Jzz_raw = MakeInteractionMatrices(self._points, box_size)
         self._Jpm = Jpm_raw * 1e-6
         self._Jzz = Jzz_raw * 1e-6
-        _add("setup:points+couplings", _t_setup)  # TEMP TIMING
+        _add("setup:points+couplings", _t_setup)  # timing
 
         # Set system size and build Hamiltonian
-        _t_setup = _tic()  # TEMP TIMING
+        _t_setup = _tic()  # timing
         L = len(self._points)
         set_config_L(L)
         omegas = _resolve_onsite_disorder(sim_config, realization_seed, n_p1=L - 1)
@@ -1880,19 +1893,19 @@ class BatchSimulation:
             self._Jpm, self._Jzz, Omega, omegas=omegas, return_p1=True,
             hamiltonian_type=ham_type,
         )
-        _add("setup:build_H", _t_setup)  # TEMP TIMING
+        _add("setup:build_H", _t_setup)  # timing
 
-        _t_setup = _tic()  # TEMP TIMING
+        _t_setup = _tic()  # timing
         self._H.shell = use_shell
         if self._H_P1 is not None:
             self._H_P1.shell = use_shell  # cached P1 sector for autocorr evolution
 
         # Build the matrix
         self._H.build_mat()
-        _add("setup:H_build_mat", _t_setup)  # TEMP TIMING
+        _add("setup:H_build_mat", _t_setup)  # timing
 
         # Generate or load the initial state.
-        _t_setup = _tic()  # TEMP TIMING
+        _t_setup = _tic()  # timing
         if use_saved_state:
             if state_load_path is None:
                 raise ValueError(
@@ -1910,7 +1923,7 @@ class BatchSimulation:
                 M=1, seed=init_state_seed, use_Haar=use_Haar, NV_state=NV_state
             )
             self._init_state = init_states[0]
-        _add("setup:init_state", _t_setup)  # TEMP TIMING
+        _add("setup:init_state", _t_setup)  # timing
 
         self._built = True
 
@@ -2090,16 +2103,16 @@ class BatchSimulation:
             desc="Evolving", unit="step", file=sys.stdout,
             initial=start_step, total=n_steps,
         ):
-            _t_step = _tic()  # TEMP TIMING
+            _t_step = _tic()  # timing
             self._H.evolve(psi, t=dt, result=result_state)
-            _add("step:evolve", _t_step, per_step=True)  # TEMP TIMING
+            _add("step:evolve", _t_step, per_step=True)  # timing
             # Measure observables
-            _t_step = _tic()  # TEMP TIMING
+            _t_step = _tic()  # timing
             for op, name in observables:
-                _t_obs = _tic()  # TEMP TIMING
+                _t_obs = _tic()  # timing
                 obs_data[name].append(op.expectation(result_state).real)
-                _add(f"obs:{name}", _t_obs)  # TEMP TIMING
-            _add("step:measure", _t_step, per_step=True)  # TEMP TIMING
+                _add(f"obs:{name}", _t_obs)  # timing
+            _add("step:measure", _t_step, per_step=True)  # timing
             if spectral_on:
                 spectral_rows.append(
                     spectral_density(result_state.to_numpy(), spectral_eigvecs)
@@ -2124,7 +2137,7 @@ class BatchSimulation:
                 and (step + 1) % checkpoint_every == 0
                 and (step + 1) < n_steps
             ):
-                _t_step = _tic()  # TEMP TIMING
+                _t_step = _tic()  # timing
                 os.makedirs(checkpoint_dir, exist_ok=True)
                 psi.save(psi_path)  # writes psi.vec + psi.metadata
                 _atomic_write_progress(
@@ -2143,15 +2156,15 @@ class BatchSimulation:
                         **{name: np.array(vals) for name, vals in obs_data.items()},
                     },
                 )
-                _add("step:checkpoint", _t_step, per_step=True)  # TEMP TIMING
+                _add("step:checkpoint", _t_step, per_step=True)  # timing
 
-        # ==== TEMP TIMING (START) ====
+        # ==== STEP TIMING (START) ====
         _timing_report(
             f"simulate_single (default mode) — L={L}, dt={dt}, "
             f"{n_steps - start_step} steps, {len(observables)} observables",
             n_steps=n_steps - start_step,
         )
-        # ==== TEMP TIMING (END) ====
+        # ==== STEP TIMING (END) ====
 
         # Convert to numpy arrays
         self._results = {"times": times}
@@ -2646,15 +2659,15 @@ class BatchSimulation:
                 range(n_steps), desc=f"  Evolving (seed={init_state_seed})",
                 unit="step", file=sys.stdout
             ):
-                _t_step = _tic()  # TEMP TIMING
+                _t_step = _tic()  # timing
                 self._H.evolve(psi, t=dt, result=result_state)
-                _add("step:evolve", _t_step, per_step=True)  # TEMP TIMING
-                _t_step = _tic()  # TEMP TIMING
+                _add("step:evolve", _t_step, per_step=True)  # timing
+                _t_step = _tic()  # timing
                 for op, name in observables:
-                    _t_obs = _tic()  # TEMP TIMING
+                    _t_obs = _tic()  # timing
                     obs_accum[name][step + 1] += op.expectation(result_state).real
-                    _add(f"obs:{name}", _t_obs)  # TEMP TIMING
-                _add("step:measure", _t_step, per_step=True)  # TEMP TIMING
+                    _add(f"obs:{name}", _t_obs)  # timing
+                _add("step:measure", _t_step, per_step=True)  # timing
                 # AUTOCORR: snapshot on result_state (ψ at step+1) before the buffer swap
                 if autocorr_on and (step + 1) in snap_row:
                     if autocorr_accum is not None:
@@ -2783,13 +2796,13 @@ class BatchSimulation:
 
         print(f"\nSimulation complete: averaged over {n_init_states} init states")
 
-        # ==== TEMP TIMING (START) ====
+        # ==== STEP TIMING (START) ====
         _timing_report(
             f"simulate_over_init_states (batch mode) — L={L}, dt={dt}, "
             f"{n_steps} steps x {n_init_states} init states, {len(observables)} observables",
             n_steps=n_steps * n_init_states,
         )
-        # ==== TEMP TIMING (END) ====
+        # ==== STEP TIMING (END) ====
 
         return self._results
 

@@ -1,5 +1,5 @@
-# CPU per-step timing probe for cooling cycle 1 — TEMPORARY, pairs with the TEMP TIMING blocks
-# in dynamite_simulation.py.
+# CPU per-step timing probe for cooling cycle 1. Reads the STEP TIMING report that
+# dynamite_simulation.py prints at the end of every run.
 #
 # bench_cpu_cycle1_W10 measured 19.7-34.1 s/step against 0.181 s/step on GPU for the same physics,
 # but wall time per step is all it gave. This runs the identical configuration cut to 20 steps

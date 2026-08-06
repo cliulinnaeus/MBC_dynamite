@@ -48,8 +48,8 @@ For a new sweep:
 ### Where the CPU time actually goes (2026-08-06)
 
 Instrumented breakdown at L=17, dt = 2.0, 7 collective observables, 20 steps, from
-`bench_cpu_timing_W10` / `bench_cpu_timing_noshell_W10` (temporary timers in `dynamite_simulation.py`,
-since reverted):
+`bench_cpu_timing_W10` / `bench_cpu_timing_noshell_W10` (from the `STEP TIMING` report
+`dynamite_simulation.py` prints at the end of every run):
 
 | | `use_shell: true` | `use_shell: false` |
 |---|---|---|
