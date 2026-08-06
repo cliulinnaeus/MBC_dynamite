@@ -1,0 +1,59 @@
+# CPU benchmark of cooling cycle 1 (Ω = 2·√2 MHz, W = 10.0 MHz), DEFAULT mode.
+#
+# Same physics as prod_disorder_sweep/cooling_W10.yaml, cut down to 5 realizations x 1 init state
+# so each SLURM task is exactly one (realization, init state) pair x 100 steps. Submit WITHOUT
+# --batch-init-states; that flag is what selects batch mode.
+#
+# Paired with bench_gpu_cycle1_W10.yaml, which runs the same five realizations (point_seed 309 ->
+# r309..r313) on gpu_requeue in production batch shape. The pair fills a gap in BENCHMARKS.md: the
+# only prior L=17 CPU datum (test_cpu_cooling_disorder_L17, 30 min, MaxRSS 290 MB) carried 262
+# pairwise observables at W = 1.0 and does not describe the cooling configuration we actually run.
+#
+# No final-state save; pure benchmark.
+
+physical:
+  N_p1: 16
+  Omega: 2.8284271247461903   # 2 * sqrt(2)
+  number_density_ppm: 100
+  d_min: 1.0e-9
+
+prunning:
+  dimer_cutoff_ratio: 1.33
+  include_single_cutoff: null
+  truncate_ensemble: null
+
+sampling:
+  n_realizations: 5
+  n_init_states: 1
+  point_seed: 309
+  init_state_seed: 14
+  use_Haar: true
+
+simulation:
+  NV_state: "-X"
+  total_time: 200.0
+  dt: 2.0
+
+observables:
+  pairwise: false
+
+disorder:
+  onsite_enabled: true
+  W: 10.0
+
+output:
+  output_dir: "./results"
+  output_filename: "simulation_results.h5"
+  save_final_state: false
+
+hpc:
+  job_name: "bench_cpu_cycle1_W10"
+  partition: "shared"
+  account: "yao_lab"
+  gpu: false
+  use_shell: true
+  # The 262-observable L=17 CPU probe took 30 min; this one has 7 observables, so 120 leaves >=4x
+  # margin even against the ~2.7x per-realization Krylov spread seen in production.
+  time_minutes: 120
+  mem_mb: 2048
+  email: cheliu@g.harvard.edu
