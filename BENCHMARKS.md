@@ -45,6 +45,34 @@ For a new sweep:
 | 2026-08-06 | 17 | 2¹⁷ | 7 collective; fresh Haar init | true | **0.051 (19.69 s/step)** on the one task allowed to finish; 0.040 median (24.75 s/step, min 19.59 max 34.10, n=5) | **~5 s** | **142 MB** | n/a (CPU) | `bench_cpu_cycle1_W10` (job 37520276, task 3 = r312) — **CPU reference for the cooling configuration**, `shared` partition, default mode, 1 realization × 1 init × 100 steps. Wall 32 m 54 s for 100 steps; four of the five tasks were cancelled at ~30 min once the rate had stabilised, so only r312 has a complete wall/MaxRSS. Verified: `NV energy[t=0]` = −Ω/√2 to 2.9e-14, ⟨H⟩ ptp 1.8e-13, parts sum to total at 9.1e-14. Note CPU setup is ~5 s against the GPU's ~30 s, so default mode costs the CPU almost nothing in overhead while it dominates a single-init GPU task. |
 | 2026-08-06 | 17 | 2¹⁷ | 7 collective; fresh Haar init | true | **5.54 median** (min 3.14, max 7.13, n=25) | ~30 s | 294–398 MB | <1 GB | `prod_cooling_L17_Omega2.828_W10_initseed64` (job 37261640) — GPU counterpart to the row above, same physics and same `dt`. **CPU→GPU speedup ≈ 137×** on per-step time (24.75 s/step ÷ 0.181 s/step), or 109× against the single completed CPU task. Per-step is the honest comparator here: it is independent of batch-vs-default mode, since setup and init-state looping do not enter. Both sides scatter widely by node (GPU 3.1–7.1 step/s across A100/H100/H200, CPU 19.6–34.1 s/step), so treat the ratio as ±40%, not three digits. Not comparable to the 120× L=18 figure below, which was measured at `dt = 0.2`; a 10× shorter step needs far fewer Krylov iterations, which is why L=17 at `dt = 2.0` is *slower* per step than L=18 at `dt = 0.2` despite the smaller Hilbert space. |
 
+### Where the CPU time actually goes (2026-08-06)
+
+Instrumented breakdown at L=17, dt = 2.0, 7 collective observables, 20 steps, from
+`bench_cpu_timing_W10` / `bench_cpu_timing_noshell_W10` (temporary timers in `dynamite_simulation.py`,
+since reverted):
+
+| | `use_shell: true` | `use_shell: false` |
+|---|---|---|
+| evolve | **26.82 s/step (99.2%)** | **23.86 s/step (99.3%)** |
+| measure (7 observables) | 0.210 s/step (0.8%) | 0.179 s/step (0.7%) |
+| step total | 27.03 s | 24.04 s |
+| one-time setup | 1.25 s (`H.build_mat` 0.52) | 2.49 s (`H.build_mat` 1.75) |
+| MaxRSS | **140 MB** | **1378 MB** |
+
+**Measurement is not the bottleneck** — the Krylov exponentiation is ~99% of every step either way.
+The natural suspicion that shell mode makes the 7 observables expensive is wrong: they cost 0.2 s
+against 27 s. Within that 0.2 s the three observables carrying flip-flop terms cost ~65× the purely
+diagonal ones (a σz-only operator needs no matvec), which is real but immaterial.
+
+**Turning shell off buys ~11%** (27.03 → 24.04 s/step) for **10× the memory** (140 MB → 1378 MB).
+Worth it only if memory is free and you are CPU-bound; it does not change the picture.
+
+**There is no easy dt lever either.** The Krylov iteration count per step scales roughly with
+‖H‖·dt, so evolving to a fixed total time costs about the same number of matvecs however dt is
+chosen — a smaller dt just buys finer sampling at proportionally more steps. With W = 10 the onsite
+terms alone put ‖H‖ near 80 MHz, so dt = 2.0 means order 10² matvecs per step. The CPU↔GPU gap is
+therefore a straight matvec-throughput difference on a 2¹⁷ state vector, not something to tune away. |
+
 ## GPU architecture support (the `a100|a40|v100` constraint)
 
 The wiki's `--constraint="a40|a100|v100"` is a property of the **default container**, not of dynamite.
