@@ -260,8 +260,26 @@ def create_slurm_jobfile(
     # Build the run command with optional --batch-init-states flag
     batch_flag = " --batch-init-states" if batch_init_states else ""
     nv_flag = " --nv" if use_gpu else ""
+
+    # --cleanenv on the CPU image: without it the compute node's environment leaks in and the
+    # container's Open MPI loads the HOST PMIx through its external (ext3x) component, dying at
+    # startup with "OPAL ERROR: Unreachable in ext3x_client.c" / "An error occurred in
+    # MPI_Init_thread" before a single line of Python output. It killed all 5 tasks of
+    # bench_cpu_cycle1_W10 twice (jobs 37519264, 37519692) in ~16 s each, while the trailing echo
+    # in this jobfile still made them report COMPLETED.
+    #
+    # Established by scripts/cpu_mpi_probe.sh (job 37519836): a bare dynamite import succeeds even
+    # concurrently on the failing nodes, h5py is not MPI-built, and import order is irrelevant --
+    # but the real runner fails plain, still fails with SLURM_JOB_ID/STEP_ID/STEPMGR unset, and
+    # succeeds under --cleanenv. SINGULARITYENV_PYTHONPATH is injected by singularity itself and
+    # survives --cleanenv, so python_libs/ still resolves.
+    #
+    # Deliberately CPU-only: the CUDA image has run all session without it, and --nv relies on host
+    # driver paths that --cleanenv would be more likely to disturb.
+    cleanenv_flag = "" if use_gpu else " --cleanenv"
+
     run_cmd = (
-        f"singularity exec{nv_flag} {sif_file} python "
+        f"singularity exec{nv_flag}{cleanenv_flag} {sif_file} python "
         f"{run_single_script} {config_abspath} $SLURM_ARRAY_TASK_ID{batch_flag}"
     )
 
