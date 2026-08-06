@@ -42,9 +42,12 @@ set -euo pipefail
 PROJECT="$(pwd)"
 
 # Pull a scalar value for a yaml key (first match): strip key/colon, quotes, trailing comment.
+# Trailing `|| true`: a missing key (grep exits 1) or a SIGPIPE from `head` closing the pipe
+# must NOT abort the job under `set -euo pipefail` -- it returns empty and the caller's
+# ${VAR:-default} fallback handles it.
 getcfg() {
   grep -E "^[[:space:]]*$1:" "$CONFIG" | head -1 \
-    | sed -E "s/^[^:]*:[[:space:]]*//; s/[\"']//g; s/[[:space:]]*(#.*)?$//"
+    | sed -E "s/^[^:]*:[[:space:]]*//; s/[\"']//g; s/[[:space:]]*(#.*)?$//" || true
 }
 
 POINT_SEED=$(getcfg point_seed)
