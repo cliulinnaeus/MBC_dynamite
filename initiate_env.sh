@@ -10,6 +10,22 @@
 # Usage:
 #   bash initiate_env.sh
 #
+# ALSO run it after a netscratch retention purge. netscratch reaps by access time, so an
+# environment that sits untouched while only the data directories are read will be deleted out
+# from under a project that is otherwise in daily use. On 2026-08-11 it took dynamite.sif, every
+# file under python_libs/ and python_libs_cuda/ (leaving the directory skeletons, so `ls` looked
+# fine), and enough of .git to make it not a repository. results/ and final_state/ were untouched.
+#
+# Two things that recovery is not obvious about:
+#   - Tracked source files go too. EDevolution_selectedcluster.py is imported by
+#     dynamite_simulation.py at module level, so its loss breaks every job at import, with an
+#     error that looks nothing like a missing-file problem. Restore with
+#     `git init -b branch-b && git remote add origin <url> && git fetch origin branch-b &&
+#      git checkout -f -B branch-b origin/branch-b`, which writes only tracked files and leaves
+#     untracked data alone.
+#   - The two python_libs trees are NOT interchangeable: CPU container is Python 3.11
+#     (cpython-311 ABI tags), CUDA container is 3.10. Each must be installed from its own image.
+#
 # After running this script, you can submit batch jobs with:
 #   python submit_jobs.py sim_configs/batch_config_template.yaml
 # =============================================================================
@@ -36,10 +52,14 @@ echo ""
 echo "Pulling dynamite CPU Docker image (this may take a few minutes)..."
 singularity pull "${SIF_FILE}" docker://gdmeyer/dynamite
 
-# GPU runs use the shared lab sif (no local pull needed):
-#   /n/holystore01/LABS/yao_lab/Lab/dynamite/sifs/dynamite_latest-cuda.sif
-# This is referenced directly by submit_jobs.py when hpc.gpu=true.
-SIF_FILE_CUDA="/n/holystore01/LABS/yao_lab/Lab/dynamite/sifs/dynamite_latest-cuda.sif"
+# GPU runs use the shared lab sifs on holystore01 (no local pull needed); submit_jobs.py
+# references them directly when hpc.gpu=true, via hpc.cuda_sif.
+#
+# Build python_libs_cuda against the image production actually runs, which is the -updated one:
+# the default dynamite_latest-cuda.sif has no device code for cc9.0 and dies on H100/H200. In
+# practice both are Python 3.10.12 so the wheels are interchangeable, but matching the runtime
+# image is the property that has to hold, not a coincidence worth relying on.
+SIF_FILE_CUDA="/n/holystore01/LABS/yao_lab/Lab/dynamite/sifs/dynamite_latest-cuda-updated.sif"
 
 # Install pyyaml on login node (needed by submit_jobs.py outside container)
 echo ""
