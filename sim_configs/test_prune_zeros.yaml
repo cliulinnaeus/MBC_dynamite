@@ -1,0 +1,49 @@
+# Smoke test for hpc.prune_zeros (see PRUNE_ZEROS.md). Small on purpose: L=9,
+# 2 steps, one (realization, init) pair -- finishes in seconds under Docker.
+#   python submit_jobs.py sim_configs/test_prune_zeros.yaml --local 1
+
+physical:
+  N_p1: 8
+  Omega: 2.8284271247461903
+  number_density_ppm: 100
+  d_min: 1.0e-9
+
+prunning:
+  dimer_cutoff_ratio: 1.33
+  include_single_cutoff: null
+  truncate_ensemble: null
+
+sampling:
+  n_realizations: 1
+  n_init_states: 1
+  point_seed: 909
+  init_state_seed: 14
+  use_Haar: true
+
+simulation:
+  NV_state: "-X"
+  total_time: 4.0
+  dt: 2.0
+
+observables:
+  pairwise: false
+
+disorder:
+  onsite_enabled: true
+  W: 10.0
+
+output:
+  output_dir: "./results"
+  output_filename: "simulation_results.h5"
+  save_final_state: false
+
+hpc:
+  job_name: "test_prune_zeros"
+  partition: "shared"
+  account: "yao_lab"
+  gpu: false
+  use_shell: false
+  prune_zeros: true     # the flag under test
+  time_minutes: 10
+  mem_mb: 2048
+  email: cheliu@g.harvard.edu

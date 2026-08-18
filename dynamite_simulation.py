@@ -31,6 +31,7 @@ from dynamite.tools import get_memory_usage
 from dynamite.subspaces import Auto, Explicit
 
 # Import permitted legacy functions for spatial setup (per CLAUDE.md)
+from dynamite_prune import maybe_prune_hamiltonian
 from EDevolution_selectedcluster import (
     place_points,
     place_points_M_samples,
@@ -1904,6 +1905,14 @@ class BatchSimulation:
         self._H.build_mat()
         _add("setup:H_build_mat", _t_setup)  # timing
 
+        # Optional (hpc.prune_zeros): drop the ~49% stored-but-exactly-zero
+        # entries the Pauli-mask pattern allocates for flip-flop terms.
+        # Bit-identical trajectories, ~1.7x faster CPU noshell evolution; no-op
+        # in shell mode.  See dynamite_prune.py / PRUNE_ZEROS.md.
+        _t_setup = _tic()  # timing
+        maybe_prune_hamiltonian(self._H, sim_config, use_shell)
+        _add("setup:prune_zeros", _t_setup)  # timing
+
         # Generate or load the initial state.
         _t_setup = _tic()  # timing
         if use_saved_state:
@@ -2456,6 +2465,9 @@ class BatchSimulation:
 
         # Build the matrix
         self._H.build_mat()
+
+        # Optional (hpc.prune_zeros): see the identical call in build_single.
+        maybe_prune_hamiltonian(self._H, sim_config, use_shell)
 
         self._built = True
 
