@@ -47,7 +47,7 @@ output:
 
 hpc:
   job_name: "traj_conv_cycle3_seedfix_W10_Omega2.828"
-  partition: "serial_requeue"   # preemptible; safe: --requeue + early-exit guard + 50-step ckpt resume
+  partition: "yao"   # lab-owned: no preemption, uniform fast nodes, ~630 cores idle at submit time
   account: "yao_lab"
   gpu: false
   use_shell: false
