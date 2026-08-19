@@ -473,7 +473,66 @@ def _load_state(path: str) -> State:
     return State.from_file(path)
 
 
-def _nv_reset_on_loaded(state: State, NV_state: str, reset_seed: int) -> State:
+RESET_SEED_POLICIES = ("legacy", "per_trajectory")
+
+
+def resolve_reset_seed(
+    sim_config: dict,
+    realization_seed: int,
+    init_state_seed: int,
+) -> int | list[int]:
+    """Return the seed entropy for one NV-reset measurement draw.
+
+    Two policies, selected by ``simulation.reset_seed_policy``:
+
+    ``legacy`` (default)
+        ``init_state_seed + simulation.reset_seed_offset``. Keyed on the
+        init-state axis and the per-cycle salt only — **not** on
+        ``realization_seed``, so at a fixed cycle every realization sharing an
+        init-state seed decides its measurement outcome from the same uniform.
+        Retained so pre-existing configs reproduce their published output
+        bit-identically.
+
+    ``per_trajectory``
+        ``[realization_seed, init_state_seed, cycle_index]`` fed to
+        ``np.random.default_rng`` as ``SeedSequence`` entropy. Independent
+        across all three axes with no hand-rolled seed arithmetic, so every
+        (trajectory, cycle) gets its own draw. Requires
+        ``simulation.cycle_index``. A 4th entropy slot is reserved should a
+        cycle ever perform more than one reset.
+
+    Returns
+    -------
+    int | list[int]
+        Value to pass as ``reset_seed``; ``default_rng`` accepts either form.
+    """
+    policy = sim_config.get("simulation", {}).get("reset_seed_policy", "legacy")
+    if policy not in RESET_SEED_POLICIES:
+        raise ValueError(
+            f"simulation.reset_seed_policy must be one of {RESET_SEED_POLICIES}; "
+            f"got {policy!r}"
+        )
+
+    if policy == "legacy":
+        offset = sim_config.get("simulation", {}).get("reset_seed_offset", 0)
+        return init_state_seed + offset
+
+    cycle_index = sim_config.get("simulation", {}).get("cycle_index", None)
+    if cycle_index is None:
+        raise ValueError(
+            "simulation.reset_seed_policy: per_trajectory requires "
+            "simulation.cycle_index (distinct per cooling cycle)."
+        )
+    if not isinstance(cycle_index, int) or isinstance(cycle_index, bool) or cycle_index < 0:
+        raise ValueError(
+            f"simulation.cycle_index must be a non-negative int; got {cycle_index!r}"
+        )
+    return [realization_seed, init_state_seed, cycle_index]
+
+
+def _nv_reset_on_loaded(
+    state: State, NV_state: str, reset_seed: int | list[int]
+) -> State:
     """X-basis measurement-based NV reset on a loaded state.
 
     Simulates a real NV X-basis measurement: sample the outcome from the
@@ -483,8 +542,10 @@ def _nv_reset_on_loaded(state: State, NV_state: str, reset_seed: int) -> State:
     the unitary ``sigmaz ⊗ I_P1``.
 
     NV_state must be ``"+X"`` or ``"-X"`` (caller is expected to
-    short-circuit ``"same"``). reset_seed must be a concrete int —
-    reproducibility is non-negotiable; ``None`` raises ``ValueError``.
+    short-circuit ``"same"``). reset_seed must be concrete entropy — an int, or
+    a sequence of ints for the ``per_trajectory`` policy (see
+    ``resolve_reset_seed``). Reproducibility is non-negotiable; ``None`` raises
+    ``ValueError``.
     """
     if NV_state not in ("+X", "-X"):
         raise ValueError(
@@ -527,6 +588,34 @@ def _cleanup_batch_checkpoint(ckpt_path: str) -> None:
             os.remove(ckpt_path)
         except OSError:
             pass
+
+
+def _write_reset_seed_attrs(
+    f: h5py.File,
+    config: Optional[dict],
+    reset_seed_entropy: Optional[int | list[int]],
+) -> None:
+    """Stamp NV-reset seed provenance onto an open result file.
+
+    Written unconditionally so a file's reset convention is self-describing:
+    ``reset_seed_policy`` plus, when the policy is ``per_trajectory``,
+    ``cycle_index``. ``reset_seed_entropy`` is the literal entropy handed to
+    ``default_rng`` and is present only when a reset actually fired (i.e. a
+    ``use_saved_state`` run) — its absence means no reset happened.
+    """
+    if config is None:
+        return
+    sim_config = config.get("simulation", {})
+    policy = sim_config.get("reset_seed_policy", "legacy")
+    f.attrs["reset_seed_policy"] = policy
+    if policy == "legacy":
+        f.attrs["reset_seed_offset"] = sim_config.get("reset_seed_offset", 0)
+    else:
+        f.attrs["cycle_index"] = sim_config.get("cycle_index", -1)
+    if reset_seed_entropy is not None:
+        f.attrs["reset_seed_entropy"] = np.atleast_1d(
+            np.asarray(reset_seed_entropy, dtype=np.int64)
+        )
 
 
 def _save_results_to_hdf5(f: h5py.File, results: dict[str, np.ndarray]) -> None:
@@ -1785,6 +1874,10 @@ class BatchSimulation:
         self._realization_seed: Optional[int] = None
         self._init_state_seed: Optional[int] = None
 
+        # NV-reset seed provenance (written into the result h5 attrs). Set only
+        # when a reset actually fires, i.e. on a use_saved_state run.
+        self._reset_seed_entropy: Optional[int | list[int]] = None
+
         # Box size for interaction calculations
         self._box_size: Optional[float] = None
 
@@ -1822,7 +1915,6 @@ class BatchSimulation:
         NV_state: str = "-X",
         use_saved_state: bool = False,
         state_load_path: Optional[str] = None,
-        reset_seed_offset: int = 0,
     ) -> None:
         """
         Build simulation for a single (realization_seed, init_state_seed) pair.
@@ -1923,13 +2015,16 @@ class BatchSimulation:
                 )
             init_state = _load_state(state_load_path)
             if NV_state != "same":
-                # reset_seed_offset decorrelates the measurement outcome across
-                # chained cycles: reusing the bare init_state_seed makes the SAME
-                # uniform draw decide the outcome at every reset, which biases the
-                # trajectory-averaged P1 sector from the second boundary on.
+                # The reset draw must be unique per (trajectory, cycle). See
+                # resolve_reset_seed: the legacy policy keys on init_state_seed +
+                # reset_seed_offset only (shared across realizations), the
+                # per_trajectory policy keys on (realization, init state, cycle).
+                reset_seed = resolve_reset_seed(
+                    sim_config, realization_seed, self._init_state_seed
+                )
+                self._reset_seed_entropy = reset_seed
                 init_state = _nv_reset_on_loaded(
-                    init_state, NV_state,
-                    reset_seed=self._init_state_seed + reset_seed_offset,
+                    init_state, NV_state, reset_seed=reset_seed,
                 )
             self._init_state = init_state
         else:
@@ -2271,6 +2366,8 @@ class BatchSimulation:
                 if "dt" in sim_config:
                     f.attrs["dt"] = sim_config["dt"]
 
+            _write_reset_seed_attrs(f, self.config, self._reset_seed_entropy)
+
             # Save results (collective flat, pairwise grouped)
             _save_results_to_hdf5(f, self._results)
 
@@ -2494,7 +2591,6 @@ class BatchSimulation:
         final_state_path_template: Optional[str] = None,
         use_saved_state: bool = False,
         state_load_path_template: Optional[str] = None,
-        reset_seed_offset: int = 0,
         save_convergence: bool = False,
         convergence_path: Optional[str] = None,
         # ==== AUTOCORR: params (START) ====
@@ -2642,11 +2738,16 @@ class BatchSimulation:
                 load_path = state_load_path_template.format(is_seed=init_state_seed)
                 init_state = _load_state(load_path)
                 if NV_state != "same":
-                    # See build_single: offset decorrelates the reset outcome
-                    # across chained cycles.
+                    # See resolve_reset_seed: legacy keys on the init-state axis
+                    # + per-cycle salt, per_trajectory on (realization, init
+                    # state, cycle). Same policy as build_single, so default and
+                    # batch mode stay in parity.
+                    reset_seed = resolve_reset_seed(
+                        self.config, self._realization_seed, init_state_seed
+                    )
+                    self._reset_seed_entropy = reset_seed
                     init_state = _nv_reset_on_loaded(
-                        init_state, NV_state,
-                        reset_seed=init_state_seed + reset_seed_offset,
+                        init_state, NV_state, reset_seed=reset_seed,
                     )
             else:
                 init_state = build_rand_states(
@@ -2872,6 +2973,8 @@ class BatchSimulation:
                 sim_config = self.config.get("simulation", {})
                 if "dt" in sim_config:
                     f.attrs["dt"] = sim_config["dt"]
+
+            _write_reset_seed_attrs(f, self.config, self._reset_seed_entropy)
 
             # Save results (collective flat, pairwise grouped)
             _save_results_to_hdf5(f, self._results)
