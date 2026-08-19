@@ -46,7 +46,7 @@ output:
 
 hpc:
   job_name: "traj_conv_cycle2_W10_Omega2.828"
-  partition: "shared"
+  partition: "serial_requeue"   # preemptible; safe: --requeue + early-exit guard + 50-step ckpt resume
   account: "yao_lab"
   gpu: false
   use_shell: false
