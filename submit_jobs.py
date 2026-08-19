@@ -4,26 +4,49 @@ Submit NV-P1 Simulation Jobs to SLURM
 Script for generating and submitting SLURM job arrays. Each array task runs
 one (realization_seed, init_state_seed) job using the BatchSimulation class.
 
-Supports two modes:
+Supports three modes:
   - Default: One job per (realization, init_state) pair.
   - --batch-init-states: One job per realization (loops init states internally).
+  - --chunk-size N: One job per N consecutive pairs, run serially, one result
+    file per pair. Keeps a large sweep under SLURM's MaxArraySize and gives each
+    core several seeds of work; the array is split across several sbatch
+    submissions when the chunk count still exceeds hpc.max_array_size.
 
 Usage:
     python submit_jobs.py config.yaml [--dry-run] [--local N]
     python submit_jobs.py config.yaml --batch-init-states [--dry-run] [--local N]
+    python submit_jobs.py config.yaml --chunk-size 4 [--dry-run] [--local N]
+    python submit_jobs.py config.yaml --auto-chunk [--dry-run]
 
 Options:
     --dry-run              Generate job file but don't submit
     --local N              Run N jobs locally for testing
     --batch-init-states    Loop init states within each job
+    --chunk-size N         Run N pairs serially per job (0 = off)
+    --auto-chunk           Derive the chunk size from hpc.time_minutes and the
+                           BENCHMARKS-derived hpc.est_s_per_step / est_setup_s
 """
 
 import argparse
+import math
 import os
 import subprocess
 import sys
 
 import yaml
+
+# Fallbacks for the per-pair wall estimate, from the CPU noshell + prune_zeros
+# row in BENCHMARKS.md (2026-08-18 -> 19, traj_conv_cycle{1,2}, L=17, 7
+# collective observables): 9.54 s/step mean over 299 tasks with an 8.09-11.06
+# spread, ~2.5 s one-time setup. The default takes the slow tail, not the mean,
+# because serial_requeue node scatter is what times jobs out.
+DEFAULT_EST_S_PER_STEP = 11.0
+DEFAULT_EST_SETUP_S = 3.0
+
+# SLURM MaxArraySize on FASRC is 10001 (largest index 10000), so a single array
+# can hold at most 10000 tasks with room to spare. Override per config with
+# hpc.max_array_size.
+DEFAULT_MAX_ARRAY_SIZE = 10000
 
 
 def parse_args() -> argparse.Namespace:
@@ -59,7 +82,139 @@ def parse_args() -> argparse.Namespace:
         action="store_true",
         help="Loop init states within each job (one job per realization)",
     )
-    return parser.parse_args()
+    parser.add_argument(
+        "--chunk-size",
+        type=int,
+        default=None,
+        help=(
+            "Run this many consecutive (realization, init_state) pairs serially "
+            "per job. Overrides sampling.pairs_per_task. 0 disables chunking."
+        ),
+    )
+    parser.add_argument(
+        "--auto-chunk",
+        action="store_true",
+        help=(
+            "Derive the chunk size from hpc.time_minutes and the estimated "
+            "per-pair wall (hpc.est_s_per_step / hpc.est_setup_s)"
+        ),
+    )
+    args = parser.parse_args()
+    if args.chunk_size is not None and args.chunk_size < 0:
+        parser.error(f"--chunk-size must be >= 0, got {args.chunk_size}")
+    if args.auto_chunk and args.chunk_size:
+        parser.error("--auto-chunk and an explicit --chunk-size are mutually exclusive")
+    if (args.auto_chunk or args.chunk_size) and args.batch_init_states:
+        parser.error(
+            "chunking and --batch-init-states are mutually exclusive: batch mode "
+            "already loops init states and writes one averaged file per realization"
+        )
+    return args
+
+
+def estimate_pair_seconds(config: dict) -> float:
+    """
+    Estimate the wall time of one (realization, init_state) pair, in seconds.
+
+    Uses the BENCHMARKS.md-derived knobs ``hpc.est_s_per_step`` and
+    ``hpc.est_setup_s``, defaulting to the CPU noshell + prune_zeros slow-tail
+    numbers. This is what sizes the chunk, so it deliberately estimates the slow
+    node rather than the median.
+    """
+    hpc = config.get("hpc", {})
+    sim = config.get("simulation", {})
+    s_per_step = float(hpc.get("est_s_per_step", DEFAULT_EST_S_PER_STEP))
+    setup_s = float(hpc.get("est_setup_s", DEFAULT_EST_SETUP_S))
+    n_steps = int(float(sim.get("total_time", 20.0)) / float(sim.get("dt", 0.02)))
+    return setup_s + n_steps * s_per_step
+
+
+def budget_minutes(config: dict) -> int:
+    """Return the per-task walltime budget in minutes (time_minutes or hours*60)."""
+    hpc = config.get("hpc", {})
+    if "time_minutes" in hpc:
+        return int(hpc["time_minutes"])
+    return int(hpc.get("hours", 4)) * 60
+
+
+def auto_chunk_size(config: dict) -> int:
+    """
+    Chunk size that fills ~75% of the walltime budget with whole pairs.
+
+    Leaves headroom for node-to-node scatter on top of the already-pessimistic
+    per-pair estimate; the runner's deadline guard covers whatever is left.
+    """
+    pair_s = estimate_pair_seconds(config)
+    budget_s = budget_minutes(config) * 60.0
+    return max(1, int(0.75 * budget_s / pair_s))
+
+
+def resolve_chunk_size(config: dict, args: argparse.Namespace) -> int:
+    """
+    Resolve the effective chunk size. Precedence: --auto-chunk > --chunk-size >
+    sampling.pairs_per_task > 0 (off).
+    """
+    if args.auto_chunk:
+        return auto_chunk_size(config)
+    if args.chunk_size is not None:
+        return args.chunk_size
+    return int(config.get("sampling", {}).get("pairs_per_task", 0) or 0)
+
+
+def count_chunks(config: dict, chunk_size: int) -> int:
+    """Number of chunk tasks needed to cover every pair."""
+    sampling = config["sampling"]
+    n_pairs = sampling["n_realizations"] * sampling["n_init_states"]
+    return math.ceil(n_pairs / chunk_size)
+
+
+def array_slices(total_jobs: int, max_array_size: int) -> list[tuple[int, int]]:
+    """
+    Split ``0..total_jobs-1`` into inclusive (lo, hi) ranges of at most
+    ``max_array_size`` indices each, so each range is one sbatch --array.
+    """
+    slices = []
+    lo = 0
+    while lo < total_jobs:
+        hi = min(lo + max_array_size, total_jobs) - 1
+        slices.append((lo, hi))
+        lo = hi + 1
+    return slices
+
+
+def check_chunk_sizing(config: dict, chunk_size: int) -> None:
+    """
+    Report the estimated chunk wall against the walltime budget.
+
+    Hard-errors when the estimate exceeds the budget outright — a chunk sized
+    past the wall wastes a whole SLURM cycle before the sweeper picks it up.
+    Warns above 80%, where only the deadline guard stands between the chunk and
+    a TIMEOUT.
+    """
+    pair_s = estimate_pair_seconds(config)
+    chunk_s = pair_s * chunk_size
+    budget_m = budget_minutes(config)
+    frac = chunk_s / (budget_m * 60.0)
+
+    hpc = config.get("hpc", {})
+    print("Chunk sizing (estimates from hpc.est_s_per_step / est_setup_s):")
+    print(f"  est_s_per_step:  {hpc.get('est_s_per_step', DEFAULT_EST_S_PER_STEP)} s")
+    print(f"  est_setup_s:     {hpc.get('est_setup_s', DEFAULT_EST_SETUP_S)} s")
+    print(f"  est per pair:    {pair_s / 60:.1f} min")
+    print(f"  est per chunk:   {chunk_s / 60:.1f} min ({chunk_size} pairs)")
+    print(f"  time_minutes:    {budget_m} min  -> {frac * 100:.0f}% used")
+
+    if frac > 1.0:
+        raise SystemExit(
+            f"ERROR: estimated chunk wall {chunk_s / 60:.1f} min exceeds "
+            f"hpc.time_minutes {budget_m} min. Lower the chunk size (--auto-chunk "
+            f"suggests {auto_chunk_size(config)}) or raise time_minutes."
+        )
+    if frac > 0.8:
+        print(
+            f"  WARNING: estimate uses {frac * 100:.0f}% of the budget; only the "
+            f"deadline guard prevents a TIMEOUT on a slow node."
+        )
 
 
 def load_config(config_path: str) -> dict:
@@ -137,6 +292,7 @@ def create_slurm_jobfile(
     config_path: str,
     output_dir: str,
     batch_init_states: bool = False,
+    chunk_size: int = 0,
 ) -> tuple[str, int]:
     """
     Create SLURM job array submission script.
@@ -166,6 +322,8 @@ def create_slurm_jobfile(
 
     if batch_init_states:
         total_jobs = n_realizations
+    elif chunk_size:
+        total_jobs = count_chunks(config, chunk_size)
     else:
         total_jobs = n_realizations * n_init_states
 
@@ -257,8 +415,13 @@ def create_slurm_jobfile(
     exclude = hpc.get("exclude", None)
     exclude_line = f"#SBATCH --exclude={exclude}\n" if exclude else ""
 
-    # Build the run command with optional --batch-init-states flag
-    batch_flag = " --batch-init-states" if batch_init_states else ""
+    # Build the run command with the mode flag (batch and chunk are exclusive)
+    if batch_init_states:
+        batch_flag = " --batch-init-states"
+    elif chunk_size:
+        batch_flag = f" --chunk-size {chunk_size}"
+    else:
+        batch_flag = ""
     nv_flag = " --nv" if use_gpu else ""
 
     # --cleanenv on the CPU image: without it the compute node's environment leaks in and the
@@ -300,7 +463,7 @@ echo "Job ID: $SLURM_JOB_ID"
 echo "Array Task ID: $SLURM_ARRAY_TASK_ID"
 echo "Node: $SLURM_NODELIST"
 echo "Start time: $(date)"
-echo "Mode: {'batch-init-states' if batch_init_states else 'default'}"
+echo "Mode: {'batch-init-states' if batch_init_states else (f'chunk (size {chunk_size})' if chunk_size else 'default')}"
 echo "=========================================="
 
 # Run simulation using local singularity image (created by initiate_env.sh)
@@ -319,7 +482,12 @@ echo "=========================================="
     return jobfile_path, total_jobs
 
 
-def print_job_summary(config: dict, njobs: int, batch_init_states: bool = False) -> None:
+def print_job_summary(
+    config: dict,
+    njobs: int,
+    batch_init_states: bool = False,
+    chunk_size: int = 0,
+) -> None:
     """
     Print summary of jobs to be submitted.
 
@@ -353,7 +521,12 @@ def print_job_summary(config: dict, njobs: int, batch_init_states: bool = False)
     else:
         mem_display = f"{hpc.get('mem_gb', 8)} GB"
 
-    mode_str = "batch-init-states" if batch_init_states else "default"
+    if batch_init_states:
+        mode_str = "batch-init-states"
+    elif chunk_size:
+        mode_str = f"chunk ({chunk_size} pairs/task, serial)"
+    else:
+        mode_str = "default"
     use_gpu = hpc.get("gpu", False)
 
     print("\n" + "=" * 60)
@@ -384,6 +557,12 @@ def print_job_summary(config: dict, njobs: int, batch_init_states: bool = False)
     print(f"  n_init_states:      {sampling['n_init_states']}")
     if batch_init_states:
         print(f"  (init states looped within each job)")
+    if chunk_size:
+        n_pairs = sampling["n_realizations"] * sampling["n_init_states"]
+        print(f"  total pairs:        {n_pairs} -> {njobs} chunks of {chunk_size}")
+        tail = n_pairs % chunk_size
+        if tail:
+            print(f"  (last chunk is short: {tail} pairs)")
     print(f"  point_seed_base:    {sampling['point_seed']}")
     print(f"  init_state_seed:    {sampling['init_state_seed']}")
     print()
@@ -395,6 +574,15 @@ def print_job_summary(config: dict, njobs: int, batch_init_states: bool = False)
     print("Simulation parameters:")
     print(f"  total_time:    {sim_config.get('total_time', 20.0)} μs")
     print(f"  dt:            {sim_config.get('dt', 0.02)} μs")
+    reset_policy = sim_config.get("reset_seed_policy", "legacy")
+    print(f"  reset policy:  {reset_policy}", end="")
+    if reset_policy == "legacy":
+        print(f" (offset {sim_config.get('reset_seed_offset', 0)})")
+    else:
+        print(f" (cycle_index {sim_config.get('cycle_index', 'MISSING')})")
+    print()
+    if chunk_size:
+        check_chunk_sizing(config, chunk_size)
     print("=" * 60 + "\n")
 
 
@@ -403,6 +591,7 @@ def run_local(
     config_path: str,
     num_jobs: int,
     batch_init_states: bool = False,
+    chunk_size: int = 0,
 ) -> None:
     """
     Run jobs locally for testing using Docker container.
@@ -414,13 +603,21 @@ def run_local(
     config_path : str
         Path to the YAML configuration file.
     num_jobs : int
-        Number of jobs to run locally.
+        Number of jobs (array tasks) to run locally.
     batch_init_states : bool, optional
         If True, run in batch-init-states mode.
+    chunk_size : int, optional
+        If non-zero, each local job is a chunk of this many pairs, so
+        ``--local 1`` exercises a whole chunk.
     """
+    jobs = None
+    realizations = None
     if batch_init_states:
         realizations = generate_realization_list(config)
         num_jobs = min(num_jobs, len(realizations))
+    elif chunk_size:
+        num_jobs = min(num_jobs, count_chunks(config, chunk_size))
+        jobs = generate_job_list(config)
     else:
         jobs = generate_job_list(config)
         num_jobs = min(num_jobs, len(jobs))
@@ -439,7 +636,12 @@ def run_local(
     use_gpu = config.get("hpc", {}).get("gpu", False)
     docker_image = "gdmeyer/dynamite:latest-cuda" if use_gpu else "gdmeyer/dynamite"
 
-    mode_str = "batch-init-states" if batch_init_states else "default"
+    if batch_init_states:
+        mode_str = "batch-init-states"
+    elif chunk_size:
+        mode_str = f"chunk (size {chunk_size})"
+    else:
+        mode_str = "default"
     gpu_str = " [GPU]" if use_gpu else ""
     print(f"Running {num_jobs} jobs locally using Docker{gpu_str} (mode: {mode_str})...")
     print(f"Project directory: {project_dir}")
@@ -449,12 +651,22 @@ def run_local(
     for i in range(num_jobs):
         if batch_init_states:
             print(f"\n--- Running job {i} (realization_seed={realizations[i]}) ---")
+        elif chunk_size:
+            lo = i * chunk_size
+            hi = min(lo + chunk_size, len(jobs))
+            pairs = ", ".join(f"r{r}_i{s}" for r, s in jobs[lo:hi])
+            print(f"\n--- Running chunk {i} ({hi - lo} pairs: {pairs}) ---")
         else:
             realization_seed, init_state_seed = jobs[i]
             print(f"\n--- Running job {i} (r={realization_seed}, i={init_state_seed}) ---")
 
-        # Build run command with optional flag
-        batch_flag = " --batch-init-states" if batch_init_states else ""
+        # Build run command with the mode flag
+        if batch_init_states:
+            batch_flag = " --batch-init-states"
+        elif chunk_size:
+            batch_flag = f" --chunk-size {chunk_size}"
+        else:
+            batch_flag = ""
         container_cmd = (
             f"pip install -q pyyaml h5py tqdm && "
             f"python {run_script_container_path} {config_container_path} {i}{batch_flag}"
@@ -479,17 +691,29 @@ def main() -> None:
     print(f"Loading config: {args.config}")
     config = load_config(args.config)
 
+    chunk_size = resolve_chunk_size(config, args)
+
     if args.batch_init_states:
         realizations = generate_realization_list(config)
         njobs = len(realizations)
+    elif chunk_size:
+        njobs = count_chunks(config, chunk_size)
     else:
         jobs = generate_job_list(config)
         njobs = len(jobs)
 
-    print_job_summary(config, njobs, batch_init_states=args.batch_init_states)
+    print_job_summary(
+        config, njobs,
+        batch_init_states=args.batch_init_states,
+        chunk_size=chunk_size,
+    )
 
     if args.local > 0:
-        run_local(config, args.config, args.local, batch_init_states=args.batch_init_states)
+        run_local(
+            config, args.config, args.local,
+            batch_init_states=args.batch_init_states,
+            chunk_size=chunk_size,
+        )
         return
 
     # Determine output directory
@@ -502,24 +726,49 @@ def main() -> None:
 
     # Create job file
     jobfile_path, total_jobs = create_slurm_jobfile(
-        config, args.config, output_dir, batch_init_states=args.batch_init_states
+        config, args.config, output_dir,
+        batch_init_states=args.batch_init_states,
+        chunk_size=chunk_size,
     )
     print(f"Created job file: {jobfile_path}")
 
+    # A single array cannot exceed SLURM's MaxArraySize, so submit the same
+    # jobfile once per index slice with an explicit --array override (the same
+    # pattern scripts/cool_chain.sh uses to resubmit index subsets).
+    max_array_size = int(
+        config.get("hpc", {}).get("max_array_size", DEFAULT_MAX_ARRAY_SIZE)
+    )
+    slices = array_slices(total_jobs, max_array_size)
+
     if args.dry_run:
         print("\n[DRY RUN] Job file created but not submitted.")
-        print(f"To submit manually: sbatch {jobfile_path}")
+        if len(slices) == 1:
+            print(f"To submit manually: sbatch {jobfile_path}")
+        else:
+            print(
+                f"{total_jobs} tasks exceed max_array_size {max_array_size}; "
+                f"would submit {len(slices)} arrays:"
+            )
+            for lo, hi in slices:
+                print(f"  sbatch --array={lo}-{hi} {jobfile_path}")
         return
 
-    # Submit job
-    print(f"\nSubmitting {total_jobs} jobs...")
-    exit_code = os.system(f"sbatch {jobfile_path}")
+    # Submit job(s)
+    print(f"\nSubmitting {total_jobs} jobs in {len(slices)} array(s)...")
+    failed = False
+    for lo, hi in slices:
+        cmd = (
+            f"sbatch {jobfile_path}" if len(slices) == 1
+            else f"sbatch --array={lo}-{hi} {jobfile_path}"
+        )
+        print(f"  {cmd}")
+        if os.system(cmd) != 0:
+            print(f"  Submission failed for array {lo}-{hi}")
+            failed = True
 
-    if exit_code == 0:
-        print("Jobs submitted successfully!")
-    else:
-        print(f"Submission failed with exit code {exit_code}")
+    if failed:
         sys.exit(1)
+    print("Jobs submitted successfully!")
 
 
 if __name__ == "__main__":
