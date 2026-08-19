@@ -7,7 +7,8 @@
 # The point: P1-only observables commute with the NV reset projectors, so their
 # trajectory-averaged traces must be continuous across the reset, jump shrinking ~1/sqrt(N).
 #
-# time_minutes / mem_mb: placeholders pending bench_traj_cpu_W10 probe -- resize before submit.
+# Sized from bench_traj_cpu_W10 (job 40181444, test partition): 6.8-7.1 s/step, 11:44-12:11
+# wall/task, MaxRSS 1.23 GB -> 30 min (2.5x) / 3072 MB (2.4x).
 
 physical:
   N_p1: 16
@@ -52,6 +53,6 @@ hpc:
   gpu: false
   use_shell: false
   prune_zeros: true
-  time_minutes: 60    # placeholder -- set from bench_traj_cpu_W10 probe
-  mem_mb: 2048        # placeholder -- set from probe MaxRSS
+  time_minutes: 30    # probe wall ~12 min
+  mem_mb: 3072        # probe MaxRSS 1.23 GB
   email: cheliu@g.harvard.edu
