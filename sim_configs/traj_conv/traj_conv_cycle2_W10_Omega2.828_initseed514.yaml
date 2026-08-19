@@ -1,0 +1,60 @@
+# Trajectory-convergence chain, cycle 2 at Omega = 2*sqrt(2) MHz, W = 10.0 MHz.
+# Loads cycle 1 per-trajectory final states, resets NV -> -X (stochastic X-basis measurement,
+# reset_seed = init_state_seed), evolves 200 us. Saves final states in case the chain extends.
+# Submit WITHOUT --batch-init-states (default mode, 1000 tasks) -- see cycle 1 config.
+# sampling block MUST match cycle 1 exactly: r{rs}_i{is}.psi filenames are the join key.
+
+physical:
+  N_p1: 16
+  Omega: 2.8284271247461903   # 2 * sqrt(2)
+  number_density_ppm: 100
+  d_min: 1.0e-9
+
+prunning:
+  dimer_cutoff_ratio: 1.33
+  include_single_cutoff: null
+  truncate_ensemble: null
+
+sampling:
+  n_realizations: 2       # H seeds 312, 313
+  n_init_states: 500      # init seeds 14..513
+  point_seed: 312
+  init_state_seed: 514     # init seeds 514..1013, disjoint from the 14..513 block
+  use_Haar: true
+  pairs_per_task: 4       # chunk mode: 1000 pairs -> 250 tasks, ~4 x 12-19 min per task
+
+simulation:
+  NV_state: "-X"
+  total_time: 200.0   # 100 steps at dt = 2.0
+  dt: 2.0
+
+input:
+  state_input_dir: "./final_state/traj_conv_cycle1_W10_Omega2.828_initseed514"
+  use_saved_state: true
+
+observables:
+  pairwise: false
+
+disorder:
+  onsite_enabled: true
+  W: 10.0
+
+output:
+  output_dir: "./results"
+  output_filename: "simulation_results.h5"
+  state_output_dir: "./final_state"
+  save_final_state: true
+
+hpc:
+  job_name: "traj_conv_cycle2_W10_Omega2.828_initseed514"
+  partition: "serial_requeue"   # preemptible; safe: --requeue + early-exit guard + 50-step ckpt resume
+  account: "yao_lab"
+  gpu: false
+  use_shell: false
+  prune_zeros: true
+  time_minutes: 120   # 4 pairs x ~19 min worst case + margin; chunk deadline guard covers tail
+  est_s_per_step: 10.0  # conservative sizing input for check_chunk_sizing
+                      # TIMED OUT 50/1000 tasks on slow nodes -- 60 covers the tail
+
+  mem_mb: 3072        # probe MaxRSS 1.23 GB
+  email: cheliu@g.harvard.edu

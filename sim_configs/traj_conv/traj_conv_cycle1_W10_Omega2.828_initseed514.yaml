@@ -1,0 +1,60 @@
+# Trajectory-convergence chain, cycle 1 at Omega = 2*sqrt(2) MHz, W = 10.0 MHz.
+# Fresh Haar init, NV -> -X, evolves 200 us; saves per-trajectory final states for cycle 2.
+#
+# DEFAULT (non-batched) mode on purpose -- submit WITHOUT --batch-init-states:
+# one SLURM task per (H seed, init seed) pair = 2 x 500 = 1000 tasks, one CPU core each,
+# keeping per-trajectory r{rs}_i{is}.h5 files (batched mode would average trajectories away).
+# The point: P1-only observables commute with the NV reset projectors, so their
+# trajectory-averaged traces must be continuous across the reset, jump shrinking ~1/sqrt(N).
+#
+# Sized from bench_traj_cpu_W10 (job 40181444, test partition): 6.8-7.1 s/step, 11:44-12:11
+# wall/task, MaxRSS 1.23 GB -> 30 min (2.5x) / 3072 MB (2.4x).
+
+physical:
+  N_p1: 16
+  Omega: 2.8284271247461903   # 2 * sqrt(2)
+  number_density_ppm: 100
+  d_min: 1.0e-9
+
+prunning:
+  dimer_cutoff_ratio: 1.33
+  include_single_cutoff: null
+  truncate_ensemble: null
+
+sampling:
+  n_realizations: 2       # H seeds 312, 313
+  n_init_states: 500      # init seeds 14..513
+  point_seed: 312
+  init_state_seed: 514     # init seeds 514..1013, disjoint from the 14..513 block
+  use_Haar: true
+  pairs_per_task: 4       # chunk mode: 1000 pairs -> 250 tasks, ~4 x 12-19 min per task
+
+simulation:
+  NV_state: "-X"
+  total_time: 200.0   # 100 steps at dt = 2.0
+  dt: 2.0
+
+observables:
+  pairwise: false
+
+disorder:
+  onsite_enabled: true
+  W: 10.0
+
+output:
+  output_dir: "./results"
+  output_filename: "simulation_results.h5"
+  state_output_dir: "./final_state"
+  save_final_state: true
+
+hpc:
+  job_name: "traj_conv_cycle1_W10_Omega2.828_initseed514"
+  partition: "serial_requeue"   # preemptible; safe: --requeue + early-exit guard + 50-step ckpt resume
+  account: "yao_lab"
+  gpu: false
+  use_shell: false
+  prune_zeros: true
+  time_minutes: 120   # 4 pairs x ~19 min worst case + margin; chunk deadline guard covers tail
+  est_s_per_step: 10.0  # conservative sizing input for check_chunk_sizing
+  mem_mb: 3072        # probe MaxRSS 1.23 GB
+  email: cheliu@g.harvard.edu
