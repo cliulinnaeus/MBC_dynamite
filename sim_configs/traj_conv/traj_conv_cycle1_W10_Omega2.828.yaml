@@ -53,6 +53,6 @@ hpc:
   gpu: false
   use_shell: false
   prune_zeros: true
-  time_minutes: 30    # probe wall ~12 min
+  time_minutes: 60    # 30 min TIMED OUT 50/1000 tasks on slow serial_requeue nodes (8-11+ s/step)
   mem_mb: 3072        # probe MaxRSS 1.23 GB
   email: cheliu@g.harvard.edu

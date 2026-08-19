@@ -51,6 +51,8 @@ hpc:
   gpu: false
   use_shell: false
   prune_zeros: true
-  time_minutes: 30    # probe wall ~12 min (bench_traj_cpu_W10, job 40181444)
+  time_minutes: 60    # serial_requeue node mix runs 8-11+ s/step (cycle 1 sample); 30 min
+                      # TIMED OUT 50/1000 tasks on slow nodes -- 60 covers the tail
+
   mem_mb: 3072        # probe MaxRSS 1.23 GB
   email: cheliu@g.harvard.edu
