@@ -1,0 +1,62 @@
+# Local (Docker) smoke test for CHUNK MODE. Small L and 2 steps so it finishes in
+# minutes under Rosetta; the point is the chunk bookkeeping, not the physics.
+#
+# 2 realizations x 3 init states = 6 pairs. With --chunk-size 4 the first chunk
+# STRADDLES the realization boundary (r312 i14/i15/i16 then r313 i14), which is
+# exactly the case that would break if the flat pair index were mis-decomposed.
+#
+# Regression pair (must be bit-identical):
+#   python submit_jobs.py sim_configs/local_chunk_smoke_W10.yaml --chunk-size 4 --local 2
+#   python submit_jobs.py sim_configs/local_chunk_smoke_W10.yaml --local 6   # after
+#     editing job_name to local_chunk_smoke_W10_unchunked
+#   h5diff results/local_chunk_smoke_W10/r312_i14.h5 \
+#          results/local_chunk_smoke_W10_unchunked/r312_i14.h5
+
+physical:
+  N_p1: 10                     # L = 11, 2^11 -- fast enough for a laptop container
+  Omega: 2.8284271247461903    # 2 * sqrt(2)
+  number_density_ppm: 100
+  d_min: 1.0e-9
+
+prunning:
+  dimer_cutoff_ratio: 1.33
+  include_single_cutoff: null
+  truncate_ensemble: null
+
+sampling:
+  n_realizations: 2
+  n_init_states: 3
+  point_seed: 312
+  init_state_seed: 14
+  use_Haar: true
+
+simulation:
+  NV_state: "-X"
+  total_time: 4.0              # 2 steps at dt = 2.0
+  dt: 2.0
+
+observables:
+  pairwise: false
+
+disorder:
+  onsite_enabled: true
+  W: 10.0
+
+output:
+  output_dir: "./results"
+  output_filename: "simulation_results.h5"
+  save_final_state: false
+
+hpc:
+  job_name: "local_chunk_smoke_W10"
+  partition: "test"
+  account: "yao_lab"
+  gpu: false
+  use_shell: false
+  prune_zeros: true
+  time_minutes: 30
+  mem_mb: 2048
+  # Sizing knobs are meaningless at L=11; set so the sizing report does not
+  # error out on the tiny walltime.
+  est_s_per_step: 2.0
+  est_setup_s: 3

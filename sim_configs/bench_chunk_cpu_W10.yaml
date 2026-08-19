@@ -1,0 +1,62 @@
+# Cluster probe for CHUNK MODE at production physics: L=17, W=10, Omega=2*sqrt(2),
+# 200 us at dt=2.0 -> 100 steps, noshell + prune_zeros. One task = 4 pairs run
+# serially (--chunk-size 4), so this measures exactly what the 75k-pair sweep will do.
+#
+# Sizing basis (BENCHMARKS.md 2026-08-18 -> 19, traj_conv_cycle{1,2}): 9.54 s/step mean
+# over 299 tasks, 8.09-11.06 spread -> 16 min/pair mean, 18.4 min on the slow tail.
+# 4 pairs = 64 min mean / 74 min tail, inside time_minutes 120 with the deadline guard
+# as backstop. mem_mb 3072 is 2.4x the 1.23 GB single-pair plateau -- the point of this
+# probe is to confirm the plateau does NOT grow across pairs in one process.
+#
+# Read out per-pair walls from the PAIR DONE lines:
+#   grep -E 'PAIR DONE|Chunk .* summary|Mean pair wall' log/bench_chunk_cpu_W10/*.out
+# and MaxRSS with: sacct -j <jobid> --format=JobID,MaxRSS,Elapsed,State
+
+physical:
+  N_p1: 16
+  Omega: 2.8284271247461903   # 2 * sqrt(2)
+  number_density_ppm: 100
+  d_min: 1.0e-9
+
+prunning:
+  dimer_cutoff_ratio: 1.33
+  include_single_cutoff: null
+  truncate_ensemble: null
+
+sampling:
+  n_realizations: 2
+  n_init_states: 4
+  point_seed: 312
+  init_state_seed: 14
+  use_Haar: true
+  pairs_per_task: 4           # 8 pairs -> 2 chunk tasks, chunk 0 stays inside r312
+
+simulation:
+  NV_state: "-X"
+  total_time: 200.0           # 100 steps at dt = 2.0, matches production cycles
+  dt: 2.0
+
+observables:
+  pairwise: false
+
+disorder:
+  onsite_enabled: true
+  W: 10.0
+
+output:
+  output_dir: "./results"
+  output_filename: "simulation_results.h5"
+  save_final_state: false
+
+hpc:
+  job_name: "bench_chunk_cpu_W10"
+  partition: "shared"         # non-preemptible; serial_requeue would muddy the timing
+  account: "yao_lab"
+  gpu: false
+  use_shell: false
+  prune_zeros: true
+  time_minutes: 120
+  mem_mb: 3072
+  est_s_per_step: 11.0        # slow tail of serial_requeue, BENCHMARKS.md 2026-08-19
+  est_setup_s: 3
+  email: cheliu@g.harvard.edu

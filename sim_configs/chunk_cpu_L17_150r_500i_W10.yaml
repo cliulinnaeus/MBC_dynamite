@@ -1,0 +1,70 @@
+# PRODUCTION chunked CPU sweep: 150 realizations x 500 init states = 75,000 pairs,
+# 4 pairs per task -> 18,750 array tasks, submitted as 2 arrays (0-9999, 10000-18749)
+# because SLURM MaxArraySize is 10001.
+#
+# Sizing (BENCHMARKS.md 2026-08-18 -> 19, CPU noshell + prune_zeros, L=17, 100 steps):
+#   9.54 s/step mean, 11.06 s/step slow tail -> 15.9 / 18.4 min per pair
+#   4 pairs -> 64 min mean, 74 min slow tail, inside time_minutes 120
+# Total compute is ~20,000 core-hours; run it under scripts/chunk_sweep.sh, which
+# resubmits only the chunks whose pairs are still missing.
+#
+# DEFERRED, fill in before submitting: this is currently a fresh cycle-1 sweep
+# (use_saved_state absent, save_final_state false). To chain it instead, add
+#   input:  {state_input_dir: "./final_state/<source_job>", use_saved_state: true}
+#   output: save_final_state: true, state_output_dir: "./final_state"
+#   simulation: reset_seed_policy: per_trajectory, cycle_index: <n>
+# and budget ~157 GB of .psi.vec per cycle (2 MB x 75,000 states).
+
+physical:
+  N_p1: 16
+  Omega: 2.8284271247461903   # 2 * sqrt(2)
+  number_density_ppm: 100
+  d_min: 1.0e-9
+
+prunning:
+  dimer_cutoff_ratio: 1.33
+  include_single_cutoff: null
+  truncate_ensemble: null
+
+sampling:
+  n_realizations: 150
+  n_init_states: 500
+  point_seed: 312
+  init_state_seed: 14
+  use_Haar: true
+  pairs_per_task: 4           # 75,000 pairs -> 18,750 tasks
+
+simulation:
+  NV_state: "-X"
+  total_time: 200.0           # 100 steps at dt = 2.0
+  dt: 2.0
+  # Fresh Haar init states, so no NV reset fires and the reset-seed policy is
+  # inert. Set per_trajectory + cycle_index when this becomes a chained cycle.
+  reset_seed_policy: legacy
+  reset_seed_offset: 0
+
+observables:
+  pairwise: false
+
+disorder:
+  onsite_enabled: true
+  W: 10.0
+
+output:
+  output_dir: "./results"
+  output_filename: "simulation_results.h5"
+  save_final_state: false
+
+hpc:
+  job_name: "chunk_cpu_L17_150r_500i_W10"
+  partition: "serial_requeue"
+  account: "yao_lab"
+  gpu: false
+  use_shell: false
+  prune_zeros: true
+  time_minutes: 120
+  mem_mb: 3072
+  est_s_per_step: 11.0        # slow tail of serial_requeue, BENCHMARKS.md 2026-08-19
+  est_setup_s: 3
+  max_array_size: 10000
+  email: cheliu@g.harvard.edu
