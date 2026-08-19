@@ -1,0 +1,178 @@
+"""Chunk-mode runtime behaviour: resume, deadline guard, reset-seed policy e2e.
+
+Complements tests/chunk_index_check.py (pure index math) and
+tests/chunk_vs_unchunked_check.py (bit-identity) with the parts that need a real
+run:
+
+  A. resume       -- deleting one pair's h5 and re-running the chunk recomputes
+                     only that pair; the others report "already exists".
+  B. deadline     -- a chunk whose budget is already spent stops after the first
+                     pair, exits 0, and names the remaining pairs.
+  C. reset policy -- a chunked reload run under reset_seed_policy:
+                     per_trajectory stamps entropy [r, i, cycle] into each h5,
+                     and legacy stamps the shared init-state-only seed.
+
+Run under Docker from the repo root:
+    docker run --rm -w /home/dnm -v "$PWD":/home/dnm gdmeyer/dynamite \
+        sh -c "pip install -q pyyaml h5py tqdm && \
+               python tests/chunk_runtime_behaviour_check.py"
+"""
+
+import os
+import shutil
+import subprocess
+import sys
+
+import h5py
+import numpy as np
+import yaml
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+BASE_CFG = os.path.join(ROOT, "sim_configs", "local_chunk_smoke_W10.yaml")
+RUNNER = os.path.join(ROOT, "run_single_job.py")
+
+
+def write_cfg(name: str, **overrides) -> str:
+    """Clone the smoke config with nested overrides applied, into /tmp."""
+    with open(BASE_CFG) as f:
+        cfg = yaml.safe_load(f)
+    for section, values in overrides.items():
+        cfg.setdefault(section, {})
+        cfg[section].update(values)
+    cfg["hpc"]["job_name"] = name
+    path = f"/tmp/{name}.yaml"
+    with open(path, "w") as f:
+        yaml.safe_dump(cfg, f)
+    return path
+
+
+def run_chunk(cfg_path: str, job_index: int, chunk_size: int) -> tuple[int, str]:
+    proc = subprocess.run(
+        [sys.executable, RUNNER, cfg_path, str(job_index),
+         "--chunk-size", str(chunk_size)],
+        cwd=ROOT, capture_output=True, text=True,
+    )
+    return proc.returncode, proc.stdout + proc.stderr
+
+
+def results_dir(name: str) -> str:
+    return os.path.join(ROOT, "results", name)
+
+
+def fresh(name: str) -> None:
+    shutil.rmtree(results_dir(name), ignore_errors=True)
+    shutil.rmtree(os.path.join(ROOT, "final_state", name), ignore_errors=True)
+
+
+# --- A. resume ---------------------------------------------------------------
+print("A. resume: only the missing pair is recomputed")
+name_a = "chk_resume"
+fresh(name_a)
+cfg_a = write_cfg(name_a)
+
+rc, out = run_chunk(cfg_a, 0, 4)
+assert rc == 0, out[-2000:]
+assert out.count("PAIR DONE") == 4, out[-2000:]
+files = sorted(os.listdir(results_dir(name_a)))
+assert files == ["r312_i14.h5", "r312_i15.h5", "r312_i16.h5", "r313_i14.h5"], files
+print(f"  ok  first run produced {files}")
+
+os.remove(os.path.join(results_dir(name_a), "r312_i15.h5"))
+rc, out = run_chunk(cfg_a, 0, 4)
+assert rc == 0, out[-2000:]
+n_skipped = out.count("Output already exists, skipping")
+assert n_skipped == 3, f"expected 3 skips, got {n_skipped}\n{out[-2000:]}"
+assert "3 skipped" in out and "1 ran" in out, out[-1500:]
+assert os.path.exists(os.path.join(results_dir(name_a), "r312_i15.h5"))
+print("  ok  re-run: 1 ran, 3 skipped, deleted pair restored")
+
+# --- B. deadline guard -------------------------------------------------------
+print("B. deadline guard stops the chunk early and exits 0")
+name_b = "chk_deadline"
+fresh(name_b)
+# Budget = 30 min * 1e-5 = 18 ms, so any first pair blows it -> stop at k=1.
+cfg_b = write_cfg(name_b, hpc={"chunk_deadline_frac": 1e-5})
+
+rc, out = run_chunk(cfg_b, 0, 4)
+assert rc == 0, f"deadline stop must exit 0, got {rc}\n{out[-2000:]}"
+assert "DEADLINE: stopping after 1/4 pairs" in out, out[-2500:]
+assert "r312_i15, r312_i16, r313_i14" in out, out[-2500:]
+files = os.listdir(results_dir(name_b))
+assert files == ["r312_i14.h5"], files
+print("  ok  stopped after 1/4 pairs, named the remaining 3, wrote 1 file")
+
+# the sweeper's next round finishes the rest
+cfg_b2 = write_cfg(name_b)  # same job_name, normal deadline fraction
+rc, out = run_chunk(cfg_b2, 0, 4)
+assert rc == 0, out[-2000:]
+assert "1 skipped" in out and "3 ran" in out, out[-1500:]
+assert len(os.listdir(results_dir(name_b))) == 4
+print("  ok  resubmit completes the remaining 3 pairs")
+
+# --- C. reset-seed policy end to end ----------------------------------------
+print("C. reset-seed policy on a chunked reload run")
+name_src = "chk_reset_src"
+fresh(name_src)
+cfg_src = write_cfg(
+    name_src,
+    output={"save_final_state": True, "state_output_dir": "./final_state"},
+)
+rc, out = run_chunk(cfg_src, 0, 4)
+assert rc == 0, out[-2000:]
+state_dir = os.path.join(ROOT, "final_state", name_src)
+vecs = sorted(f for f in os.listdir(state_dir) if f.endswith(".psi.vec"))
+assert len(vecs) == 4, vecs
+print(f"  ok  source run saved {len(vecs)} final states")
+
+for policy, extra in [
+    ("legacy", {"reset_seed_policy": "legacy", "reset_seed_offset": 30000}),
+    ("per_trajectory", {"reset_seed_policy": "per_trajectory", "cycle_index": 2}),
+]:
+    name_c = f"chk_reset_{policy}"
+    fresh(name_c)
+    cfg_c = write_cfg(
+        name_c,
+        simulation=extra,
+        input={"use_saved_state": True,
+               "state_input_dir": f"./final_state/{name_src}"},
+    )
+    rc, out = run_chunk(cfg_c, 0, 4)
+    assert rc == 0, out[-3000:]
+    assert f"Reset-seed policy: {policy}" in out, out[:2000]
+
+    entropies = {}
+    for fn in sorted(os.listdir(results_dir(name_c))):
+        with h5py.File(os.path.join(results_dir(name_c), fn)) as f:
+            assert f.attrs["reset_seed_policy"] == policy
+            ent = np.asarray(f.attrs["reset_seed_entropy"]).tolist()
+            entropies[fn] = ent
+            if policy == "legacy":
+                assert ent == [int(f.attrs["init_state_seed"]) + 30000], ent
+            else:
+                assert ent == [int(f.attrs["realization_seed"]),
+                               int(f.attrs["init_state_seed"]), 2], ent
+    print(f"  ok  {policy}: entropy stamped per pair -> {entropies}")
+
+    if policy == "legacy":
+        # r312_i14 and r313_i14 share the same draw: the defect per_trajectory fixes.
+        assert entropies["r312_i14.h5"] == entropies["r313_i14.h5"]
+        print("  ok  legacy: r312_i14 and r313_i14 reuse the same entropy (as documented)")
+    else:
+        assert entropies["r312_i14.h5"] != entropies["r313_i14.h5"]
+        print("  ok  per_trajectory: r312_i14 and r313_i14 have distinct entropy")
+
+# missing cycle_index must fail fast, before any dynamite work
+name_d = "chk_reset_nocycle"
+fresh(name_d)
+cfg_d = write_cfg(
+    name_d,
+    simulation={"reset_seed_policy": "per_trajectory"},
+    input={"use_saved_state": True, "state_input_dir": f"./final_state/{name_src}"},
+)
+rc, out = run_chunk(cfg_d, 0, 4)
+assert rc != 0, "missing cycle_index must fail"
+assert "requires simulation.cycle_index" in out, out[-2000:]
+assert not os.path.exists(results_dir(name_d)) or not os.listdir(results_dir(name_d))
+print("  ok  per_trajectory without cycle_index fails fast, no results written")
+
+print("\nAll runtime behaviour checks passed.")
