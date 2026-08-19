@@ -1,0 +1,57 @@
+# CPU timing probe for the trajectory-convergence chain: exact production physics
+# (L=17, W=10, Omega=2*sqrt(2), 200 us at dt=2.0 -> 100 steps, noshell + prune_zeros,
+# default mode = one core per (realization, init) pair), 3 tasks on the test partition.
+#
+# Sizing basis (BENCHMARKS.md + PRUNE_ZEROS.md): noshell 24.04 s/step, prune measured
+# 16.80 -> 9.72 s/step (1.73x) -> expect ~10-14 s/step, ~17-25 min/task. time_minutes 90
+# covers a slow node at >2x margin. mem_mb 4096: unpruned noshell MaxRSS is 1378 MB and
+# prune halves stored-H memory; sacct MaxRSS from this probe sets the production ask.
+#
+# Read out: tr '\r' '\n' < log/bench_traj_cpu_W10/*.out | grep -oE '[0-9.]+step/s' | tail -1
+# plus the STEP TIMING report (evolve / measure / setup:prune_zeros split).
+
+physical:
+  N_p1: 16
+  Omega: 2.8284271247461903   # 2 * sqrt(2)
+  number_density_ppm: 100
+  d_min: 1.0e-9
+
+prunning:
+  dimer_cutoff_ratio: 1.33
+  include_single_cutoff: null
+  truncate_ensemble: null
+
+sampling:
+  n_realizations: 1
+  n_init_states: 3
+  point_seed: 312
+  init_state_seed: 14
+  use_Haar: true
+
+simulation:
+  NV_state: "-X"
+  total_time: 200.0   # 100 steps at dt = 2.0, matches production cycles
+  dt: 2.0
+
+observables:
+  pairwise: false
+
+disorder:
+  onsite_enabled: true
+  W: 10.0
+
+output:
+  output_dir: "./results"
+  output_filename: "simulation_results.h5"
+  save_final_state: false
+
+hpc:
+  job_name: "bench_traj_cpu_W10"
+  partition: "test"
+  account: "yao_lab"
+  gpu: false
+  use_shell: false
+  prune_zeros: true
+  time_minutes: 90
+  mem_mb: 4096
+  email: cheliu@g.harvard.edu

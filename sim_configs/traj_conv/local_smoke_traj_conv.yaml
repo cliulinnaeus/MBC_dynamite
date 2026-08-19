@@ -1,0 +1,53 @@
+# Local Docker smoke test for the trajectory-convergence chain (see traj_conv_cycle1/2 configs).
+# Same physics as production (L=17, W=10, Omega=2*sqrt(2), noshell + prune_zeros, default mode)
+# cut to 2 steps and one (realization, init) pair so it finishes under Rosetta in minutes.
+#   python submit_jobs.py sim_configs/traj_conv/local_smoke_traj_conv.yaml --local 1
+# Verifies: default-mode r{rs}_i{is}.h5 layout, prune_zeros fires (setup:prune_zeros in the
+# STEP TIMING report), and the final-state .vec/.metadata pair lands.
+
+physical:
+  N_p1: 16
+  Omega: 2.8284271247461903   # 2 * sqrt(2)
+  number_density_ppm: 100
+  d_min: 1.0e-9
+
+prunning:
+  dimer_cutoff_ratio: 1.33
+  include_single_cutoff: null
+  truncate_ensemble: null
+
+sampling:
+  n_realizations: 1
+  n_init_states: 1
+  point_seed: 312
+  init_state_seed: 14
+  use_Haar: true
+
+simulation:
+  NV_state: "-X"
+  total_time: 4.0    # 2 steps at dt = 2.0
+  dt: 2.0
+
+observables:
+  pairwise: false
+
+disorder:
+  onsite_enabled: true
+  W: 10.0
+
+output:
+  output_dir: "./results"
+  output_filename: "simulation_results.h5"
+  state_output_dir: "./final_state"
+  save_final_state: true
+
+hpc:
+  job_name: "local_smoke_traj_conv"
+  partition: "shared"
+  account: "yao_lab"
+  gpu: false
+  use_shell: false
+  prune_zeros: true
+  time_minutes: 10
+  mem_mb: 4096
+  email: cheliu@g.harvard.edu
