@@ -398,6 +398,17 @@ def main() -> None:
         raise ValueError(
             "input.use_saved_state: true requires input.state_input_dir to be set."
         )
+    # Per-cycle salt for the NV-reset measurement RNG. Without it every cycle
+    # of a chain reuses the same uniform draw (seed = init_state_seed) to pick
+    # the measurement outcome, which correlates outcome with state from the
+    # second reset on and biases trajectory-averaged P1 observables. Give each
+    # chained-cycle config a distinct value (e.g. 10000 * cycle_index).
+    reset_seed_offset = sim_config.get("reset_seed_offset", 0)
+    if not isinstance(reset_seed_offset, int) or reset_seed_offset < 0:
+        raise ValueError(
+            f"simulation.reset_seed_offset must be a non-negative int; "
+            f"got {reset_seed_offset!r}"
+        )
 
     # Final-state save (Patch 2).
     out_cfg = config.get("output", {})
@@ -524,6 +535,7 @@ def main() -> None:
             final_state_path_template=final_state_path_template,
             use_saved_state=use_saved_state,
             state_load_path_template=state_load_path_template,
+            reset_seed_offset=reset_seed_offset,
             save_convergence=save_convergence,
             convergence_path=(
                 get_convergence_path(config, realization_seed)
@@ -570,6 +582,7 @@ def main() -> None:
             NV_state=NV_state,
             use_saved_state=use_saved_state,
             state_load_path=state_load_path,
+            reset_seed_offset=reset_seed_offset,
         )
 
         L = len(batch_sim.get_points())

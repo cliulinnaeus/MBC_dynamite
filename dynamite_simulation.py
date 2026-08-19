@@ -1822,6 +1822,7 @@ class BatchSimulation:
         NV_state: str = "-X",
         use_saved_state: bool = False,
         state_load_path: Optional[str] = None,
+        reset_seed_offset: int = 0,
     ) -> None:
         """
         Build simulation for a single (realization_seed, init_state_seed) pair.
@@ -1922,8 +1923,13 @@ class BatchSimulation:
                 )
             init_state = _load_state(state_load_path)
             if NV_state != "same":
+                # reset_seed_offset decorrelates the measurement outcome across
+                # chained cycles: reusing the bare init_state_seed makes the SAME
+                # uniform draw decide the outcome at every reset, which biases the
+                # trajectory-averaged P1 sector from the second boundary on.
                 init_state = _nv_reset_on_loaded(
-                    init_state, NV_state, reset_seed=self._init_state_seed
+                    init_state, NV_state,
+                    reset_seed=self._init_state_seed + reset_seed_offset,
                 )
             self._init_state = init_state
         else:
@@ -2488,6 +2494,7 @@ class BatchSimulation:
         final_state_path_template: Optional[str] = None,
         use_saved_state: bool = False,
         state_load_path_template: Optional[str] = None,
+        reset_seed_offset: int = 0,
         save_convergence: bool = False,
         convergence_path: Optional[str] = None,
         # ==== AUTOCORR: params (START) ====
@@ -2635,8 +2642,11 @@ class BatchSimulation:
                 load_path = state_load_path_template.format(is_seed=init_state_seed)
                 init_state = _load_state(load_path)
                 if NV_state != "same":
+                    # See build_single: offset decorrelates the reset outcome
+                    # across chained cycles.
                     init_state = _nv_reset_on_loaded(
-                        init_state, NV_state, reset_seed=init_state_seed
+                        init_state, NV_state,
+                        reset_seed=init_state_seed + reset_seed_offset,
                     )
             else:
                 init_state = build_rand_states(

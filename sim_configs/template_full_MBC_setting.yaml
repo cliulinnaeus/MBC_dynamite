@@ -22,7 +22,12 @@ sampling:
 
 simulation:
   NV_state: "-X"    # +X for heating, -X for cooling, same for don't reset (inherit from last save)
-  total_time: 200.0   
+  reset_seed_offset: 0   # REQUIRED for cycle chains: distinct per cycle (e.g. 10000*k).
+                         # Salt for the NV-reset measurement RNG (reset_seed = init_state_seed
+                         # + offset). Offset 0 in every cycle reuses the same uniform draw at
+                         # every reset -> outcome correlates with state from the 2nd boundary
+                         # on -> biased trajectory-averaged P1 observables (found 2026-08-19).
+  total_time: 200.0
   dt: 2.0
   
 observables:
