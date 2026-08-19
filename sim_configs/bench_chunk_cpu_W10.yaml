@@ -50,7 +50,7 @@ output:
 
 hpc:
   job_name: "bench_chunk_cpu_W10"
-  partition: "shared"         # non-preemptible; serial_requeue would muddy the timing
+  partition: "test"           # non-preemptible; serial_requeue would muddy the timing
   account: "yao_lab"
   gpu: false
   use_shell: false
