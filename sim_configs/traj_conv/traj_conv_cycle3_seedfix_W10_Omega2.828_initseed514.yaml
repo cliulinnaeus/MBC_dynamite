@@ -53,8 +53,10 @@ hpc:
   gpu: false
   use_shell: false
   prune_zeros: true
-  time_minutes: 120   # 4 pairs x ~19 min worst case + margin; chunk deadline guard covers tail
-  est_s_per_step: 10.0  # conservative sizing input for check_chunk_sizing
+  time_minutes: 240   # yao packs ~100 single-core tasks/node -> memory-bandwidth contention
+                      # drives 16.7-33.5 s/step (vs 6.8 uncontended), ~28-33 min/pair.
+                      # 4 pairs need ~135 min; 240 keeps the 0.92 deadline guard clear.
+  est_s_per_step: 25.0  # measured under yao packing (job 40463768)
                       # TIMED OUT 50/1000 tasks on slow nodes -- 60 covers the tail
 
   mem_mb: 3072        # probe MaxRSS 1.23 GB
