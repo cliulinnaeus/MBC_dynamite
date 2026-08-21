@@ -150,10 +150,13 @@ submit() {
 }
 
 # wait_drain <jobids...> — block until none of the arrays have queued tasks.
+# The -u filter guards against SLURM jobid reuse: a purged array's id can be
+# reassigned to another user's job (seen 2026-08-21, job 40914692), and without
+# the filter this loop waits on the foreign job indefinitely.
 wait_drain() {
     local jids="$*"
     [ -z "${jids// /}" ] && return 0
-    while squeue -j "${jids// /,}" -h -o %i 2>/dev/null | grep -q .; do
+    while squeue -j "${jids// /,}" -u "$USER" -h -o %i 2>/dev/null | grep -q .; do
         sleep "$POLL"
         check_walltime
     done
