@@ -83,9 +83,10 @@ hpc:
   gpu: false
   use_shell: false
   prune_zeros: true
-  time_minutes: 180   # yao packs ~100 single-core tasks/node -> contention runs up to
-                      # ~25 s/step (BENCHMARKS, job 40463768): 20 pairs x (10x25+30)s = 93 min
-  est_s_per_step: 25.0
+  time_minutes: 240   # yao packing measured ~41 s/step on this sweep (job 40792356:
+                      # 145 min for 20 pairs, worse than the 25 s/step of job 40463768) ->
+                      # 240 keeps a full 20-pair chunk under the 0.92 deadline guard
+  est_s_per_step: 41.0
   est_setup_s: 30
   mem_mb: 3072        # traj_conv probe MaxRSS 1.23 GB
   email: cheliu@g.harvard.edu
