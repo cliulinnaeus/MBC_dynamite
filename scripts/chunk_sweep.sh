@@ -52,6 +52,7 @@ CHUNK=${CHUNK_SIZE:-$(getcfg pairs_per_task)}
 MAXARRAY=$(getcfg max_array_size)
 MAXARRAY=${MAXARRAY:-10000}
 SAVE_STATES=$(getcfg save_final_state)
+IS_EPS=$(getcfg reset_sampling_epsilon)   # non-empty => IS-aware: sidecars required
 
 : "${JOB_NAME:?job_name missing from $CFG}"
 : "${CHUNK:?sampling.pairs_per_task missing from $CFG (or set CHUNK_SIZE)}"
@@ -72,13 +73,18 @@ log "save states ${SAVE_STATES:-false}"
 
 # pair_done <realization_seed> <init_state_seed>
 # Done iff the result h5 exists, no mid-evolve checkpoint dir is left behind,
-# and (when save_final_state) the state .vec was written.
+# and (when save_final_state) the state .vec was written — plus the weight
+# sidecar when the config is IS-aware (reset_sampling_epsilon present), since
+# a chained IS cycle refuses to start without it.
 pair_done() {
     local rs=$1 is=$2
     [ -f "${RES}/r${rs}_i${is}.h5" ] || return 1
     [ -d "${RES}/r${rs}_i${is}.ckpt" ] && return 1
     if [ "${SAVE_STATES}" = "true" ]; then
         [ -f "${FS}/r${rs}_i${is}.psi.vec" ] || return 1
+        if [ -n "$IS_EPS" ]; then
+            [ -f "${FS}/r${rs}_i${is}.psi.weight.json" ] || return 1
+        fi
     fi
     return 0
 }
@@ -166,9 +172,17 @@ check_walltime() {
     IFS=: read -r h m _ <<<"$left"
     mins=$((mins + 10#${h:-0} * 60 + 10#${m:-0}))
     if [ "$mins" -lt "$RESUBMIT_MARGIN" ]; then
+        # HANDOFF_CMD lets a wrapping chain driver (scripts/cycle_chain.sh)
+        # resubmit ITS controller instead; exit 75 (EX_TEMPFAIL) tells the
+        # wrapper "handed off, do not advance". Standalone behaviour unchanged
+        # apart from the exit code, which nothing consumed before.
         log "walltime low (${mins}m left) — resubmitting controller"
-        CFG="$CFG" sbatch --export=ALL,CFG="$CFG" scripts/chunk_sweep_controller.sbatch
-        exit 0
+        if [ -n "${HANDOFF_CMD:-}" ]; then
+            eval "$HANDOFF_CMD"
+        else
+            CFG="$CFG" sbatch --export=ALL,CFG="$CFG" scripts/chunk_sweep_controller.sbatch
+        fi
+        exit 75
     fi
 }
 

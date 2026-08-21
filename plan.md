@@ -1,50 +1,35 @@
-# Plan: Organize notebooks into subdirectories
+# Plan: ε-pilot for importance-sampled NV reset (pre-production)
 
-## Proposed directory structure
+Pick ε for the production 3-cycle N=1000 IS chain by a pilot sweep
+ε ∈ {0.02, 0.05, 0.1, 0.2} (ε = 0 baseline = existing traj_conv data, W ≡ 1).
+Scale: 2 H seeds (312, 313) × 100 Haar (init seeds 14–113) × 4 resets (cycles 2–5),
+10 steps at dt = 20.0. All arms chain off existing `final_state/traj_conv_cycle1_*`
+states (cycle-2 configs set `reset_sampling_chain_start: true`). CRN across arms via
+`per_trajectory` reset policy. 3,200 pairs ≈ 125 CPU-h, chunked 20 pairs/task.
 
-```
-notebooks/
-├── scratch/          # Exploratory / development notebooks
-│   ├── scratchBoard.ipynb
-│   ├── scratchBoard2.ipynb
-│   ├── scratchBoard3.ipynb
-│   ├── scratchBoard4.ipynb
-│   ├── tutorial.ipynb
-│   ├── EDevolutionRunning.ipynb
-│   └── manyBodySpectrum.ipynb
-├── convergence/      # Convergence tests
-│   ├── convergenceTest.ipynb
-│   ├── convergenceTest_L9.ipynb
-│   ├── convergenceTest_L17.ipynb
-│   ├── HaarConvergenceTest_L17.ipynb
-│   ├── convergenceTest_initstates_L17_pairwise.ipynb
-│   └── convergenceTest_initstates_L17_pairwise_longt.ipynb
-├── analysis/         # Production analysis & export
-│   ├── pairwiseAnalysis_L17.ipynb
-│   ├── pairwiseAnalysis_L17_initseed64.ipynb
-│   ├── pairwiseAnalysis_L17_longt.ipynb
-│   └── Jzz_vs_pairwise_correlation.ipynb
-└── visualization/    # 3D plotly visualizations (already exists, just move)
-    └── ed_vis_2_periodic_slider copy *.ipynb
-```
+Selection criterion (per user): **per-Hamiltonian** variance ratio
+R_h^{(n)}(ε) = V_h^{(n)}(ε) / V_h^{(n)}(0) with V_h = Var_a[W·O] (ddof=1) —
+recommend ε with R_h < 1 consistently for BOTH seeds over n ≤ 2 (n ≤ 4 margin);
+flag non-robust ε; never average over Hamiltonians; never score on rare-outcome counts.
+Weight sanity: |W̄_h − 1| < 4·std_a(W)/√N_Haar, N_eff,h, max/min W, fallback count.
 
-## Path fixes needed
+Full design: `.claude/plans/i-have-a-quantum-nifty-globe.md` (approved 2026-08-20).
 
-All notebooks currently assume they run from the project root. Moving them one level deeper means:
-- Local module imports (`from process_results import ...`) need `sys.path.insert(0, "..")` or `os.path.join("..", ...)`
-- Data paths like `results/...`, `processed_results/...`, `exported_data/...` need `../` prefix
-- The visualization notebooks already have `..` in their DATA_DIR since they're already in a subdirectory
+## Checklist
 
-## Steps
-
-### Step 1: Create directories and move files
-- [ ] Create `notebooks/scratch/`, `notebooks/convergence/`, `notebooks/analysis/`
-- [ ] Move notebooks into their directories
-- [ ] Move `visualization/` into `notebooks/visualization/`
-
-### Step 2: Fix paths in each notebook
-- [ ] Add `sys.path.insert(0, os.path.join(os.path.dirname(os.getcwd()), ".."))` or equivalent
-- [ ] Update all `results/`, `processed_results/`, `exported_data/`, `sim_configs/` paths
-- [ ] Fix visualization notebooks (they'll be one level deeper now)
-
-### Step 3: Verify no broken imports
+- [x] 0. Plan approved
+- [x] 1. `scripts/make_eps_pilot_configs.py` → 16 yamls `sim_configs/eps_pilot/`
+- [x] 2. `scripts/cycle_chain.sh` + `scripts/cycle_chain_controller.sbatch`
+      (generic serial cycle chain: submit → drain → filesystem check → resubmit ≤5 → next;
+      chunk_sweep.sh gained HANDOFF_CMD/exit-75 + IS sidecar completeness check)
+- [x] 3. `scripts/analyze_eps_pilot.py` (per-H V_h, R_h, W̄_h ± SE, N_eff,h,
+      pathology; plots vs n; tables at n=2 (all five ε) and n=4 (IS arms only))
+- [x] 4. Local smoke (Docker, L=11): 20-pair chain c1→{IS c2,c3 | baseline c2,c3},
+      analyzer end-to-end on smoke output (7 PNGs + summary + recommendation);
+      `cycle_chain.sh --dry-run` on real configs: 10 chunks of 20, sizing OK (47/60 min)
+- [ ] 5. Commit + push; user SSH login; `git pull` on cluster
+- [ ] 6. Cluster prereqs: 200 cycle-1 `.vec` (i14–113 × r312/313); queue headroom
+- [ ] 7. Launch 4 controllers (one per ε arm); monitor to completion
+- [ ] 8. rsync `results/eps_pilot_*` local (3,200 h5)
+- [ ] 9. Run analyzer → plots + tables + ε recommendation
+- [ ] 10. BENCHMARKS.md row (10-step chunk timing); final commit
