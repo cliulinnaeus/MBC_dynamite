@@ -1,6 +1,6 @@
 #!/bin/bash
 #SBATCH --job-name=cycle_chain_ctl
-#SBATCH --partition=shared
+#SBATCH --partition=yao
 #SBATCH --account=yao_lab
 #SBATCH --time=3-00:00:00
 #SBATCH --cpus-per-task=1
@@ -11,8 +11,8 @@
 #SBATCH --mail-type=END,FAIL
 #SBATCH --mail-user=cheliu@g.harvard.edu
 #
-# Controller for scripts/cycle_chain.sh. Sits on `shared` (non-preemptible,
-# 3-day limit). Pass the ordered config list via CONFIGS:
+# Controller for scripts/cycle_chain.sh. Sits on `yao` (non-preemptible; also
+# the least-queued partition). Pass the ordered config list via CONFIGS:
 #
 #   sbatch --export=ALL,CONFIGS="cfg_c2.yaml cfg_c3.yaml ..." \
 #       [-J my_chain_name] scripts/cycle_chain_controller.sbatch
