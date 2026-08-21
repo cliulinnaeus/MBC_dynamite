@@ -55,10 +55,12 @@ hpc:
   gpu: false
   use_shell: false
   prune_zeros: true
-  time_minutes: 240   # yao packing measured ~41 s/step on this sweep (job 40792356:
-                      # 145 min for 20 pairs, worse than the 25 s/step of job 40463768) ->
-                      # 240 keeps a full 20-pair chunk under the 0.92 deadline guard
-  est_s_per_step: 41.0
+  time_minutes: 360   # yao contention scales with how many pilot arms run at once:
+                      # ~41 s/step with one arm (job 40792356, 7.3 min/pair) but ~76 s/step
+                      # with all four (job 40943209, 13.1 min/pair). At the slow end a
+                      # 20-pair chunk needs 263 min, so 240 tripped the 0.92 deadline guard
+                      # (160 early stops per cycle -> 2 resume rounds); 360 one-shots it.
+  est_s_per_step: 76.0
   est_setup_s: 30
   mem_mb: 3072        # traj_conv probe MaxRSS 1.23 GB
   email: cheliu@g.harvard.edu
