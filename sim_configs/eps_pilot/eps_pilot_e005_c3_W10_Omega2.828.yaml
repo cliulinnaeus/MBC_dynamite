@@ -49,13 +49,15 @@ output:
 
 hpc:
   job_name: "eps_pilot_e005_c3_W10_Omega2.828"
-  partition: "serial_requeue"   # preemptible; safe: chunk deadline guard + per-pair resume
+  partition: "yao"    # least queued (2026-08-21: 1128 idle CPUs vs 6.5k pending on
+                      # serial_requeue); controllers stay on shared
   account: "yao_lab"
   gpu: false
   use_shell: false
   prune_zeros: true
-  time_minutes: 60    # 20 pairs x ~140 s slow-tail (10 x 11 s/step + 30 s setup) = 47 min
-  est_s_per_step: 11.0
+  time_minutes: 180   # yao packs ~100 single-core tasks/node -> contention runs up to
+                      # ~25 s/step (BENCHMARKS, job 40463768): 20 pairs x (10x25+30)s = 93 min
+  est_s_per_step: 25.0
   est_setup_s: 30
   mem_mb: 3072        # traj_conv probe MaxRSS 1.23 GB
   email: cheliu@g.harvard.edu
