@@ -777,7 +777,11 @@ def main() -> int:
             f"simulation.reset_seed_offset must be a non-negative int; "
             f"got {reset_seed_offset!r}"
         )
-    from dynamite_simulation import resolve_reset_seed
+    from dynamite_simulation import (
+        resolve_reset_seed,
+        resolve_reset_epsilon,
+        resolve_reset_chain_start,
+    )
     _probe_seed = resolve_reset_seed(
         config,
         config["sampling"]["point_seed"],
@@ -786,6 +790,32 @@ def main() -> int:
     print(
         f"Reset-seed policy: {sim_config.get('reset_seed_policy', 'legacy')} "
         f"(entropy for the first trajectory: {_probe_seed})"
+    )
+
+    # Reset importance sampling (early failure before any SLURM warm-up).
+    # Q(m) = (1-eps)P(m) + eps/2; eps = 0.0 reproduces the Born sampler
+    # bit-identically. Per-trajectory weights only exist in default/chunk
+    # mode; batch mode averages init states in-simulation and cannot apply
+    # them. resolve_* raise on bad types/ranges.
+    reset_eps, _eps_key_present = resolve_reset_epsilon(config)
+    resolve_reset_chain_start(config)
+    if reset_eps > 0.0:
+        if args.batch_init_states:
+            raise ValueError(
+                "simulation.reset_sampling_epsilon > 0 is not supported in "
+                "batch-init-states mode: per-trajectory importance weights "
+                "cannot be applied to init-state-summed accumulators. Use "
+                "default or chunk mode."
+            )
+        if not use_saved_state or NV_state == "same":
+            raise ValueError(
+                "simulation.reset_sampling_epsilon > 0 requires a reset to "
+                "fire: input.use_saved_state: true and simulation.NV_state "
+                "in ('+X', '-X')."
+            )
+    print(
+        f"Reset importance sampling: eps = {reset_eps}"
+        + (" (off: exact Born sampling)" if reset_eps == 0.0 else "")
     )
 
     # Final-state save (Patch 2).

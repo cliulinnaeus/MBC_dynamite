@@ -52,7 +52,7 @@ def main() -> int:
         ("psi_minus -> -X", psi_minus, "-X", -1.0),
     ]
     for label, src, target, expected in cases:
-        out = _nv_reset_on_loaded(src.copy(), target, reset_seed=42)
+        out, _ = _nv_reset_on_loaded(src.copy(), target, reset_seed=42)
         x = measure_x_NV(out)
         ok = abs(x - expected) < 1e-10 and abs(out.norm() - 1.0) < 1e-10
         print(f"  {label}: <σx(0)> = {x:+.6f}  (expect {expected:+.1f})  "
@@ -78,7 +78,7 @@ def main() -> int:
     minus_count = 0
     n_samples = 20
     for s in range(n_samples):
-        out_plus  = _nv_reset_on_loaded(NV0_psi.copy(), "+X", reset_seed=1000 + s)
+        out_plus, _  = _nv_reset_on_loaded(NV0_psi.copy(), "+X", reset_seed=1000 + s)
         # Use just one branch's deterministic outcome (different seeds → different branches).
         # But we want to count branch-frequencies, so use a witness measurement before flip:
         # easier: run with target="+X" with many seeds; outcome <σx(0)> is always +1
@@ -93,7 +93,7 @@ def main() -> int:
         if abs(x_plus - 1.0) < 1e-10:
             plus_count += 1
 
-        out_minus = _nv_reset_on_loaded(NV0_psi.copy(), "-X", reset_seed=1000 + s)
+        out_minus, _ = _nv_reset_on_loaded(NV0_psi.copy(), "-X", reset_seed=1000 + s)
         x_minus = measure_x_NV(out_minus)
         if abs(x_minus + 1.0) < 1e-10:
             minus_count += 1

@@ -163,7 +163,14 @@ def load_results_from_directory(
             filepath = os.path.join(results_dir, filename)
 
             with h5py.File(filepath, "r") as f:
-                results[realization_seed][init_state_seed] = _load_hdf5_data(f)
+                data = _load_hdf5_data(f)
+                # Importance-sampling provenance. Reserved "_reset*" keys
+                # (never valid observable names) — consumed and stripped by
+                # average_over_init_states. Absent attr = legacy file, W = 1.
+                if "reset_weight" in f.attrs:
+                    data["_reset_weight"] = float(f.attrs["reset_weight"])
+                    data["_reset_epsilon"] = float(f.attrs.get("reset_epsilon", 0.0))
+                results[realization_seed][init_state_seed] = data
 
             file_count += 1
 
@@ -254,6 +261,15 @@ def average_over_init_states(
     -----
     - "times" array is not averaged (assumed identical across init states).
     - All other datasets are averaged element-wise.
+    - Importance sampling: when any file carries a "_reset_weight" key
+      (from the h5 attr of the same name), the average becomes the
+      unnormalized IS estimator (1/N) * sum_a W_a * O_a — deliberately NOT
+      normalized by sum(W). Files without the key contribute W = 1.
+      Per-realization diagnostics are added: "reset_weight_mean" (should
+      approach 1), "reset_weight_ess" = (sum W)^2 / sum(W^2), and
+      "reset_weight_n", plus per-observable sample variance of W*O under
+      "var_WO <name>". Weightless directories produce byte-identical output
+      to the pre-IS code path with none of these keys.
     """
     init_averaged: dict[int, dict[str, np.ndarray]] = {}
 
@@ -261,6 +277,15 @@ def average_over_init_states(
         # Get list of all init state results for this realization
         init_state_seeds = list(init_states_data.keys())
         n_init_states = len(init_state_seeds)
+
+        # Importance-sampling weights (reserved "_reset*" keys from the
+        # loader). Missing key = legacy trajectory, W = 1.
+        has_weights = any(
+            "_reset_weight" in init_states_data[s] for s in init_state_seeds
+        )
+        weights = np.array(
+            [init_states_data[s].get("_reset_weight", 1.0) for s in init_state_seeds]
+        )
 
         # Get observable keys from first init state
         first_data = init_states_data[init_state_seeds[0]]
@@ -272,13 +297,29 @@ def average_over_init_states(
             if key == "times":
                 # Times are identical, just copy
                 averaged_data[key] = first_data[key].copy()
+            elif key.startswith("_reset"):
+                continue  # provenance, not an observable
             else:
                 # Stack and average over init states
                 stacked = np.stack(
                     [init_states_data[s][key] for s in init_state_seeds],
                     axis=0,
                 )
-                averaged_data[key] = np.mean(stacked, axis=0)
+                if has_weights:
+                    # Unnormalized IS estimator: (1/N) sum_a W_a * O_a.
+                    w = weights.reshape((-1,) + (1,) * (stacked.ndim - 1))
+                    wo = w * stacked
+                    averaged_data[key] = np.mean(wo, axis=0)
+                    averaged_data[f"var_WO {key}"] = np.var(wo, axis=0, ddof=1)
+                else:
+                    averaged_data[key] = np.mean(stacked, axis=0)
+
+        if has_weights:
+            averaged_data["reset_weight_mean"] = np.asarray(np.mean(weights))
+            averaged_data["reset_weight_ess"] = np.asarray(
+                np.sum(weights) ** 2 / np.sum(weights**2)
+            )
+            averaged_data["reset_weight_n"] = np.asarray(float(len(weights)))
 
         init_averaged[realization_seed] = averaged_data
 
@@ -316,6 +357,11 @@ def average_over_realizations(
     - When save_path is provided, saves to HDF5 with flat structure:
       - Datasets: times, obs1, obs2, ...
       - Attributes: n_realizations (metadata)
+    - Importance-sampling diagnostics from average_over_init_states
+      ("reset_weight_mean", "reset_weight_ess", "reset_weight_n",
+      "var_WO <name>") flow through the generic per-key mean below, i.e.
+      the output holds the mean-over-realizations of each per-realization
+      diagnostic; the output file then carries attrs["importance_sampling"].
     """
     realization_seeds = list(init_averaged.keys())
     n_realizations = len(realization_seeds)
@@ -353,6 +399,8 @@ def average_over_realizations(
 
             # Save metadata
             f.attrs["n_realizations"] = n_realizations
+            if "reset_weight_mean" in fully_averaged:
+                f.attrs["importance_sampling"] = True
 
         print(f"Saved averaged results to {save_path}")
 

@@ -580,6 +580,9 @@ def print_job_summary(
         print(f" (offset {sim_config.get('reset_seed_offset', 0)})")
     else:
         print(f" (cycle_index {sim_config.get('cycle_index', 'MISSING')})")
+    reset_eps = sim_config.get("reset_sampling_epsilon", 0.0)
+    print(f"  reset IS eps:  {reset_eps}"
+          + ("" if reset_eps else " (exact Born sampling)"))
     print()
     if chunk_size:
         check_chunk_sizing(config, chunk_size)

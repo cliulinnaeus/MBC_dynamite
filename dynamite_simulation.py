@@ -10,6 +10,9 @@ Units: Energies in MHz, times in microseconds.
 
 from __future__ import annotations
 
+import dataclasses
+import json
+import math
 import os
 import time
 from itertools import combinations, product
@@ -473,6 +476,38 @@ def _load_state(path: str) -> State:
     return State.from_file(path)
 
 
+RESET_WEIGHT_SIDECAR_FORMAT = "nv_reset_importance_weight/v1"
+
+
+def _save_reset_weight_sidecar(state_path: str, payload: dict) -> None:
+    """Write the importance-weight sidecar next to a saved State.
+
+    File is ``<state_path>.weight.json``, i.e. it sits beside the
+    ``.vec``/``.metadata`` pair produced by ``_save_state``. Overwrites.
+    """
+    with open(state_path + ".weight.json", "w") as fh:
+        json.dump(payload, fh, indent=1)
+
+
+def _load_reset_weight_sidecar(state_path: str) -> Optional[dict]:
+    """Read the importance-weight sidecar for a saved State, if present.
+
+    Returns None when the file does not exist (the caller decides whether
+    that is a legal "legacy chain / chain start" case or an error — see
+    the missing-sidecar rules in build_single). A file that exists but is
+    corrupt or lacks ``cumulative_weight`` raises: a chain must never
+    silently continue with a wrong prior weight.
+    """
+    p = state_path + ".weight.json"
+    if not os.path.exists(p):
+        return None
+    with open(p) as fh:
+        d = json.load(fh)  # malformed JSON raises here — fail loudly
+    if not isinstance(d, dict) or "cumulative_weight" not in d:
+        raise ValueError(f"malformed reset-weight sidecar (no cumulative_weight): {p}")
+    return d
+
+
 RESET_SEED_POLICIES = ("legacy", "per_trajectory")
 
 
@@ -530,16 +565,85 @@ def resolve_reset_seed(
     return [realization_seed, init_state_seed, cycle_index]
 
 
+def resolve_reset_epsilon(sim_config: dict) -> tuple[float, bool]:
+    """Return ``(epsilon, key_present)`` for reset importance sampling.
+
+    ``simulation.reset_sampling_epsilon`` mixes the reset proposal
+    Q(m) = (1-eps)*P(m) + eps/2. eps = 0.0 (the default) reproduces the
+    legacy Born sampler bit-identically.
+
+    ``key_present`` reports whether the key exists in the config at all
+    (even at value 0.0): its presence marks the chain as IS-aware, which
+    tightens the missing-sidecar rules in ``build_single``.
+    """
+    sim = sim_config.get("simulation", {}) or {}
+    key_present = "reset_sampling_epsilon" in sim
+    eps = sim.get("reset_sampling_epsilon", 0.0)
+    if isinstance(eps, bool) or not isinstance(eps, (int, float)):
+        raise ValueError(
+            f"simulation.reset_sampling_epsilon must be a float; got {eps!r}"
+        )
+    eps = float(eps)
+    if not (0.0 <= eps < 1.0):
+        raise ValueError(
+            f"simulation.reset_sampling_epsilon must be in [0, 1); got {eps}"
+        )
+    return eps, key_present
+
+
+def resolve_reset_chain_start(sim_config: dict) -> bool:
+    """Return ``simulation.reset_sampling_chain_start`` (default False).
+
+    True declares this job the genuinely first weighted reset of a chain,
+    permitting a missing weight sidecar to mean prior W = 1.0 even though
+    the config is IS-aware.
+    """
+    v = sim_config.get("simulation", {}).get("reset_sampling_chain_start", False)
+    if not isinstance(v, bool):
+        raise ValueError(
+            f"simulation.reset_sampling_chain_start must be a bool; got {v!r}"
+        )
+    return v
+
+
+@dataclasses.dataclass(frozen=True)
+class ResetSampleInfo:
+    """Provenance of one importance-sampled NV-reset draw."""
+    outcome: str            # sampled branch: "+X" or "-X"
+    prob_X: float           # clamped Born probability of +X
+    p_m: float              # Born probability of the sampled branch
+    q_m: float              # proposal probability of the sampled branch
+    weight_factor: float    # p_m / q_m; exactly 1.0 when epsilon == 0.0
+    epsilon: float
+    used_zero_weight_fallback: bool  # sampled branch had p_m == 0.0 exactly
+
+
 def _nv_reset_on_loaded(
-    state: State, NV_state: str, reset_seed: int | list[int]
-) -> State:
+    state: State,
+    NV_state: str,
+    reset_seed: int | list[int],
+    epsilon: float = 0.0,
+) -> tuple[State, ResetSampleInfo]:
     """X-basis measurement-based NV reset on a loaded state.
 
-    Simulates a real NV X-basis measurement: sample the outcome from the
-    Born distribution, project + renormalize, then apply ``sigmaz(0)``
-    if the outcome doesn't match the requested ``NV_state``. The P1 part
-    of the loaded state is preserved up to measurement back-action and
-    the unitary ``sigmaz ⊗ I_P1``.
+    Simulates a real NV X-basis measurement: sample the outcome, project +
+    renormalize, then apply ``sigmaz(0)`` if the outcome doesn't match the
+    requested ``NV_state``. The P1 part of the loaded state is preserved up
+    to measurement back-action and the unitary ``sigmaz ⊗ I_P1``.
+
+    With ``epsilon > 0`` the outcome is drawn from the mixed proposal
+    Q(m) = (1-eps)*P(m) + eps/2 instead of the Born distribution P, and the
+    returned ``ResetSampleInfo.weight_factor`` carries the importance ratio
+    p_m/q_m the trajectory's cumulative weight must be multiplied by. The
+    physical projection and normalization are unchanged. At ``epsilon == 0``
+    the draw is bit-identical to the legacy Born sampler (same single
+    uniform, q == p in IEEE754) and weight_factor is the literal 1.0.
+
+    Zero-weight fallback: if the sampled branch has p_m == 0.0 exactly
+    (possible only when epsilon > 0), P_m|psi> cannot be normalized. The
+    sampled outcome and weight_factor = 0.0 are recorded as-is, and the
+    OTHER (nonzero) branch is propagated solely as a numerical placeholder —
+    the trajectory contributes W*O = 0 regardless.
 
     NV_state must be ``"+X"`` or ``"-X"`` (caller is expected to
     short-circuit ``"same"``). reset_seed must be concrete entropy — an int, or
@@ -555,29 +659,72 @@ def _nv_reset_on_loaded(
         raise ValueError(
             "_nv_reset_on_loaded: reset_seed is required for reproducibility"
         )
+    if not (0.0 <= epsilon < 1.0):
+        raise ValueError(
+            f"_nv_reset_on_loaded: epsilon must be in [0, 1); got {epsilon}"
+        )
 
     proj_X = (sigmax(0) + identity()) / 2     # projector onto NV's |+x> eigenspace
     proj_mX = (-sigmax(0) + identity()) / 2   # projector onto NV's |-x> eigenspace
 
-    prob_X = float(proj_X.expectation(state))
-    prob_mX = float(proj_mX.expectation(state))
-    assert abs(prob_X + prob_mX - 1.0) < 1e-10, (
+    prob_X_raw = float(proj_X.expectation(state))
+    prob_mX_raw = float(proj_mX.expectation(state))
+    assert abs(prob_X_raw + prob_mX_raw - 1.0) < 1e-10, (
         f"NV X-basis projector probabilities do not sum to 1 "
-        f"(prob_X={prob_X:.6e}, prob_mX={prob_mX:.6e}, "
-        f"sum={prob_X + prob_mX:.6e}); loaded state may not be normalized."
+        f"(prob_X={prob_X_raw:.6e}, prob_mX={prob_mX_raw:.6e}, "
+        f"sum={prob_X_raw + prob_mX_raw:.6e}); loaded state may not be normalized."
     )
+    # Only float-precision excursions may be clamped; anything larger is a
+    # genuine bug (e.g. p = 1.03) and must fail loudly, never be clamped.
+    assert -1e-14 < prob_X_raw < 1.0 + 1e-14, (
+        f"NV X-basis probability out of [0,1] beyond float precision: "
+        f"prob_X={prob_X_raw!r}"
+    )
+    p_X = min(max(prob_X_raw, 0.0), 1.0)
+    p_mX = 1.0 - p_X
+
+    # Proposal Q(m) = (1-eps)*P(m) + eps/2. At eps=0, q == p exactly in
+    # IEEE754, so the draw below is bit-identical to the legacy sampler.
+    q_X = (1.0 - epsilon) * p_X + epsilon / 2.0
+    q_mX = (1.0 - epsilon) * p_mX + epsilon / 2.0
 
     rng = np.random.default_rng(seed=reset_seed)
-    is_X = rng.random() < prob_X
+    is_X = rng.random() < q_X    # same single uniform as legacy
 
-    post_proj_state = (proj_X * state) if is_X else (proj_mX * state)
+    outcome = "+X" if is_X else "-X"
+    p_m = p_X if is_X else p_mX
+    q_m = q_X if is_X else q_mX
+
+    used_zero_weight_fallback = False
+    if epsilon == 0.0:
+        weight_factor = 1.0      # exact: legacy path never touches p_m/q_m
+    elif p_m == 0.0:
+        # Sampled a physically impossible branch (only reachable via the
+        # eps/2 mix-in). Record the outcome and zero weight as-is.
+        weight_factor = 0.0
+        used_zero_weight_fallback = True
+    else:
+        weight_factor = p_m / q_m    # q_m >= eps/2 > 0: no division by zero
+
+    # Zero-weight fallback: P_m|psi> is a null vector and cannot be
+    # normalized, so propagate the other branch purely as a placeholder.
+    branch_is_X = is_X if not used_zero_weight_fallback else (not is_X)
+    post_proj_state = (proj_X * state) if branch_is_X else (proj_mX * state)
     post_proj_state.normalize()
 
-    # sigma_z(0) swaps |+x> and |-x>: apply iff the sampled branch is the wrong one.
-    if (is_X and NV_state == "-X") or ((not is_X) and NV_state == "+X"):
+    # sigma_z(0) swaps |+x> and |-x>: apply iff the propagated branch is the wrong one.
+    if (branch_is_X and NV_state == "-X") or ((not branch_is_X) and NV_state == "+X"):
         post_proj_state = sigmaz(0) * post_proj_state
 
-    return post_proj_state
+    return post_proj_state, ResetSampleInfo(
+        outcome=outcome,
+        prob_X=p_X,
+        p_m=p_m,
+        q_m=q_m,
+        weight_factor=weight_factor,
+        epsilon=epsilon,
+        used_zero_weight_fallback=used_zero_weight_fallback,
+    )
 
 
 
@@ -616,6 +763,27 @@ def _write_reset_seed_attrs(
         f.attrs["reset_seed_entropy"] = np.atleast_1d(
             np.asarray(reset_seed_entropy, dtype=np.int64)
         )
+
+
+def _write_reset_weight_attrs(f: h5py.File, sim: "BatchSimulation") -> None:
+    """Stamp importance-sampling weight provenance onto an open result file.
+
+    Present only on chained (use_saved_state) runs built with IS-aware code;
+    absence of ``reset_weight`` means W = 1 (legacy files). Raw observable
+    datasets stay unweighted — W*O is formed at processing time.
+    """
+    if sim._reset_weight is None:
+        return
+    f.attrs["reset_weight"] = float(sim._reset_weight)          # cumulative W_n
+    f.attrs["reset_prior_weight"] = float(sim._reset_prior_weight)
+    f.attrs["reset_epsilon"] = float(
+        sim._reset_epsilon if sim._reset_epsilon is not None else 0.0
+    )
+    if sim._reset_weight_factor is not None:  # absent when NV_state == "same"
+        f.attrs["reset_weight_factor"] = float(sim._reset_weight_factor)
+        f.attrs["reset_outcome"] = sim._reset_outcome
+        f.attrs["reset_prob_X"] = float(sim._reset_prob_X)
+        f.attrs["used_zero_weight_fallback"] = bool(sim._reset_zero_weight_fallback)
 
 
 def _save_results_to_hdf5(f: h5py.File, results: dict[str, np.ndarray]) -> None:
@@ -1878,6 +2046,17 @@ class BatchSimulation:
         # when a reset actually fires, i.e. on a use_saved_state run.
         self._reset_seed_entropy: Optional[int | list[int]] = None
 
+        # Importance-sampling weight provenance. `_reset_weight is not None`
+        # iff this is a chained (use_saved_state) run; the weight-factor
+        # fields stay None when NV_state == "same" (no reset fired).
+        self._reset_epsilon: Optional[float] = None
+        self._reset_outcome: Optional[str] = None
+        self._reset_prob_X: Optional[float] = None
+        self._reset_weight_factor: Optional[float] = None   # this cycle's p_m/q_m
+        self._reset_zero_weight_fallback: bool = False
+        self._reset_prior_weight: Optional[float] = None    # from sidecar (1.0 if legal absence)
+        self._reset_weight: Optional[float] = None          # cumulative W_n
+
         # Box size for interaction calculations
         self._box_size: Optional[float] = None
 
@@ -2014,6 +2193,29 @@ class BatchSimulation:
                     "build_single: use_saved_state=True requires state_load_path"
                 )
             init_state = _load_state(state_load_path)
+
+            # Prior cumulative importance weight from the previous cycle's
+            # sidecar. Missing sidecar means W = 1 ONLY for a chain known to
+            # be legacy/non-IS (no reset_sampling_epsilon key anywhere in the
+            # config) or one explicitly declared as the start of weighting
+            # (reset_sampling_chain_start: true). An IS-aware chain missing
+            # its sidecar must fail rather than silently reset W to 1.
+            epsilon, eps_key_present = resolve_reset_epsilon(sim_config)
+            sidecar = _load_reset_weight_sidecar(state_load_path)
+            if sidecar is not None:
+                prior_w = float(sidecar["cumulative_weight"])
+            else:
+                if eps_key_present and not resolve_reset_chain_start(sim_config):
+                    raise FileNotFoundError(
+                        f"reset importance sampling: no weight sidecar at "
+                        f"{state_load_path}.weight.json but the config is "
+                        f"IS-aware (simulation.reset_sampling_epsilon is set). "
+                        f"If this is genuinely the first weighted reset of the "
+                        f"chain, set simulation.reset_sampling_chain_start: true."
+                    )
+                prior_w = 1.0
+            self._reset_prior_weight = prior_w
+
             if NV_state != "same":
                 # The reset draw must be unique per (trajectory, cycle). See
                 # resolve_reset_seed: the legacy policy keys on init_state_seed +
@@ -2023,9 +2225,19 @@ class BatchSimulation:
                     sim_config, realization_seed, self._init_state_seed
                 )
                 self._reset_seed_entropy = reset_seed
-                init_state = _nv_reset_on_loaded(
-                    init_state, NV_state, reset_seed=reset_seed,
+                init_state, reset_info = _nv_reset_on_loaded(
+                    init_state, NV_state, reset_seed=reset_seed, epsilon=epsilon,
                 )
+                self._reset_epsilon = epsilon
+                self._reset_outcome = reset_info.outcome
+                self._reset_prob_X = reset_info.prob_X
+                self._reset_weight_factor = reset_info.weight_factor
+                self._reset_zero_weight_fallback = reset_info.used_zero_weight_fallback
+                self._reset_weight = prior_w * reset_info.weight_factor
+            else:
+                # No reset fired: carry the prior weight through unchanged.
+                self._reset_epsilon = epsilon
+                self._reset_weight = prior_w
             self._init_state = init_state
         else:
             use_Haar = sim_config.get("sampling", {}).get("use_Haar", False)
@@ -2313,7 +2525,24 @@ class BatchSimulation:
         # Optional: persist the final state (psi after the last evolve+swap)
         if save_final_state and final_state_path is not None:
             _save_state(psi, final_state_path)
-            print(f"Final state saved to {final_state_path}.{{vec,metadata}}")
+            # Weight sidecar is written unconditionally (W = 1.0 for fresh /
+            # legacy runs) so any chain continued from this state is
+            # self-describing under the strict missing-sidecar rules.
+            cum_w = self._reset_weight if self._reset_weight is not None else 1.0
+            _save_reset_weight_sidecar(final_state_path, {
+                "format": RESET_WEIGHT_SIDECAR_FORMAT,
+                "cumulative_weight": cum_w,
+                "log_cumulative_weight": math.log(cum_w) if cum_w > 0.0 else None,
+                "epsilon": self._reset_epsilon if self._reset_epsilon is not None else 0.0,
+                "outcome": self._reset_outcome,
+                "prob_X": self._reset_prob_X,
+                "weight_factor_this_cycle": self._reset_weight_factor,
+                "used_zero_weight_fallback": self._reset_zero_weight_fallback,
+                "prior_weight": self._reset_prior_weight,
+                "realization_seed": self._realization_seed,
+                "init_state_seed": self._init_state_seed,
+            })
+            print(f"Final state saved to {final_state_path}.{{vec,metadata}} (+ .weight.json)")
 
         print(f"Simulation complete: {len(self._results) - 1} observables measured")
 
@@ -2367,6 +2596,7 @@ class BatchSimulation:
                     f.attrs["dt"] = sim_config["dt"]
 
             _write_reset_seed_attrs(f, self.config, self._reset_seed_entropy)
+            _write_reset_weight_attrs(f, self)
 
             # Save results (collective flat, pairwise grouped)
             _save_results_to_hdf5(f, self._results)
@@ -2723,6 +2953,16 @@ class BatchSimulation:
             f"{n_steps} steps, dt={dt} μs, total={total_time} μs"
         )
 
+        # Importance sampling is per-trajectory; batch mode averages over
+        # init states in-simulation, so weights cannot be applied here.
+        if resolve_reset_epsilon(self.config or {})[0] > 0.0:
+            raise NotImplementedError(
+                "simulation.reset_sampling_epsilon > 0 is not supported in "
+                "batch-init-states mode: per-trajectory importance weights "
+                "cannot be applied to init-state-summed accumulators. Use "
+                "default or chunk mode."
+            )
+
         for s_idx in range(s_idx_start, n_init_states):
             init_state_seed = init_state_seed_base + s_idx
             print(f"\n  Init state {s_idx + 1}/{n_init_states} (seed={init_state_seed})")
@@ -2746,8 +2986,8 @@ class BatchSimulation:
                         self.config, self._realization_seed, init_state_seed
                     )
                     self._reset_seed_entropy = reset_seed
-                    init_state = _nv_reset_on_loaded(
-                        init_state, NV_state, reset_seed=reset_seed,
+                    init_state, _ = _nv_reset_on_loaded(
+                        init_state, NV_state, reset_seed=reset_seed, epsilon=0.0,
                     )
             else:
                 init_state = build_rand_states(
