@@ -27,9 +27,26 @@ Full design: `.claude/plans/i-have-a-quantum-nifty-globe.md` (approved 2026-08-2
 - [x] 4. Local smoke (Docker, L=11): 20-pair chain c1→{IS c2,c3 | baseline c2,c3},
       analyzer end-to-end on smoke output (7 PNGs + summary + recommendation);
       `cycle_chain.sh --dry-run` on real configs: 10 chunks of 20, sizing OK (47/60 min)
-- [ ] 5. Commit + push; user SSH login; `git pull` on cluster
-- [ ] 6. Cluster prereqs: 200 cycle-1 `.vec` (i14–113 × r312/313); queue headroom
-- [ ] 7. Launch 4 controllers (one per ε arm); monitor to completion
-- [ ] 8. rsync `results/eps_pilot_*` local (3,200 h5)
-- [ ] 9. Run analyzer → plots + tables + ε recommendation
-- [ ] 10. BENCHMARKS.md row (10-step chunk timing); final commit
+- [x] 5. Commit + push; `git pull` on cluster
+- [x] 6. Cluster prereqs: 200 cycle-1 `.vec` verified; queue headroom OK
+- [x] 7. Launched 4 controllers on `yao`; **all 4 chains complete 4/4 cycles
+      2026-08-22, 3200/3200 pairs, zero failures**. Two operational fixes en route:
+      `wait_chunk_sweep` drain poll now filters by user (jobid reuse collided with
+      another user's job, `30c5600`), and task walltime 240 → 360 min after measuring
+      76 s/step under four-arm yao contention (`4e92e76`)
+- [x] 8. rsync `results/eps_pilot_*` local (3,200 h5)
+- [x] 9. Analyzer run → 7 PNGs + `eps_pilot_summary.txt`.
+      **Result: ε = 0.2 recommended** — R_h < 1 on all four P1 observables for BOTH
+      H seeds at the production horizon n = 2, monotone in ε (so the optimum may lie
+      above 0.2), weights healthy (worst N_eff 85.5/100 at n=4, |W̄−1| well inside
+      4·SE, zero zero-weight fallbacks). Caveat: NV-sector variance *rises* sharply
+      for r312 (R_h up to 51 at n=2) because W·O injects Var(W) into an observable
+      that barely differs between branches — adopt ε>0 only when the P1 sector is
+      the target.
+- [x] 10. BENCHMARKS.md row (contention scaling, deadline-guard sizing); commit
+
+## Next (production chain)
+
+Run the 3-cycle N=1000 IS chain at **ε = 0.2** (`scripts/cycle_chain.sh`, 360-min
+tasks). Optional first: a short ε ∈ {0.3, 0.4} arm at n ≤ 2 to see whether the
+monotone trend continues before committing the production budget.
