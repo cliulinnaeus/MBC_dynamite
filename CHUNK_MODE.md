@@ -105,6 +105,22 @@ per-realization Krylov variance **on the same node**, not node scatter.
 **MaxRSS does not grow with pairs per task.** 1272 MB after four sequential noshell H builds in one
 process is the same ~1.23 GB single-pair plateau, so `mem_mb: 3072` holds at any chunk size.
 
+## Reading the STEP TIMING report
+
+Each pair prints its own report. Use the **`mean s`** column for the per-step cost, and cross-check
+against the `PAIR DONE` wall and the tqdm `s/step`; all three should agree.
+
+**Logs written before commit `5c9e280` are misleading in chunk mode.** The timing accumulators are
+module-level and were not reset between pairs, so `SETUP TOTAL` and the derived `per step` line
+were running totals — job 40442067's chunk 0 printed 6.68 → 13.44 → 20.12 → 26.78 s/step across
+four pairs whose true cost was flat at 6.55–6.59 s. The `mean s` column was correct throughout
+(its denominator accumulated too), as were the wall clock and the progress bar.
+`build_single` / `build_realization` now call `_timing_reset()`. Verified at L=17 by job 43923421:
+`per step` 6.54 / 6.65 / 6.56 s with `SETUP TOTAL` flat.
+
+The first pair of a chunk pays slightly more setup than the rest (first-touch warm-up:
+`H_build_mat` 2.47 s vs 0.96 s in job 43923421), so later pairs are marginally cheaper, not dearer.
+
 ## Verification trail
 
 | check | what it proves |
@@ -113,7 +129,8 @@ process is the same ~1.23 GB single-pair plateau, so `mem_mb: 3072` holds at any
 | `tests/chunk_determinism_check.py` | building `(312,14) → (313,14) → (312,15) → (312,14)` in one process reproduces the first build bit-for-bit across `points`, `Jpm`, `Jzz`, `omegas`, `H`, `psi` |
 | `tests/chunk_vs_unchunked_check.py` | chunked output bit-identical to unchunked; seed attrs match filenames; `⟨H⟩` conserved |
 | `tests/chunk_runtime_behaviour_check.py` | resume skips finished pairs; deadline guard stops early and exits 0; reset-seed policies stamp the right entropy |
-| cluster probe, job 40442067 | all 8 pairs **bit-identical** to `traj_conv_cycle1_W10_Omega2.828`, which was produced unchunked by the pre-chunking code, at full L=17 scale |
+| cluster probe, job 40442067 | all 8 pairs **bit-identical** to `traj_conv_cycle1_W10_Omega2.828`, which was produced unchunked by the pre-chunking code, at full L=17 scale; MaxRSS flat at 1272 MB across 4 pairs |
+| cluster probe, job 43923421 | per-pair STEP TIMING is self-contained after the `_timing_reset()` fix (`bench_chunk_timingfix_W10`) |
 
 Run the local ones under Docker:
 
