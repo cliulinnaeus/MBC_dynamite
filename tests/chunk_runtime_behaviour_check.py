@@ -86,6 +86,38 @@ assert "3 skipped" in out and "1 ran" in out, out[-1500:]
 assert os.path.exists(os.path.join(results_dir(name_a), "r312_i15.h5"))
 print("  ok  re-run: 1 ran, 3 skipped, deleted pair restored")
 
+# --- A2. per-pair STEP TIMING must not accumulate ---------------------------
+# The timing accumulators are module-level. Before build_single reset them, a
+# 4-pair chunk reported SETUP TOTAL and "per step" as running totals (1x, 2x,
+# 3x, 4x) while the real per-step cost was flat -- a slowdown that was not
+# there. Guard: each pair's reported "per step" must match that pair's evolve
+# mean, and SETUP TOTAL must not grow across pairs.
+print("A2. STEP TIMING report is per pair, not cumulative")
+rc, out = run_chunk(write_cfg("chk_timing"), 0, 4)
+assert rc == 0, out[-2000:]
+
+setups = [float(l.split()[-1]) for l in out.splitlines() if "SETUP TOTAL" in l]
+per_steps = [float(l.split()[-2]) for l in out.splitlines() if "per step" in l]
+means = [float(l.split()[2]) for l in out.splitlines()
+         if l.strip().startswith("evolve")]
+assert len(setups) == len(per_steps) == len(means) == 4, (setups, per_steps, means)
+
+# n_steps = total_time/dt = 2 for the smoke config, so per-step = step total / 2
+# and evolve is ~98% of a step; compare per_step against the evolve mean with a
+# generous factor-1.5 band, which still catches a 2x/3x/4x accumulation.
+for k, (ps, mean) in enumerate(zip(per_steps, means)):
+    assert ps < 1.5 * mean * (1 + 0.05), (
+        f"pair {k}: reported per step {ps:.4f} s vs evolve mean {mean:.4f} s "
+        f"-- timing accumulators leaked across pairs"
+    )
+print(f"  ok  per-step reports {[round(p, 3) for p in per_steps]} track the "
+      f"evolve means {[round(m, 3) for m in means]}")
+
+assert max(setups) < 2.0 * min(setups), (
+    f"SETUP TOTAL grows across pairs: {setups} -- accumulators not reset"
+)
+print(f"  ok  SETUP TOTAL flat across pairs: {[round(s, 3) for s in setups]}")
+
 # --- B. deadline guard -------------------------------------------------------
 print("B. deadline guard stops the chunk early and exits 0")
 name_b = "chk_deadline"

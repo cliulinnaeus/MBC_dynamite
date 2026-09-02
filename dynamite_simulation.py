@@ -1159,9 +1159,12 @@ def build_energy_ops_batch(
 # Reading the report: `step:` rows are the per-step phases and are the ones that matter at scale;
 # `setup:` rows are paid once per task; `obs:` rows break the measure phase down by observable.
 #
-# The accumulators are module-level, so they aggregate over everything a single process runs. That
-# matches how we submit — one task is one realization — but a process looping over several
-# realizations would sum them together rather than report each separately.
+# The accumulators are module-level, so they aggregate over everything a single process runs.
+# `build_single` / `build_realization` therefore reset them: each starts a new unit of work whose
+# report should cover only itself. Without that reset, chunk mode (several pairs per process) made
+# every report after the first a running total — `SETUP TOTAL` and `per step` grew 1x, 2x, 3x, 4x
+# across a 4-pair chunk while the true per-step cost was flat, which reads as a slowdown that is
+# not there. The `mean s` column was always correct, since its denominator accumulated too.
 
 _TIMING: dict[str, float] = {}      # phase -> accumulated seconds
 _TIMING_STEPS: dict[str, list] = {}  # phase -> per-step seconds, for spread not just the mean
@@ -1169,6 +1172,18 @@ _TIMING_STEPS: dict[str, list] = {}  # phase -> per-step seconds, for spread not
 
 def _tic() -> float:
     return perf_counter()
+
+
+def _timing_reset() -> None:
+    """Clear the accumulators so the next report covers one unit of work only.
+
+    Called at the top of build_single (one pair) and build_realization (one
+    realization). In default and batch mode a process does exactly one of
+    those, so this changes nothing; in chunk mode it is what keeps each pair's
+    report self-contained.
+    """
+    _TIMING.clear()
+    _TIMING_STEPS.clear()
 
 
 def _add(key: str, t0: float, per_step: bool = False) -> float:
@@ -2122,6 +2137,10 @@ class BatchSimulation:
         -------
         None
         """
+        # Fresh timing accumulators: this pair's report must not include the
+        # previous pair's (chunk mode runs several pairs per process).
+        _timing_reset()
+
         # Extract config parameters
         physical = sim_config["physical"]
 
@@ -2754,6 +2773,8 @@ class BatchSimulation:
             If True, use shell (on-the-fly) matrix computation in dynamite.
             Default is False.
         """
+        _timing_reset()  # see build_single
+
         physical = sim_config["physical"]
 
         N_p1 = physical["N_p1"]

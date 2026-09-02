@@ -1,0 +1,61 @@
+# Short L=17 chunk-mode run whose only purpose is to confirm the per-pair STEP
+# TIMING report is no longer cumulative.
+#
+# Before the _timing_reset() fix, a 4-pair chunk reported SETUP TOTAL and
+# "per step" as running totals -- 6.68 / 13.44 / 20.12 / 26.78 s/step across
+# job 40442067's chunk 0 -- while the true per-step cost was flat at ~6.56 s
+# (the `mean s` column, and the 11.2 min/pair wall clock, both agreed).
+#
+# 20 steps per pair instead of 100 keeps this at ~2.5 min/pair, so the whole
+# 3-pair chunk lands in well under 10 minutes on the test partition.
+#
+# Expect: three per-pair reports, each with per step ~= evolve mean ~= 6-9 s,
+# and SETUP TOTAL flat at ~2.4 s rather than 2.4 / 4.8 / 7.2.
+
+physical:
+  N_p1: 16
+  Omega: 2.8284271247461903   # 2 * sqrt(2)
+  number_density_ppm: 100
+  d_min: 1.0e-9
+
+prunning:
+  dimer_cutoff_ratio: 1.33
+  include_single_cutoff: null
+  truncate_ensemble: null
+
+sampling:
+  n_realizations: 1
+  n_init_states: 3
+  point_seed: 312
+  init_state_seed: 14
+  use_Haar: true
+  pairs_per_task: 3           # 3 pairs -> 1 chunk task
+
+simulation:
+  NV_state: "-X"
+  total_time: 40.0            # 20 steps at dt = 2.0
+  dt: 2.0
+
+observables:
+  pairwise: false
+
+disorder:
+  onsite_enabled: true
+  W: 10.0
+
+output:
+  output_dir: "./results"
+  output_filename: "simulation_results.h5"
+  save_final_state: false
+
+hpc:
+  job_name: "bench_chunk_timingfix_W10"
+  partition: "test"
+  account: "yao_lab"
+  gpu: false
+  use_shell: false
+  prune_zeros: true
+  time_minutes: 60
+  mem_mb: 3072
+  est_s_per_step: 11.0
+  est_setup_s: 3
