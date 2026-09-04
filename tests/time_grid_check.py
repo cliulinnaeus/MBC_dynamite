@@ -319,7 +319,7 @@ def run_e2e() -> None:
 
         subprocess.run(
             [sys.executable, os.path.join(repo, "run_single_job.py"),
-             "--config", run_config, "--job-index", "0"],
+             run_config, "0"],
             check=True, cwd=repo,
         )
 
