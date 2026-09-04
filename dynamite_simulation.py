@@ -1265,23 +1265,70 @@ def _resolve_times(
     if times is None:
         n_steps = int(total_time / dt)
         times = np.linspace(0, total_time, n_steps + 1)
-    else:
-        times = np.asarray(times, dtype=float)
-        if times.ndim != 1 or len(times) < 2:
-            raise ValueError(
-                f"times must be a 1-D array of at least 2 points; got shape "
-                f"{times.shape}"
-            )
-        n_steps = len(times) - 1
-    return times, n_steps, np.diff(times)
+        # The literal dt, not np.diff(times): for dt = 0.02 / 0.2 the linspace
+        # diffs wobble in the last bits (up to 12 distinct values over 1000
+        # steps), so reusing them would perturb every legacy result. This
+        # reproduces the historical evolve argument exactly.
+        return times, n_steps, np.full(n_steps, float(dt))
+
+    times = np.asarray(times, dtype=float)
+    if times.ndim != 1 or len(times) < 2:
+        raise ValueError(
+            f"times must be a 1-D array of at least 2 points; got shape "
+            f"{times.shape}"
+        )
+    return times, len(times) - 1, np.diff(times)
+
+
+def _is_uniform(dts: np.ndarray) -> bool:
+    """Are all step lengths equal to within float wobble?"""
+    return bool(len(dts)) and bool(np.ptp(dts) <= 1e-9 * dts.max())
+
+
+def _checkpoint_grid_matches(
+    ckpt_times: Optional[np.ndarray], times: np.ndarray, start_step: int
+) -> tuple[bool, str]:
+    """Is a checkpoint's time grid the same as the one we are about to run?
+
+    Resume restores by step *index*, so a checkpoint taken on a different grid
+    would relabel psi with the wrong physical time — silently, and regardless of
+    whether the grid is uniform. The checkpoint's ``times`` prefix has always
+    been written; it just was never read back.
+
+    A checkpoint with no ``times`` dataset predates this check and is accepted
+    (the old behaviour) as long as its length is consistent.
+
+    Returns
+    -------
+    (ok, why)
+        ``why`` is a human-readable reason when ``ok`` is False, else "".
+    """
+    if ckpt_times is None:
+        return True, ""
+    ckpt_times = np.asarray(ckpt_times, dtype=float)
+    if len(ckpt_times) != start_step + 1:
+        return False, (
+            f"checkpoint has {len(ckpt_times)} time points but claims "
+            f"step_done={start_step} ({start_step + 1} expected)"
+        )
+    if start_step + 1 > len(times):
+        return False, (
+            f"checkpoint holds {start_step + 1} time points, past the end of "
+            f"the requested grid ({len(times)} points)"
+        )
+    if not np.allclose(ckpt_times, times[: start_step + 1], rtol=1e-12, atol=0.0):
+        return False, (
+            f"time grid changed (checkpoint t[{start_step}]="
+            f"{ckpt_times[-1]:.6g}, config t[{start_step}]="
+            f"{times[start_step]:.6g})"
+        )
+    return True, ""
 
 
 def _grid_label(times: np.ndarray, dt: float) -> str:
     """``dt=...`` for a uniform grid, ``dt range=[min, max]`` otherwise."""
     dts = np.diff(times)
-    # linspace diffs wobble in the last bits, so compare on a relative scale
-    # rather than exactly.
-    if len(dts) and np.ptp(dts) <= 1e-9 * dts.max():
+    if _is_uniform(dts):
         return f"dt={dt if dt is not None else dts[0]} μs"
     return f"dt range=[{dts.min():.4g}, {dts.max():.4g}] μs (non-uniform)"
 
@@ -2458,7 +2505,14 @@ class BatchSimulation:
         ):
             attrs, datasets = _load_progress(progress_path)
             start_step = int(attrs.get("step_done", 0))
-            if start_step > 0 and start_step <= n_steps:
+            # Resume is by bare step index, so the checkpoint is only usable if
+            # it was taken on the *same* grid: psi is at physical time
+            # ckpt_times[start_step], and we are about to label it
+            # times[start_step]. Compare the two before trusting it.
+            grid_ok, grid_why = _checkpoint_grid_matches(
+                datasets.get("times"), times, start_step
+            )
+            if start_step > 0 and start_step <= n_steps and grid_ok:
                 # Restore state and observable buffer
                 loaded = State.from_file(psi_path)
                 psi = loaded
@@ -2471,7 +2525,12 @@ class BatchSimulation:
                     f"({progress_path})"
                 )
             else:
-                # Stale or out-of-range checkpoint — discard
+                # Stale, out-of-range, or built on another time grid — discard
+                if start_step > 0 and not grid_ok:
+                    print(
+                        f"WARNING: discarding checkpoint {progress_path} — "
+                        f"{grid_why}. Re-evolving from t=0."
+                    )
                 start_step = 0
 
         # If starting fresh, measure initial expectation values
@@ -2548,8 +2607,11 @@ class BatchSimulation:
                         "realization_seed": self._realization_seed,
                         "init_state_seed": self._init_state_seed,
                         "L": L,
-                        "dt": dt,
-                        "total_time": total_time,
+                        # dt is only meaningful on a uniform grid; the "times"
+                        # dataset below is the authoritative record either way
+                        # and is what _checkpoint_grid_matches validates.
+                        "dt": float(dts[0]) if _is_uniform(dts) else -1.0,
+                        "total_time": float(times[-1]),
                     },
                     datasets={
                         "times": times[: step + 2],
@@ -3015,10 +3077,32 @@ class BatchSimulation:
         if checkpoint_path and os.path.exists(checkpoint_path):
             attrs, datasets = _load_progress(checkpoint_path)
             n_done = int(attrs.get("n_init_states_done", 0))
+            # The accumulators are indexed positionally by step, so a
+            # checkpoint from another time grid must be rejected — rebinding a
+            # mis-sized array here used to defer the failure to an IndexError
+            # (or worse, silently mis-sized arithmetic) deep in the evolve loop.
+            grid_ok, grid_why = _checkpoint_grid_matches(
+                datasets.get("times"), times, n_steps
+            )
+            if not grid_ok:
+                print(
+                    f"WARNING: discarding checkpoint {checkpoint_path} — "
+                    f"{grid_why}. Restarting from init-state 0."
+                )
+                n_done = 0
             if 0 < n_done < n_init_states:
                 for name in obs_accum.keys():
                     if name in datasets:
-                        obs_accum[name] = np.asarray(datasets[name], dtype=float)
+                        loaded_accum = np.asarray(datasets[name], dtype=float)
+                        if loaded_accum.shape != obs_accum[name].shape:
+                            raise ValueError(
+                                f"checkpoint {checkpoint_path}: observable "
+                                f"{name!r} has {loaded_accum.shape} samples but "
+                                f"the configured grid needs "
+                                f"{obs_accum[name].shape}. Delete the checkpoint "
+                                "or restore the original time grid."
+                            )
+                        obs_accum[name] = loaded_accum
                 # AUTOCORR: restore the complex accumulators (summed over first n_done init states)
                 if autocorr_accum is not None and "autocorr_accum" in datasets:
                     autocorr_accum = np.asarray(
@@ -3164,8 +3248,10 @@ class BatchSimulation:
                         "realization_seed": self._realization_seed,
                         "init_state_seed_base": init_state_seed_base,
                         "L": L,
-                        "dt": dt,
-                        "total_time": total_time,
+                        # See the default-mode checkpoint: dt is only meaningful
+                        # on a uniform grid, "times" is authoritative.
+                        "dt": float(dts[0]) if _is_uniform(dts) else -1.0,
+                        "total_time": float(times[-1]),
                     },
                     datasets={
                         "times": times,
@@ -3232,8 +3318,8 @@ class BatchSimulation:
                 f.attrs["n_init_states"] = n_init_states
                 f.attrs["init_state_seed_base"] = init_state_seed_base
                 f.attrs["L"] = L
-                f.attrs["dt"] = dt
-                f.attrs["total_time"] = total_time
+                f.attrs["dt"] = float(dts[0]) if _is_uniform(dts) else -1.0
+                f.attrs["total_time"] = float(times[-1])
                 f.attrs["s_idx_start"] = s_idx_start
                 f.create_dataset("times", data=times)
                 f.create_dataset(
