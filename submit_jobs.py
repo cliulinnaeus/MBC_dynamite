@@ -35,6 +35,8 @@ import sys
 
 import yaml
 
+from time_grid import describe_time_grid, n_time_steps, resolve_time_grid
+
 # Fallbacks for the per-pair wall estimate, from the CPU noshell + prune_zeros
 # row in BENCHMARKS.md (2026-08-18 -> 19, traj_conv_cycle{1,2}, L=17, 7
 # collective observables): 9.54 s/step mean over 299 tasks with an 8.09-11.06
@@ -122,11 +124,9 @@ def estimate_pair_seconds(config: dict) -> float:
     node rather than the median.
     """
     hpc = config.get("hpc", {})
-    sim = config.get("simulation", {})
     s_per_step = float(hpc.get("est_s_per_step", DEFAULT_EST_S_PER_STEP))
     setup_s = float(hpc.get("est_setup_s", DEFAULT_EST_SETUP_S))
-    n_steps = int(float(sim.get("total_time", 20.0)) / float(sim.get("dt", 0.02)))
-    return setup_s + n_steps * s_per_step
+    return setup_s + n_time_steps(config) * s_per_step
 
 
 def budget_minutes(config: dict) -> int:
@@ -197,12 +197,23 @@ def check_chunk_sizing(config: dict, chunk_size: int) -> None:
     frac = chunk_s / (budget_m * 60.0)
 
     hpc = config.get("hpc", {})
+    spec = resolve_time_grid(config)
     print("Chunk sizing (estimates from hpc.est_s_per_step / est_setup_s):")
+    print(f"  n_steps:         {spec['n_steps']}")
     print(f"  est_s_per_step:  {hpc.get('est_s_per_step', DEFAULT_EST_S_PER_STEP)} s")
     print(f"  est_setup_s:     {hpc.get('est_setup_s', DEFAULT_EST_SETUP_S)} s")
     print(f"  est per pair:    {pair_s / 60:.1f} min")
     print(f"  est per chunk:   {chunk_s / 60:.1f} min ({chunk_size} pairs)")
     print(f"  time_minutes:    {budget_m} min  -> {frac * 100:.0f}% used")
+    if not spec["uniform"]:
+        print(
+            "  WARNING: non-uniform grid, but the estimate charges every step "
+            f"the same {hpc.get('est_s_per_step', DEFAULT_EST_S_PER_STEP)} s. "
+            "Krylov cost grows with step size, so a log grid's late steps cost "
+            "more than an est_s_per_step calibrated at a small dt. Benchmark "
+            "one pair on this grid and set hpc.est_s_per_step from the "
+            "measurement (then add a BENCHMARKS.md row)."
+        )
 
     if frac > 1.0:
         raise SystemExit(
@@ -572,8 +583,7 @@ def print_job_summary(
     print(f"  density:       {physical['number_density_ppm']} ppm")
     print()
     print("Simulation parameters:")
-    print(f"  total_time:    {sim_config.get('total_time', 20.0)} μs")
-    print(f"  dt:            {sim_config.get('dt', 0.02)} μs")
+    print(f"  time grid:     {describe_time_grid(resolve_time_grid(config))}")
     reset_policy = sim_config.get("reset_seed_policy", "legacy")
     print(f"  reset policy:  {reset_policy}", end="")
     if reset_policy == "legacy":

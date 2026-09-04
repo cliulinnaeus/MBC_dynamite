@@ -1,0 +1,64 @@
+# Local (Docker) smoke test for the LOG TIME GRID. Same tiny system as
+# local_chunk_smoke_W10.yaml (L = 11, W = 10), but the measurement grid is
+# specified by (total_time, n_time_points, time_scale) instead of dt, so the
+# evolve loop takes a different step length at every step.
+#
+#   python submit_jobs.py sim_configs/local_log_grid_smoke_W10.yaml --local 1
+#
+# Expected grid (total_time = 20 μs, 8 points, log, tau = 1):
+#   0, 0.545, 1.387, 2.687, 4.696, 7.799, 12.593, 20.0   (μs)
+# i.e. 7 steps, dt from 0.545 μs up to 7.407 μs. <H> must still be conserved
+# across the whole run — that check is grid-independent and is the cheapest
+# end-to-end correctness signal (see CLAUDE.md).
+
+physical:
+  N_p1: 10                     # L = 11, 2^11 -- fast enough for a laptop container
+  Omega: 2.8284271247461903    # 2 * sqrt(2)
+  number_density_ppm: 100
+  d_min: 1.0e-9
+
+prunning:
+  dimer_cutoff_ratio: 1.33
+  include_single_cutoff: null
+  truncate_ensemble: null
+
+sampling:
+  n_realizations: 1
+  n_init_states: 1
+  point_seed: 312
+  init_state_seed: 14
+  use_Haar: true
+
+simulation:
+  NV_state: "-X"
+  total_time: 20.0
+  n_time_points: 8             # includes t=0 -> 7 steps
+  time_scale: log              # dense at early t, coarse in the tail
+  time_scale_tau: 1.0          # curvature; tau >> total_time tends to linear
+
+observables:
+  pairwise: false
+
+disorder:
+  onsite_enabled: true
+  W: 10.0
+
+output:
+  output_dir: "./results"
+  output_filename: "simulation_results.h5"
+  save_final_state: false
+
+hpc:
+  job_name: "local_log_grid_smoke_W10"
+  partition: "test"
+  account: "yao_lab"
+  gpu: false
+  use_shell: false
+  prune_zeros: true
+  time_minutes: 30
+  mem_mb: 2048
+  # Meaningless at L=11; set so the sizing report does not error on the tiny
+  # walltime. Note the report warns that a flat per-step cost under-models a
+  # non-uniform grid.
+  est_s_per_step: 2.0
+  est_setup_s: 3
