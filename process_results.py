@@ -25,6 +25,7 @@ Usage:
 import os
 import re
 from collections import defaultdict
+from typing import Optional
 
 import h5py
 import numpy as np
@@ -77,6 +78,52 @@ def detect_result_format(results_dir: str) -> str:
     if has_batched:
         return "batched"
     raise ValueError(f"No valid HDF5 files found in {results_dir}")
+
+
+def _assert_same_time_grid(
+    donor_times: Optional[np.ndarray],
+    others: dict,
+    donor: str,
+    label: str,
+) -> None:
+    """Fail if any file's time axis differs from the donor's.
+
+    The averaging below is positional and copies ``times`` from whichever file
+    happened to come first out of ``os.listdir``. Two runs with the same number
+    of time points but a different ``total_time`` or ``time_scale`` used to be
+    averaged together silently under the wrong axis; ``np.stack`` only catches a
+    length mismatch, and then only with an opaque numpy error.
+
+    Parameters
+    ----------
+    donor_times : np.ndarray or None
+        The axis that will be copied into the output. ``None`` skips the check
+        (nothing to compare against).
+    others : dict
+        ``{key: times_or_None}`` for every other file in the average; the key is
+        used in the error message.
+    donor, label : str
+        Identifier of the donor file and of the axis being averaged over, for
+        the error message.
+    """
+    if donor_times is None:
+        return
+    donor_times = np.asarray(donor_times, dtype=float)
+    for key, other in others.items():
+        if other is None:
+            continue
+        other = np.asarray(other, dtype=float)
+        if other.shape == donor_times.shape and np.allclose(
+            other, donor_times, rtol=1e-9, atol=0.0
+        ):
+            continue
+        raise ValueError(
+            f"time grid mismatch across {label}s: {donor} has "
+            f"{len(donor_times)} points ending at {donor_times[-1]:.6g} μs, but "
+            f"{label} {key} has {len(other)} points ending at "
+            f"{other[-1]:.6g} μs. Averaging these would label one run's data "
+            "with the other's time axis — separate the runs by directory."
+        )
 
 
 def _load_hdf5_data(f: h5py.File) -> dict[str, np.ndarray]:
@@ -293,9 +340,16 @@ def average_over_init_states(
 
         averaged_data: dict[str, np.ndarray] = {}
 
+        _assert_same_time_grid(
+            first_data.get("times"),
+            {s: init_states_data[s].get("times") for s in init_state_seeds[1:]},
+            donor=f"r{realization_seed}_i{init_state_seeds[0]}",
+            label="init state",
+        )
+
         for key in obs_keys:
             if key == "times":
-                # Times are identical, just copy
+                # Times are identical (checked just above), just copy
                 averaged_data[key] = first_data[key].copy()
             elif key.startswith("_reset"):
                 continue  # provenance, not an observable
@@ -372,9 +426,16 @@ def average_over_realizations(
 
     fully_averaged: dict[str, np.ndarray] = {}
 
+    _assert_same_time_grid(
+        first_data.get("times"),
+        {r: init_averaged[r].get("times") for r in realization_seeds[1:]},
+        donor=f"r{realization_seeds[0]}",
+        label="realization",
+    )
+
     for key in obs_keys:
         if key == "times":
-            # Times are identical, just copy
+            # Times are identical (checked just above), just copy
             fully_averaged[key] = first_data[key].copy()
         else:
             # Stack and average over realizations
