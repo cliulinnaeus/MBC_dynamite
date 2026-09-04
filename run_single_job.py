@@ -31,6 +31,8 @@ import traceback
 
 import yaml
 
+from time_grid import build_time_grid, describe_time_grid, resolve_time_grid
+
 
 def parse_args() -> argparse.Namespace:
     """
@@ -346,7 +348,7 @@ def get_state_save_path(
 
 
 # ==== AUTOCORR: gating helper (shared by DEFAULT + BATCH branches) ====
-def _build_autocorr_inputs(batch_sim, config, realization_seed, total_time, dt, use_shell):
+def _build_autocorr_inputs(batch_sim, config, realization_seed, times, use_shell):
     """Build the autocorrelation inputs from the ``autocorr`` config section.
 
     Returns ``(autocorr_A, autocorr_H, autocorr_tprime, autocorr_snapshot_steps, autocorr_pairwise)``
@@ -396,11 +398,13 @@ def _build_autocorr_inputs(batch_sim, config, realization_seed, total_time, dt, 
         return none5
 
     autocorr_tprime = np.linspace(0.0, ac_cfg["tprime_max"], int(ac_cfg["n_tprime"]))
-    # Map requested measurement times (µs) -> nearest main-loop step index in [0, n_steps].
-    n_steps = int(total_time / dt)
-    snaps = ac_cfg.get("snapshot_times", [total_time])
+    # Map requested measurement times (µs) -> nearest main-loop step index in
+    # [0, n_steps]. Searches the actual grid rather than assuming t = i*dt, so a
+    # non-uniform grid maps correctly; identical to the old round(t/dt) whenever
+    # the requested time lands on a uniform grid point.
+    snaps = ac_cfg.get("snapshot_times", [times[-1]])
     autocorr_snapshot_steps = {
-        min(max(int(round(t / dt)), 0), n_steps) for t in snaps
+        int(np.abs(times - float(t)).argmin()) for t in snaps
     }
     parts = []
     if autocorr_A is not None:
@@ -447,7 +451,7 @@ def run_one_pair(
     ctx : dict
         Validated values shared across pairs, built once by ``main``:
         'use_shell', 'NV_state', 'use_saved_state', 'save_final_state',
-        'checkpoint_every', 'total_time', 'dt'.
+        'checkpoint_every', 'total_time', 'dt', 'times'.
 
     Returns
     -------
@@ -529,11 +533,12 @@ def run_one_pair(
 
     total_time = ctx["total_time"]
     dt = ctx["dt"]
+    times = ctx["times"]
 
     # ==== AUTOCORR: gating (DEFAULT branch) ====
     (autocorr_A, autocorr_H, autocorr_tprime, autocorr_snapshot_steps,
      autocorr_pairwise) = _build_autocorr_inputs(
-        batch_sim, config, realization_seed, total_time, dt, use_shell
+        batch_sim, config, realization_seed, times, use_shell
     )
 
     final_state_path = (
@@ -544,6 +549,7 @@ def run_one_pair(
     batch_sim.simulate_single(
         total_time=total_time,
         dt=dt,
+        times=times,
         observables=observables,
         checkpoint_dir=checkpoint_dir,
         checkpoint_every=ctx["checkpoint_every"],
@@ -735,6 +741,21 @@ def main() -> int:
     )
 
     sim_config = config.get("simulation", {})
+
+    # Time grid (early failure before any heavy build). Resolved once here and
+    # carried in ctx, so no branch re-spells the total_time/dt defaults.
+    time_spec = resolve_time_grid(config)
+    print(f"Time grid: {describe_time_grid(time_spec)}")
+    if time_spec["mode"] == "dt" and not time_spec["dt_divides_total_time"]:
+        print(
+            f"  WARNING: total_time ({time_spec['total_time']}) is not a "
+            f"multiple of dt ({time_spec['dt']}): int(total_time/dt) truncates "
+            f"to {time_spec['n_steps']} steps, so the run stops at "
+            f"{time_spec['n_steps'] * time_spec['dt']} μs while the recorded "
+            f"times axis is labelled up to total_time. Pre-existing behaviour, "
+            "preserved; use n_time_points to state the grid exactly."
+        )
+
     checkpoint_every = int(sim_config.get("checkpoint_every_steps", 50))
     checkpoint_every_init_states = int(
         sim_config.get("checkpoint_every_init_states", 1)
@@ -855,8 +876,11 @@ def main() -> int:
         "use_saved_state": use_saved_state,
         "save_final_state": save_final_state,
         "checkpoint_every": checkpoint_every,
-        "total_time": sim_config.get("total_time", 20.0),
-        "dt": sim_config.get("dt", 0.02),
+        "total_time": time_spec["total_time"],
+        # Only meaningful on a uniform grid; kept for the log lines and the
+        # legacy simulate_* signatures. `times` is what actually drives evolve.
+        "dt": time_spec["dt"] if time_spec["mode"] == "dt" else None,
+        "times": build_time_grid(config, time_spec),
     }
 
     if args.batch_init_states:
@@ -908,14 +932,16 @@ def main() -> int:
         print(f"Observables ({len(ops_names)}): {ops_names}")
         print("-" * 60)
 
-        # Get simulation time parameters
-        total_time = sim_config.get("total_time", 20.0)
-        dt = sim_config.get("dt", 0.02)
+        # Time grid: resolved once in main() and carried in ctx, so the batch
+        # and default branches cannot drift apart on defaults.
+        total_time = ctx["total_time"]
+        dt = ctx["dt"]
+        times = ctx["times"]
 
         # ==== AUTOCORR: gating (BATCH branch) ====
         (autocorr_A, autocorr_H, autocorr_tprime, autocorr_snapshot_steps,
          autocorr_pairwise) = _build_autocorr_inputs(
-            batch_sim, config, realization_seed, total_time, dt, use_shell
+            batch_sim, config, realization_seed, times, use_shell
         )
 
         # Final-state save path template (resolved per-iter inside the loop).
@@ -943,6 +969,7 @@ def main() -> int:
         batch_sim.simulate_over_init_states(
             total_time=total_time,
             dt=dt,
+            times=times,
             observables=observables,
             n_init_states=n_init_states,
             init_state_seed_base=init_state_seed_base,

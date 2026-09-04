@@ -135,6 +135,7 @@ def resolve_time_grid(config: dict) -> dict:
             "time_scale": time_scale,
             "time_scale_tau": tau,
             "uniform": time_scale == "linear",
+            "dt_divides_total_time": True,  # not applicable; kept for a uniform key set
         }
 
     dt = _require_positive_number(sim.get("dt", DEFAULT_DT), "dt")
@@ -155,6 +156,10 @@ def resolve_time_grid(config: dict) -> dict:
         "time_scale": "linear",
         "time_scale_tau": DEFAULT_TIME_SCALE_TAU,
         "uniform": True,
+        # False means the truncation above dropped a partial tail step, so the
+        # evolution stops at n_steps*dt while the times axis is labelled up to
+        # total_time. Pre-existing behaviour; callers surface it as a warning.
+        "dt_divides_total_time": abs(total_time - n_steps * dt) <= 1e-9 * total_time,
     }
 
 
