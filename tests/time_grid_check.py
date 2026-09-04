@@ -32,6 +32,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from time_grid import (  # noqa: E402
     DEFAULT_DT,
     DEFAULT_TOTAL_TIME,
+    build_evolve_times,
     build_time_grid,
     describe_time_grid,
     n_time_steps,
@@ -110,6 +111,25 @@ try:
     ok("_resolve_times(times=grid) steps by the gaps and sums back to the grid")
 except ImportError:
     print("  --  _resolve_times skipped (dynamite not importable here)")
+
+# The gap that mattered: _resolve_times has a literal-dt branch, but the caller
+# decides whether it is ever reached. run_single_job used to pass the grid
+# unconditionally, so the branch was dead and every wobbling-dt config drifted.
+# Assert the *caller's* decision, not just the branch.
+for total_time, dt in DT_CASES:
+    assert build_evolve_times(sim(total_time=total_time, dt=dt)) is None, (
+        f"legacy dt config (T={total_time}, dt={dt}) must hand evolve None, "
+        "not a derived grid"
+    )
+ok("build_evolve_times returns None for every legacy dt config")
+
+for keys in [
+    dict(total_time=200.0, n_time_points=101),
+    dict(total_time=20.0, n_time_points=8, time_scale="log"),
+]:
+    et = build_evolve_times(sim(**keys))
+    assert et is not None and np.array_equal(et, build_time_grid(sim(**keys)))
+ok("build_evolve_times passes the grid through for n_time_points configs")
 
 
 # --- 3. linear n_time_points == the equivalent dt grid ------------------------

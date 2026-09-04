@@ -1,0 +1,64 @@
+# Local (Docker) legacy bit-identity guard for a WOBBLING uniform grid.
+#
+# total_time = 20, dt = 0.2 is the grid most production configs use, and it is
+# the case that np.diff(np.linspace(0, 20, 101)) does NOT reproduce: the diffs
+# take 8 distinct values in the last bits. So a code path that steps by
+# np.diff(times) instead of the literal dt changes every result here, while
+# local_chunk_smoke_W10.yaml (total_time = 4, dt = 2) cannot detect it — its
+# diffs are exactly 2.0.
+#
+# Regression pair (must be bit-identical across any time-grid refactor):
+#   python submit_jobs.py sim_configs/local_wobble_smoke_W10.yaml --local 2
+#   python tests/chunk_vs_unchunked_check.py <before_dir> <after_dir>
+#
+# 100 steps at L = 11 is a couple of minutes per pair under Rosetta; 2 pairs is
+# enough to catch a per-step change.
+
+physical:
+  N_p1: 10                     # L = 11, 2^11 -- fast enough for a laptop container
+  Omega: 2.8284271247461903    # 2 * sqrt(2)
+  number_density_ppm: 100
+  d_min: 1.0e-9
+
+prunning:
+  dimer_cutoff_ratio: 1.33
+  include_single_cutoff: null
+  truncate_ensemble: null
+
+sampling:
+  n_realizations: 1
+  n_init_states: 2
+  point_seed: 312
+  init_state_seed: 14
+  use_Haar: true
+
+simulation:
+  NV_state: "-X"
+  total_time: 20.0             # 100 steps at dt = 0.2 -- linspace diffs wobble
+  dt: 0.2
+
+observables:
+  pairwise: false
+
+disorder:
+  onsite_enabled: true
+  W: 10.0
+
+output:
+  output_dir: "./results"
+  output_filename: "simulation_results.h5"
+  save_final_state: false
+
+hpc:
+  job_name: "local_wobble_smoke_W10"
+  partition: "test"
+  account: "yao_lab"
+  gpu: false
+  use_shell: false
+  prune_zeros: true
+  time_minutes: 30
+  mem_mb: 2048
+  # Meaningless at L=11; set so the sizing report does not error on the tiny
+  # walltime with 100 steps.
+  est_s_per_step: 0.2
+  est_setup_s: 3

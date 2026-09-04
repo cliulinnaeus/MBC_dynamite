@@ -31,7 +31,12 @@ import traceback
 
 import yaml
 
-from time_grid import build_time_grid, describe_time_grid, resolve_time_grid
+from time_grid import (
+    build_evolve_times,
+    build_time_grid,
+    describe_time_grid,
+    resolve_time_grid,
+)
 
 
 def parse_args() -> argparse.Namespace:
@@ -451,7 +456,7 @@ def run_one_pair(
     ctx : dict
         Validated values shared across pairs, built once by ``main``:
         'use_shell', 'NV_state', 'use_saved_state', 'save_final_state',
-        'checkpoint_every', 'total_time', 'dt', 'times'.
+        'checkpoint_every', 'total_time', 'dt', 'times', 'evolve_times'.
 
     Returns
     -------
@@ -549,7 +554,7 @@ def run_one_pair(
     batch_sim.simulate_single(
         total_time=total_time,
         dt=dt,
-        times=times,
+        times=ctx["evolve_times"],
         observables=observables,
         checkpoint_dir=checkpoint_dir,
         checkpoint_every=ctx["checkpoint_every"],
@@ -878,9 +883,14 @@ def main() -> int:
         "checkpoint_every": checkpoint_every,
         "total_time": time_spec["total_time"],
         # Only meaningful on a uniform grid; kept for the log lines and the
-        # legacy simulate_* signatures. `times` is what actually drives evolve.
+        # legacy simulate_* signatures.
         "dt": time_spec["dt"] if time_spec["mode"] == "dt" else None,
+        # The resolved grid, used to map autocorr snapshot times to step indices.
         "times": build_time_grid(config, time_spec),
+        # What actually drives evolve: None on a legacy dt config so the
+        # historical literal-dt path runs. See build_evolve_times for why that
+        # is not interchangeable with the grid above.
+        "evolve_times": build_evolve_times(config, time_spec),
     }
 
     if args.batch_init_states:
@@ -969,7 +979,7 @@ def main() -> int:
         batch_sim.simulate_over_init_states(
             total_time=total_time,
             dt=dt,
-            times=times,
+            times=ctx["evolve_times"],
             observables=observables,
             n_init_states=n_init_states,
             init_state_seed_base=init_state_seed_base,

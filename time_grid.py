@@ -233,6 +233,27 @@ def build_time_grid(config: dict, spec: Optional[dict] = None):
     return times
 
 
+def build_evolve_times(config: dict, spec: Optional[dict] = None):
+    """The grid to hand the simulate methods, or ``None`` to use the legacy path.
+
+    Returns ``None`` for a legacy ``dt`` config, so ``_resolve_times`` in
+    ``dynamite_simulation`` takes its historical branch and steps by the
+    **literal** ``dt``.
+
+    This is not a cosmetic distinction. ``np.diff(np.linspace(0, T, n+1))`` does
+    not reproduce ``dt``: for ``dt = 0.2`` over 100 steps it takes 8 distinct
+    values in the last bits, and for ``dt = 0.02`` over 1000 steps, 12. Handing
+    the grid to ``evolve()`` on a legacy config would therefore perturb every
+    existing result. Only an ``n_time_points`` config, whose grid is the
+    definition rather than a derived array, passes its times through.
+    """
+    if spec is None:
+        spec = resolve_time_grid(config)
+    if spec["mode"] == "dt":
+        return None
+    return build_time_grid(config, spec)
+
+
 def describe_time_grid(spec: dict) -> str:
     """One-line human-readable summary of a resolved spec, for logs and reports."""
     if spec["mode"] == "dt":
