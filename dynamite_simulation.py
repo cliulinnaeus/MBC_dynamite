@@ -1246,6 +1246,46 @@ def _timing_report(header: str, n_steps: Optional[int] = None) -> None:
 # ==== STEP TIMING (END) ====
 
 
+def _resolve_times(
+    total_time: float, dt: float, times: Optional[np.ndarray]
+) -> tuple[np.ndarray, int, np.ndarray]:
+    """Resolve the measurement grid for an evolve loop.
+
+    ``times=None`` reproduces the historical uniform grid from ``total_time``
+    and ``dt`` byte-for-byte. Otherwise the caller-supplied grid wins (built by
+    ``time_grid.build_time_grid`` from the config) and ``dt`` is used only for
+    log lines.
+
+    Returns
+    -------
+    (times, n_steps, dts)
+        ``dts[i]`` is the evolution length of step ``i``, i.e. the argument for
+        ``H.evolve(psi, t=dts[i])``. Constant on a uniform grid.
+    """
+    if times is None:
+        n_steps = int(total_time / dt)
+        times = np.linspace(0, total_time, n_steps + 1)
+    else:
+        times = np.asarray(times, dtype=float)
+        if times.ndim != 1 or len(times) < 2:
+            raise ValueError(
+                f"times must be a 1-D array of at least 2 points; got shape "
+                f"{times.shape}"
+            )
+        n_steps = len(times) - 1
+    return times, n_steps, np.diff(times)
+
+
+def _grid_label(times: np.ndarray, dt: float) -> str:
+    """``dt=...`` for a uniform grid, ``dt range=[min, max]`` otherwise."""
+    dts = np.diff(times)
+    # linspace diffs wobble in the last bits, so compare on a relative scale
+    # rather than exactly.
+    if len(dts) and np.ptp(dts) <= 1e-9 * dts.max():
+        return f"dt={dt if dt is not None else dts[0]} μs"
+    return f"dt range=[{dts.min():.4g}, {dts.max():.4g}] μs (non-uniform)"
+
+
 # =============================================================================
 # Phase 3: Simulation Class
 # =============================================================================
@@ -1693,6 +1733,8 @@ class Simulation:
         total_time: float,
         dt: float,
         observables_batch: list[list[tuple[Operator, str]]],
+        *,
+        times: Optional[np.ndarray] = None,
     ) -> None:
         """
         Run time evolution for all realizations and initial states.
@@ -1703,15 +1745,21 @@ class Simulation:
         Parameters
         ----------
         total_time : float
-            Total simulation time in microseconds (μs).
+            Total simulation time in microseconds (μs). Ignored when ``times``
+            is given.
         dt : float
-            Time step for evolution in microseconds (μs).
+            Time step for evolution in microseconds (μs). Ignored when ``times``
+            is given, apart from log lines.
         observables_batch : list[list[tuple[Operator, str]]]
             List of lists, where each sub-list corresponds to a specific realization.
             Each sub-list contains (operator, name) tuples specifying which observables
             to measure. This structure is required because spatial pruning may result
             in different system sizes (L) per realization, requiring realization-specific
             dynamite Operators.
+        times : np.ndarray, optional
+            Explicit measurement grid (from ``time_grid.build_time_grid``). May be
+            non-uniform; each step then evolves by ``np.diff(times)[i]``. When
+            omitted, the uniform grid from ``total_time``/``dt`` is used.
 
         Returns
         -------
@@ -1746,8 +1794,7 @@ class Simulation:
         init_states_lst = self.get_init_states_lst()
         points_lst = self.get_points_lst()
 
-        n_steps = int(total_time / dt)
-        times = np.linspace(0, total_time, n_steps + 1)
+        times, n_steps, dts = _resolve_times(total_time, dt, times)
 
         # Initialize results storage
         self.results = {}
@@ -1761,7 +1808,10 @@ class Simulation:
         print(f"Realizations: {self._n_realizations}")
         print(f"Initial states per realization: {self._n_init_states}")
         print(f"Total runs: {total_runs}")
-        print(f"Time steps: {n_steps} (dt={dt} μs, total={total_time} μs)")
+        print(
+            f"Time steps: {n_steps} ({_grid_label(times, dt)}, "
+            f"total={times[-1]} μs)"
+        )
         print("-" * 60)
 
         sim_start = perf_counter()
@@ -1799,8 +1849,8 @@ class Simulation:
                 psi = init_state.copy()
                 result_state = init_state.copy()
 
-                for _ in tqdm(range(n_steps), desc="Evolving", unit="step", file=sys.stdout):
-                    H.evolve(psi, t=dt, result=result_state)
+                for step in tqdm(range(n_steps), desc="Evolving", unit="step", file=sys.stdout):
+                    H.evolve(psi, t=dts[step], result=result_state)
                     # Measure observables
                     for op, name in observables:
                         obs_data[name].append(op.expectation(result_state).real)
@@ -2289,6 +2339,8 @@ class BatchSimulation:
         autocorr_snapshot_steps: Optional[set[int]] = None,
         autocorr_pairwise: Optional[dict] = None,  # {"pairs": [(i,j)], "components": [(a,b)]}
         # ==== AUTOCORR: params (END) ====
+        *,
+        times: Optional[np.ndarray] = None,
     ) -> dict[str, np.ndarray]:
         """
         Run time evolution for the single realization/init_state.
@@ -2299,9 +2351,10 @@ class BatchSimulation:
         Parameters
         ----------
         total_time : float
-            Total simulation time in microseconds.
+            Total simulation time in microseconds. Ignored when ``times`` is given.
         dt : float
-            Time step for evolution in microseconds.
+            Time step for evolution in microseconds. Ignored when ``times`` is
+            given, apart from log lines and the checkpoint attrs.
         observables : list[tuple[Operator, str]]
             List of (operator, name) tuples specifying observables to measure.
         checkpoint_dir : str, optional
@@ -2311,6 +2364,10 @@ class BatchSimulation:
         checkpoint_every : int, optional
             Write a checkpoint every N steps. ``0`` disables periodic writes
             (resume-from-existing is still honored). Default 0.
+        times : np.ndarray, optional
+            Explicit measurement grid (from ``time_grid.build_time_grid``). May
+            be non-uniform; each step then evolves by ``np.diff(times)[i]``.
+            When omitted, the uniform grid from ``total_time``/``dt`` is used.
 
         Returns
         -------
@@ -2325,8 +2382,7 @@ class BatchSimulation:
         if not self._built:
             raise RuntimeError("build_single() must be called before simulate_single()")
 
-        n_steps = int(total_time / dt)
-        times = np.linspace(0, total_time, n_steps + 1)
+        times, n_steps, dts = _resolve_times(total_time, dt, times)
 
         # Set system size
         L = len(self._points)
@@ -2437,7 +2493,10 @@ class BatchSimulation:
                         autocorr_pairwise["pairs"], autocorr_pairwise["components"])))
             # ==== AUTOCORR: init snapshot hook (END) ====
 
-        print(f"Starting time evolution: {n_steps} steps, dt={dt} μs, total={total_time} μs")
+        print(
+            f"Starting time evolution: {n_steps} steps, "
+            f"{_grid_label(times, dt)}, total={times[-1]} μs"
+        )
 
         for step in tqdm(
             range(start_step, n_steps),
@@ -2445,7 +2504,7 @@ class BatchSimulation:
             initial=start_step, total=n_steps,
         ):
             _t_step = _tic()  # timing
-            self._H.evolve(psi, t=dt, result=result_state)
+            self._H.evolve(psi, t=dts[step], result=result_state)
             _add("step:evolve", _t_step, per_step=True)  # timing
             # Measure observables
             _t_step = _tic()  # timing
@@ -2501,7 +2560,7 @@ class BatchSimulation:
 
         # ==== STEP TIMING (START) ====
         _timing_report(
-            f"simulate_single (default mode) — L={L}, dt={dt}, "
+            f"simulate_single (default mode) — L={L}, {_grid_label(times, dt)}, "
             f"{n_steps - start_step} steps, {len(observables)} observables",
             n_steps=n_steps - start_step,
         )
@@ -2851,6 +2910,8 @@ class BatchSimulation:
         autocorr_snapshot_steps: Optional[set[int]] = None,
         autocorr_pairwise: Optional[dict] = None,  # {"pairs": [(i,j)], "components": [(a,b)]}
         # ==== AUTOCORR: params (END) ====
+        *,
+        times: Optional[np.ndarray] = None,
     ) -> dict[str, np.ndarray]:
         """
         Loop over init states, evolve each, and return averaged results.
@@ -2862,9 +2923,14 @@ class BatchSimulation:
         Parameters
         ----------
         total_time : float
-            Total simulation time in microseconds.
+            Total simulation time in microseconds. Ignored when ``times`` is given.
         dt : float
-            Time step for evolution in microseconds.
+            Time step for evolution in microseconds. Ignored when ``times`` is
+            given, apart from log lines and the checkpoint attrs.
+        times : np.ndarray, optional
+            Explicit measurement grid (from ``time_grid.build_time_grid``). May
+            be non-uniform; each step then evolves by ``np.diff(times)[i]``.
+            When omitted, the uniform grid from ``total_time``/``dt`` is used.
         observables : list[tuple[Operator, str]]
             List of (operator, name) tuples specifying observables to measure.
         n_init_states : int
@@ -2889,8 +2955,7 @@ class BatchSimulation:
                 "build_realization() must be called before simulate_over_init_states()"
             )
 
-        n_steps = int(total_time / dt)
-        times = np.linspace(0, total_time, n_steps + 1)
+        times, n_steps, dts = _resolve_times(total_time, dt, times)
 
         L = len(self._points)
         set_config_L(L)
@@ -2971,7 +3036,7 @@ class BatchSimulation:
 
         print(
             f"Batch init-states mode: {n_init_states} init states, "
-            f"{n_steps} steps, dt={dt} μs, total={total_time} μs"
+            f"{n_steps} steps, {_grid_label(times, dt)}, total={times[-1]} μs"
         )
 
         # Importance sampling is per-trajectory; batch mode averages over
@@ -3044,7 +3109,7 @@ class BatchSimulation:
                 unit="step", file=sys.stdout
             ):
                 _t_step = _tic()  # timing
-                self._H.evolve(psi, t=dt, result=result_state)
+                self._H.evolve(psi, t=dts[step], result=result_state)
                 _add("step:evolve", _t_step, per_step=True)  # timing
                 _t_step = _tic()  # timing
                 for op, name in observables:
@@ -3182,7 +3247,7 @@ class BatchSimulation:
 
         # ==== STEP TIMING (START) ====
         _timing_report(
-            f"simulate_over_init_states (batch mode) — L={L}, dt={dt}, "
+            f"simulate_over_init_states (batch mode) — L={L}, {_grid_label(times, dt)}, "
             f"{n_steps} steps x {n_init_states} init states, {len(observables)} observables",
             n_steps=n_steps * n_init_states,
         )
