@@ -33,6 +33,8 @@ from dynamite.states import State
 from dynamite.tools import get_memory_usage
 from dynamite.subspaces import Auto, Explicit
 
+from time_grid import resolve_time_grid
+
 # Import permitted legacy functions for spatial setup (per CLAUDE.md)
 from dynamite_prune import maybe_prune_hamiltonian
 from EDevolution_selectedcluster import (
@@ -735,6 +737,47 @@ def _cleanup_batch_checkpoint(ckpt_path: str) -> None:
             os.remove(ckpt_path)
         except OSError:
             pass
+
+
+def _write_time_grid_attrs(
+    f: h5py.File, config: Optional[dict], times: Optional[np.ndarray]
+) -> None:
+    """Stamp the measurement grid onto an open result file.
+
+    The file used to carry only ``dt`` (and only when that key was in the yaml),
+    so nothing downstream could tell which grid a file was on — ``total_time``
+    never reached the output at all. Written unconditionally, the same way
+    ``reset_seed_policy`` makes the reset convention self-describing.
+
+    ``dt`` is deliberately left to the caller: its historical
+    "only-if-in-the-yaml" behaviour is preserved so existing readers see no
+    change.
+    """
+    if times is None:
+        return
+    times = np.asarray(times, dtype=float)
+    f.attrs["total_time"] = float(times[-1])
+    f.attrs["n_time_points"] = int(len(times))
+    f.attrs["n_steps"] = int(len(times) - 1)
+
+    time_scale, tau = "linear", None
+    if config is not None:
+        # A config that fails to resolve cannot have produced this run, but a
+        # half-hand-built config (tests, notebooks) can — fall back to the
+        # spacing rather than refusing to stamp anything.
+        try:
+            spec = resolve_time_grid(config)
+        except ValueError:
+            spec = None
+        if spec is not None:
+            time_scale = spec["time_scale"]
+            if time_scale == "log":
+                tau = spec["time_scale_tau"]
+    if not _is_uniform(np.diff(times)) and time_scale == "linear":
+        time_scale = "custom"
+    f.attrs["time_scale"] = time_scale
+    if tau is not None:
+        f.attrs["time_scale_tau"] = float(tau)
 
 
 def _write_reset_seed_attrs(
@@ -2735,6 +2778,7 @@ class BatchSimulation:
                 if "dt" in sim_config:
                     f.attrs["dt"] = sim_config["dt"]
 
+            _write_time_grid_attrs(f, self.config, self._results.get("times"))
             _write_reset_seed_attrs(f, self.config, self._reset_seed_entropy)
             _write_reset_weight_attrs(f, self)
 
@@ -3386,6 +3430,7 @@ class BatchSimulation:
                 if "dt" in sim_config:
                     f.attrs["dt"] = sim_config["dt"]
 
+            _write_time_grid_attrs(f, self.config, self._results.get("times"))
             _write_reset_seed_attrs(f, self.config, self._reset_seed_entropy)
 
             # Save results (collective flat, pairwise grouped)
