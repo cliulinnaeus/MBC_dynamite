@@ -2,15 +2,12 @@
 """Generate the epsilon-pilot configs: sim_configs/eps_pilot/eps_pilot_e{TAG}_c{K}_*.yaml.
 
 Pilot sweep for the NV-reset importance-sampling epsilon (see plan.md):
-4 arms (eps = 0.02, 0.05, 0.1, 0.2) x 4 chained cycles (K = 2..5), 10 steps at
+4 arms (eps = 0.02, 0.05, 0.1, 0.2) x 9 chained cycles (K = 2..10), 10 steps at
 dt = 20.0. Every arm's cycle 2 loads the existing production cycle-1 final
 states, which predate weight sidecars -> reset_sampling_chain_start: true there.
 Cycles K > 2 chain within the same arm.
 
-Sample size varies by cycle (SAMPLING_BY_CYCLE):
-
-  cycles 2, 3   1 H seed  (r312) x 400 Haar states, init seeds 14..413
-  cycles 4, 5   2 H seeds (r312, r313) x 100 Haar states, init seeds 14..113
+Every cycle runs 1 H seed (r312) x 400 Haar states, init seeds 14..413.
 
 The pilot originally ran 2 x 100 everywhere and recommended eps = 0.2 on that
 sample, but r312's worst-seed variance ratio was only 0.968 -- close enough to 1
@@ -18,8 +15,13 @@ that it could be sampling noise. Cycles 2-3 were therefore extended by 300 init
 states (114..413) on r312 alone; r313 converged well (0.931) and is left at 100.
 The extension is IN PLACE, same job_name: the unnormalized IS estimator
 (1/N) sum W_a*O_a needs all 400 trajectories in one directory, and two dirs of
-N = 100 and N = 300 cannot be combined by averaging their averages. The existing
-200 files per arm are skipped by run_single_job's existing-output guard.
+N = 100 and N = 300 cannot be combined by averaging their averages. Files that
+already exist are skipped by run_single_job's existing-output guard.
+
+Cycles 2-3 confirmed eps = 0.2 at N = 400 (both disjoint seed blocks agree, and
+R_h is monotone in eps). Cycles 4-10 test how far that holds: the cumulative
+weight is a product over resets, so N_eff decays with chain length and the arms
+must eventually degenerate. Finding where is the point of running to cycle 10.
 
 Cycle-1 states cover init seeds 14..513 on both H seeds already, so the new 300
 trajectories need no new cycle-1 run. Those states are on a dt = 2 grid rather
@@ -41,54 +43,29 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT_DIR = os.path.join(ROOT, "sim_configs", "eps_pilot")
 
 EPSILONS = {"002": 0.02, "005": 0.05, "010": 0.1, "020": 0.2}
-CYCLES = (2, 3, 4, 5)
+CYCLES = tuple(range(2, 11))          # cycles 2..10 (resets n = 1..9)
 CYCLE1_STATES = "./final_state/traj_conv_cycle1_W10_Omega2.828"
 
 # Per-cycle sample size and chunking. pairs_per_task is sized against the slow
 # end of the measured contention range (76 s/step -> 13.2 min/pair, see the hpc
 # comments below): 10 pairs = 132 min under time_minutes 180.
-SAMPLING_BY_CYCLE = {
-    2: {"n_realizations": 1, "n_init_states": 400, "pairs_per_task": 10},
-    3: {"n_realizations": 1, "n_init_states": 400, "pairs_per_task": 10},
-    4: {"n_realizations": 2, "n_init_states": 100, "pairs_per_task": 20},
-    5: {"n_realizations": 2, "n_init_states": 100, "pairs_per_task": 20},
-}
+# Every cycle now runs r312 x 400. Cycles 4-5 previously ran 2 seeds x 100; their
+# existing r313 files and their r312 seeds 14..113 stay on disk untouched and are
+# skipped by the existing-output guard, so extending them costs only the 300 new
+# seeds. r313 is simply no longer in the task list.
+SAMPLING_BY_CYCLE = {K: {"n_realizations": 1, "n_init_states": 400,
+                         "pairs_per_task": 10} for K in CYCLES}
 
 # Walltime budget per cycle, matched to pairs_per_task above.
-TIME_MINUTES_BY_CYCLE = {2: 180, 3: 180, 4: 360, 5: 360}
+TIME_MINUTES_BY_CYCLE = {K: 180 for K in CYCLES}
 
-# Partition per cycle. Cycles 4-5 keep the value they actually ran on, so
-# regenerating them is a no-op diff; the extended cycles move to `shared`
-# because `yao` is now fully allocated.
-PARTITION_BY_CYCLE = {2: "shared", 3: "shared", 4: "yao", 5: "yao"}
+# `yao` was fully allocated when this sweep was sized; `shared` had idle capacity
+# and is not preemptible.
+PARTITION_BY_CYCLE = {K: "shared" for K in CYCLES}
 
-# Per-cycle comment/knob blocks. Cycles 4-5 reproduce the text they actually ran
-# with, so regenerating them is a no-op diff -- the only files that change are
-# the extended cycles 2-3.
-LEGACY_BLOCKS = {
-    "sample_desc": "Chunk mode: 200 pairs -> 10 tasks.",
-    "n_real_comment": "# H seeds 312, 313",
-    "n_init_comment": "# init seeds 14..113 (subset of the saved cycle-1 block)",
-    "ppt_comment": "# chunk mode: 200 pairs -> 10 tasks, ~20 x 2.4 min per task",
-    "partition_comment": (
-        '    # least queued (2026-08-21: 1128 idle CPUs vs 6.5k pending on\n'
-        "                      # serial_requeue); controllers stay on shared"
-    ),
-    "time_comment": (
-        "   # yao contention scales with how many pilot arms run at once:\n"
-        "                      # ~41 s/step with one arm (job 40792356, 7.3 min/pair)"
-        " but ~76 s/step\n"
-        "                      # with all four (job 40943209, 13.1 min/pair). At the"
-        " slow end a\n"
-        "                      # 20-pair chunk needs 263 min, so 240 tripped the 0.92"
-        " deadline guard\n"
-        "                      # (160 early stops per cycle -> 2 resume rounds); 360"
-        " one-shots it."
-    ),
-}
-
-EXTENDED_BLOCKS = {
-    "sample_desc": "Chunk mode: 400 pairs -> 40 tasks (10 already complete).",
+# Per-cycle comment/knob blocks. One shape now: every cycle is r312 x 400.
+CYCLE_BLOCKS = {
+    "sample_desc": "Chunk mode: 400 pairs -> 40 tasks.",
     "n_real_comment": "# H seed 312 only (r313 converged at N=100)",
     "n_init_comment": "# init seeds 14..413 (100 existing + 300 added)",
     "ppt_comment": "# chunk mode: 400 pairs -> 40 tasks, ~10 x 13.2 min per task",
@@ -105,8 +82,7 @@ EXTENDED_BLOCKS = {
     ),
 }
 
-BLOCKS_BY_CYCLE = {2: EXTENDED_BLOCKS, 3: EXTENDED_BLOCKS,
-                   4: LEGACY_BLOCKS, 5: LEGACY_BLOCKS}
+BLOCKS_BY_CYCLE = {K: CYCLE_BLOCKS for K in CYCLES}
 
 TEMPLATE = """\
 # Epsilon-pilot arm eps = {eps}, cycle {K} (reset n = {n}). GENERATED by
