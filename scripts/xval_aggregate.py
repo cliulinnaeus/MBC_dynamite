@@ -250,6 +250,42 @@ def write_h5(path: str, agg: dict, realization: int, cycle: int) -> None:
             f.create_dataset(f"{key} sem", data=agg["sems"][key])
 
 
+def write_csv(path: str, agg: dict, realization: int, cycle: int) -> None:
+    """Write one (realization, cycle) aggregate as CSV.
+
+    The h5 is the primary artifact, but the code this run is cross-validated
+    against is C++ and should not have to link HDF5 to read a comparison
+    target. One row per grid point; two columns per observable, ``<name>`` and
+    ``<name>_sem``. Values at ``%.17g`` so the file is lossless.
+
+    Parameters
+    ----------
+    path : str
+        Destination ``.csv``.
+    agg : dict
+        Aggregate from :func:`aggregate`.
+    realization, cycle : int
+        Provenance, written as ``#`` comment lines above the header.
+    """
+    keys = sorted(agg["means"])
+    with open(path, "w") as fh:
+        fh.write(f"# realization_seed={realization} cycle_index={cycle} "
+                 f"n_init_states={agg['n_init_states']}\n")
+        fh.write(f"# reset_epsilon={agg['epsilon']!r} "
+                 f"reset_weight_mean={agg['weight_mean']!r} "
+                 f"reset_weight_ess={agg['weight_ess']!r}\n")
+        fh.write("# estimator: mean = (1/N) sum_a W_a O_a (unnormalized); "
+                 "sem = sqrt(Var[W O]/N), ddof=1. Energies MHz, times us.\n")
+        fh.write("time," + ",".join(f"{k},{k}_sem" for k in keys) + "\n")
+        for i, t in enumerate(agg["times"]):
+            # float(t), not t: numpy 2.x repr of a scalar is "np.float64(0.0)".
+            cells = [f"{float(t)!r}"]
+            for k in keys:
+                cells.append(f"{float(agg['means'][k][i])!r}")
+                cells.append(f"{float(agg['sems'][k][i])!r}")
+            fh.write(",".join(cells) + "\n")
+
+
 def main() -> int:
     """Aggregate every cycle and realization, and write the summary.
 
@@ -276,6 +312,7 @@ def main() -> int:
             agg = aggregate(loaded[rs], args.expect_init_states, f"r{rs} c{cycle}")
             out = os.path.join(args.out_dir, f"r{rs}_c{cycle}.h5")
             write_h5(out, agg, rs, cycle)
+            write_csv(os.path.join(args.out_dir, f"r{rs}_c{cycle}.csv"), agg, rs, cycle)
             d = energy_drift(agg)
             drift_rows.append((cycle, rs, d.get("ptp_mean", float("nan")),
                                d.get("ptp_mean_rel", float("nan"))))
