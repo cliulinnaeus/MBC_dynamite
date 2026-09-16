@@ -15,7 +15,7 @@ physical:
   N_p1: 11
   Omega: 2.8284271247461903   # 2 * sqrt(2)
   number_density_ppm: 100
-  d_min: 1e-09
+  d_min: 1.0e-9
 
 # NO TRUNCATION: all 11 P1s are evolved exactly. This block is inert on the
 # default/chunk path -- BatchSimulation.build_single never reads it (only the

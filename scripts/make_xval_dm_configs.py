@@ -45,7 +45,12 @@ import os
 N_P1 = 11                       # L = 12 including the NV
 OMEGA = 2.8284271247461903      # 2 * sqrt(2)
 NUMBER_DENSITY_PPM = 100
-D_MIN = 1.0e-9
+# Spelled as a string, not a float. YAML 1.1 only recognises a float when it has
+# BOTH a decimal point and a signed exponent, so Python's repr of this value
+# ("1e-09") round-trips as a *str* and blows up in place_points_M_samples with
+# "unsupported operand type(s) for /: 'str' and 'float'". validate() below
+# re-parses every generated file to make sure that cannot come back.
+D_MIN = "1.0e-9"
 W = 10.0
 POINT_SEED = 309
 N_REALIZATIONS = 5              # realization seeds 309..313
@@ -193,14 +198,94 @@ hpc:
 """
 
 
+def validate(path: str, cycle: int) -> None:
+    """Re-parse a generated config and assert the values survived YAML.
+
+    Numeric keys are the trap: YAML 1.1 only recognises a float when it carries
+    both a decimal point and a signed exponent, so a value emitted as ``1e-09``
+    silently becomes a ``str`` and only fails much later, inside the simulation.
+    Every numeric key the physics depends on is type-checked here.
+
+    Parameters
+    ----------
+    path : str
+        The generated YAML file.
+    cycle : int
+        Expected ``simulation.cycle_index``, and the switch for whether the
+        importance-sampling key should be present.
+
+    Raises
+    ------
+    AssertionError
+        If any value did not round-trip as the intended type or value.
+    """
+    import yaml
+
+    with open(path) as fh:
+        cfg = yaml.safe_load(fh)
+
+    phys = cfg["physical"]
+    for key, want in (
+        ("N_p1", N_P1),
+        ("Omega", OMEGA),
+        ("number_density_ppm", NUMBER_DENSITY_PPM),
+    ):
+        assert phys[key] == want, f"{path}: physical.{key} = {phys[key]!r}"
+    assert isinstance(phys["d_min"], float), (
+        f"{path}: physical.d_min parsed as {type(phys['d_min']).__name__} "
+        f"({phys['d_min']!r}), not float -- YAML 1.1 float syntax"
+    )
+    assert phys["d_min"] == float(D_MIN), f"{path}: d_min = {phys['d_min']!r}"
+
+    sim = cfg["simulation"]
+    assert isinstance(sim["total_time"], float) and sim["total_time"] == TOTAL_TIME
+    assert isinstance(sim["n_time_points"], int) and sim["n_time_points"] == N_TIME_POINTS
+    assert sim["time_scale"] == TIME_SCALE
+    assert isinstance(sim["time_scale_tau"], float)
+    assert sim["cycle_index"] == cycle
+    assert sim["reset_seed_policy"] == "per_trajectory"
+    assert "reset_sampling_chain_start" not in sim, "see the module docstring"
+
+    # Cycle 1 must NOT carry the epsilon key at all; cycles 2+ must carry it
+    # as a float. run_single_job raises on epsilon > 0 without a reset, and the
+    # key's presence alone tightens the missing-sidecar rule.
+    if cycle == 1:
+        assert "reset_sampling_epsilon" not in sim, (
+            f"{path}: cycle 1 must not be IS-aware (no reset fires in it)"
+        )
+        assert cfg["input"]["use_saved_state"] is False
+    else:
+        eps = sim["reset_sampling_epsilon"]
+        assert isinstance(eps, float) and eps == EPSILON, f"{path}: eps = {eps!r}"
+        assert cfg["input"]["use_saved_state"] is True
+        assert cfg["input"]["state_input_dir"].endswith(job_name(cycle - 1))
+
+    dis = cfg["disorder"]
+    assert dis["onsite_enabled"] is True
+    assert isinstance(dis["W"], float) and dis["W"] == W
+
+    assert cfg["sampling"]["n_realizations"] == N_REALIZATIONS
+    assert cfg["sampling"]["n_init_states"] == N_INIT_STATES
+    assert cfg["sampling"]["point_seed"] == POINT_SEED
+    assert cfg["sampling"]["init_state_seed"] == INIT_STATE_SEED
+    assert cfg["sampling"]["use_Haar"] is True
+    assert cfg["hamiltonian"]["type"] == "full_H"
+    assert cfg["prunning"] == {
+        "dimer_cutoff_ratio": None,
+        "include_single_cutoff": None,
+        "truncate_ensemble": None,
+    }
+
+
 def main() -> None:
-    """Write all N_CYCLES configs into OUT_DIR."""
+    """Write all N_CYCLES configs into OUT_DIR, then re-parse each to validate."""
     os.makedirs(OUT_DIR, exist_ok=True)
     for cycle in range(1, N_CYCLES + 1):
         path = os.path.join(OUT_DIR, f"{job_name(cycle)}.yaml")
         with open(path, "w") as fh:
             fh.write(render(cycle))
-        print(f"wrote {path}")
+        validate(path, cycle)
+        print(f"wrote + validated {path}")
 
     chain = " ".join(
         os.path.join(OUT_DIR, f"{job_name(c)}.yaml") for c in range(1, N_CYCLES + 1)
