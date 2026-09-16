@@ -70,6 +70,12 @@ TIME_MINUTES = 60
 MEM_MB = 2048
 EST_S_PER_STEP = 0.5
 EST_SETUP_S = 3
+# The log grid's last step is ~46.8 us, 2.3x the largest step any previous
+# production run used. The Krylov budget evolve() needs grows with ||H|| * dt,
+# and SLEPc's default cap is not enough: the L=12 sizing probe failed 5/5 pairs
+# with MaxIterationsError at step 17/20. Raising the cap is what the error
+# message itself prescribes; <H> conservation is the check that it converged.
+SLEPC_ARGS = ['-mfn_max_it', '10000']
 
 PREFIX = "xval_dm"
 OUT_DIR = "sim_configs/xval_dm"
@@ -194,6 +200,7 @@ hpc:
   est_s_per_step: {EST_S_PER_STEP}
   est_setup_s: {EST_SETUP_S}
   mem_mb: {MEM_MB}
+  slepc_args: {SLEPC_ARGS}   # log grid's 46.8 us final step needs a bigger Krylov budget
   email: {EMAIL}
 """
 

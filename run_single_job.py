@@ -729,15 +729,36 @@ def main() -> int:
     # GPU initialization (must happen before importing dynamite_simulation)
     use_gpu = config.get("hpc", {}).get("gpu", False)
     use_shell = config.get("hpc", {}).get("use_shell", False)
+
+    # Extra SLEPc options from hpc.slepc_args, e.g. ["-mfn_max_it", "10000"].
+    # The Krylov budget evolve() needs grows with ||H|| * dt, so a coarse or
+    # log-spaced grid whose last step is much larger than the usual dt can
+    # exhaust SLEPc's default cap and raise MaxIterationsError mid-evolution.
+    # Absent key = no extra options and, on CPU, no config.initialize call at
+    # all, exactly as before.
+    extra_slepc = config.get("hpc", {}).get("slepc_args", None)
+    if extra_slepc is not None:
+        if not isinstance(extra_slepc, list) or not all(
+            isinstance(a, str) for a in extra_slepc
+        ):
+            raise ValueError(
+                f"hpc.slepc_args must be a list of strings; got {extra_slepc!r}"
+            )
+
     if use_gpu:
         from dynamite import config as dnm_config
         # -bv_type vecs: SLEPc workaround for slow BV ops on GPU
         # (https://gitlab.com/slepc/slepc/-/issues/72). Affects MFN-based
         # evolve() as well as eigsolve(), so applied unconditionally.
-        dnm_config.initialize(gpu=True, slepc_args=["-bv_type", "vecs"])
-        print("GPU mode: enabled")
+        slepc_args = ["-bv_type", "vecs"] + list(extra_slepc or [])
+        dnm_config.initialize(gpu=True, slepc_args=slepc_args)
+        print(f"GPU mode: enabled (slepc_args={slepc_args})")
     else:
         print("GPU mode: disabled")
+        if extra_slepc:
+            from dynamite import config as dnm_config
+            dnm_config.initialize(slepc_args=list(extra_slepc))
+            print(f"SLEPc args: {list(extra_slepc)}")
 
     from dynamite_simulation import (
         BatchSimulation,
