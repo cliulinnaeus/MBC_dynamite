@@ -64,11 +64,14 @@ N_CYCLES = 5
 EPSILON = 0.1
 NV_STATE = "-X"
 
-# --- sizing. Measured by the L=12 probe; see BENCHMARKS.md. ---
+# --- sizing. Measured by the L=12 probe (job 46741343); see BENCHMARKS.md. ---
+# 5 pairs in 0.94 min = 11.3 s/pair, ~0.42 s/step effective, MaxRSS 75 MB.
+# est_s_per_step is padded to 0.6 against `shared`-partition packing, which the
+# BENCHMARKS.md noshell rows show can roughly double per-step cost.
 PAIRS_PER_TASK = 50             # 500 pairs / cycle -> 10 tasks
-TIME_MINUTES = 60
-MEM_MB = 2048
-EST_S_PER_STEP = 0.5
+TIME_MINUTES = 60               # vs ~13.5 min estimated per chunk: 4.4x margin
+MEM_MB = 2048                   # 27x over the 75 MB measured plateau
+EST_S_PER_STEP = 0.6
 EST_SETUP_S = 3
 # The log grid's last step is ~46.8 us, 2.3x the largest step any previous
 # production run used. The Krylov budget evolve() needs grows with ||H|| * dt,

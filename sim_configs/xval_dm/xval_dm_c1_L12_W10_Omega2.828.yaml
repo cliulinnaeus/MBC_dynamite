@@ -72,7 +72,7 @@ hpc:
   use_shell: false
   prune_zeros: true
   time_minutes: 60
-  est_s_per_step: 0.5
+  est_s_per_step: 0.6
   est_setup_s: 3
   mem_mb: 2048
   slepc_args: ['-mfn_max_it', '10000']   # log grid's 46.8 us final step needs a bigger Krylov budget
