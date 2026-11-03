@@ -49,18 +49,21 @@ t=200 μs, saving pairwise energy for every bond. (History: 400 μs → 300 μs 
 - [x] Commit (6a4d015 fix sweeper; 233bcea configs; cfa7750 BENCHMARKS), push
 
 ### Step B: Cluster prep
-- [ ] `git pull`; `mkdir -p log/chain`
-- [ ] `bash scripts/chunk_sweep.sh <cfg> --dry-run` for one config (state report only)
+- [x] `git pull`; `mkdir -p log/chain`
+- [x] `bash scripts/chunk_sweep.sh <cfg> --dry-run` for one config (state report only)
 
 ### Step C: Submit (needs approval)
-- [ ] `squeue -u cheliu`
-- [ ] For each Omega: `sbatch -D $SCRATCH/MBC_dynamite --export=ALL,CFG=sim_configs/prod_L17_pairwise_t200_Omega<X>.yaml scripts/chunk_sweep_controller.sbatch`
+- [x] `squeue -u cheliu`
+- [x] For each Omega: `sbatch -D $SCRATCH/MBC_dynamite --export=ALL,CFG=sim_configs/prod_L17_pairwise_t200_Omega<X>.yaml scripts/chunk_sweep_controller.sbatch`
 
 ### Step D: Monitor
-- [ ] Controller logs `log/chain/chunkctl_*.out`, `squeue`, `.err` files, first chunks' per-pair wall
+- [x] Controller logs `log/chain/chunkctl_*.out`, `squeue`, `.err` files, first chunks' per-pair wall
+      (2026-11-03: all 5 sweeps 10000/10000; Omega0.707 tasks 153/154 were held with
+      `user_env_retrieval_failed_requeued_held` on holy7c24306 → `scontrol release`)
 
 ### Step E: Download promptly (purge risk)
-- [ ] `rsync` `results/prod_L17_pairwise_t200_Omega<X>/` → local (new names if they exist)
+- [x] `rsync` `results/prod_L17_pairwise_t200_Omega<X>/` + `log/` → local; controller logs → `log/chain_t200/`
 
 ### Step F: Process (local)
-- [ ] `average_over_init_states` per realization → load alongside t=20 in Jzz-vs-pairwise notebook
+- [x] Load cell in `notebooks/analysis/thermalization_and_isolated_spins.ipynb`: stacks raw files into
+      `processed_results/prod_L17_pairwise_t200_Omega<X>_stacked.h5` (seed, init, bond, t), plus per-bond couplings
