@@ -57,9 +57,10 @@ t=200 μs and t=300 μs (user, 2026-11-02: 400 μs too costly); grid also gives 
 ### Step 2: Rebuild cluster env
 - [x] Verify `MBC_dynamite_gpu/` has a working CPU `dynamite.sif` + `python_libs/` (read only)
       → `dynamite.sif` 201 MB (Aug 17), `python_libs/` 95 MB (numpy 1.26.4, h5py, tqdm, yaml)
-- [ ] `find MBC_dynamite -type d -empty -delete` (dir holds 0 files), `git clone` main into it
-- [ ] Copy `dynamite.sif` + `python_libs/` from `MBC_dynamite_gpu/` (no re-pull → same image as
+- [x] `find MBC_dynamite -type d -empty -delete` (dir holds 0 files), `git clone` main into it
+- [x] Copy `dynamite.sif` + `python_libs/` from `MBC_dynamite_gpu/` (no re-pull → same image as
       branch-b's validated CPU runs; nothing in `MBC_dynamite_gpu/` modified)
+      → done 2026-11-02: cloned at e7726a7; sif + python_libs byte-identical to GPU dir copies
 
 ### Step 3: Cluster pilot (no local test, per your instruction)
 - [ ] Submit pilot; download h5 + log; check `times=[0,100,200,300]`, all pairwise keys, ⟨H⟩ conserved,
@@ -76,4 +77,4 @@ t=200 μs and t=300 μs (user, 2026-11-02: 400 μs too costly); grid also gives 
 - [ ] `scp -r harvard:/n/netscratch/yao_lab/Lab/cheliu/MBC_dynamite/results/prod_L17_pairwise_t300_Omega<X> results/`
 
 ### Step 7: Process (local)
-- [ ] Add t=400 datasets to the Jzz-vs-pairwise notebook
+- [ ] Add t=300 datasets to the Jzz-vs-pairwise notebook
