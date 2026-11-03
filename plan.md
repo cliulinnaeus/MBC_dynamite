@@ -65,10 +65,11 @@ Spin 12 = matrix index 12 (NV = 0), same labelling as the bond-graph plots in
 - [x] Production resubmitted 2026-11-03: controllers 57495610/12/13/15/70
 
 ### Step 6: Monitor
-- [ ] `squeue -u cheliu`, `.err` files, requeued/held tasks
+- [x] All 5 sweeps 17/17 chunks, 50/50 pairs, 0 rerun rounds (done 14:26–14:50, 2026-11-03); `.err` only X11 noise
 
 ### Step 7: Download (promptly — netscratch purge)
-- [ ] `rsync` `results/zeroJ_r313_NV12_t200_Omega<X>/` + `log/` → local
+- [x] `rsync` `results/zeroJ_r313_NV12_t200_Omega<X>/` + `log/` → local (md5 match); controller logs → `log/chain_zeroJ/`
+      Check all 250: pair (0,12) ≡ 0, attr, times [0,100,200], H_new energy ptp ≤ 1.3e-12
 
 ### Step 8: Process (local)
 - [ ] Stack 50 inits per Omega (same loader as notebook); compare bond energies vs baseline r313
