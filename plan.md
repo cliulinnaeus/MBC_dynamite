@@ -1,10 +1,10 @@
-# Plan: Long-time (200 μs, 400 μs) pairwise re-run, L=17, 5 Omegas × 200 Hamiltonians
+# Plan: Long-time (100, 200, 300 μs) pairwise re-run, L=17, 5 Omegas × 200 Hamiltonians
 
 ## Goal
 
 Existing `prod_L17_pairwise_Omega{0.707,1.414,2.828,4.243,7.071}` runs stop at t=20 μs — not long
 enough to see all bonds thermalize. Re-run the **same Hamiltonians and same init states** to
-t=200 μs and t=400 μs only, saving pairwise energy for every bond.
+t=200 μs and t=300 μs (user, 2026-11-02: 400 μs too costly); grid also gives t=100 μs for free, saving pairwise energy for every bond.
 
 ## Findings (2026-11-02)
 
@@ -25,20 +25,21 @@ t=200 μs and t=400 μs only, saving pairwise energy for every bond.
 
 ## Design
 
-- Configs copied from originals, with: `total_time: 400.0`, `dt: 200.0` → `times = [0, 200, 400]`.
+- Configs copied from originals, with: `total_time: 300.0`, `dt: 100.0` → `times = [0, 100, 200, 300]`
+  (no explicit-times option in time_grid; t=100 adds one measurement, no extra evolve).
 - Same `point_seed: 309`, `n_realizations: 200`, `init_state_seed: 14`, `n_init_states: 50`, Haar.
 - `observables.pairwise: true` → all 16 NV-P1 + 120 P1-P1 bonds (ZZ + flip-flop).
 - `hpc`: `use_shell: false`, `prune_zeros: true`, `slepc_args: ['-mfn_max_it', '10000']`,
   `mem_mb: 3072`, `time_minutes` from pilot.
 - `--batch-init-states`: 200 tasks per Omega → `r<seed>.h5`, init-averaged, as notebook expects.
-- Job names `prod_L17_pairwise_t400_Omega<X>`.
+- Job names `prod_L17_pairwise_t300_Omega<X>`.
 
 ## Resource estimate (pilot confirms)
 
 - Old main, shell, W=0, t=200/dt=2, pairwise: 14.4 min per init → ~4.3 s per μs evolved.
-- noshell+prune ≈ 2.9× faster → ~1.5 s/μs → **~10 min per init at t=400** → ~8 h per task (50 inits),
-  uncontended. Packing contention for 1000 concurrent noshell tasks: 1.5–2.5× → **12–20 h per task**.
-- **Total ≈ 10–20k core-hours.** Memory 3072 MB/task.
+- noshell+prune ≈ 2.9× faster → ~1.5 s/μs → **~7.5 min per init at t=300** → ~6 h per task (50 inits),
+  uncontended. Packing contention for 1000 concurrent noshell tasks: 1.5–2.5× → **9–15 h per task**.
+- **Total ≈ 6–15k core-hours.** Provisional `time_minutes: 2160` (36 h). Memory 3072 MB/task.
 - `time_minutes`: from pilot × contention × margin; if > shared max, rely on checkpoint resume or
   split (will ask).
 - (GPU alternative, not planned: BENCHMARKS show ~100× per-step speedup at L=17 → ~1 GPU-min per init.)
@@ -47,10 +48,11 @@ t=200 μs and t=400 μs only, saving pairwise energy for every bond.
 
 ### Step 1: Code + configs (local)
 - [x] Stash `plan.md`, fast-forward `main` to `origin/branch-b`, restore `plan.md`
-- [x] Create 5 prod configs `sim_configs/prod_L17_pairwise_t400_Omega<X>.yaml`
-- [x] Create `sim_configs/pilot_L17_pairwise_t400_Omega0.707.yaml` (seed 309, 2 inits, 180 min)
+- [x] Create 5 prod configs `sim_configs/prod_L17_pairwise_t300_Omega<X>.yaml`
+- [x] Create `sim_configs/pilot_L17_pairwise_t300_Omega0.707.yaml` (seed 309, 2 inits, 180 min)
 - [x] Dry run all 6 (`--batch-init-states --dry-run`); inspect SLURM scripts
 - [x] Commit configs, push main
+- [x] Switch grid to t=300 (dt=100), rename configs t400 → t300, dry run, commit, push
 
 ### Step 2: Rebuild cluster env
 - [x] Verify `MBC_dynamite_gpu/` has a working CPU `dynamite.sif` + `python_libs/` (read only)
@@ -60,7 +62,7 @@ t=200 μs and t=400 μs only, saving pairwise energy for every bond.
       branch-b's validated CPU runs; nothing in `MBC_dynamite_gpu/` modified)
 
 ### Step 3: Cluster pilot (no local test, per your instruction)
-- [ ] Submit pilot; download h5 + log; check `times=[0,200,400]`, all pairwise keys, ⟨H⟩ conserved,
+- [ ] Submit pilot; download h5 + log; check `times=[0,100,200,300]`, all pairwise keys, ⟨H⟩ conserved,
       `.err` clean, STEP TIMING per-init cost
 - [ ] Set `time_minutes` in prod configs; report estimate; commit, push, pull
 
@@ -71,7 +73,7 @@ t=200 μs and t=400 μs only, saving pairwise energy for every bond.
 - [ ] `squeue`, `.err`; resubmit timeouts (checkpoint resume)
 
 ### Step 6: Download promptly (purge risk)
-- [ ] `scp -r harvard:/n/netscratch/yao_lab/Lab/cheliu/MBC_dynamite/results/prod_L17_pairwise_t400_Omega<X> results/`
+- [ ] `scp -r harvard:/n/netscratch/yao_lab/Lab/cheliu/MBC_dynamite/results/prod_L17_pairwise_t300_Omega<X> results/`
 
 ### Step 7: Process (local)
 - [ ] Add t=400 datasets to the Jzz-vs-pairwise notebook
