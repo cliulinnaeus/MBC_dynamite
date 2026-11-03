@@ -19,6 +19,9 @@
 # Launch with the config passed through the environment:
 #   sbatch --export=ALL,CFG=sim_configs/chunk_cpu_L17_150r_500i_W10.yaml \
 #       scripts/chunk_sweep_controller.sbatch
+# From the CPU clone, override the -D below on the command line:
+#   sbatch -D /n/netscratch/yao_lab/Lab/cheliu/MBC_dynamite --export=ALL,CFG=<cfg> \
+#       scripts/chunk_sweep_controller.sbatch
 
 CFG=${CFG:?set CFG=<config.yaml> when submitting this controller}
 

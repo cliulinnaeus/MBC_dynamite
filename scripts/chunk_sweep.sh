@@ -26,7 +26,9 @@ CFG=${1:?usage: chunk_sweep.sh <config.yaml> [--dry-run]}
 DRY_RUN=0
 [ "${2:-}" = "--dry-run" ] && DRY_RUN=1
 
-ROOT=${ROOT:-/n/netscratch/yao_lab/Lab/cheliu/MBC_dynamite_gpu}
+# Default to the checkout this script lives in, so the CPU (MBC_dynamite) and
+# GPU (MBC_dynamite_gpu) clones each drive their own sweeps.
+ROOT=${ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}
 cd "$ROOT" || exit 1
 
 MAX_ROUNDS=${MAX_ROUNDS:-5}   # rerun rounds before halting with a report
@@ -183,7 +185,8 @@ check_walltime() {
         if [ -n "${HANDOFF_CMD:-}" ]; then
             eval "$HANDOFF_CMD"
         else
-            CFG="$CFG" sbatch --export=ALL,CFG="$CFG" scripts/chunk_sweep_controller.sbatch
+            # -D overrides the controller's hard-coded #SBATCH -D (GPU clone).
+            CFG="$CFG" sbatch -D "$ROOT" --export=ALL,CFG="$CFG" scripts/chunk_sweep_controller.sbatch
         fi
         exit 75
     fi
