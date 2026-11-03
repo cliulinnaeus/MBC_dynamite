@@ -1,0 +1,76 @@
+# Nature-style matplotlib config, modelled on the figures of
+# Nature (2025), doi:10.1038/s41586-025-09524-8 (spin squeezing in NV ensembles).
+#
+# Load through plot_style.py (use_style() / style_context()), which also
+# provides the palette, marker edge colours and panel letters.
+#
+# Sizes are for on-screen notebook figures built at ~3 in per panel; fonts keep
+# Nature's text-to-panel proportion at that scale.
+
+## Fonts: Arial everywhere, italic math variables, no bold.
+## (Helvetica would match too, but matplotlib only sees its regular face on
+## macOS, so its math could not be italic.)
+font.family:        sans-serif
+font.sans-serif:    Arial, DejaVu Sans
+font.weight:        normal
+font.size:          15
+mathtext.fontset:   custom
+mathtext.rm:        Arial
+mathtext.it:        Arial:italic
+mathtext.bf:        Arial:bold
+mathtext.default:   it
+axes.unicode_minus: True
+
+axes.titlesize:     16
+axes.titleweight:   normal
+axes.titlepad:      6
+axes.labelsize:     16
+axes.labelweight:   normal
+xtick.labelsize:    13
+ytick.labelsize:    13
+legend.fontsize:    15
+figure.titlesize:   16
+figure.titleweight: normal
+
+## Axes: thin closed black frame, no grid.
+axes.linewidth:     1.0
+axes.edgecolor:     black
+axes.spines.top:    True
+axes.spines.right:  True
+axes.grid:          False
+axes.prop_cycle:    cycler('color', ['243c84', 'e42454', '3c84b4', '0c6c3c', '8c8c8c', 'f4a0a0', '6cb4e4'])
+
+## Ticks: short, inward, on all four sides.
+xtick.direction:    in
+ytick.direction:    in
+xtick.top:          True
+ytick.right:        True
+xtick.major.size:   4
+ytick.major.size:   4
+xtick.minor.size:   2
+ytick.minor.size:   2
+xtick.major.width:  1.0
+ytick.major.width:  1.0
+xtick.minor.width:  0.8
+ytick.minor.width:  0.8
+
+## Lines, markers, error bars.
+lines.linewidth:      2.0
+lines.markersize:     6
+lines.markeredgewidth: 0.6
+errorbar.capsize:     0
+
+## Legend: no frame, tight handles.
+legend.frameon:        False
+legend.handletextpad:  0.2
+legend.borderaxespad:  0.4
+legend.labelspacing:   0.3
+
+## Output: vector text stays editable in Illustrator / Inkscape.
+figure.dpi:          100
+savefig.dpi:         300
+savefig.bbox:        tight
+savefig.transparent: False
+pdf.fonttype:        42
+ps.fonttype:         42
+svg.fonttype:        none
