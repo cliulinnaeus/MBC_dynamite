@@ -2,9 +2,9 @@
 # Coupling-removal test: L=17, Hamiltonian seed 313 only, Omega = 1.0*sqrt(2) MHz, t = 100, 200 us
 # Same as prod_L17_pairwise_t200_Omega1.414 (geometry, 50 Haar init states seed 14+, grid,
 # pairwise observables) EXCEPT the NV-spin12 bond is removed from H
-# (hamiltonian.zero_couplings: Jzz[0,12] = Jpm[0,12] = 0). All observables are built from the
-# ORIGINAL couplings, so the file layout and every global/pairwise observable match the baseline
-# r313 files; "NV-P1 pair (0,12)" = Jzz_orig[0,12] <s_z^0 s_z^12> / 4.
+# (hamiltonian.zero_couplings: Jzz[0,12] = Jpm[0,12] = 0). Observables use the NEW couplings
+# too: "NV-P1 pair (0,12)" = 0, "NV-P1 energy"/"total energy" exclude the bond. File layout
+# (keys, bond lists) matches the baseline r313 files.
 #
 # 50 pairs, CHUNK mode on serial_requeue: 3 pairs per task -> 17 tasks.
 # Sizing as prod (BENCHMARKS.md 2026-11-02, pilot 226 s / 100 us step for r309):
@@ -20,7 +20,7 @@ physical:
 
 hamiltonian:
   type: full_H
-  zero_couplings: [[0, 12]]   # NV-spin12 Jzz/Jpm = 0 in H only; observables use original J
+  zero_couplings: [[0, 12]]   # NV-spin12 Jzz/Jpm = 0 in H and in all observables
 
 prunning:
   dimer_cutoff_ratio: 1.33

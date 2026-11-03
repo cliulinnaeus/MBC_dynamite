@@ -16,11 +16,10 @@ Spin 12 = matrix index 12 (NV = 0), same labelling as the bond-graph plots in
 ## Design
 
 - **New config key** `hamiltonian.zero_couplings: [[0, 12]]` — (i, j) spin pairs whose `Jzz`/`Jpm`
-  are zeroed (both orders) **in H only**: `build_H(..., zero_couplings=...)` zeroes copies of J.
-  Sims keep the original J, so `get_interaction_matrices()` and every observable use the
-  **original couplings** (user, 2026-11-03: "only set the bond interaction strength to 0, still
-  record the previous set of global and pairwise observables"). So `NV-P1 pair (0,12)` =
-  Jzz_orig[0,12]·⟨σz⁰σz¹²⟩/4, and the file layout matches the baseline r313 files.
+  are zeroed (both orders) by `apply_zero_couplings` right after `MakeInteractionMatrices`, at all 4
+  J construction sites. **H and all observables use the new coupling** (user, 2026-11-03, reversing
+  the earlier original-J choice): `NV-P1 pair (0,12)` ≡ 0 (row kept via `_ZeroObservable`, since
+  dynamite cannot build an all-zero operator), `NV-P1 energy`/`total energy` exclude the bond.
   Absent key → no-op. List written to the result-file attr `zero_couplings`.
 - **Configs:** `sim_configs/zeroJ_L17_r313_NV12/zeroJ_r313_NV12_t200_Omega<X>.yaml`,
   X ∈ {0.707, 1.414, 2.828, 4.243, 7.071}, copied from the t200 prod configs with
@@ -59,7 +58,8 @@ Spin 12 = matrix index 12 (NV = 0), same labelling as the bond-graph plots in
 - [x] Cluster test `test_zeroJ_r313_NV12_t200_Omega2.828` (job 57482591): 6.5 min/pair, 191 s/step,
       MaxRSS 2.56 GB; t=0 obs bit-identical to baseline r313_i14, t>0 differ, H_new energy ptp 1.9e-13;
       NV-P1 (0,12) bond energy at t=200: -0.044 (zeroJ) vs -1.331 (baseline)
-- [x] `squeue -u cheliu`; per Omega: `sbatch -D $SCRATCH/MBC_dynamite --export=ALL,CFG=<cfg> scripts/chunk_sweep_controller.sbatch` → controllers 57488207/09/10/12/13 (2026-11-03), arrays 57488562–67
+- [x] `squeue -u cheliu`; per Omega: `sbatch -D $SCRATCH/MBC_dynamite --export=ALL,CFG=<cfg> scripts/chunk_sweep_controller.sbatch` → first submission (controllers 57488207/09/10/12/13, arrays 57488562–67) **cancelled** after
+      ~1 min, no results: switched observables to the new coupling. Resubmit after re-test.
 
 ### Step 6: Monitor
 - [ ] `squeue -u cheliu`, `.err` files, requeued/held tasks
