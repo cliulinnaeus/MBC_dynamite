@@ -43,20 +43,23 @@ Spin 12 = matrix index 12 (NV = 0), same labelling as the bond-graph plots in
 - [x] `tests/zero_couplings_check.py` (L=4, docker): PASS
 - [x] 5 configs; commits
 
-### Step 2: Local test
-- [ ] `python submit_jobs.py sim_configs/zeroJ_L17_r313_NV12/zeroJ_r313_NV12_t200_Omega2.828.yaml --local 1`
+### Step 2: Local test — skipped (user, 2026-11-03: test on cluster `test` partition instead)
+- [-] `python submit_jobs.py sim_configs/zeroJ_L17_r313_NV12/zeroJ_r313_NV12_t200_Omega2.828.yaml --local 1`
       (L=17, one chunk = 3 pairs × 2 × 100 μs steps — expect ~30–60 min in docker). Check: every t=0 observable
       (global + pairwise) matches baseline `r313_i{14,15,16}.h5` exactly (same state, original-J ops);
       t=100, 200 differ; `zero_couplings` attr = [[0, 12]]; log shows no `.err` noise.
 
 ### Step 3: Dry run
-- [ ] `--dry-run` all 5; inspect SLURM script (17 chunks, 60 min, 4096 MB, serial_requeue)
+- [x] `--dry-run` all 5 (+ test config); inspect SLURM script (17 chunks, 60 min, 4096 MB, serial_requeue)
 
 ### Step 4: Push + pull on cluster
-- [ ] `git push`; `ssh harvard`, `cd $SCRATCH/MBC_dynamite && git pull`
+- [x] `git push`; `ssh harvard`, `cd $SCRATCH/MBC_dynamite && git pull`
 
-### Step 5: Submit (needs approval)
-- [ ] `squeue -u cheliu`; per Omega: `sbatch -D $SCRATCH/MBC_dynamite --export=ALL,CFG=<cfg> scripts/chunk_sweep_controller.sbatch` (or `python submit_jobs.py <cfg>` + manual rerun)
+### Step 5: Submit
+- [x] Cluster test `test_zeroJ_r313_NV12_t200_Omega2.828` (job 57482591): 6.5 min/pair, 191 s/step,
+      MaxRSS 2.56 GB; t=0 obs bit-identical to baseline r313_i14, t>0 differ, H_new energy ptp 1.9e-13;
+      NV-P1 (0,12) bond energy at t=200: -0.044 (zeroJ) vs -1.331 (baseline)
+- [x] `squeue -u cheliu`; per Omega: `sbatch -D $SCRATCH/MBC_dynamite --export=ALL,CFG=<cfg> scripts/chunk_sweep_controller.sbatch` → controllers 57488207/09/10/12/13 (2026-11-03), arrays 57488562–67
 
 ### Step 6: Monitor
 - [ ] `squeue -u cheliu`, `.err` files, requeued/held tasks
