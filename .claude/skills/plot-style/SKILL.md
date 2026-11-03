@@ -36,12 +36,13 @@ with style_context():
 | Font | Arial, regular weight. Never bold except panel letters (`panel_label`). |
 | Math | Variables italic via mathtext (`$J^{ij}_{zz}$`, `$t$`); units upright in parentheses outside `$…$`: `$t$ (μs)`, `$\Omega$ = 2.828 MHz`. |
 | Frame | Closed thin black box, inward ticks on all sides (from the style; don't remove spines). |
-| Titles | No figure `suptitle`. Column headers via `ax.set_title` on the top row only; row labels as rotated text right of the last column (`ax.text(1.06, 0.5, ..., rotation=270, transform=ax.transAxes)`). |
+| Titles | Condition shared by every panel (e.g. the time slice) goes in `fig.suptitle(r"$t$ = 200 μs")`: short, regular weight, size from `figure.titlesize`; call it before `tight_layout`, which makes room for it. No descriptive sentence titles. Column headers via `ax.set_title` on the top row only; row labels as rotated text right of the last column (`ax.text(1.06, 0.5, ..., rotation=270, transform=ax.transAxes)`). |
 | Markers | Circles, `fmt="o"`, edge = `edge(color)`, `mew=0.6`, `ms` 6–7. Key series drawn on top with higher `zorder`. |
 | Colours | Two-category: `NAVY` (bulk/background series) + `CRIMSON` (highlighted series). More categories: `PALETTE` order. Ordered sweeps (Ω, L, t): `sequential(n)` dark → light. |
 | Error bars | Standard error of the mean; `elinewidth=0.8`, no caps (style sets `capsize 0`). |
 | Guides | Zero lines / reference fits: `ax.axhline(0, **GUIDE)`. |
-| Legend | Frameless, inside the first panel where data is sparse; put shared context (e.g. `$t$ = 200 μs`) in the legend `title` with `alignment="left"`. |
+| Legend | Frameless, inside the first panel where data is sparse; series names only (shared context goes in the suptitle). |
+| Variants | Same figure at several parameter values (e.g. t = 100, 200 μs): wrap the plot in a function taking that parameter and call it once per cell — never copy-paste the plotting cell. |
 | Text | En dash in bond / pair names: "P1–P1", "NV–P1". Minus signs are proper (style sets `axes.unicode_minus`). |
 | Multi-panel | ~3 in wide × 2.5 in tall per panel; `sharex`/`sharey="row"` where comparable; finish with `fig.tight_layout(h_pad=0.6, w_pad=0.4)`. Use `panel_label(ax, "a")` only for figures meant for a paper/talk. |
 | Saving | `fig.savefig(path)` — style already sets 300 dpi, tight bbox, editable fonts (pdf/ps fonttype 42). Prefer PDF for vector output. |
@@ -68,7 +69,8 @@ with style_context():
                 ax.set_ylabel(r"$E^{ij}(t)\,/\,|J^{ij}_{zz}|$")
             if c == n_cols - 1:
                 ax.text(1.06, 0.5, f"seed {row_key}", transform=ax.transAxes, rotation=270, va="center", ha="left")
-    axes[0, 0].legend(loc="lower left", title=r"$t$ = 200 μs", alignment="left")
+    axes[0, 0].legend(loc="lower left")
+    fig.suptitle(r"$t$ = 200 μs")
     fig.tight_layout(h_pad=0.6, w_pad=0.4)
     plt.show()
 ```

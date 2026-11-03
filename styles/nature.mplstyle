@@ -29,7 +29,7 @@ axes.labelweight:   normal
 xtick.labelsize:    13
 ytick.labelsize:    13
 legend.fontsize:    15
-figure.titlesize:   16
+figure.titlesize:   20
 figure.titleweight: normal
 
 ## Axes: thin closed black frame, no grid.
