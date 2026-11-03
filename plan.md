@@ -60,6 +60,9 @@ Spin 12 = matrix index 12 (NV = 0), same labelling as the bond-graph plots in
       NV-P1 (0,12) bond energy at t=200: -0.044 (zeroJ) vs -1.331 (baseline)
 - [x] `squeue -u cheliu`; per Omega: `sbatch -D $SCRATCH/MBC_dynamite --export=ALL,CFG=<cfg> scripts/chunk_sweep_controller.sbatch` → first submission (controllers 57488207/09/10/12/13, arrays 57488562–67) **cancelled** after
       ~1 min, no results: switched observables to the new coupling. Resubmit after re-test.
+- [x] Re-test (job 57491422, new-coupling observables): pair (0,12) ≡ 0; t=0 = baseline minus that bond
+      (≤2.5e-14); trajectory = previous test (same H) to 2.5e-14; H_new energy ptp 1.4e-13; 6.8 min/pair
+- [x] Production resubmitted 2026-11-03: controllers 57495610/12/13/15/70
 
 ### Step 6: Monitor
 - [ ] `squeue -u cheliu`, `.err` files, requeued/held tasks
