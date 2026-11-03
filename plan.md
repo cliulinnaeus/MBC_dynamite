@@ -1,69 +1,68 @@
-# Plan: Long-time (100, 200 μs) pairwise re-run, L=17, 5 Omegas × 200 Hamiltonians
+# Plan: seed 313 with NV–spin-12 coupling switched off, L=17, all 5 Omegas, t = 200 μs
+
+(Previous plan — t=200 μs pairwise production run — is complete; see git history of this file,
+last at 3cd4094.)
 
 ## Goal
 
-Existing `prod_L17_pairwise_Omega{0.707,1.414,2.828,4.243,7.071}` runs stop at t=20 μs — not long
-enough to see all bonds thermalize. Re-run the **same Hamiltonians and same init states** to
-t=200 μs, saving pairwise energy for every bond. (History: 400 μs → 300 μs → 200 μs, user,
-2026-11-02, for cost.) Grid also gives t=100 μs for free.
+Re-run Hamiltonian seed **313** of `prod_L17_pairwise_t200_Omega<X>` with the NV–P1 coupling
+between spin 0 (NV) and spin 12 set to **zero** (both `Jzz[0,12]` and `Jpm[0,12]`, symmetric),
+everything else identical (same geometry, same 50 Haar init states, same t grid). Compare with the
+existing r313 baseline (`results/prod_L17_pairwise_t200_Omega<X>/r313_i*.h5`, 50 files each, local).
 
-## Findings (2026-11-02)
-
-- Cluster `MBC_dynamite/` was purged by netscratch's 90-day policy → rebuilt (clone + sif +
-  python_libs copied byte-identical from `MBC_dynamite_gpu/`).
-- main fast-forwarded to branch-b: noshell + `prune_zeros` CPU speedup, `hpc.slepc_args`, chunk mode.
-- **Pilot** (`pilot_L17_pairwise_t300_Omega0.707`, job 57191248, test partition, r309 × 2 inits):
-  226 s per 100 μs step (11.3 min/init for 300 μs), MaxRSS 2.58 GB, ⟨H⟩ ptp 5.9e-14,
-  `times=[0,100,200,300]`, all 136 bonds saved, `NV energy[0]` identical to old t=20 run.
-- **Spectral width** (scipy, first 46 seeds): Krylov cost ∝ width·t. Omega 0.707→7.071 adds only
-  7–13%; seed-to-seed spread dominates: median 0.8×, p90 1.3×, max 1.9× of pilot seed r309.
-- Queues: serial_requeue ~40.6k idle CPUs; shared ~1.25k; yao 32; gpu_requeue 2.5k pending.
+Spin 12 = matrix index 12 (NV = 0), same labelling as the bond-graph plots in
+`notebooks/analysis/thermalization_and_isolated_spins.ipynb`.
 
 ## Design
 
-- Grid `total_time: 200.0`, `dt: 100.0` → `times = [0, 100, 200]`.
-- Same seeds (`point_seed: 309` ×200, `init_state_seed: 14` ×50, Haar), `pairwise: true`.
-- **CPU chunk mode on `serial_requeue`**: 10,000 pairs per Omega, `pairs_per_task: 6`
-  → 1,667 tasks per Omega, 8,335 total. `time_minutes: 120`, `mem_mb: 4096`,
-  `est_s_per_step: 430` (p90 width × 1.4 contention) → est chunk 87 min (72% of budget).
-- Deadline guard stops a slow chunk cleanly; `scripts/chunk_sweep_controller.sbatch` (on `shared`)
-  drives `scripts/chunk_sweep.sh`, which resubmits incomplete chunks from on-disk state.
-- Output: one `r<rs>_i<is>.h5` per pair → average over init states locally.
-- Job names `prod_L17_pairwise_t200_Omega<X>`.
+- **New config key** `hamiltonian.zero_couplings: [[0, 12]]` — (i, j) spin pairs whose `Jzz`/`Jpm`
+  are zeroed (both orders) **in H only**: `build_H(..., zero_couplings=...)` zeroes copies of J.
+  Sims keep the original J, so `get_interaction_matrices()` and every observable use the
+  **original couplings** (user, 2026-11-03: "only set the bond interaction strength to 0, still
+  record the previous set of global and pairwise observables"). So `NV-P1 pair (0,12)` =
+  Jzz_orig[0,12]·⟨σz⁰σz¹²⟩/4, and the file layout matches the baseline r313 files.
+  Absent key → no-op. List written to the result-file attr `zero_couplings`.
+- **Configs:** `sim_configs/zeroJ_L17_r313_NV12/zeroJ_r313_NV12_t200_Omega<X>.yaml`,
+  X ∈ {0.707, 1.414, 2.828, 4.243, 7.071}, copied from the t200 prod configs with
+  `n_realizations: 1`, `point_seed: 313`, all 50 init states (seed 14+), **chunk mode**
+  `pairs_per_task: 3` → 17 tasks per Omega (user, 2026-11-03: chunk mode).
+  Job names `zeroJ_r313_NV12_t200_Omega<X>`.
 
-## Estimate
+## Resource estimate
 
-- Per pair: ~6 min median seed, ~10 min p90, ~14 min widest (uncontended), ×~1.4 on busy nodes.
-- Per chunk job (6 pairs): typically ~45–60 min, widest seeds ~1.5 h (guard at 110 min).
-- Total ≈ 50,000 pairs × ~8 min ≈ **~6.5k core-hours**. With 1–2k concurrent cores → **~3–6 h wall**.
+- Pilot r309: 226 s per 100 μs step (BENCHMARKS.md 2026-11-02); `est_s_per_step: 430`
+  (p90 seed width × contention, as prod). Chunk est 3 × (2 × 430 + 10) s = **43.5 min**
+  = 72% of `time_minutes: 60`. `mem_mb: 4096` (pilot MaxRSS 2.58 GB). `serial_requeue`.
+- Total: 5 × 17 = **85 tasks, ~50 core-hours**; wall ~45–60 min once running.
+  Preempted/guard-stopped chunks: rerun via `scripts/chunk_sweep_controller.sbatch` (as prod).
 
 ## Steps
 
-### Step A: Code + configs (local) — done
-- [x] Fast-forward main to branch-b; t400 → t300 → t200 configs; pilot config
-- [x] Pilot run + validation; BENCHMARKS.md row
-- [x] Configs → chunk mode on serial_requeue (`prod_L17_pairwise_t200_Omega<X>.yaml`)
-- [x] `chunk_sweep.sh`: `ROOT` defaults to its own checkout (was hard-coded GPU dir);
-      controller self-resubmit passes `-D "$ROOT"`
-- [x] Dry run all 5 (1,667 chunks each, 87 min est)
-- [x] Commit (6a4d015 fix sweeper; 233bcea configs; cfa7750 BENCHMARKS), push
+### Step 1: Code + configs (local) — done
+- [x] `zero_couplings` arg in `build_H` + `_resolve_zero_couplings`; 4 call sites; result attr
+- [x] `tests/zero_couplings_check.py` (L=4, docker): PASS
+- [x] 5 configs; commits
 
-### Step B: Cluster prep
-- [x] `git pull`; `mkdir -p log/chain`
-- [x] `bash scripts/chunk_sweep.sh <cfg> --dry-run` for one config (state report only)
+### Step 2: Local test
+- [ ] `python submit_jobs.py sim_configs/zeroJ_L17_r313_NV12/zeroJ_r313_NV12_t200_Omega2.828.yaml --local 1`
+      (L=17, one chunk = 3 pairs × 2 × 100 μs steps — expect ~30–60 min in docker). Check: every t=0 observable
+      (global + pairwise) matches baseline `r313_i{14,15,16}.h5` exactly (same state, original-J ops);
+      t=100, 200 differ; `zero_couplings` attr = [[0, 12]]; log shows no `.err` noise.
 
-### Step C: Submit (needs approval)
-- [x] `squeue -u cheliu`
-- [x] For each Omega: `sbatch -D $SCRATCH/MBC_dynamite --export=ALL,CFG=sim_configs/prod_L17_pairwise_t200_Omega<X>.yaml scripts/chunk_sweep_controller.sbatch`
+### Step 3: Dry run
+- [ ] `--dry-run` all 5; inspect SLURM script (17 chunks, 60 min, 4096 MB, serial_requeue)
 
-### Step D: Monitor
-- [x] Controller logs `log/chain/chunkctl_*.out`, `squeue`, `.err` files, first chunks' per-pair wall
-      (2026-11-03: all 5 sweeps 10000/10000; Omega0.707 tasks 153/154 were held with
-      `user_env_retrieval_failed_requeued_held` on holy7c24306 → `scontrol release`)
+### Step 4: Push + pull on cluster
+- [ ] `git push`; `ssh harvard`, `cd $SCRATCH/MBC_dynamite && git pull`
 
-### Step E: Download promptly (purge risk)
-- [x] `rsync` `results/prod_L17_pairwise_t200_Omega<X>/` + `log/` → local; controller logs → `log/chain_t200/`
+### Step 5: Submit (needs approval)
+- [ ] `squeue -u cheliu`; per Omega: `sbatch -D $SCRATCH/MBC_dynamite --export=ALL,CFG=<cfg> scripts/chunk_sweep_controller.sbatch` (or `python submit_jobs.py <cfg>` + manual rerun)
 
-### Step F: Process (local)
-- [x] Load cell in `notebooks/analysis/thermalization_and_isolated_spins.ipynb`: stacks raw files into
-      `processed_results/prod_L17_pairwise_t200_Omega<X>_stacked.h5` (seed, init, bond, t), plus per-bond couplings
+### Step 6: Monitor
+- [ ] `squeue -u cheliu`, `.err` files, requeued/held tasks
+
+### Step 7: Download (promptly — netscratch purge)
+- [ ] `rsync` `results/zeroJ_r313_NV12_t200_Omega<X>/` + `log/` → local
+
+### Step 8: Process (local)
+- [ ] Stack 50 inits per Omega (same loader as notebook); compare bond energies vs baseline r313
