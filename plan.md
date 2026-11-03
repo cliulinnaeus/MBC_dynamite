@@ -1,52 +1,77 @@
-# Plan: ε-pilot for importance-sampled NV reset (pre-production)
+# Plan: Long-time (200 μs, 400 μs) pairwise re-run, L=17, 5 Omegas × 200 Hamiltonians
 
-Pick ε for the production 3-cycle N=1000 IS chain by a pilot sweep
-ε ∈ {0.02, 0.05, 0.1, 0.2} (ε = 0 baseline = existing traj_conv data, W ≡ 1).
-Scale: 2 H seeds (312, 313) × 100 Haar (init seeds 14–113) × 4 resets (cycles 2–5),
-10 steps at dt = 20.0. All arms chain off existing `final_state/traj_conv_cycle1_*`
-states (cycle-2 configs set `reset_sampling_chain_start: true`). CRN across arms via
-`per_trajectory` reset policy. 3,200 pairs ≈ 125 CPU-h, chunked 20 pairs/task.
+## Goal
 
-Selection criterion (per user): **per-Hamiltonian** variance ratio
-R_h^{(n)}(ε) = V_h^{(n)}(ε) / V_h^{(n)}(0) with V_h = Var_a[W·O] (ddof=1) —
-recommend ε with R_h < 1 consistently for BOTH seeds over n ≤ 2 (n ≤ 4 margin);
-flag non-robust ε; never average over Hamiltonians; never score on rare-outcome counts.
-Weight sanity: |W̄_h − 1| < 4·std_a(W)/√N_Haar, N_eff,h, max/min W, fallback count.
+Existing `prod_L17_pairwise_Omega{0.707,1.414,2.828,4.243,7.071}` runs stop at t=20 μs — not long
+enough to see all bonds thermalize. Re-run the **same Hamiltonians and same init states** to
+t=200 μs and t=400 μs only, saving pairwise energy for every bond.
 
-Full design: `.claude/plans/i-have-a-quantum-nifty-globe.md` (approved 2026-08-20).
+## Findings (2026-11-02)
 
-## Checklist
+- **Cluster `MBC_dynamite/` purged** (netscratch 90-day policy): 535 empty dirs, 0 files. No code,
+  sif, python_libs, logs, or results. `MBC_dynamite_gpu/` intact.
+- **branch-b is a strict superset of main** (195 commits ahead, 0 behind) → main fast-forwards to it.
+  Only local conflict: `plan.md` (handled by stashing this file across the ff).
+- **branch-b CPU speedups** (BENCHMARKS.md on branch-b):
+  - `hpc.use_shell: false` + `hpc.prune_zeros: true` → ~2.9× faster per step than shell mode
+    (6.8 vs 19.7 s/step, L=17, dt=2, W=10). Memory ~1.25 GB plateau (vs ~150 MB shell).
+  - `hpc.slepc_args: ['-mfn_max_it', '10000']` — **required for our dt=200 step**. Krylov budget
+    scales with ‖H‖·dt; L=12 log grid already died at a 46.8 μs step without it. main has no such
+    option → current main code would very likely crash with `MaxIterationsError`.
+  - batch-init-states mode has checkpoint/resume (timeouts recoverable).
+- **Compatibility:** branch-b keeps the `pairwise/NV-P1`, `pairwise/P1-P1` h5 layout and
+  `load_batched_results_from_directory`; legacy `total_time` + `dt` configs still supported.
+  Onsite disorder is opt-in (absent in our configs → same H as before).
 
-- [x] 0. Plan approved
-- [x] 1. `scripts/make_eps_pilot_configs.py` → 16 yamls `sim_configs/eps_pilot/`
-- [x] 2. `scripts/cycle_chain.sh` + `scripts/cycle_chain_controller.sbatch`
-      (generic serial cycle chain: submit → drain → filesystem check → resubmit ≤5 → next;
-      chunk_sweep.sh gained HANDOFF_CMD/exit-75 + IS sidecar completeness check)
-- [x] 3. `scripts/analyze_eps_pilot.py` (per-H V_h, R_h, W̄_h ± SE, N_eff,h,
-      pathology; plots vs n; tables at n=2 (all five ε) and n=4 (IS arms only))
-- [x] 4. Local smoke (Docker, L=11): 20-pair chain c1→{IS c2,c3 | baseline c2,c3},
-      analyzer end-to-end on smoke output (7 PNGs + summary + recommendation);
-      `cycle_chain.sh --dry-run` on real configs: 10 chunks of 20, sizing OK (47/60 min)
-- [x] 5. Commit + push; `git pull` on cluster
-- [x] 6. Cluster prereqs: 200 cycle-1 `.vec` verified; queue headroom OK
-- [x] 7. Launched 4 controllers on `yao`; **all 4 chains complete 4/4 cycles
-      2026-08-22, 3200/3200 pairs, zero failures**. Two operational fixes en route:
-      `wait_chunk_sweep` drain poll now filters by user (jobid reuse collided with
-      another user's job, `30c5600`), and task walltime 240 → 360 min after measuring
-      76 s/step under four-arm yao contention (`4e92e76`)
-- [x] 8. rsync `results/eps_pilot_*` local (3,200 h5)
-- [x] 9. Analyzer run → 7 PNGs + `eps_pilot_summary.txt`.
-      **Result: ε = 0.2 recommended** — R_h < 1 on all four P1 observables for BOTH
-      H seeds at the production horizon n = 2, monotone in ε (so the optimum may lie
-      above 0.2), weights healthy (worst N_eff 85.5/100 at n=4, |W̄−1| well inside
-      4·SE, zero zero-weight fallbacks). Caveat: NV-sector variance *rises* sharply
-      for r312 (R_h up to 51 at n=2) because W·O injects Var(W) into an observable
-      that barely differs between branches — adopt ε>0 only when the P1 sector is
-      the target.
-- [x] 10. BENCHMARKS.md row (contention scaling, deadline-guard sizing); commit
+## Design
 
-## Next (production chain)
+- Configs copied from originals, with: `total_time: 400.0`, `dt: 200.0` → `times = [0, 200, 400]`.
+- Same `point_seed: 309`, `n_realizations: 200`, `init_state_seed: 14`, `n_init_states: 50`, Haar.
+- `observables.pairwise: true` → all 16 NV-P1 + 120 P1-P1 bonds (ZZ + flip-flop).
+- `hpc`: `use_shell: false`, `prune_zeros: true`, `slepc_args: ['-mfn_max_it', '10000']`,
+  `mem_mb: 3072`, `time_minutes` from pilot.
+- `--batch-init-states`: 200 tasks per Omega → `r<seed>.h5`, init-averaged, as notebook expects.
+- Job names `prod_L17_pairwise_t400_Omega<X>`.
 
-Run the 3-cycle N=1000 IS chain at **ε = 0.2** (`scripts/cycle_chain.sh`, 360-min
-tasks). Optional first: a short ε ∈ {0.3, 0.4} arm at n ≤ 2 to see whether the
-monotone trend continues before committing the production budget.
+## Resource estimate (pilot confirms)
+
+- Old main, shell, W=0, t=200/dt=2, pairwise: 14.4 min per init → ~4.3 s per μs evolved.
+- noshell+prune ≈ 2.9× faster → ~1.5 s/μs → **~10 min per init at t=400** → ~8 h per task (50 inits),
+  uncontended. Packing contention for 1000 concurrent noshell tasks: 1.5–2.5× → **12–20 h per task**.
+- **Total ≈ 10–20k core-hours.** Memory 3072 MB/task.
+- `time_minutes`: from pilot × contention × margin; if > shared max, rely on checkpoint resume or
+  split (will ask).
+- (GPU alternative, not planned: BENCHMARKS show ~100× per-step speedup at L=17 → ~1 GPU-min per init.)
+
+## Steps
+
+### Step 1: Code + configs (local)
+- [x] Stash `plan.md`, fast-forward `main` to `origin/branch-b`, restore `plan.md`
+- [x] Create 5 prod configs `sim_configs/prod_L17_pairwise_t400_Omega<X>.yaml`
+- [x] Create `sim_configs/pilot_L17_pairwise_t400_Omega0.707.yaml` (seed 309, 2 inits, 180 min)
+- [x] Dry run all 6 (`--batch-init-states --dry-run`); inspect SLURM scripts
+- [x] Commit configs, push main
+
+### Step 2: Rebuild cluster env
+- [x] Verify `MBC_dynamite_gpu/` has a working CPU `dynamite.sif` + `python_libs/` (read only)
+      → `dynamite.sif` 201 MB (Aug 17), `python_libs/` 95 MB (numpy 1.26.4, h5py, tqdm, yaml)
+- [ ] `find MBC_dynamite -type d -empty -delete` (dir holds 0 files), `git clone` main into it
+- [ ] Copy `dynamite.sif` + `python_libs/` from `MBC_dynamite_gpu/` (no re-pull → same image as
+      branch-b's validated CPU runs; nothing in `MBC_dynamite_gpu/` modified)
+
+### Step 3: Cluster pilot (no local test, per your instruction)
+- [ ] Submit pilot; download h5 + log; check `times=[0,200,400]`, all pairwise keys, ⟨H⟩ conserved,
+      `.err` clean, STEP TIMING per-init cost
+- [ ] Set `time_minutes` in prod configs; report estimate; commit, push, pull
+
+### Step 4: Submit production
+- [ ] `squeue -u cheliu`; submit 5 configs with `--batch-init-states`
+
+### Step 5: Monitor
+- [ ] `squeue`, `.err`; resubmit timeouts (checkpoint resume)
+
+### Step 6: Download promptly (purge risk)
+- [ ] `scp -r harvard:/n/netscratch/yao_lab/Lab/cheliu/MBC_dynamite/results/prod_L17_pairwise_t400_Omega<X> results/`
+
+### Step 7: Process (local)
+- [ ] Add t=400 datasets to the Jzz-vs-pairwise notebook

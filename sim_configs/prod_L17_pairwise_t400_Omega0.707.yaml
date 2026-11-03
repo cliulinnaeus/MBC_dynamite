@@ -1,0 +1,59 @@
+# =============================================================================
+# Production run: L=17 (N_p1=16), Omega = 0.5*sqrt(2) MHz, PAIRWISE, t = 200, 400 us
+# 200 realizations x 50 Haar init states, --batch-init-states (200 tasks).
+#
+# Resources: time_minutes is PROVISIONAL (48 h) until the pilot
+# (pilot_L17_pairwise_t400_Omega0.707) measures per-init cost. Rough estimate
+# ~10 min/init uncontended -> ~8 h/task, 12-20 h with node packing.
+# mem_mb 3072: noshell+prune MaxRSS plateau ~1.25 GB (BENCHMARKS.md).
+#
+# Same Hamiltonians (point_seed 309+) and same Haar init states (init_state_seed
+# 14) as prod_L17_pairwise_Omega0.707 (t=20 us), re-run to long time.
+# Grid: total_time 400, dt 200 -> times = [0, 200, 400] us. Pairwise energy for
+# all 16 NV-P1 + 120 P1-P1 bonds.
+#
+# CPU noshell + prune_zeros (BENCHMARKS.md: ~2.9x faster per step than shell).
+# slepc_args raises the Krylov iteration cap: a single 200 us step is far past
+# the largest step any prior run used (46.8 us already needed it at L=12).
+# =============================================================================
+
+physical:
+  N_p1: 16
+  Omega: 0.70710678           # 0.5 × sqrt(2)
+  number_density_ppm: 100
+  d_min: 1.0e-9
+
+prunning:
+  dimer_cutoff_ratio: 1.33
+  include_single_cutoff: null
+  truncate_ensemble: null
+
+sampling:
+  n_realizations: 200
+  n_init_states: 50
+  point_seed: 309
+  init_state_seed: 14
+  use_Haar: true
+
+simulation:
+  total_time: 400.0
+  dt: 200.0
+
+observables:
+  pairwise: true
+
+output:
+  output_dir: "./results"
+  output_filename: "simulation_results.h5"
+
+hpc:
+  job_name: "prod_L17_pairwise_t400_Omega0.707"
+  partition: "shared"
+  account: "yao_lab"
+  gpu: false
+  use_shell: false
+  prune_zeros: true
+  slepc_args: ["-mfn_max_it", "10000"]
+  time_minutes: 2880
+  mem_mb: 3072
+  email: cheliu@g.harvard.edu
