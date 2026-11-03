@@ -1,80 +1,66 @@
-# Plan: Long-time (100, 200, 300 μs) pairwise re-run, L=17, 5 Omegas × 200 Hamiltonians
+# Plan: Long-time (100, 200 μs) pairwise re-run, L=17, 5 Omegas × 200 Hamiltonians
 
 ## Goal
 
 Existing `prod_L17_pairwise_Omega{0.707,1.414,2.828,4.243,7.071}` runs stop at t=20 μs — not long
 enough to see all bonds thermalize. Re-run the **same Hamiltonians and same init states** to
-t=200 μs and t=300 μs (user, 2026-11-02: 400 μs too costly); grid also gives t=100 μs for free, saving pairwise energy for every bond.
+t=200 μs, saving pairwise energy for every bond. (History: 400 μs → 300 μs → 200 μs, user,
+2026-11-02, for cost.) Grid also gives t=100 μs for free.
 
 ## Findings (2026-11-02)
 
-- **Cluster `MBC_dynamite/` purged** (netscratch 90-day policy): 535 empty dirs, 0 files. No code,
-  sif, python_libs, logs, or results. `MBC_dynamite_gpu/` intact.
-- **branch-b is a strict superset of main** (195 commits ahead, 0 behind) → main fast-forwards to it.
-  Only local conflict: `plan.md` (handled by stashing this file across the ff).
-- **branch-b CPU speedups** (BENCHMARKS.md on branch-b):
-  - `hpc.use_shell: false` + `hpc.prune_zeros: true` → ~2.9× faster per step than shell mode
-    (6.8 vs 19.7 s/step, L=17, dt=2, W=10). Memory ~1.25 GB plateau (vs ~150 MB shell).
-  - `hpc.slepc_args: ['-mfn_max_it', '10000']` — **required for our dt=200 step**. Krylov budget
-    scales with ‖H‖·dt; L=12 log grid already died at a 46.8 μs step without it. main has no such
-    option → current main code would very likely crash with `MaxIterationsError`.
-  - batch-init-states mode has checkpoint/resume (timeouts recoverable).
-- **Compatibility:** branch-b keeps the `pairwise/NV-P1`, `pairwise/P1-P1` h5 layout and
-  `load_batched_results_from_directory`; legacy `total_time` + `dt` configs still supported.
-  Onsite disorder is opt-in (absent in our configs → same H as before).
+- Cluster `MBC_dynamite/` was purged by netscratch's 90-day policy → rebuilt (clone + sif +
+  python_libs copied byte-identical from `MBC_dynamite_gpu/`).
+- main fast-forwarded to branch-b: noshell + `prune_zeros` CPU speedup, `hpc.slepc_args`, chunk mode.
+- **Pilot** (`pilot_L17_pairwise_t300_Omega0.707`, job 57191248, test partition, r309 × 2 inits):
+  226 s per 100 μs step (11.3 min/init for 300 μs), MaxRSS 2.58 GB, ⟨H⟩ ptp 5.9e-14,
+  `times=[0,100,200,300]`, all 136 bonds saved, `NV energy[0]` identical to old t=20 run.
+- **Spectral width** (scipy, first 46 seeds): Krylov cost ∝ width·t. Omega 0.707→7.071 adds only
+  7–13%; seed-to-seed spread dominates: median 0.8×, p90 1.3×, max 1.9× of pilot seed r309.
+- Queues: serial_requeue ~40.6k idle CPUs; shared ~1.25k; yao 32; gpu_requeue 2.5k pending.
 
 ## Design
 
-- Configs copied from originals, with: `total_time: 300.0`, `dt: 100.0` → `times = [0, 100, 200, 300]`
-  (no explicit-times option in time_grid; t=100 adds one measurement, no extra evolve).
-- Same `point_seed: 309`, `n_realizations: 200`, `init_state_seed: 14`, `n_init_states: 50`, Haar.
-- `observables.pairwise: true` → all 16 NV-P1 + 120 P1-P1 bonds (ZZ + flip-flop).
-- `hpc`: `use_shell: false`, `prune_zeros: true`, `slepc_args: ['-mfn_max_it', '10000']`,
-  `mem_mb: 3072`, `time_minutes` from pilot.
-- `--batch-init-states`: 200 tasks per Omega → `r<seed>.h5`, init-averaged, as notebook expects.
-- Job names `prod_L17_pairwise_t300_Omega<X>`.
+- Grid `total_time: 200.0`, `dt: 100.0` → `times = [0, 100, 200]`.
+- Same seeds (`point_seed: 309` ×200, `init_state_seed: 14` ×50, Haar), `pairwise: true`.
+- **CPU chunk mode on `serial_requeue`**: 10,000 pairs per Omega, `pairs_per_task: 6`
+  → 1,667 tasks per Omega, 8,335 total. `time_minutes: 120`, `mem_mb: 4096`,
+  `est_s_per_step: 430` (p90 width × 1.4 contention) → est chunk 87 min (72% of budget).
+- Deadline guard stops a slow chunk cleanly; `scripts/chunk_sweep_controller.sbatch` (on `shared`)
+  drives `scripts/chunk_sweep.sh`, which resubmits incomplete chunks from on-disk state.
+- Output: one `r<rs>_i<is>.h5` per pair → average over init states locally.
+- Job names `prod_L17_pairwise_t200_Omega<X>`.
 
-## Resource estimate (pilot confirms)
+## Estimate
 
-- Old main, shell, W=0, t=200/dt=2, pairwise: 14.4 min per init → ~4.3 s per μs evolved.
-- noshell+prune ≈ 2.9× faster → ~1.5 s/μs → **~7.5 min per init at t=300** → ~6 h per task (50 inits),
-  uncontended. Packing contention for 1000 concurrent noshell tasks: 1.5–2.5× → **9–15 h per task**.
-- **Total ≈ 6–15k core-hours.** Provisional `time_minutes: 2160` (36 h). Memory 3072 MB/task.
-- `time_minutes`: from pilot × contention × margin; if > shared max, rely on checkpoint resume or
-  split (will ask).
-- (GPU alternative, not planned: BENCHMARKS show ~100× per-step speedup at L=17 → ~1 GPU-min per init.)
+- Per pair: ~6 min median seed, ~10 min p90, ~14 min widest (uncontended), ×~1.4 on busy nodes.
+- Per chunk job (6 pairs): typically ~45–60 min, widest seeds ~1.5 h (guard at 110 min).
+- Total ≈ 50,000 pairs × ~8 min ≈ **~6.5k core-hours**. With 1–2k concurrent cores → **~3–6 h wall**.
 
 ## Steps
 
-### Step 1: Code + configs (local)
-- [x] Stash `plan.md`, fast-forward `main` to `origin/branch-b`, restore `plan.md`
-- [x] Create 5 prod configs `sim_configs/prod_L17_pairwise_t300_Omega<X>.yaml`
-- [x] Create `sim_configs/pilot_L17_pairwise_t300_Omega0.707.yaml` (seed 309, 2 inits, 180 min)
-- [x] Dry run all 6 (`--batch-init-states --dry-run`); inspect SLURM scripts
-- [x] Commit configs, push main
-- [x] Switch grid to t=300 (dt=100), rename configs t400 → t300, dry run, commit, push
+### Step A: Code + configs (local) — done
+- [x] Fast-forward main to branch-b; t400 → t300 → t200 configs; pilot config
+- [x] Pilot run + validation; BENCHMARKS.md row
+- [x] Configs → chunk mode on serial_requeue (`prod_L17_pairwise_t200_Omega<X>.yaml`)
+- [x] `chunk_sweep.sh`: `ROOT` defaults to its own checkout (was hard-coded GPU dir);
+      controller self-resubmit passes `-D "$ROOT"`
+- [x] Dry run all 5 (1,667 chunks each, 87 min est)
+- [x] Commit (6a4d015 fix sweeper; 233bcea configs; cfa7750 BENCHMARKS), push
 
-### Step 2: Rebuild cluster env
-- [x] Verify `MBC_dynamite_gpu/` has a working CPU `dynamite.sif` + `python_libs/` (read only)
-      → `dynamite.sif` 201 MB (Aug 17), `python_libs/` 95 MB (numpy 1.26.4, h5py, tqdm, yaml)
-- [x] `find MBC_dynamite -type d -empty -delete` (dir holds 0 files), `git clone` main into it
-- [x] Copy `dynamite.sif` + `python_libs/` from `MBC_dynamite_gpu/` (no re-pull → same image as
-      branch-b's validated CPU runs; nothing in `MBC_dynamite_gpu/` modified)
-      → done 2026-11-02: cloned at e7726a7; sif + python_libs byte-identical to GPU dir copies
+### Step B: Cluster prep
+- [ ] `git pull`; `mkdir -p log/chain`
+- [ ] `bash scripts/chunk_sweep.sh <cfg> --dry-run` for one config (state report only)
 
-### Step 3: Cluster pilot (no local test, per your instruction)
-- [ ] Submit pilot; download h5 + log; check `times=[0,100,200,300]`, all pairwise keys, ⟨H⟩ conserved,
-      `.err` clean, STEP TIMING per-init cost
-- [ ] Set `time_minutes` in prod configs; report estimate; commit, push, pull
+### Step C: Submit (needs approval)
+- [ ] `squeue -u cheliu`
+- [ ] For each Omega: `sbatch -D $SCRATCH/MBC_dynamite --export=ALL,CFG=sim_configs/prod_L17_pairwise_t200_Omega<X>.yaml scripts/chunk_sweep_controller.sbatch`
 
-### Step 4: Submit production
-- [ ] `squeue -u cheliu`; submit 5 configs with `--batch-init-states`
+### Step D: Monitor
+- [ ] Controller logs `log/chain/chunkctl_*.out`, `squeue`, `.err` files, first chunks' per-pair wall
 
-### Step 5: Monitor
-- [ ] `squeue`, `.err`; resubmit timeouts (checkpoint resume)
+### Step E: Download promptly (purge risk)
+- [ ] `rsync` `results/prod_L17_pairwise_t200_Omega<X>/` → local (new names if they exist)
 
-### Step 6: Download promptly (purge risk)
-- [ ] `scp -r harvard:/n/netscratch/yao_lab/Lab/cheliu/MBC_dynamite/results/prod_L17_pairwise_t300_Omega<X> results/`
-
-### Step 7: Process (local)
-- [ ] Add t=300 datasets to the Jzz-vs-pairwise notebook
+### Step F: Process (local)
+- [ ] `average_over_init_states` per realization → load alongside t=20 in Jzz-vs-pairwise notebook
