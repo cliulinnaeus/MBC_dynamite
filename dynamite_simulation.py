@@ -74,7 +74,6 @@ def build_H(
     omegas: Optional[np.ndarray] = None,
     return_p1: bool = False,
     hamiltonian_type: str = "full_H",
-    zero_couplings: Optional[list[tuple[int, int]]] = None,
 ):
     """
     Build the full NV-P1 system Hamiltonian using dynamite operators.
@@ -114,11 +113,6 @@ def build_H(
           drive (Omega). NV is a static Ising-coupled spin.
         The returned ``H_p1`` (when ``return_p1`` is True) is always the P1 sector,
         regardless of this flag. Any other value raises ValueError.
-    zero_couplings : list of (int, int), optional
-        Spin pairs (i, j) whose Jzz and Jpm are set to 0 in the Hamiltonian only
-        (both (i, j) and (j, i); applied to copies, the caller's matrices are not
-        modified). Observables built from the caller's Jpm/Jzz are unaffected.
-        From config key ``hamiltonian.zero_couplings``. Default None (no change).
 
     Returns
     -------
@@ -136,14 +130,6 @@ def build_H(
     - The factor of 1/sqrt(2) on Omega comes from the frame rotation.
     """
     L = config.L
-
-    if zero_couplings:
-        Jpm, Jzz = Jpm.copy(), Jzz.copy()  # (L, L) each
-        for i, j in zero_couplings:
-            if not (0 <= i < L and 0 <= j < L and i != j):
-                raise ValueError(f"zero_couplings pair ({i}, {j}) invalid for L={L}")
-            Jpm[i, j] = Jpm[j, i] = 0.0
-            Jzz[i, j] = Jzz[j, i] = 0.0
 
     # --- P1-only sector: P1-P1 Ising + flip-flop + onsite disorder (sites 1..L-1) ---
     p1_terms = [
@@ -257,12 +243,47 @@ def _nv_bit(NV_state: str) -> str:
 def _resolve_zero_couplings(sim_config: dict) -> Optional[list[tuple[int, int]]]:
     """
     Read ``sim_config["hamiltonian"]["zero_couplings"]`` as a list of (i, j) spin
-    pairs whose couplings are removed from H (see :func:`build_H`), or None.
+    pairs whose couplings are removed (see :func:`apply_zero_couplings`), or None.
     """
     pairs = (sim_config.get("hamiltonian", {}) or {}).get("zero_couplings")
     if not pairs:
         return None
     return [(int(i), int(j)) for i, j in pairs]
+
+
+def apply_zero_couplings(
+    Jpm: np.ndarray, Jzz: np.ndarray, sim_config: dict
+) -> tuple[np.ndarray, np.ndarray]:
+    """
+    Zero the couplings listed in ``sim_config["hamiltonian"]["zero_couplings"]``.
+
+    Applied right after the interaction matrices are built, so the removed bonds
+    are absent from both H and every observable built from the same J.
+
+    Parameters
+    ----------
+    Jpm, Jzz : np.ndarray
+        Coupling matrices in MHz, shape (L, L) each. Not modified.
+    sim_config : dict
+        Simulation config.
+
+    Returns
+    -------
+    tuple[np.ndarray, np.ndarray]
+        ``(Jpm, Jzz)``: the inputs if no pairs are listed, otherwise copies with
+        both (i, j) and (j, i) set to 0 for every listed pair.
+    """
+    pairs = _resolve_zero_couplings(sim_config)
+    if not pairs:
+        return Jpm, Jzz
+    L = Jzz.shape[0]
+    Jpm, Jzz = Jpm.copy(), Jzz.copy()  # (L, L) each
+    for i, j in pairs:
+        if not (0 <= i < L and 0 <= j < L and i != j):
+            raise ValueError(f"zero_couplings pair ({i}, {j}) invalid for L={L}")
+        Jpm[i, j] = Jpm[j, i] = 0.0
+        Jzz[i, j] = Jzz[j, i] = 0.0
+    return Jpm, Jzz
 
 
 def _resolve_onsite_disorder(sim_config: dict, realization_seed: int, n_p1: int) -> Optional[np.ndarray]:
@@ -948,6 +969,20 @@ def _save_results_to_hdf5(f: h5py.File, results: dict[str, np.ndarray]) -> None:
     # ==== AUTOCORR: save group write (END) ====
 
 
+class _ZeroObservable:
+    """
+    Stand-in for a pair-energy operator whose coupling is exactly zero.
+
+    Supports the two things the measurement loops use: a settable ``shell``
+    attribute and ``expectation(state)``, which returns 0.
+    """
+
+    shell: bool = False
+
+    def expectation(self, state: State) -> complex:
+        return 0j
+
+
 def build_energy_ops(
     Omega: float,
     Jpm: np.ndarray,
@@ -1093,20 +1128,28 @@ def build_energy_ops(
     ops.append(H_total)
     ops_names.append("total energy")
 
-    # Per-pair energy operators (optional)
+    # Per-pair energy operators (optional). A bond removed via
+    # hamiltonian.zero_couplings has an exactly-zero coupling; dynamite drops
+    # zero terms and cannot build the resulting empty operator, so that bond is
+    # recorded as 0 through _ZeroObservable (keeps the file layout).
     if pairwise:
         # NV-P1 pairs: Jzz[0,j] * σ_z(0)σ_z(j) / 4
         for j in range(1, L):
-            ops.append(Jzz[0, j] * sigmaz(0) * sigmaz(j) / 4)
+            ops.append(
+                Jzz[0, j] * sigmaz(0) * sigmaz(j) / 4 if Jzz[0, j] != 0 else _ZeroObservable()
+            )
             ops_names.append(f"NV-P1 pair (0,{j})")
 
         # P1-P1 pairs: ZZ and flip-flop separately
         for i, j in combinations(range(1, L), 2):
-            ops.append(Jzz[i, j] * sigmaz(i) * sigmaz(j) / 4)
+            ops.append(
+                Jzz[i, j] * sigmaz(i) * sigmaz(j) / 4 if Jzz[i, j] != 0 else _ZeroObservable()
+            )
             ops_names.append(f"P1-P1 ZZ pair ({i},{j})")
 
             ops.append(
                 Jpm[i, j] * (sigmax(i) * sigmax(j) + sigmay(i) * sigmay(j)) / 2
+                if Jpm[i, j] != 0 else _ZeroObservable()
             )
             ops_names.append(f"P1-P1 pm pair ({i},{j})")
 
@@ -1605,6 +1648,7 @@ class Simulation:
             Jpm_raw, Jzz_raw = MakeInteractionMatrices(points, box_size)
             Jpm = Jpm_raw * 1e-6
             Jzz = Jzz_raw * 1e-6
+            Jpm, Jzz = apply_zero_couplings(Jpm, Jzz, sim_config)
 
             if store_var:
                 self._Jpm_lst.append(Jpm)
@@ -1617,7 +1661,6 @@ class Simulation:
             ham_type = sim_config.get("hamiltonian", {}).get("type", "full_H")
             H = build_H(
                 Jpm, Jzz, Omega, omegas=omegas, hamiltonian_type=ham_type,
-                zero_couplings=_resolve_zero_couplings(sim_config),
             )
             H.shell = use_shell
 
@@ -1751,8 +1794,9 @@ class Simulation:
 
         for points in points_lst:
             Jpm_raw, Jzz_raw = MakeInteractionMatrices(points, self._box_size)
-            Jpm_lst.append(Jpm_raw * 1e-6)  # Convert to MHz
-            Jzz_lst.append(Jzz_raw * 1e-6)
+            Jpm, Jzz = apply_zero_couplings(Jpm_raw * 1e-6, Jzz_raw * 1e-6, self.config)  # MHz
+            Jpm_lst.append(Jpm)
+            Jzz_lst.append(Jzz)
 
         return Jpm_lst, Jzz_lst
 
@@ -1799,7 +1843,6 @@ class Simulation:
             ham_type = self.config.get("hamiltonian", {}).get("type", "full_H")
             H = build_H(
                 Jpm, Jzz, Omega, omegas=omegas, hamiltonian_type=ham_type,
-                zero_couplings=_resolve_zero_couplings(self.config),
             )
             H_lst.append(H)
 
@@ -2341,6 +2384,7 @@ class BatchSimulation:
         Jpm_raw, Jzz_raw = MakeInteractionMatrices(self._points, box_size)
         self._Jpm = Jpm_raw * 1e-6
         self._Jzz = Jzz_raw * 1e-6
+        self._Jpm, self._Jzz = apply_zero_couplings(self._Jpm, self._Jzz, sim_config)
         _add("setup:points+couplings", _t_setup)  # timing
 
         # Set system size and build Hamiltonian
@@ -2354,7 +2398,7 @@ class BatchSimulation:
         ham_type = sim_config.get("hamiltonian", {}).get("type", "full_H")
         self._H, self._H_P1 = build_H(
             self._Jpm, self._Jzz, Omega, omegas=omegas, return_p1=True,
-            hamiltonian_type=ham_type, zero_couplings=_resolve_zero_couplings(sim_config),
+            hamiltonian_type=ham_type,
         )
         _add("setup:build_H", _t_setup)  # timing
 
@@ -2999,6 +3043,7 @@ class BatchSimulation:
         Jpm_raw, Jzz_raw = MakeInteractionMatrices(self._points, box_size)
         self._Jpm = Jpm_raw * 1e-6
         self._Jzz = Jzz_raw * 1e-6
+        self._Jpm, self._Jzz = apply_zero_couplings(self._Jpm, self._Jzz, sim_config)
 
         # Set system size and build Hamiltonian
         L = len(self._points)
@@ -3010,7 +3055,7 @@ class BatchSimulation:
         ham_type = sim_config.get("hamiltonian", {}).get("type", "full_H")
         self._H, self._H_P1 = build_H(
             self._Jpm, self._Jzz, Omega, omegas=omegas, return_p1=True,
-            hamiltonian_type=ham_type, zero_couplings=_resolve_zero_couplings(sim_config),
+            hamiltonian_type=ham_type,
         )
         self._H.shell = use_shell
         if self._H_P1 is not None:
