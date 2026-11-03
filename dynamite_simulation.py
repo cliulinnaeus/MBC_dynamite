@@ -74,6 +74,7 @@ def build_H(
     omegas: Optional[np.ndarray] = None,
     return_p1: bool = False,
     hamiltonian_type: str = "full_H",
+    zero_couplings: Optional[list[tuple[int, int]]] = None,
 ):
     """
     Build the full NV-P1 system Hamiltonian using dynamite operators.
@@ -113,6 +114,11 @@ def build_H(
           drive (Omega). NV is a static Ising-coupled spin.
         The returned ``H_p1`` (when ``return_p1`` is True) is always the P1 sector,
         regardless of this flag. Any other value raises ValueError.
+    zero_couplings : list of (int, int), optional
+        Spin pairs (i, j) whose Jzz and Jpm are set to 0 in the Hamiltonian only
+        (both (i, j) and (j, i); applied to copies, the caller's matrices are not
+        modified). Observables built from the caller's Jpm/Jzz are unaffected.
+        From config key ``hamiltonian.zero_couplings``. Default None (no change).
 
     Returns
     -------
@@ -130,6 +136,14 @@ def build_H(
     - The factor of 1/sqrt(2) on Omega comes from the frame rotation.
     """
     L = config.L
+
+    if zero_couplings:
+        Jpm, Jzz = Jpm.copy(), Jzz.copy()  # (L, L) each
+        for i, j in zero_couplings:
+            if not (0 <= i < L and 0 <= j < L and i != j):
+                raise ValueError(f"zero_couplings pair ({i}, {j}) invalid for L={L}")
+            Jpm[i, j] = Jpm[j, i] = 0.0
+            Jzz[i, j] = Jzz[j, i] = 0.0
 
     # --- P1-only sector: P1-P1 Ising + flip-flop + onsite disorder (sites 1..L-1) ---
     p1_terms = [
@@ -238,6 +252,17 @@ def _nv_bit(NV_state: str) -> str:
     raise ValueError(
         f"NV_state must be '+X' or '-X' on the fresh-init path; got {NV_state!r}"
     )
+
+
+def _resolve_zero_couplings(sim_config: dict) -> Optional[list[tuple[int, int]]]:
+    """
+    Read ``sim_config["hamiltonian"]["zero_couplings"]`` as a list of (i, j) spin
+    pairs whose couplings are removed from H (see :func:`build_H`), or None.
+    """
+    pairs = (sim_config.get("hamiltonian", {}) or {}).get("zero_couplings")
+    if not pairs:
+        return None
+    return [(int(i), int(j)) for i, j in pairs]
 
 
 def _resolve_onsite_disorder(sim_config: dict, realization_seed: int, n_p1: int) -> Optional[np.ndarray]:
@@ -1590,7 +1615,10 @@ class Simulation:
             set_config_L(L)
             omegas = _resolve_onsite_disorder(sim_config, realization_seed, n_p1=L - 1)
             ham_type = sim_config.get("hamiltonian", {}).get("type", "full_H")
-            H = build_H(Jpm, Jzz, Omega, omegas=omegas, hamiltonian_type=ham_type)
+            H = build_H(
+                Jpm, Jzz, Omega, omegas=omegas, hamiltonian_type=ham_type,
+                zero_couplings=_resolve_zero_couplings(sim_config),
+            )
             H.shell = use_shell
 
             # Profile H.build_mat()
@@ -1769,7 +1797,10 @@ class Simulation:
                 if r_seed is not None else None
             )
             ham_type = self.config.get("hamiltonian", {}).get("type", "full_H")
-            H = build_H(Jpm, Jzz, Omega, omegas=omegas, hamiltonian_type=ham_type)
+            H = build_H(
+                Jpm, Jzz, Omega, omegas=omegas, hamiltonian_type=ham_type,
+                zero_couplings=_resolve_zero_couplings(self.config),
+            )
             H_lst.append(H)
 
         return H_lst
@@ -2323,7 +2354,7 @@ class BatchSimulation:
         ham_type = sim_config.get("hamiltonian", {}).get("type", "full_H")
         self._H, self._H_P1 = build_H(
             self._Jpm, self._Jzz, Omega, omegas=omegas, return_p1=True,
-            hamiltonian_type=ham_type,
+            hamiltonian_type=ham_type, zero_couplings=_resolve_zero_couplings(sim_config),
         )
         _add("setup:build_H", _t_setup)  # timing
 
@@ -2771,6 +2802,9 @@ class BatchSimulation:
             f.attrs["realization_seed"] = self._realization_seed
             f.attrs["init_state_seed"] = self._init_state_seed
             f.attrs["L"] = len(self._points)
+            zc = _resolve_zero_couplings(self.config or {})
+            if zc:
+                f.attrs["zero_couplings"] = np.array(zc, dtype=np.int32)  # (n_zero, 2)
 
             # Store simulation parameters
             if self.config is not None:
@@ -2976,7 +3010,7 @@ class BatchSimulation:
         ham_type = sim_config.get("hamiltonian", {}).get("type", "full_H")
         self._H, self._H_P1 = build_H(
             self._Jpm, self._Jzz, Omega, omegas=omegas, return_p1=True,
-            hamiltonian_type=ham_type,
+            hamiltonian_type=ham_type, zero_couplings=_resolve_zero_couplings(sim_config),
         )
         self._H.shell = use_shell
         if self._H_P1 is not None:
@@ -3420,6 +3454,9 @@ class BatchSimulation:
         with h5py.File(output_path, "w") as f:
             f.attrs["realization_seed"] = self._realization_seed
             f.attrs["L"] = len(self._points)
+            zc = _resolve_zero_couplings(self.config or {})
+            if zc:
+                f.attrs["zero_couplings"] = np.array(zc, dtype=np.int32)  # (n_zero, 2)
             f.attrs["batched_init_states"] = True
 
             if self.config is not None:
