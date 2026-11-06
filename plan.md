@@ -55,9 +55,10 @@ Spin labels = matrix indices (NV = 0), same as bond-graph plots in
       no prior r326 zeroJ results/logs)
 
 ### Step 5: Cluster test + submit
-- [ ] Test job (Omega 2.828, `test` partition, 1 pair). Check: rows (3,13), (5,6) ≡ 0 in ZZ and pm;
-      t=0 obs = baseline r326_i14 minus those two bonds; t>0 differ; energy under new H conserved
-      (ptp ~1e-13); attr `[[3,13],[5,6]]`
+- [x] Test job 58395735 (Omega 2.828, `test` partition, r326_i14): 3.6 min/pair, MaxRSS 2.53 GB.
+      Rows (3,13), (5,6) ≡ 0 (ZZ and pm); other t=0 pair obs bit-identical to baseline; t=0
+      P1-P1/total energy shift = removed bonds to 4e-14; t>0 pairs differ (max 0.31); total energy
+      ptp 1.1e-13 (-2.0501 vs baseline -2.0814); attr `[[3,13],[5,6]]`. Downloaded locally.
 - [ ] `squeue -u cheliu`; per Omega: `sbatch -D $SCRATCH/MBC_dynamite --export=ALL,CFG=<cfg> scripts/chunk_sweep_controller.sbatch`
 
 ### Step 6: Monitor
