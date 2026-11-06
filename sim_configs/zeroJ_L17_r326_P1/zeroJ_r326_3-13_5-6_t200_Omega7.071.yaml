@@ -1,0 +1,61 @@
+# =============================================================================
+# Coupling-removal test: L=17, Hamiltonian seed 326 only, Omega = 5.0*sqrt(2) MHz, t = 100, 200 us
+# Same as prod_L17_pairwise_t200_Omega7.071 (geometry, 50 Haar init states seed 14+, grid,
+# pairwise observables) EXCEPT P1-P1 bonds 3-13 and 5-6 are removed from H
+# (hamiltonian.zero_couplings: Jzz = Jpm = 0 on (3,13), (5,6)). Observables use the NEW couplings
+# too: P1-P1 pair rows (3,13), (5,6) = 0 (ZZ and pm), P1-P1 energies/"total energy" exclude the bonds. File layout
+# (keys, bond lists) matches the baseline r326 files.
+#
+# 50 pairs, CHUNK mode on serial_requeue: 3 pairs per task -> 17 tasks.
+# Sizing as prod (BENCHMARKS.md 2026-11-02, pilot 226 s / 100 us step for r309):
+#   est_s_per_step 430 -> chunk est 3 x (2 x 430 + 10) s = 43.5 min = 72% of time_minutes 60.
+#   mem_mb 4096: pilot MaxRSS 2.58 GB.
+# =============================================================================
+
+physical:
+  N_p1: 16
+  Omega: 7.07106781           # 5.0 × sqrt(2)
+  number_density_ppm: 100
+  d_min: 1.0e-9
+
+hamiltonian:
+  type: full_H
+  zero_couplings: [[3, 13], [5, 6]]   # P1-P1 bonds 3-13, 5-6: Jzz/Jpm = 0 in H and in all observables
+
+prunning:
+  dimer_cutoff_ratio: 1.33
+  include_single_cutoff: null
+  truncate_ensemble: null
+
+sampling:
+  n_realizations: 1
+  n_init_states: 50
+  point_seed: 326
+  init_state_seed: 14
+  use_Haar: true
+  pairs_per_task: 3
+
+simulation:
+  total_time: 200.0
+  dt: 100.0
+
+observables:
+  pairwise: true
+
+output:
+  output_dir: "./results"
+  output_filename: "simulation_results.h5"
+
+hpc:
+  job_name: "zeroJ_r326_3-13_5-6_t200_Omega7.071"
+  partition: "serial_requeue"
+  account: "yao_lab"
+  gpu: false
+  use_shell: false
+  prune_zeros: true
+  slepc_args: ["-mfn_max_it", "10000"]
+  time_minutes: 60
+  est_s_per_step: 430
+  est_setup_s: 10
+  mem_mb: 4096
+  email: cheliu@g.harvard.edu

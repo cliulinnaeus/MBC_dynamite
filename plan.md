@@ -1,75 +1,69 @@
-# Plan: seed 313 with NV–spin-12 coupling switched off, L=17, all 5 Omegas, t = 200 μs
+# Plan: seed 326 with P1–P1 bonds (3,13) and (5,6) switched off, L=17, all 5 Omegas, t = 200 μs
 
-(Previous plan — t=200 μs pairwise production run — is complete; see git history of this file,
-last at 3cd4094.)
+(Previous plan — r313 NV-12 zeroed-coupling run — Steps 1–7 complete, Step 8 (local comparison vs
+baseline) still open; see git history of this file, last at 02a5e8c.)
 
 ## Goal
 
-Re-run Hamiltonian seed **313** of `prod_L17_pairwise_t200_Omega<X>` with the NV–P1 coupling
-between spin 0 (NV) and spin 12 set to **zero** (both `Jzz[0,12]` and `Jpm[0,12]`, symmetric),
-everything else identical (same geometry, same 50 Haar init states, same t grid). Compare with the
-existing r313 baseline (`results/prod_L17_pairwise_t200_Omega<X>/r313_i*.h5`, 50 files each, local).
+Re-run Hamiltonian seed **326** of `prod_L17_pairwise_t200_Omega<X>` with two P1–P1 couplings set to
+**zero** — spins **13–3** and **5–6** (both `Jzz` and `Jpm`, symmetric) — everything else identical
+(same geometry, same 50 Haar init states seed 14+, same t grid [0, 100, 200] μs). Record pairwise
+bond energies (`observables.pairwise: true`: `pairwise/P1-P1/{ZZ,pm}` (120, 3),
+`pairwise/NV-P1/ZZ` (16, 3)). Compare with existing local baseline
+`results/prod_L17_pairwise_t200_Omega<X>/r326_i*.h5` (50 files each).
 
-Spin 12 = matrix index 12 (NV = 0), same labelling as the bond-graph plots in
+Spin labels = matrix indices (NV = 0), same as bond-graph plots in
 `notebooks/analysis/thermalization_and_isolated_spins.ipynb`.
 
 ## Design
 
-- **New config key** `hamiltonian.zero_couplings: [[0, 12]]` — (i, j) spin pairs whose `Jzz`/`Jpm`
-  are zeroed (both orders) by `apply_zero_couplings` right after `MakeInteractionMatrices`, at all 4
-  J construction sites. **H and all observables use the new coupling** (user, 2026-11-03, reversing
-  the earlier original-J choice): `NV-P1 pair (0,12)` ≡ 0 (row kept via `_ZeroObservable`, since
-  dynamite cannot build an all-zero operator), `NV-P1 energy`/`total energy` exclude the bond.
-  Absent key → no-op. List written to the result-file attr `zero_couplings`.
-- **Configs:** `sim_configs/zeroJ_L17_r313_NV12/zeroJ_r313_NV12_t200_Omega<X>.yaml`,
-  X ∈ {0.707, 1.414, 2.828, 4.243, 7.071}, copied from the t200 prod configs with
-  `n_realizations: 1`, `point_seed: 313`, all 50 init states (seed 14+), **chunk mode**
-  `pairs_per_task: 3` → 17 tasks per Omega (user, 2026-11-03: chunk mode).
-  Job names `zeroJ_r313_NV12_t200_Omega<X>`.
+- **No code change.** Reuse `hamiltonian.zero_couplings` (commits 6f91fce, a60209a):
+  `zero_couplings: [[3, 13], [5, 6]]`. H and all observables use the new couplings →
+  `pairwise/P1-P1` rows (3,13) and (5,6) ≡ 0 (both ZZ and pm, via `_ZeroObservable`);
+  `P1-P1 energy`/`ZZ`/`flip-flop`/`total energy` exclude the two bonds. File attr
+  `zero_couplings = [[3,13],[5,6]]`.
+- First production use of the **P1–P1** branch of the zeroed-observable path
+  (`dynamite_simulation.py:1146-1152`; r313 only exercised NV–P1) and of a **multi-pair** list →
+  covered by the cluster test in Step 5.
+- **Configs:** `sim_configs/zeroJ_L17_r326_P1/zeroJ_r326_3-13_5-6_t200_Omega<X>.yaml`,
+  X ∈ {0.707, 1.414, 2.828, 4.243, 7.071}, copied from the r313 zeroJ configs with
+  `point_seed: 326` and new `zero_couplings`; chunk mode `pairs_per_task: 3` → 17 tasks per Omega.
+  Plus `test_zeroJ_r326_3-13_5-6_t200_Omega2.828.yaml` (`test` partition, 1 init state, 1 pair).
+  Job names `zeroJ_r326_3-13_5-6_t200_Omega<X>`.
 
 ## Resource estimate
 
-- Pilot r309: 226 s per 100 μs step (BENCHMARKS.md 2026-11-02); `est_s_per_step: 430`
-  (p90 seed width × contention, as prod). Chunk est 3 × (2 × 430 + 10) s = **43.5 min**
-  = 72% of `time_minutes: 60`. `mem_mb: 4096` (pilot MaxRSS 2.58 GB). `serial_requeue`.
-- Total: 5 × 17 = **85 tasks, ~50 core-hours**; wall ~45–60 min once running.
-  Preempted/guard-stopped chunks: rerun via `scripts/chunk_sweep_controller.sbatch` (as prod).
+- r313 zeroJ test: 6.5–6.8 min/pair (191 s/step), MaxRSS 2.56 GB. Keep r313 sizing:
+  `est_s_per_step: 430`, chunk est 3 × (2 × 430 + 10) s = **43.5 min** = 72% of
+  `time_minutes: 60`; `mem_mb: 4096`; `serial_requeue`.
+- Total: 5 × 17 = **85 tasks, ~50 core-hours**; wall ~45–60 min once running. Preempted chunks
+  rerun via `scripts/chunk_sweep_controller.sbatch` (as r313).
 
 ## Steps
 
-### Step 1: Code + configs (local) — done
-- [x] `zero_couplings` arg in `build_H` + `_resolve_zero_couplings`; 4 call sites; result attr
-- [x] `tests/zero_couplings_check.py` (L=4, docker): PASS
-- [x] 5 configs; commits
+### Step 1: Configs (local)
+- [x] 5 production configs + 1 test config; commit
 
-### Step 2: Local test — skipped (user, 2026-11-03: test on cluster `test` partition instead)
-- [-] `python submit_jobs.py sim_configs/zeroJ_L17_r313_NV12/zeroJ_r313_NV12_t200_Omega2.828.yaml --local 1`
-      (L=17, one chunk = 3 pairs × 2 × 100 μs steps — expect ~30–60 min in docker). Check: every t=0 observable
-      (global + pairwise) matches baseline `r313_i{14,15,16}.h5` exactly (same state, original-J ops);
-      t=100, 200 differ; `zero_couplings` attr = [[0, 12]]; log shows no `.err` noise.
+### Step 2: Local test — skipped (user, 2026-11-06: rely on Step 5 cluster test, as r313)
 
 ### Step 3: Dry run
-- [x] `--dry-run` all 5 (+ test config); inspect SLURM script (17 chunks, 60 min, 4096 MB, serial_requeue)
+- [ ] `--dry-run` all 5 + test; check 17 chunks, 60 min, 4096 MB, serial_requeue
 
 ### Step 4: Push + pull on cluster
-- [x] `git push`; `ssh harvard`, `cd $SCRATCH/MBC_dynamite && git pull`
+- [ ] `git push`; `ssh harvard`, `cd $SCRATCH/MBC_dynamite && git pull`
 
-### Step 5: Submit
-- [x] Cluster test `test_zeroJ_r313_NV12_t200_Omega2.828` (job 57482591): 6.5 min/pair, 191 s/step,
-      MaxRSS 2.56 GB; t=0 obs bit-identical to baseline r313_i14, t>0 differ, H_new energy ptp 1.9e-13;
-      NV-P1 (0,12) bond energy at t=200: -0.044 (zeroJ) vs -1.331 (baseline)
-- [x] `squeue -u cheliu`; per Omega: `sbatch -D $SCRATCH/MBC_dynamite --export=ALL,CFG=<cfg> scripts/chunk_sweep_controller.sbatch` → first submission (controllers 57488207/09/10/12/13, arrays 57488562–67) **cancelled** after
-      ~1 min, no results: switched observables to the new coupling. Resubmit after re-test.
-- [x] Re-test (job 57491422, new-coupling observables): pair (0,12) ≡ 0; t=0 = baseline minus that bond
-      (≤2.5e-14); trajectory = previous test (same H) to 2.5e-14; H_new energy ptp 1.4e-13; 6.8 min/pair
-- [x] Production resubmitted 2026-11-03: controllers 57495610/12/13/15/70
+### Step 5: Cluster test + submit
+- [ ] Test job (Omega 2.828, `test` partition, 1 pair). Check: rows (3,13), (5,6) ≡ 0 in ZZ and pm;
+      t=0 obs = baseline r326_i14 minus those two bonds; t>0 differ; energy under new H conserved
+      (ptp ~1e-13); attr `[[3,13],[5,6]]`
+- [ ] `squeue -u cheliu`; per Omega: `sbatch -D $SCRATCH/MBC_dynamite --export=ALL,CFG=<cfg> scripts/chunk_sweep_controller.sbatch`
 
 ### Step 6: Monitor
-- [x] All 5 sweeps 17/17 chunks, 50/50 pairs, 0 rerun rounds (done 14:26–14:50, 2026-11-03); `.err` only X11 noise
+- [ ] All 5 sweeps 17/17 chunks, 50/50 pairs; `.err` clean
 
 ### Step 7: Download (promptly — netscratch purge)
-- [x] `rsync` `results/zeroJ_r313_NV12_t200_Omega<X>/` + `log/` → local (md5 match); controller logs → `log/chain_zeroJ/`
-      Check all 250: pair (0,12) ≡ 0, attr, times [0,100,200], H_new energy ptp ≤ 1.3e-12
+- [ ] `rsync` `results/zeroJ_r326_3-13_5-6_t200_Omega<X>/` + `log/` → local; verify all 250 files
+      (zeroed rows ≡ 0, attr, times, energy conservation)
 
 ### Step 8: Process (local)
-- [ ] Stack 50 inits per Omega (same loader as notebook); compare bond energies vs baseline r313
+- [ ] Stack 50 inits per Omega; compare pairwise bond energies vs baseline r326

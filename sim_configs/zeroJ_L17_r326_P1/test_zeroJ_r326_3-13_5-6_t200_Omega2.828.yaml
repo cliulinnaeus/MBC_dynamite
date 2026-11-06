@@ -1,0 +1,56 @@
+# =============================================================================
+# Cluster test for zeroJ_r326_3-13_5-6_t200_Omega<X>: one (seed 326, init 14) pair, chunk mode,
+# test partition. Validates the P1-P1, multi-pair hamiltonian.zero_couplings path on L=17 (t=0
+# observables must equal the baseline prod_L17_pairwise_t200_Omega2.828/r326_i14.h5 exactly
+# except P1-P1 pair rows (3,13), (5,6) = 0 (ZZ and pm) and P1-P1/total energy shifted by those
+# bonds; t=100, 200 differ) and times seed 326 for production sizing. Otherwise identical to the
+# production config. Est. one pair 2 x 191-600 s ~ 7-20 min; time_minutes 60.
+# =============================================================================
+
+physical:
+  N_p1: 16
+  Omega: 2.82842712           # 2.0 × sqrt(2)
+  number_density_ppm: 100
+  d_min: 1.0e-9
+
+hamiltonian:
+  type: full_H
+  zero_couplings: [[3, 13], [5, 6]]   # P1-P1 bonds 3-13, 5-6: Jzz/Jpm = 0 in H and in all observables
+
+prunning:
+  dimer_cutoff_ratio: 1.33
+  include_single_cutoff: null
+  truncate_ensemble: null
+
+sampling:
+  n_realizations: 1
+  n_init_states: 1
+  point_seed: 326
+  init_state_seed: 14
+  use_Haar: true
+  pairs_per_task: 1
+
+simulation:
+  total_time: 200.0
+  dt: 100.0
+
+observables:
+  pairwise: true
+
+output:
+  output_dir: "./results"
+  output_filename: "simulation_results.h5"
+
+hpc:
+  job_name: "test_zeroJ_r326_3-13_5-6_t200_Omega2.828"
+  partition: "test"
+  account: "yao_lab"
+  gpu: false
+  use_shell: false
+  prune_zeros: true
+  slepc_args: ["-mfn_max_it", "10000"]
+  time_minutes: 60
+  est_s_per_step: 430
+  est_setup_s: 10
+  mem_mb: 4096
+  email: cheliu@g.harvard.edu
