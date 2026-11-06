@@ -47,7 +47,8 @@ Spin labels = matrix indices (NV = 0), same as bond-graph plots in
 ### Step 2: Local test — skipped (user, 2026-11-06: rely on Step 5 cluster test, as r313)
 
 ### Step 3: Dry run
-- [ ] `--dry-run` all 5 + test; check 17 chunks, 60 min, 4096 MB, serial_requeue
+- [x] `--dry-run` all 5 + test: 17 chunks (last 2 pairs), array 0-16, 60 min, 4096 MB, serial_requeue,
+      est 43.5 min/chunk (72%); test: 1 chunk, `test` partition, est 14.5 min
 
 ### Step 4: Push + pull on cluster
 - [ ] `git push`; `ssh harvard`, `cd $SCRATCH/MBC_dynamite && git pull`
