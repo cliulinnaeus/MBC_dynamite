@@ -59,7 +59,8 @@ Spin labels = matrix indices (NV = 0), same as bond-graph plots in
       Rows (3,13), (5,6) ≡ 0 (ZZ and pm); other t=0 pair obs bit-identical to baseline; t=0
       P1-P1/total energy shift = removed bonds to 4e-14; t>0 pairs differ (max 0.31); total energy
       ptp 1.1e-13 (-2.0501 vs baseline -2.0814); attr `[[3,13],[5,6]]`. Downloaded locally.
-- [ ] `squeue -u cheliu`; per Omega: `sbatch -D $SCRATCH/MBC_dynamite --export=ALL,CFG=<cfg> scripts/chunk_sweep_controller.sbatch`
+- [x] `squeue -u cheliu` (empty); per Omega: `sbatch -D $SCRATCH/MBC_dynamite --export=ALL,CFG=<cfg> scripts/chunk_sweep_controller.sbatch`
+      → controllers 58396562/80/85, 58396600/02 (Omega 0.707…7.071), 2026-11-06 ~16:10
 
 ### Step 6: Monitor
 - [ ] All 5 sweeps 17/17 chunks, 50/50 pairs; `.err` clean
