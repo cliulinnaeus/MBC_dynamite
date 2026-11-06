@@ -51,7 +51,8 @@ Spin labels = matrix indices (NV = 0), same as bond-graph plots in
       est 43.5 min/chunk (72%); test: 1 chunk, `test` partition, est 14.5 min
 
 ### Step 4: Push + pull on cluster
-- [ ] `git push`; `ssh harvard`, `cd $SCRATCH/MBC_dynamite && git pull`
+- [x] `git push`; `ssh harvard`, `cd $SCRATCH/MBC_dynamite && git pull` (cluster at 30a8932, clean tree,
+      no prior r326 zeroJ results/logs)
 
 ### Step 5: Cluster test + submit
 - [ ] Test job (Omega 2.828, `test` partition, 1 pair). Check: rows (3,13), (5,6) ≡ 0 in ZZ and pm;
