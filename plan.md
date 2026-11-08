@@ -63,11 +63,14 @@ Spin labels = matrix indices (NV = 0), same as bond-graph plots in
       → controllers 58396562/80/85, 58396600/02 (Omega 0.707…7.071), 2026-11-06 ~16:10
 
 ### Step 6: Monitor
-- [ ] All 5 sweeps 17/17 chunks, 50/50 pairs; `.err` clean
+- [x] All 5 sweeps 50/50 pairs, controllers exit 0 (done 20:54–20:59, 2026-11-06); `.err` empty
 
 ### Step 7: Download (promptly — netscratch purge)
-- [ ] `rsync` `results/zeroJ_r326_3-13_5-6_t200_Omega<X>/` + `log/` → local; verify all 250 files
-      (zeroed rows ≡ 0, attr, times, energy conservation)
+- [x] `rsync` `results/zeroJ_r326_3-13_5-6_t200_Omega<X>/` + `log/` → local (md5 match); controller logs →
+      `log/chain_zeroJ_r326/`. All 250: zeroed rows ≡ 0, attr, times, t=0 = baseline minus bonds (≤1.5e-13),
+      total energy ptp ≤ 5.7e-13
 
 ### Step 8: Process (local)
-- [ ] Stack 50 inits per Omega; compare pairwise bond energies vs baseline r326
+- [x] `notebooks/analysis/thermalization_and_isolated_spins.ipynb`: zeroJ plot functions take the seed
+      (`ZJ_RUNS`); seed-326 section with the same plots as seed 313 (C vs J, bond graph, thermal lines,
+      global vs t, single-Omega presentation plot)
