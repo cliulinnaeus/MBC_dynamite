@@ -1,0 +1,67 @@
+# PILOT (yao, 50 pairs = 5 r x 10 i, 1 pair/task): packed s/step and s/call -> final sizing;
+# check C has flattened by t' = 100 us. Placeholders until the test job measures c:
+#   pair = 3 + 100*25 + 2000*8 = 308 min = 86% of 360 (warns; 8 s/call is the pessimistic end).
+# 1 cycle: fresh |-x>_NV (x) |Haar>_P1, evolve the full H for T = 200 us, then
+#   C(t') = <psi(T)| e^{iH_P1 t'} b_z e^{-iH_P1 t'} b_z |psi(T)>.
+# Measured just BEFORE the NV reset: C depends only on rho_P1, which the non-selective reset leaves
+# unchanged, so this equals C after the reset in mean, with lower variance
+# (tests/nv_field_autocorr_check.py T1). See plan.md.
+
+physical:
+  N_p1: 16
+  Omega: 2.8284271247461903   # 2 * sqrt(2)
+  number_density_ppm: 100
+  d_min: 1.0e-9
+
+prunning:
+  dimer_cutoff_ratio: 1.33
+  include_single_cutoff: null
+  truncate_ensemble: null
+
+sampling:
+  n_realizations: 5
+  n_init_states: 10
+  point_seed: 309
+  init_state_seed: 14
+  use_Haar: true
+  pairs_per_task: 1
+
+simulation:
+  NV_state: "-X"
+  total_time: 200.0
+  dt: 2.0
+
+observables:
+  pairwise: false
+
+disorder:
+  onsite_enabled: true
+  W: 10.0
+
+# b_z = sum_i Jzz[0,i]/4 sigma_z^i (B_loc); t' evolution under H_P1 (P1-P1 + onsite, pruned).
+autocorr:
+  enabled: true
+  observable:
+    default: B_loc
+  tprime_max: 100.0
+  n_tprime: 1001                # dt' = 0.1 us (0.2 aliased: 12% in-band S error at L=9; flip-flop detunings reach 2W = 20)
+  snapshot_times: [200.0]
+
+output:
+  output_dir: "./results"
+  output_filename: "simulation_results.h5"
+  save_final_state: false
+
+hpc:
+  job_name: "pilot_nv_field_autocorr_L17_W10_Omega2.828_n1"
+  partition: "yao"
+  account: "yao_lab"
+  gpu: false
+  use_shell: false
+  prune_zeros: true
+  time_minutes: 360
+  est_s_per_step: 25.0
+  est_s_per_tprime_call: 8.0
+  est_setup_s: 3
+  mem_mb: 3072
+  email: cheliu@g.harvard.edu
