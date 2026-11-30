@@ -58,6 +58,21 @@ hpc:
   est_setup_s: 3
 ```
 
+**Autocorrelation runs need a third knob.** Each autocorr snapshot adds
+`n_traj × (n_tprime − 1)` small t′ evolves (`n_traj` = 2 for the default `B_loc` observable,
+1 + distinct (j, b) static ops for pairwise), which usually dominate the pair:
+
+```yaml
+hpc:
+  est_s_per_tprime_call: 8.0   # s per t' evolve call; from the "autocorr" STEP TIMING lines
+```
+
+    pair = est_setup_s + n_steps × est_s_per_step + n_tprime_calls × est_s_per_tprime_call
+
+There is no default: with autocorr on and the knob unset, sizing raises instead of silently
+falling back to the step-only estimate. Snapshots are counted as distinct `snapshot_times`
+values (an upper bound).
+
 `submit_jobs.py` prints an estimate at submit time, **hard-errors** if the estimated chunk wall
 exceeds `time_minutes`, and warns above 80%. `--auto-chunk` picks the largest N filling ~75% of
 the budget: at `time_minutes: 120` with the defaults, that is **N = 4**.

@@ -25,6 +25,7 @@ Options:
     --chunk-size N         Run N pairs serially per job (0 = off)
     --auto-chunk           Derive the chunk size from hpc.time_minutes and the
                            BENCHMARKS-derived hpc.est_s_per_step / est_setup_s
+                           (+ hpc.est_s_per_tprime_call when autocorr is on)
 """
 
 import argparse
@@ -98,7 +99,8 @@ def parse_args() -> argparse.Namespace:
         action="store_true",
         help=(
             "Derive the chunk size from hpc.time_minutes and the estimated "
-            "per-pair wall (hpc.est_s_per_step / hpc.est_setup_s)"
+            "per-pair wall (hpc.est_s_per_step / hpc.est_setup_s, plus "
+            "hpc.est_s_per_tprime_call when autocorr is on)"
         ),
     )
     args = parser.parse_args()
@@ -114,19 +116,122 @@ def parse_args() -> argparse.Namespace:
     return args
 
 
-def estimate_pair_seconds(config: dict) -> float:
+def autocorr_tprime_calls(config: dict) -> int:
     """
-    Estimate the wall time of one (realization, init_state) pair, in seconds.
+    Number of t' ``evolve`` calls one pair spends on the autocorrelation.
+
+    Mirrors the selection logic of ``run_single_job._build_autocorr_inputs`` and
+    the trajectory counts of ``auto_corr.compute_autocorr`` /
+    ``compute_pairwise_autocorr``, per snapshot:
+
+      * default observable (e.g. ``B_loc``): 2 trajectories
+        (``e^{-iHt'}|psi>`` and ``e^{-iHt'} A|psi>``);
+      * pairwise: 1 + (number of distinct static ops (j, b)) trajectories;
+
+    each advanced ``n_tprime - 1`` times (the grid starts at t' = 0).
+
+    Stdlib-only (runs on the login node). Snapshots are counted as distinct
+    ``autocorr.snapshot_times`` values -- an upper bound, since the runner snaps
+    them to the nearest grid step and may merge some. Pairwise site sets use
+    ``L = N_p1 + 1``, also an upper bound (cluster pruning can only shrink L).
+
+    Returns
+    -------
+    int
+        Total t' evolve calls per pair; 0 when autocorr is off or selects nothing.
+    """
+    ac = config.get("autocorr", {}) or {}
+    if not ac.get("enabled", False):
+        return 0
+
+    # Observable selection -- same rules as _build_autocorr_inputs: no
+    # `observable` section -> back-compat B_loc default, no pairwise.
+    if "observable" in ac:
+        obs_cfg = ac["observable"] or {}
+        has_default = bool(obs_cfg.get("default", None))
+        pw_cfg = obs_cfg.get("pairwise", {}) or {}
+    else:
+        has_default = True
+        pw_cfg = {}
+
+    n_traj = 2 if has_default else 0
+    if pw_cfg.get("enabled", False):
+        L = int(config["physical"]["N_p1"]) + 1
+        sites = range(1, L)
+        kind = pw_cfg.get("pairs", "all_ordered")
+        if kind == "upper":
+            j_sites = {j for i in sites for j in sites if i < j}
+        elif kind == "offdiag":
+            j_sites = {j for i in sites for j in sites if i != j}
+        else:  # all_ordered, upper_incl_diag: every site appears as j
+            j_sites = set(sites)
+        b_letters = {str(c).upper()[1] for c in pw_cfg["components"]}
+        n_traj += 1 + len(j_sites) * len(b_letters)
+    if n_traj == 0:
+        return 0
+
+    snaps = ac.get("snapshot_times", None)
+    n_snap = len({float(t) for t in snaps}) if snaps else 1  # default: final step only
+    return n_snap * n_traj * (int(ac["n_tprime"]) - 1)
+
+
+def estimate_pair_breakdown(config: dict) -> dict[str, float]:
+    """
+    Per-pair wall-time estimate, split into its terms (seconds).
 
     Uses the BENCHMARKS.md-derived knobs ``hpc.est_s_per_step`` and
     ``hpc.est_setup_s``, defaulting to the CPU noshell + prune_zeros slow-tail
-    numbers. This is what sizes the chunk, so it deliberately estimates the slow
+    numbers, plus ``hpc.est_s_per_tprime_call`` for the autocorrelation's t'
+    evolves. This is what sizes the chunk, so it deliberately estimates the slow
     node rather than the median.
+
+    Returns
+    -------
+    dict
+        ``setup``, ``evolve`` (main-loop steps), ``autocorr`` (t' evolves),
+        ``n_tprime_calls``, ``total``.
+
+    Raises
+    ------
+    ValueError
+        If autocorr is on but ``hpc.est_s_per_tprime_call`` is unset. The t'
+        evolves usually dominate the pair, and the step-only estimate would
+        silently under-size the chunk by several x; there is no safe default.
     """
     hpc = config.get("hpc", {})
     s_per_step = float(hpc.get("est_s_per_step", DEFAULT_EST_S_PER_STEP))
     setup_s = float(hpc.get("est_setup_s", DEFAULT_EST_SETUP_S))
-    return setup_s + n_time_steps(config) * s_per_step
+    evolve_s = n_time_steps(config) * s_per_step
+
+    n_calls = autocorr_tprime_calls(config)
+    autocorr_s = 0.0
+    if n_calls:
+        if "est_s_per_tprime_call" not in hpc:
+            raise ValueError(
+                f"autocorr is enabled ({n_calls} t' evolve calls per pair) but "
+                "hpc.est_s_per_tprime_call is not set. Set it from the "
+                "'autocorr' STEP TIMING lines of a benchmark pair (see "
+                "BENCHMARKS.md); the step-only estimate would under-size chunks."
+            )
+        autocorr_s = n_calls * float(hpc["est_s_per_tprime_call"])
+
+    return {
+        "setup": setup_s,
+        "evolve": evolve_s,
+        "autocorr": autocorr_s,
+        "n_tprime_calls": float(n_calls),
+        "total": setup_s + evolve_s + autocorr_s,
+    }
+
+
+def estimate_pair_seconds(config: dict) -> float:
+    """
+    Estimate the wall time of one (realization, init_state) pair, in seconds.
+
+    ``setup + n_steps * est_s_per_step + n_tprime_calls * est_s_per_tprime_call``;
+    see :func:`estimate_pair_breakdown` for the terms and the knobs.
+    """
+    return estimate_pair_breakdown(config)["total"]
 
 
 def budget_minutes(config: dict) -> int:
@@ -191,18 +296,27 @@ def check_chunk_sizing(config: dict, chunk_size: int) -> None:
     Warns above 80%, where only the deadline guard stands between the chunk and
     a TIMEOUT.
     """
-    pair_s = estimate_pair_seconds(config)
+    est = estimate_pair_breakdown(config)
+    pair_s = est["total"]
     chunk_s = pair_s * chunk_size
     budget_m = budget_minutes(config)
     frac = chunk_s / (budget_m * 60.0)
 
     hpc = config.get("hpc", {})
     spec = resolve_time_grid(config)
-    print("Chunk sizing (estimates from hpc.est_s_per_step / est_setup_s):")
+    print("Chunk sizing (estimates from hpc.est_s_per_step / est_setup_s"
+          + (" / est_s_per_tprime_call):" if est["n_tprime_calls"] else "):"))
     print(f"  n_steps:         {spec['n_steps']}")
     print(f"  est_s_per_step:  {hpc.get('est_s_per_step', DEFAULT_EST_S_PER_STEP)} s")
     print(f"  est_setup_s:     {hpc.get('est_setup_s', DEFAULT_EST_SETUP_S)} s")
-    print(f"  est per pair:    {pair_s / 60:.1f} min")
+    if est["n_tprime_calls"]:
+        print(f"  t' evolve calls: {int(est['n_tprime_calls'])} per pair "
+              f"x {hpc['est_s_per_tprime_call']} s")
+        print(f"  est per pair:    {pair_s / 60:.1f} min "
+              f"(setup {est['setup'] / 60:.1f} + evolve {est['evolve'] / 60:.1f} "
+              f"+ autocorr {est['autocorr'] / 60:.1f})")
+    else:
+        print(f"  est per pair:    {pair_s / 60:.1f} min")
     print(f"  est per chunk:   {chunk_s / 60:.1f} min ({chunk_size} pairs)")
     print(f"  time_minutes:    {budget_m} min  -> {frac * 100:.0f}% used")
     if not spec["uniform"]:
