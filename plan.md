@@ -200,8 +200,12 @@ L=9 measurement (Step 3): c = 0.2–0.3 × a dt=2 step, inside the ⅒–⅓ gue
       reference: 300 tasks, 267 min (74%)
 
 ### Step 5: Push + cluster pull
-- [ ] `git push`; `ssh harvard`, `cd $SCRATCH/MBC_dynamite`; check the tree is alive (purge:
-      `find . -type f | wc -l`, `git status`), `git pull`
+- [x] `git push` (30a8932..e2caad7); cluster `git pull` → e2caad7, clean tree, queue empty.
+      **Purge had emptied the CPU env again**: `dynamite.sif` gone, `python_libs/` 0 files (dirs only).
+      Rebuilt in `test` jobs: pinned image `gdmeyer/dynamite@sha256:a06bbcf6…` (= local Docker; Python
+      3.11.8, scipy 1.12.0, PETSc 3.20.5; `latest` moved to Py 3.13/numpy 2.5/PETSc 3.25 — rejected) →
+      sif sha256 f8a4da57…; python_libs via initiate_env.sh's pip line pinned numpy 1.26.4 / h5py 3.16.0 /
+      pyyaml 6.0.3 / tqdm 4.70.0. `tests/nv_field_autocorr_check.py` passes on a compute node (job 65081854)
 
 ### Step 6: Cluster test → pilot
 - [ ] 6a Test job (`test` partition, uncontended): c on Haar vs cooled state, s/step, per-pair wall,
