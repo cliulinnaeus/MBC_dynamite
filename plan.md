@@ -154,8 +154,9 @@ c ≈ 0.7–2.2 s uncontended (~1/10–1/3 of a dt=2 step), ×3.7 packed → 2.6
 
 ### Step 1: Code (local) — one commit each
 - [x] 1a H_P1 prune in `_build_autocorr_inputs` — verified L=7 (Docker): H_P1 2048 → 1088 entries, C bit-identical (max diff 0.0)
-- [ ] 1b autocorr-aware `estimate_pair_seconds` + `est_s_per_tprime_call` knob + hard error + split print;
-      CHUNK_MODE.md sizing section
+- [x] 1b autocorr-aware `estimate_pair_seconds` + `est_s_per_tprime_call` knob + hard error + split print;
+      CHUNK_MODE.md sizing section — `estimate_pair_breakdown` / `autocorr_tprime_calls`; with placeholders
+      (25 s/step, 8 s/call) 1-cycle pair = 175 min → `--auto-chunk` 1; reference 134 min → 2
 - [ ] 1c STEP TIMING `autocorr:snapshot` + per-call line
 - [ ] 1d `process_results.py` `/autocorr` loader + axes
 - [ ] 1e docstring/config notes (b_z ≡ B_loc, snapshot at T = after 1 reset)
