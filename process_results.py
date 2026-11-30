@@ -126,12 +126,64 @@ def _assert_same_time_grid(
         )
 
 
+# Autocorrelation keys produced by _load_hdf5_data from the /autocorr/ group.
+#   data:  "autocorr default C"  (n_snap, n_t') complex
+#          "autocorr pairwise C" (n_snap, n_comp, n_pairs, n_t') complex
+#   axes:  identical across files; copied (after an equality check), never averaged.
+AUTOCORR_DEFAULT_KEY = "autocorr default C"
+AUTOCORR_PAIRWISE_KEY = "autocorr pairwise C"
+AUTOCORR_AXIS_KEYS = (
+    "autocorr tprime",                # (n_t',) us
+    "autocorr snapshot_times",        # (n_snap,) us
+    "autocorr pairwise components",   # (n_comp,) S2
+    "autocorr pairwise pairs",        # (n_pairs, 2) int
+)
+# Every key that is an axis rather than an observable.
+AXIS_KEYS = ("times",) + AUTOCORR_AXIS_KEYS
+
+
+def _assert_same_axes(first: dict, others: dict, donor: str, label: str) -> None:
+    """Check the time axis and every autocorr axis agree across files before averaging.
+
+    ``times`` uses :func:`_assert_same_time_grid` (float tolerance, μs message); the
+    autocorr axes are compared exactly for non-float dtypes and with the same rtol for
+    floats, so a t' grid or snapshot-time mismatch can never be averaged under one label.
+    """
+    _assert_same_time_grid(
+        first.get("times"), {k: v.get("times") for k, v in others.items()},
+        donor=donor, label=label,
+    )
+    for key in AUTOCORR_AXIS_KEYS:
+        ref = first.get(key)
+        for other_key, other in others.items():
+            val = other.get(key)
+            if ref is None and val is None:
+                continue
+            if ref is None or val is None:
+                raise ValueError(
+                    f"'{key}' present in only some {label}s ({donor} vs {other_key}); "
+                    "autocorr and non-autocorr runs cannot be averaged together."
+                )
+            ref_a, val_a = np.asarray(ref), np.asarray(val)
+            if ref_a.dtype.kind == "f":
+                same = ref_a.shape == val_a.shape and np.allclose(
+                    ref_a, val_a, rtol=1e-9, atol=0.0)
+            else:
+                same = np.array_equal(ref_a, val_a)
+            if not same:
+                raise ValueError(
+                    f"'{key}' differs across {label}s: {donor} vs {other_key}. "
+                    "Separate the runs by directory."
+                )
+
+
 def _load_hdf5_data(f: h5py.File) -> dict[str, np.ndarray]:
-    """Load all datasets from an HDF5 file, including pairwise groups.
+    """Load all datasets from an HDF5 file, including pairwise and autocorr groups.
 
     Flat root-level datasets are loaded as-is. Pairwise groups under
     /pairwise/NV-P1/ and /pairwise/P1-P1/ are unpacked into individual
     keyed arrays (e.g., 'NV-P1 pair (0,1)', 'P1-P1 ZZ pair (1,2)').
+    The /autocorr/ group is unpacked into the AUTOCORR_* keys above.
     """
     data: dict[str, np.ndarray] = {}
 
@@ -163,6 +215,18 @@ def _load_hdf5_data(f: h5py.File) -> dict[str, np.ndarray]:
                 pm_matrix = grp["pm"][:]
                 for row_idx, (i, j) in enumerate(pairs_pm):
                     data[f"P1-P1 pm pair ({i},{j})"] = pm_matrix[row_idx]
+
+    if "autocorr" in f:
+        ac = f["autocorr"]
+        data["autocorr tprime"] = ac["tprime"][:]
+        data["autocorr snapshot_times"] = ac["snapshot_times"][:]
+        if "default" in ac:
+            data[AUTOCORR_DEFAULT_KEY] = ac["default"]["C"][:]
+        if "pairwise" in ac:
+            pw = ac["pairwise"]
+            data[AUTOCORR_PAIRWISE_KEY] = pw["C"][:]
+            data["autocorr pairwise components"] = pw["components"][:]
+            data["autocorr pairwise pairs"] = pw["pairs"][:]
 
     return data
 
@@ -340,16 +404,16 @@ def average_over_init_states(
 
         averaged_data: dict[str, np.ndarray] = {}
 
-        _assert_same_time_grid(
-            first_data.get("times"),
-            {s: init_states_data[s].get("times") for s in init_state_seeds[1:]},
+        _assert_same_axes(
+            first_data,
+            {s: init_states_data[s] for s in init_state_seeds[1:]},
             donor=f"r{realization_seed}_i{init_state_seeds[0]}",
             label="init state",
         )
 
         for key in obs_keys:
-            if key == "times":
-                # Times are identical (checked just above), just copy
+            if key in AXIS_KEYS:
+                # Axes are identical (checked just above), just copy
                 averaged_data[key] = first_data[key].copy()
             elif key.startswith("_reset"):
                 continue  # provenance, not an observable
@@ -426,16 +490,16 @@ def average_over_realizations(
 
     fully_averaged: dict[str, np.ndarray] = {}
 
-    _assert_same_time_grid(
-        first_data.get("times"),
-        {r: init_averaged[r].get("times") for r in realization_seeds[1:]},
+    _assert_same_axes(
+        first_data,
+        {r: init_averaged[r] for r in realization_seeds[1:]},
         donor=f"r{realization_seeds[0]}",
         label="realization",
     )
 
     for key in obs_keys:
-        if key == "times":
-            # Times are identical (checked just above), just copy
+        if key in AXIS_KEYS:
+            # Axes are identical (checked just above), just copy
             fully_averaged[key] = first_data[key].copy()
         else:
             # Stack and average over realizations
@@ -444,6 +508,17 @@ def average_over_realizations(
                 axis=0,
             )
             fully_averaged[key] = np.mean(stacked, axis=0)
+
+    # Per-realization (init-averaged) default autocorrelation, kept alongside the mean: each
+    # realization is a different NV environment, so realization-resolved spectra and the
+    # realization error bar need it. Small (n_real x n_snap x n_t'); pairwise C is NOT kept
+    # per realization (n_comp x n_pairs larger).
+    if AUTOCORR_DEFAULT_KEY in first_data:
+        order = sorted(realization_seeds)
+        fully_averaged[f"{AUTOCORR_DEFAULT_KEY} by realization"] = np.stack(
+            [init_averaged[r][AUTOCORR_DEFAULT_KEY] for r in order], axis=0
+        )                                                   # (n_real, n_snap, n_t') complex
+        fully_averaged["autocorr realization_seeds"] = np.asarray(order)  # (n_real,)
 
     print(f"Averaged over realizations: {n_realizations} realizations")
 
@@ -524,7 +599,7 @@ def process_batch_results(
 
     print("-" * 60)
     print("Processing complete.")
-    print(f"  Observables: {[k for k in fully_averaged.keys() if k != 'times']}")
+    print(f"  Observables: {[k for k in fully_averaged.keys() if k not in AXIS_KEYS]}")
     print(f"  Time points: {len(fully_averaged['times'])}")
     print("=" * 60)
 
