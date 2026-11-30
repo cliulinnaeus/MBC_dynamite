@@ -1279,6 +1279,7 @@ def build_energy_ops_batch(
 
 _TIMING: dict[str, float] = {}      # phase -> accumulated seconds
 _TIMING_STEPS: dict[str, list] = {}  # phase -> per-step seconds, for spread not just the mean
+_TIMING_CALLS: dict[str, int] = {}   # autocorr phase -> t' evolve calls made (for s/call)
 
 
 def _tic() -> float:
@@ -1295,6 +1296,7 @@ def _timing_reset() -> None:
     """
     _TIMING.clear()
     _TIMING_STEPS.clear()
+    _TIMING_CALLS.clear()
 
 
 def _add(key: str, t0: float, per_step: bool = False) -> float:
@@ -1306,6 +1308,24 @@ def _add(key: str, t0: float, per_step: bool = False) -> float:
     return dt_
 
 
+def _add_autocorr(key: str, t0: float, n_calls: int) -> float:
+    """Accumulate one autocorr snapshot under ``autocorr:<key>`` plus its t' evolve-call count.
+
+    The report divides the accumulated time by the call count, giving the per-call cost that
+    ``submit_jobs`` charges as ``hpc.est_s_per_tprime_call`` (it includes the cheap per-point
+    A.dot / inner products, exactly as the estimate should).
+    """
+    full = f"autocorr:{key}"
+    dt_ = _add(full, t0, per_step=True)
+    _TIMING_CALLS[full] = _TIMING_CALLS.get(full, 0) + int(n_calls)
+    return dt_
+
+
+def _autocorr_n_calls(n_tprime: int, n_traj: int) -> int:
+    """t' evolve calls in one snapshot: each trajectory advanced n_tprime - 1 times."""
+    return n_traj * (int(n_tprime) - 1)
+
+
 def _timing_report(header: str, n_steps: Optional[int] = None) -> None:
     """Print the accumulated breakdown. Called at the end of a simulate_* method."""
     if not _TIMING:
@@ -1313,6 +1333,7 @@ def _timing_report(header: str, n_steps: Optional[int] = None) -> None:
     setup = {k: v for k, v in _TIMING.items() if k.startswith("setup:")}
     steps = {k: v for k, v in _TIMING.items() if k.startswith("step:")}
     obs = {k: v for k, v in _TIMING.items() if k.startswith("obs:")}
+    ac = {k: v for k, v in _TIMING.items() if k.startswith("autocorr:")}
 
     print("\n" + "=" * 72)
     print(f"STEP TIMING — {header}")
@@ -1349,6 +1370,21 @@ def _timing_report(header: str, n_steps: Optional[int] = None) -> None:
         for k in sorted(obs, key=obs.get, reverse=True):
             share = 100.0 * obs[k] / tot_obs if tot_obs else float("nan")
             print(f"  {k[4:]:<32}{obs[k]:>12.3f}{share:>13.1f}%")
+
+    if ac:
+        # Kept out of the step: rows so `per step` stays the main-loop cost. s/call is what
+        # submit_jobs' hpc.est_s_per_tprime_call should be set from.
+        ac_label = "autocorr (t' loop)"
+        print(f"\n{ac_label:<34}{'total s':>12}{'snaps':>7}{'s/snap':>10}"
+              f"{'calls':>9}{'s/call':>10}")
+        print("-" * 82)
+        for k in sorted(ac, key=ac.get, reverse=True):
+            n_snap = len(_TIMING_STEPS.get(k, []))
+            calls = _TIMING_CALLS.get(k, 0)
+            per_snap = ac[k] / n_snap if n_snap else float("nan")
+            per_call = ac[k] / calls if calls else float("nan")
+            print(f"  {k[9:]:<32}{ac[k]:>12.3f}{n_snap:>7d}{per_snap:>10.2f}"
+                  f"{calls:>9d}{per_call:>10.4f}")
 
     print("\nNote: on GPU the evolve/measure split is only meaningful because expectation()")
     print("returns a value and must synchronise; kernels are otherwise asynchronous. On the")
@@ -2582,6 +2618,14 @@ class BatchSimulation:
             from auto_corr import compute_autocorr, compute_pairwise_autocorr
             if autocorr_snapshot_steps is None:
                 autocorr_snapshot_steps = {n_steps}
+            # t' evolve calls per snapshot, for the STEP TIMING s/call column.
+            ac_calls_default = _autocorr_n_calls(len(autocorr_tprime), 2)
+            ac_calls_pw = (
+                _autocorr_n_calls(len(autocorr_tprime), 1 + len(
+                    {(j, b) for (_, j) in autocorr_pairwise["pairs"]
+                     for (_, b) in autocorr_pairwise["components"]}))
+                if autocorr_pw_on else 0
+            )
             # Extra-evolution warning: per-snapshot inner-evolution counts for this single task.
             n_snap = len(autocorr_snapshot_steps)
             msg = f"Autocorrelation enabled: {n_snap} snapshot(s)"
@@ -2662,12 +2706,16 @@ class BatchSimulation:
             # ==== AUTOCORR: init snapshot hook (t'=0 on init state) (START) ====
             if autocorr_on and 0 in autocorr_snapshot_steps:
                 if autocorr_A is not None:
+                    _t_ac = _tic()  # timing
                     autocorr_rows.append((0, compute_autocorr(
                         self._init_state, autocorr_A, autocorr_H, autocorr_tprime)))
+                    _add_autocorr("default", _t_ac, ac_calls_default)  # timing
                 if autocorr_pw_on:
+                    _t_ac = _tic()  # timing
                     autocorr_pw_rows.append((0, compute_pairwise_autocorr(
                         self._init_state, autocorr_H, autocorr_tprime,
                         autocorr_pairwise["pairs"], autocorr_pairwise["components"])))
+                    _add_autocorr("pairwise", _t_ac, ac_calls_pw)  # timing
             # ==== AUTOCORR: init snapshot hook (END) ====
 
         print(
@@ -2697,12 +2745,16 @@ class BatchSimulation:
             # ==== AUTOCORR: loop snapshot hook (per-step on result_state) (START) ====
             if autocorr_on and (step + 1) in autocorr_snapshot_steps:
                 if autocorr_A is not None:
+                    _t_ac = _tic()  # timing
                     autocorr_rows.append((step + 1, compute_autocorr(
                         result_state, autocorr_A, autocorr_H, autocorr_tprime)))
+                    _add_autocorr("default", _t_ac, ac_calls_default)  # timing
                 if autocorr_pw_on:
+                    _t_ac = _tic()  # timing
                     autocorr_pw_rows.append((step + 1, compute_pairwise_autocorr(
                         result_state, autocorr_H, autocorr_tprime,
                         autocorr_pairwise["pairs"], autocorr_pairwise["components"])))
+                    _add_autocorr("pairwise", _t_ac, ac_calls_pw)  # timing
             # ==== AUTOCORR: loop snapshot hook (END) ====
             # Swap buffers
             psi, result_state = result_state, psi
@@ -3167,6 +3219,14 @@ class BatchSimulation:
             snap_row = {s: r for r, s in enumerate(snap_steps_sorted)}
             n_snap = len(snap_steps_sorted)
             n_tp = len(autocorr_tprime)
+            # t' evolve calls per snapshot, for the STEP TIMING s/call column.
+            ac_calls_default = _autocorr_n_calls(n_tp, 2)
+            ac_calls_pw = (
+                _autocorr_n_calls(n_tp, 1 + len(
+                    {(j, b) for (_, j) in autocorr_pairwise["pairs"]
+                     for (_, b) in autocorr_pairwise["components"]}))
+                if autocorr_pw_on else 0
+            )
             msg = f"Autocorrelation enabled: {n_snap} snapshot(s) x {n_init_states} init states"
             if autocorr_A is not None:
                 autocorr_accum = np.zeros((n_snap, n_tp), dtype=np.complex128)
@@ -3295,12 +3355,16 @@ class BatchSimulation:
             # AUTOCORR: t'=0 snapshot on the init state (accumulate C over init states)
             if autocorr_on and 0 in snap_row:
                 if autocorr_accum is not None:
+                    _t_ac = _tic()  # timing
                     autocorr_accum[snap_row[0]] += compute_autocorr(
                         init_state, autocorr_A, autocorr_H, autocorr_tprime)
+                    _add_autocorr("default", _t_ac, ac_calls_default)  # timing
                 if autocorr_pw_accum is not None:
+                    _t_ac = _tic()  # timing
                     autocorr_pw_accum[snap_row[0]] += compute_pairwise_autocorr(
                         init_state, autocorr_H, autocorr_tprime,
                         autocorr_pairwise["pairs"], autocorr_pairwise["components"])
+                    _add_autocorr("pairwise", _t_ac, ac_calls_pw)  # timing
             _t_obs0 = time.perf_counter() - _t0
 
             # (c) state copies
@@ -3327,12 +3391,16 @@ class BatchSimulation:
                 # AUTOCORR: snapshot on result_state (ψ at step+1) before the buffer swap
                 if autocorr_on and (step + 1) in snap_row:
                     if autocorr_accum is not None:
+                        _t_ac = _tic()  # timing
                         autocorr_accum[snap_row[step + 1]] += compute_autocorr(
                             result_state, autocorr_A, autocorr_H, autocorr_tprime)
+                        _add_autocorr("default", _t_ac, ac_calls_default)  # timing
                     if autocorr_pw_accum is not None:
+                        _t_ac = _tic()  # timing
                         autocorr_pw_accum[snap_row[step + 1]] += compute_pairwise_autocorr(
                             result_state, autocorr_H, autocorr_tprime,
                             autocorr_pairwise["pairs"], autocorr_pairwise["components"])
+                        _add_autocorr("pairwise", _t_ac, ac_calls_pw)  # timing
                 psi, result_state = result_state, psi
             _t_evolve = time.perf_counter() - _t0
 
