@@ -93,6 +93,7 @@ print("  ok  re-run: 1 ran, 3 skipped, deleted pair restored")
 # there. Guard: each pair's reported "per step" must match that pair's evolve
 # mean, and SETUP TOTAL must not grow across pairs.
 print("A2. STEP TIMING report is per pair, not cumulative")
+fresh("chk_timing")  # leftover outputs from an earlier run would make every pair skip
 rc, out = run_chunk(write_cfg("chk_timing"), 0, 4)
 assert rc == 0, out[-2000:]
 
@@ -113,7 +114,12 @@ for k, (ps, mean) in enumerate(zip(per_steps, means)):
 print(f"  ok  per-step reports {[round(p, 3) for p in per_steps]} track the "
       f"evolve means {[round(m, 3) for m in means]}")
 
-assert max(setups) < 2.0 * min(setups), (
+# Accumulation makes every report larger than the last (r_k = r_{k-1} + t_k) and the last at
+# least ~1.5x the first. A one-off first-pair warm-up (CHUNK_MODE.md: first-touch H_build_mat,
+# e.g. [0.70, 0.15, 0.15, 0.15] under Docker emulation) is neither, so it must not trip this --
+# the previous max < 2*min form did, on the unchanged code.
+grows = all(b > a for a, b in zip(setups, setups[1:])) and setups[-1] >= 1.5 * setups[0]
+assert not grows, (
     f"SETUP TOTAL grows across pairs: {setups} -- accumulators not reset"
 )
 print(f"  ok  SETUP TOTAL flat across pairs: {[round(s, 3) for s in setups]}")
