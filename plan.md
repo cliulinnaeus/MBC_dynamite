@@ -90,7 +90,7 @@ autocorr:
   enabled: true
   observable: {default: B_loc}        # = b_z
   tprime_max: 100.0
-  n_tprime: 501                       # dt' = 0.2 us (D5)
+  n_tprime: 1001                      # dt' = 0.1 us (D5, revised)
   snapshot_times: [200.0]             # end of cycle 1 = after 1 reset (in mean)
 output: {save_final_state: false}
 hpc: {partition: yao, gpu: false, use_shell: false, prune_zeros: true, time_minutes: 360, mem_mb: 3072,
@@ -106,7 +106,11 @@ No code change.
 - **D2 ✔** H_pp includes onsite disorder ω_i (= `get_H_P1()`).
 - **D3 ✔** L=17, W=10, Ω=2√2, T=200 μs, dt=2, NV→−X. W / Ω scans deferred to a later plan.
 - **D4 ✔** **50 Haar inits** × 150 realizations = **7500 pairs** (1 cycle).
-- **D5 ✔** `tprime_max = 100 μs`, `n_tprime = 501` (dt′ = 0.2 μs); L=9 aliasing check vs dt′ = 0.05.
+- **D5 ✔ → revised by the Step 3 measurement (2026-11-30): `n_tprime = 1001` (dt′ = 0.1 μs)**,
+  `tprime_max = 100 μs`. The approved dt′ = 0.2 (Nyquist 15.7) aliases: onsite ω_i is uniform in
+  [−W, W], so flip-flop detunings reach 2W = 20 rad/μs, not W. L=9 vs a dt′ = 0.05 reference: dt′ = 0.2
+  → 12% in-band L2 error in S_c(ω) (4% near √2Ω); dt′ = 0.1 → 0.2% (<0.1% near √2Ω). This doubles the
+  t′ cost. If the pilot shows C flat by ~50 μs, `tprime_max: 50` at dt′ = 0.1 restores the original cost.
 - **D6 ✔** CPU noshell + `prune_zeros`, chunk mode.
 - **D7 ✔ dropped** (no chained / multi-cycle runs).
 - **D8 ✔ (a)** separate reference run, 150 r × **2** Haar inits. Why 2: typicality. For a Haar P1
@@ -138,11 +142,13 @@ c ≈ 0.7–2.2 s uncontended (~1/10–1/3 of a dt=2 step), ×3.7 packed → 2.6
 
 | Run | per pair uncontended | per pair packed (`yao`) | pairs | core-h |
 |---|---|---|---|---|
-| 1 cycle, n_tprime 501 | 12–14 min + 1000·c = **25–50 min** | 42 min + 1000·c = **1.2–3 h** | 7500 | 3100–6300 uncontended, **9000–22500 packed** |
-| 0 cycles (reference) | 1000·c = **12–37 min** | **45–140 min** | 300 | 60–190 / 220–700 |
+| 1 cycle, n_tprime 1001 (2000 calls) | 12–14 min + 2000·c = **35–87 min** | 42 min + 2000·c = **2.2–5.3 h** | 7500 | 4400–10900 uncontended, **16000–39000 packed** |
+| 0 cycles (reference) | 2000·c = **23–73 min** | **1.5–4.6 h** | 300 | 120–370 / 430–1400 |
 
-- `time_minutes: 360` (the ε-pilot value that ran one-shot); `--auto-chunk` at ~75% → **1–2 pairs/task**
-  at the slow end → ~3750–7500 tasks (1 cycle; under the 10000 array cap), ~150–300 (reference). Set after Step 6.
+L=9 measurement (Step 3): c = 0.2–0.3 × a dt=2 step, inside the ⅒–⅓ guess.
+
+- `time_minutes: 360`, **1 pair/task** (placeholder pair 308 min = 86% → dry-run warns; 8 s/call is the
+  pessimistic end) → 7500 tasks (1 cycle; under the 10000 array cap), 300 (reference). Re-size after Step 6.
 - Run 1-cycle and reference **sequentially** (our own concurrency drives the packing slowdown).
 - Memory: 1.27 GB plateau + H_P1 noshell matrix (~160 MB pruned) + 2 extra state vectors → ~1.5 GB;
   ask **`mem_mb: 3072`**. Never lower it for retries (plateau is set at build time).
@@ -174,20 +180,24 @@ c ≈ 0.7–2.2 s uncontended (~1/10–1/3 of a dt=2 step), ×3.7 packed → 2.6
       Also fixed two pre-existing A2 bugs (first-pair warm-up false alarm; missing `fresh()`)
 
 ### Step 2: Configs — `sim_configs/nv_field_autocorr/`
-- [ ] `local_nv_field_autocorr_L9.yaml` (L=9, 2 r × 2 i, `pairs_per_task: 2`, `snapshot_times: [0, 200]`;
+- [x] `local_nv_field_autocorr_L9.yaml` (L=9, 2 r × 2 i, `pairs_per_task: 2`, `snapshot_times: [0, 200]`;
       aliasing check: n_tprime 501 vs 2001)
-- [ ] `test_nv_field_autocorr_L17.yaml` (`test` partition, 1 chunk × 2 pairs r309 i14–15,
+- [x] `test_nv_field_autocorr_L17.yaml` (`test` partition, 2 tasks × 1 pair r309 i14–15,
       `snapshot_times: [0, 200]` → c on both the Haar and the cooled state in one job)
-- [ ] `pilot_nv_field_autocorr_L17_W10_Omega2.828_n1.yaml` (5 r × 10 i = 50 pairs)
-- [ ] `nv_field_autocorr_L17_W10_Omega2.828_n1.yaml` (1 cycle, 150 r × 50 i)
-- [ ] `nv_field_autocorr_L17_W10_Omega2.828_n0.yaml` (reference, 150 r × 2 i)
+- [x] `pilot_nv_field_autocorr_L17_W10_Omega2.828_n1.yaml` (5 r × 10 i = 50 pairs)
+- [x] `nv_field_autocorr_L17_W10_Omega2.828_n1.yaml` (1 cycle, 150 r × 50 i)
+- [x] `nv_field_autocorr_L17_W10_Omega2.828_n0.yaml` (reference, 150 r × 2 i)
 
 ### Step 3: Local test
-- [ ] Tests 1f in Docker; `python submit_jobs.py <local L9>.yaml --local 1`; inspect h5; quick C/S(ω)
-      plot; aliasing check
+- [x] Tests 1f in Docker (all pass); `submit_jobs.py <local L9> --local 2`: 4 pairs, 2000 t′ calls each,
+      H_P1 pruned per pair; processed → `processed_results/local_nv_field_autocorr_L9_averaged.h5`;
+      C/S(ω) sanity plot OK (L=9: C barely decays, plateau ≈ 0.85·C(0)); **aliasing check failed for
+      dt′ = 0.2 → D5 revised to 1001**
 
 ### Step 4: Dry run
-- [ ] `--dry-run` all four L=17 configs: chunk count, array slices, partition, time, mem, split estimate
+- [x] test: 2 tasks, 160 min/pair est (67% of 240). pilot: 50 tasks, 308 min (86%, warns). production:
+      7500 tasks, array 0-7499, 06:00:00, yao, 3072 MB, `--requeue`, 308 min (86%, warns).
+      reference: 300 tasks, 267 min (74%)
 
 ### Step 5: Push + cluster pull
 - [ ] `git push`; `ssh harvard`, `cd $SCRATCH/MBC_dynamite`; check the tree is alive (purge:
