@@ -163,17 +163,15 @@ c ≈ 0.7–2.2 s uncontended (~1/10–1/3 of a dt=2 step), ×3.7 packed → 2.6
       `autocorr default C by realization` (n_real, n_snap, n_t′) + `autocorr realization_seeds`; axes
       `autocorr tprime` / `snapshot_times` copied + equality-checked. Chunk-averaged == batch-averaged C
       (diff 0.0, L=7); MBC_batch_check / test_batch_init_L4 reprocess bit-identical to stored outputs
-- [ ] 1e docstring/config notes (b_z ≡ B_loc, snapshot at T = after 1 reset)
-- [ ] 1f `tests/nv_field_autocorr_check.py` (Docker, L=4–6):
-      T1 reset identity Σ_m p_m C(ψ_m) = C(ψ) (exact branches, ≤1e-12);
-      T2 C(0) real and = ⟨b_z²⟩; b_z is exactly the operator multiplying σ_z^NV in H:
-      `build_H(Jzz) − build_H(Jzz with row/col 0 zeroed) == σ_z(0)·b_z` (Ω term cancels);
-      T3 autocorr config added to the existing `tests/chunk_vs_unchunked_check.py` (bit-identity) and
-      `chunk_runtime_behaviour_check.py` (skip finished, deadline stop);
-      T4 reference config (`total_time = dt`, `snapshot_times: [0]`) runs and its C equals
-      `compute_autocorr` on the Haar init state;
-      T5 pruned vs unpruned H_P1 → identical C;
-      T6 estimator arithmetic, and the missing-knob error
+- [x] 1e docstring/config notes (b_z ≡ B_loc, snapshot at T = after 1 reset)
+- [x] 1f tests — all pass (Docker / host):
+      `tests/nv_field_autocorr_check.py` T1 reset identity Σ p_m C_m = C_pre to 3e-15 (single branch
+      differs by 0.14); `_nv_reset_on_loaded` outcomes == manual branches. T2 (H − H_noNV) = σ_z(0)·b_z to
+      5e-15, C(0) = ⟨b_z²⟩, Im C(0) ~1e-17. T4 reference config via runner == compute_autocorr(Haar) exactly.
+      T5 prune 704 → 384 entries, C identical. `chunk_runtime_behaviour_check.py` D (T3): per-pair C,
+      80 calls/pair, H_P1 pruned per pair, resume bit-identical, chunked == unchunked (checker now recurses
+      into groups). `chunk_index_check.py` §7 (T6): estimator arithmetic + missing-knob error.
+      Also fixed two pre-existing A2 bugs (first-pair warm-up false alarm; missing `fresh()`)
 
 ### Step 2: Configs — `sim_configs/nv_field_autocorr/`
 - [ ] `local_nv_field_autocorr_L9.yaml` (L=9, 2 r × 2 i, `pairs_per_task: 2`, `snapshot_times: [0, 200]`;
