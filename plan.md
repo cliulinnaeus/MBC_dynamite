@@ -1,76 +1,208 @@
-# Plan: seed 326 with P1–P1 bonds (3,13) and (5,6) switched off, L=17, all 5 Omegas, t = 200 μs
+# Plan: NV-field autocorrelation ⟨b_z(t′) b_z(0)⟩ after 0 or 1 cooling cycle — CPU, chunk mode
 
-(Previous plan — r313 NV-12 zeroed-coupling run — Steps 1–7 complete, Step 8 (local comparison vs
-baseline) still open; see git history of this file, last at 02a5e8c.)
+(Previous plan — r326 P1-bond zeroJ run — all steps complete; see git history of this file, last at 4fc487e.)
 
 ## Goal
 
-Re-run Hamiltonian seed **326** of `prod_L17_pairwise_t200_Omega<X>` with two P1–P1 couplings set to
-**zero** — spins **13–3** and **5–6** (both `Jzz` and `Jpm`, symmetric) — everything else identical
-(same geometry, same 50 Haar init states seed 14+, same t grid [0, 100, 200] μs). Record pairwise
-bond energies (`observables.pairwise: true`: `pairwise/P1-P1/{ZZ,pm}` (120, 3),
-`pairwise/NV-P1/ZZ` (16, 3)). Compare with existing local baseline
-`results/prod_L17_pairwise_t200_Omega<X>/r326_i*.h5` (50 files each).
+Noise seen by the NV from the P1 bath, before and after one cooling cycle:
 
-Spin labels = matrix indices (NV = 0), same as bond-graph plots in
-`notebooks/analysis/thermalization_and_isolated_spins.ipynb`.
+    C(t′) = ⟨ψ| e^{iH_pp t′} b_z e^{−iH_pp t′} b_z |ψ⟩,        b_z = Σ_i (Jzz[0,i]/4) σ_z^i
 
-## Design
+- `|ψ_0⟩ = |−x⟩_NV ⊗ |Haar⟩_P1`. **0 cycles:** ψ = ψ_0 (≈ infinite-temperature bath). **1 cycle:** evolve
+  full H for T, then NV reset → ψ_1 (see the shortcut below).
+- `H_pp` = P1 sector of H: P1–P1 Ising + flip-flop + onsite ω_i σ_z/2 (D2).
+- C is complex (Re = symmetrized noise, Im = response). Spectrum S(ω) = FFT of C, done downstream.
+- Average: Haar init states (typicality) → realizations.
+- **CPU noshell + `prune_zeros`, chunk mode.** No chained jobs, no multi-cycle code (decided
+  2026-11-30; can be added later if n ≥ 2 is ever needed).
 
-- **No code change.** Reuse `hamiltonian.zero_couplings` (commits 6f91fce, a60209a):
-  `zero_couplings: [[3, 13], [5, 6]]`. H and all observables use the new couplings →
-  `pairwise/P1-P1` rows (3,13) and (5,6) ≡ 0 (both ZZ and pm, via `_ZeroObservable`);
-  `P1-P1 energy`/`ZZ`/`flip-flop`/`total energy` exclude the two bonds. File attr
-  `zero_couplings = [[3,13],[5,6]]`.
-- First production use of the **P1–P1** branch of the zeroed-observable path
-  (`dynamite_simulation.py:1146-1152`; r313 only exercised NV–P1) and of a **multi-pair** list →
-  covered by the cluster test in Step 5.
-- **Configs:** `sim_configs/zeroJ_L17_r326_P1/zeroJ_r326_3-13_5-6_t200_Omega<X>.yaml`,
-  X ∈ {0.707, 1.414, 2.828, 4.243, 7.071}, copied from the r313 zeroJ configs with
-  `point_seed: 326` and new `zero_couplings`; chunk mode `pairs_per_task: 3` → 17 tasks per Omega.
-  Plus `test_zeroJ_r326_3-13_5-6_t200_Omega2.828.yaml` (`test` partition, 1 init state, 1 pair).
-  Job names `zeroJ_r326_3-13_5-6_t200_Omega<X>`.
+## Key physics shortcut — why 1 cycle needs no reset code
 
-## Resource estimate
+b_z and H_pp act trivially on the NV, so C depends only on ρ_P1. A non-selective NV measurement leaves
+ρ_P1 unchanged, so averaged over Born-sampled outcomes, **C after the reset = C at the end of cycle 1
+before the reset**, exactly. So "after 1 cycle" is simply the existing autocorr snapshot at t = T of a
+fresh run. It has the same mean and strictly lower variance than sampling the reset. Test T1 checks the
+identity deterministically: Σ_m p_m C(ψ_m) = C(ψ) to 1e-12.
 
-- r313 zeroJ test: 6.5–6.8 min/pair (191 s/step), MaxRSS 2.56 GB. Keep r313 sizing:
-  `est_s_per_step: 430`, chunk est 3 × (2 × 430 + 10) s = **43.5 min** = 72% of
-  `time_minutes: 60`; `mem_mb: 4096`; `serial_requeue`.
-- Total: 5 × 17 = **85 tasks, ~50 core-hours**; wall ~45–60 min once running. Preempted chunks
-  rerun via `scripts/chunk_sweep_controller.sbatch` (as r313).
+## Reuse audit — the existing pipeline already does the physics
+
+| Piece | Where | Status |
+|---|---|---|
+| b_z | `auto_corr.build_Bloc` — `Σ Jzz[0,i]/4 σ_z(i)`; the physical minus sign is baked into `Jzz` (`build_H` docstring), so this **is** `−Σ J^i/4 τ_z^i`. C is sign-invariant anyway. | as-is (`observable.default: B_loc`) |
+| C(t′) kernel | `auto_corr.compute_autocorr` — incremental dt′ stepping | as-is |
+| H_pp | `BatchSimulation.get_H_P1()` — cached P1 sector from `build_H(return_p1=True)` | needs prune (gap 1) |
+| Snapshot at t | `simulate_single` autocorr hooks (step 0 and in-loop), `autocorr.snapshot_times` | as-is |
+| h5 output | `/autocorr/{tprime, snapshot_times, default/C (n_snap, n_t′)}` | as-is |
+| Chunk mode | `run_pair_chunk` → `run_one_pair`; deadline guard; sweeper | as-is |
+
+Gaps (all small):
+1. **`H_P1` is not pruned** under `hpc.prune_zeros` (only `H` is). On CPU noshell its matrix is built
+   lazily on first evolve, unpruned → ~1.7× slower t′ evolution.
+2. **Chunk sizing ignores the t′ evolves.** `submit_jobs.estimate_pair_seconds` =
+   `est_setup_s + n_steps × est_s_per_step`. Here the t′ evolves are most of the cost, so the sizing
+   check and `--auto-chunk` would under-estimate by 2–5× and the deadline guard would trip every chunk.
+3. **No STEP TIMING entry for autocorr** → per-t′-call cost c can't be read from the per-pair report.
+4. **`process_results.py` skips the `/autocorr` group.**
+5. Autocorr has never run at L=17, in chunk mode, or in production → no benchmark, no chunk-mode test.
+6. No analysis notebook.
+
+### Chunk-mode track record in this repo (memory + BENCHMARKS.md + git)
+
+| Run | Setup | Lesson used here |
+|---|---|---|
+| `bench_chunk_cpu_W10` (job 40442067, `test`) | 2 tasks × 4 pairs, L=17 W=10, 100 steps | 11.2–14.4 min/pair uncontended (6.7–8.2 s/step); **MaxRSS flat 1.27 GB** in chunk size; bit-identical to unchunked |
+| `traj_conv_cycle{1,2,3seedfix}_initseed514` | 250 tasks × 4 pairs on `yao` | **packing**: ~100 noshell tasks/node saturate memory bandwidth → 16.7–33.5 s/step vs 6.8 alone. **Budget ~25 s/step, or de-pack via fat `mem_mb`.** 120 min cap tripped the deadline guard; 240 min fixed it |
+| ε-pilot (`eps_pilot_e*_c{2..5}`) | 3200 pairs, 20 pairs/task, `yao` | per-step cost **doubles from 1 → 4 of our own arrays running**; 240 min tripped the guard every chunk, 360 min ran one-shot |
+| `traj_conv_cycle{1,2}` (default mode, `serial_requeue`) | 1000 tasks | slow tail ≈ 1.6× the `test` probe; final h5 write not atomic → validate files open, don't just count |
+| r313 / r326 zeroJ, `prod_L17_pairwise_t200` | chunk mode, `serial_requeue` | launch: `sbatch -D $SCRATCH/MBC_dynamite --export=ALL,CFG=<cfg> scripts/chunk_sweep_controller.sbatch` |
+
+Fixes already in: per-pair STEP TIMING reset (`5c9e280`, read the `mean s` column), sweeper `squeue -u`
+guard (`30c5600`), sweeper runs from any checkout (`6a4d015`).
+
+## Changes (no new modules)
+
+1. **H_P1 prune** — in `run_single_job._build_autocorr_inputs` (runs only when autocorr is on, so
+   non-autocorr runs pay no memory): `H_P1.build_mat()` + `maybe_prune_hamiltonian(H_P1, config, use_shell)`.
+   Bit-identical C (T5).
+2. **Autocorr-aware sizing** — `submit_jobs.estimate_pair_seconds`:
+
+       pair_s = est_setup_s + n_steps × est_s_per_step
+              + n_snap × 2 × (n_tprime − 1) × est_s_per_tprime_call     # n_snap = len(snapshot_times)
+
+   New knob `hpc.est_s_per_tprime_call`. **Hard error** if autocorr is on and the knob is missing.
+   `check_chunk_sizing` prints the evolve and t′ terms separately.
+3. **STEP TIMING** — `_add("autocorr:snapshot", …)` around each snapshot in the `simulate_single` hooks,
+   plus a derived per-call line (snapshot / (2·(n_tprime−1))) → c straight from the report.
+4. **`process_results.py`** — unpack `/autocorr` → `autocorr B_loc` (n_snap, n_t′) complex, averaged
+   by the generic per-key mean; `autocorr tprime` / `autocorr snapshot_times` treated as axes (copied
+   and grid-checked, not averaged); keep the per-realization init-averaged C for realization-resolved spectra.
+5. **Docstring/config notes** — b_z ≡ B_loc; the snapshot at T = "after 1 reset" (shortcut above).
+
+## Configs — `sim_configs/nv_field_autocorr/`
+
+**1 cycle (production):**
+```yaml
+sampling: {n_realizations: 150, point_seed: 309, n_init_states: 50, init_state_seed: 14, use_Haar: true,
+           pairs_per_task: <Step 6>}
+simulation: {NV_state: "-X", total_time: 200.0, dt: 2.0}
+disorder: {onsite_enabled: true, W: 10.0}
+autocorr:
+  enabled: true
+  observable: {default: B_loc}        # = b_z
+  tprime_max: 100.0
+  n_tprime: 501                       # dt' = 0.2 us (D5)
+  snapshot_times: [200.0]             # end of cycle 1 = after 1 reset (in mean)
+output: {save_final_state: false}
+hpc: {partition: yao, gpu: false, use_shell: false, prune_zeros: true, time_minutes: 360, mem_mb: 3072,
+      est_s_per_step: 25, est_s_per_tprime_call: 8, est_setup_s: 3}   # placeholders until Step 6
+```
+**0 cycles (reference):** the same, except `n_init_states: 2`, `total_time: 2.0`, `dt: 2.0`,
+`snapshot_times: [0.0]`. The time grid needs ≥1 step, so one throwaway 2 μs step (~25 s) is evolved.
+No code change.
+
+## Decisions (user, 2026-11-30)
+
+- **D1 ✔** "after 1 cycle" = snapshot at t = T just before the reset (exact in mean, lower variance).
+- **D2 ✔** H_pp includes onsite disorder ω_i (= `get_H_P1()`).
+- **D3 ✔** L=17, W=10, Ω=2√2, T=200 μs, dt=2, NV→−X. W / Ω scans deferred to a later plan.
+- **D4 ✔** **50 Haar inits** × 150 realizations = **7500 pairs** (1 cycle).
+- **D5 ✔** `tprime_max = 100 μs`, `n_tprime = 501` (dt′ = 0.2 μs); L=9 aliasing check vs dt′ = 0.05.
+- **D6 ✔** CPU noshell + `prune_zeros`, chunk mode.
+- **D7 ✔ dropped** (no chained / multi-cycle runs).
+- **D8 ✔ (a)** separate reference run, 150 r × **2** Haar inits. Why 2: typicality. For a Haar P1
+  state (dimension D = 2^16), ⟨ψ|O|ψ⟩ = Tr(O)/D ± ~‖O‖/√D, i.e. init-to-init scatter ≈ 1/256 ≈ 0.4% of C.
+  Realization-to-realization scatter is O(1), so the realization average (150) sets the error bar. 2 inits
+  instead of 1 give an empirical check of that scatter. The same argument applies to the 1-cycle run;
+  50 inits there buys consistency with the cooling runs, not precision in C.
+- **D9 ✔** size from the packed budget, `mem_mb: 3072`.
+
+## How the t′ evolution works (no Heisenberg operators)
+
+Never form b_z(t′). Move both time-evolution operators onto states:
+
+    C(t′) = ⟨ψ| e^{iHt′} b_z e^{−iHt′} b_z |ψ⟩ = ⟨φ(t′)| b_z |χ(t′)⟩,
+    φ(t′) = e^{−iH_pp t′} |ψ⟩,     χ(t′) = e^{−iH_pp t′} b_z|ψ⟩
+
+Two state trajectories, each advanced by dt′ per grid point with `H_pp.evolve(…, t=dt′)` (incremental, so
+the Krylov cost doesn't grow with t′), then one `b_z.dot(χ)` and one inner product per point. That is
+`auto_corr.compute_autocorr` as it stands. Cost per snapshot = 2·(n_tprime − 1) evolve calls.
+
+## Resource estimate (pre-pilot; replaced by the Step 6 measurement)
+
+Measured chunk-mode inputs (L=17, W=10, noshell + prune, 7 collective obs, dt=2): **6.7–8.2 s/step
+uncontended** (`test`), 9.5 mean / 11 slow tail on `serial_requeue`, **~25 s/step budget when packed on
+`yao`**; ~2.5 s setup per pair; MaxRSS 1.27 GB, flat in chunk size.
+
+**Only unknown: per-t′-call cost c.** A dt′=0.2 call still pays a minimum Krylov basis. My guess is
+c ≈ 0.7–2.2 s uncontended (~1/10–1/3 of a dt=2 step), ×3.7 packed → 2.6–8.2 s.
+
+| Run | per pair uncontended | per pair packed (`yao`) | pairs | core-h |
+|---|---|---|---|---|
+| 1 cycle, n_tprime 501 | 12–14 min + 1000·c = **25–50 min** | 42 min + 1000·c = **1.2–3 h** | 7500 | 3100–6300 uncontended, **9000–22500 packed** |
+| 0 cycles (reference) | 1000·c = **12–37 min** | **45–140 min** | 300 | 60–190 / 220–700 |
+
+- `time_minutes: 360` (the ε-pilot value that ran one-shot); `--auto-chunk` at ~75% → **1–2 pairs/task**
+  at the slow end → ~3750–7500 tasks (1 cycle; under the 10000 array cap), ~150–300 (reference). Set after Step 6.
+- Run 1-cycle and reference **sequentially** (our own concurrency drives the packing slowdown).
+- Memory: 1.27 GB plateau + H_P1 noshell matrix (~160 MB pruned) + 2 extra state vectors → ~1.5 GB;
+  ask **`mem_mb: 3072`**. Never lower it for retries (plateau is set at build time).
+- Autocorr runs aren't checkpointed: preemption or a deadline stop loses only the in-flight pair;
+  requeue plus the sweeper rerun it, and finished pairs are skipped.
+- Partition: `yao` when idle, else `serial_requeue`.
 
 ## Steps
 
-### Step 1: Configs (local)
-- [x] 5 production configs + 1 test config; commit
+### Step 1: Code (local) — one commit each
+- [x] 1a H_P1 prune in `_build_autocorr_inputs` — verified L=7 (Docker): H_P1 2048 → 1088 entries, C bit-identical (max diff 0.0)
+- [ ] 1b autocorr-aware `estimate_pair_seconds` + `est_s_per_tprime_call` knob + hard error + split print;
+      CHUNK_MODE.md sizing section
+- [ ] 1c STEP TIMING `autocorr:snapshot` + per-call line
+- [ ] 1d `process_results.py` `/autocorr` loader + axes
+- [ ] 1e docstring/config notes (b_z ≡ B_loc, snapshot at T = after 1 reset)
+- [ ] 1f `tests/nv_field_autocorr_check.py` (Docker, L=4–6):
+      T1 reset identity Σ_m p_m C(ψ_m) = C(ψ) (exact branches, ≤1e-12);
+      T2 C(0) real and = ⟨b_z²⟩; b_z is exactly the operator multiplying σ_z^NV in H:
+      `build_H(Jzz) − build_H(Jzz with row/col 0 zeroed) == σ_z(0)·b_z` (Ω term cancels);
+      T3 autocorr config added to the existing `tests/chunk_vs_unchunked_check.py` (bit-identity) and
+      `chunk_runtime_behaviour_check.py` (skip finished, deadline stop);
+      T4 reference config (`total_time = dt`, `snapshot_times: [0]`) runs and its C equals
+      `compute_autocorr` on the Haar init state;
+      T5 pruned vs unpruned H_P1 → identical C;
+      T6 estimator arithmetic, and the missing-knob error
 
-### Step 2: Local test — skipped (user, 2026-11-06: rely on Step 5 cluster test, as r313)
+### Step 2: Configs — `sim_configs/nv_field_autocorr/`
+- [ ] `local_nv_field_autocorr_L9.yaml` (L=9, 2 r × 2 i, `pairs_per_task: 2`, `snapshot_times: [0, 200]`;
+      aliasing check: n_tprime 501 vs 2001)
+- [ ] `test_nv_field_autocorr_L17.yaml` (`test` partition, 1 chunk × 2 pairs r309 i14–15,
+      `snapshot_times: [0, 200]` → c on both the Haar and the cooled state in one job)
+- [ ] `pilot_nv_field_autocorr_L17_W10_Omega2.828_n1.yaml` (5 r × 10 i = 50 pairs)
+- [ ] `nv_field_autocorr_L17_W10_Omega2.828_n1.yaml` (1 cycle, 150 r × 50 i)
+- [ ] `nv_field_autocorr_L17_W10_Omega2.828_n0.yaml` (reference, 150 r × 2 i)
 
-### Step 3: Dry run
-- [x] `--dry-run` all 5 + test: 17 chunks (last 2 pairs), array 0-16, 60 min, 4096 MB, serial_requeue,
-      est 43.5 min/chunk (72%); test: 1 chunk, `test` partition, est 14.5 min
+### Step 3: Local test
+- [ ] Tests 1f in Docker; `python submit_jobs.py <local L9>.yaml --local 1`; inspect h5; quick C/S(ω)
+      plot; aliasing check
 
-### Step 4: Push + pull on cluster
-- [x] `git push`; `ssh harvard`, `cd $SCRATCH/MBC_dynamite && git pull` (cluster at 30a8932, clean tree,
-      no prior r326 zeroJ results/logs)
+### Step 4: Dry run
+- [ ] `--dry-run` all four L=17 configs: chunk count, array slices, partition, time, mem, split estimate
 
-### Step 5: Cluster test + submit
-- [x] Test job 58395735 (Omega 2.828, `test` partition, r326_i14): 3.6 min/pair, MaxRSS 2.53 GB.
-      Rows (3,13), (5,6) ≡ 0 (ZZ and pm); other t=0 pair obs bit-identical to baseline; t=0
-      P1-P1/total energy shift = removed bonds to 4e-14; t>0 pairs differ (max 0.31); total energy
-      ptp 1.1e-13 (-2.0501 vs baseline -2.0814); attr `[[3,13],[5,6]]`. Downloaded locally.
-- [x] `squeue -u cheliu` (empty); per Omega: `sbatch -D $SCRATCH/MBC_dynamite --export=ALL,CFG=<cfg> scripts/chunk_sweep_controller.sbatch`
-      → controllers 58396562/80/85, 58396600/02 (Omega 0.707…7.071), 2026-11-06 ~16:10
+### Step 5: Push + cluster pull
+- [ ] `git push`; `ssh harvard`, `cd $SCRATCH/MBC_dynamite`; check the tree is alive (purge:
+      `find . -type f | wc -l`, `git status`), `git pull`
 
-### Step 6: Monitor
-- [x] All 5 sweeps 50/50 pairs, controllers exit 0 (done 20:54–20:59, 2026-11-06); `.err` empty
+### Step 6: Cluster test → pilot
+- [ ] 6a Test job (`test` partition, uncontended): c on Haar vs cooled state, s/step, per-pair wall,
+      MaxRSS → BENCHMARKS.md row; download + sanity check
+- [ ] 6b Pilot (50 pairs, `yao`) via `sbatch -D $SCRATCH/MBC_dynamite --export=ALL,CFG=<cfg>
+      scripts/chunk_sweep_controller.sbatch`: packed c and s/step → set `est_s_per_step`,
+      `est_s_per_tprime_call`, `pairs_per_task`; download; C flat by 100 μs? (D5)
 
-### Step 7: Download (promptly — netscratch purge)
-- [x] `rsync` `results/zeroJ_r326_3-13_5-6_t200_Omega<X>/` + `log/` → local (md5 match); controller logs →
-      `log/chain_zeroJ_r326/`. All 250: zeroed rows ≡ 0, attr, times, t=0 = baseline minus bonds (≤1.5e-13),
-      total energy ptp ≤ 5.7e-13
+### Step 7: Submit 1-cycle, then reference (sequential)
+- [ ] `squeue -u cheliu` first; clean old same-name dirs; same controller command as 6b
 
-### Step 8: Process (local)
-- [x] `notebooks/analysis/thermalization_and_isolated_spins.ipynb`: zeroJ plot functions take the seed
-      (`ZJ_RUNS`); seed-326 section with the same plots as seed 313 (C vs J, bond graph, thermal lines,
-      global vs t, single-Omega presentation plot)
+### Step 8: Monitor → Step 9: Download (promptly; netscratch purge)
+- [ ] completeness on disk (h5 count + open check), `.err` clean, controllers exit 0
+
+### Step 10: Process + analysis (local)
+- [ ] `process_results.py`; new `notebooks/analysis/nv_field_autocorr.ipynb`: Re/Im C(t′) for 0 vs 1
+      cycle; S(ω) (window + two-sided FFT), mark √2Ω; init-state spread diagnostic; house plot style
