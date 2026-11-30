@@ -376,6 +376,17 @@ def _build_autocorr_inputs(batch_sim, config, realization_seed, times, use_shell
     autocorr_H = batch_sim.get_H_P1()                 # cached P1 sector (built with H)
     L = len(batch_sim.get_points())
 
+    # hpc.prune_zeros also applies to the t' evolution operator. build_single only prunes H; on
+    # CPU noshell H_P1 would otherwise assemble its own unpruned matrix lazily on the first t'
+    # evolve (~1.7x slower matvecs). Done here, not in build_single, so runs without autocorr never
+    # assemble H_P1 at all. Bit-identical C (only exact 0.0 entries are dropped); idempotent, so
+    # harmless when H_P1 is H (hamiltonian.type: P1_only). No-op in shell mode / prune_zeros off.
+    if autocorr_H is not None:
+        from dynamite_prune import maybe_prune_hamiltonian
+        if (config.get("hpc", {}) or {}).get("prune_zeros", False) and not use_shell:
+            print("H_P1 (autocorr t' evolution):")
+        maybe_prune_hamiltonian(autocorr_H, config, use_shell)
+
     # Resolve observable selection. No `observable` section -> back-compat B_loc default, no pairwise.
     if "observable" in ac_cfg:
         obs_cfg = ac_cfg["observable"] or {}
