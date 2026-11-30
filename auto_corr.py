@@ -13,7 +13,16 @@ Averaged over M Haar-random states, C approximates the thermal <.>_t (see
 notebooks/spectrum_analysis/noise_spectrum_L9.ipynb for the derivation). In the pipeline that Haar
 average is done by averaging C over the init_state_seed axis (batch mode averages inline).
 
-The default field observable is B_loc (:func:`build_Bloc`). The evolution Hamiltonian H_P1 is the
+The default field observable is B_loc (:func:`build_Bloc`) -- the field b_z the P1 bath exerts
+on the NV, i.e. the NV-P1 coupling written as b_z * sigma_z^NV.
+
+Measuring "after an NV reset": B_loc and H_P1 act trivially on the NV, so C depends only on the
+P1 reduced state rho_P1. The X-basis NV reset is a non-selective measurement on the NV, which
+leaves rho_P1 unchanged, so averaged over Born-sampled reset outcomes the autocorrelation after a
+reset equals the autocorrelation of the pre-reset state exactly:
+sum_m p_m C(psi_m) = C(psi). A snapshot at t = T (end of a cycle) is therefore "C after the
+reset" with strictly lower variance than sampling the reset first (checked in
+tests/nv_field_autocorr_check.py). The evolution Hamiltonian H_P1 is the
 P1 sector of :func:`dynamite_simulation.build_H` (same terms incl. onsite disorder); the pipeline
 reuses the cached H_P1 from build_H, while :func:`build_H_P1` here is kept for notebook/standalone
 use and is numerically equal to that P1 sector (parity-checked).
@@ -93,7 +102,11 @@ def build_H_P1(
 
 # ==== AUTOCORR: build_Bloc — B_loc field observable (the default autocorr operator A) ====
 def build_Bloc(Jzz: np.ndarray, use_shell: bool = False) -> Operator:
-    """Local B field seen by the NV from the P1 bath, WITHOUT the NV operator.
+    """Local B field seen by the NV from the P1 bath, WITHOUT the NV operator (b_z).
+
+    Equals b_z in ``-sum_i J_zz^i/4 tau_z^i sigma_z = b_z sigma_z``: the minus sign of the physical
+    coupling is already in ``Jzz`` (``build_H`` docstring), and the sign of individual
+    ``Jzz[0, i]`` varies with the dipolar angle.
 
     The NV-P1 term in the Hamiltonian is ``Jzz[0,i]/4 * sigmaz(0) sigmaz(i)`` (build_H /
     build_energy_ops, using the already-signed Jzz -- the physical minus is baked into Jzz).
