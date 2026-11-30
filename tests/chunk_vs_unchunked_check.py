@@ -21,6 +21,14 @@ if len(sys.argv) != 3:
 
 chunked_dir, unchunked_dir = sys.argv[1], sys.argv[2]
 
+
+def _dataset_paths(f: h5py.File) -> list[str]:
+    """Sorted paths of every dataset in the file, at any group depth."""
+    paths: list[str] = []
+    f.visititems(lambda p, obj: paths.append(p) if isinstance(obj, h5py.Dataset) else None)
+    return sorted(paths)
+
+
 files = sorted(f for f in os.listdir(chunked_dir) if f.endswith(".h5"))
 if not files:
     sys.exit(f"no .h5 files in {chunked_dir}")
@@ -46,8 +54,9 @@ for name in files:
             f"!= filename {i_str}"
         )
 
-        # 2. same dataset set
-        keys_a, keys_b = sorted(a.keys()), sorted(b.keys())
+        # 2. same dataset set -- every dataset at any depth, so grouped outputs
+        #    (/pairwise/..., /autocorr/...) are compared too, not just root keys
+        keys_a, keys_b = _dataset_paths(a), _dataset_paths(b)
         assert keys_a == keys_b, f"{name}: dataset mismatch {keys_a} vs {keys_b}"
 
         # 3. bit-identical values

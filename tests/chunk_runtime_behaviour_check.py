@@ -11,6 +11,8 @@ run:
   C. reset policy -- a chunked reload run under reset_seed_policy:
                      per_trajectory stamps entropy [r, i, cycle] into each h5,
                      and legacy stamps the shared init-state-only seed.
+  D. autocorr     -- per-pair C, per-pair STEP TIMING call counts, H_P1 pruned
+                     per pair, resume bit-identity, chunked == unchunked.
 
 Run under Docker from the repo root:
     docker run --rm -w /home/dnm -v "$PWD":/home/dnm gdmeyer/dynamite \
@@ -212,5 +214,60 @@ assert rc != 0, "missing cycle_index must fail"
 assert "requires simulation.cycle_index" in out, out[-2000:]
 assert not os.path.exists(results_dir(name_d)) or not os.listdir(results_dir(name_d))
 print("  ok  per_trajectory without cycle_index fails fast, no results written")
+
+# --- D. autocorrelation in chunk mode ----------------------------------------
+# Autocorr runs are not checkpointed mid-pair, so chunk mode is their only
+# multi-pair path on CPU. Each pair must carry its own C, its own STEP TIMING
+# call count (reset per pair), and its own pruned H_P1; resume must recompute a
+# deleted pair bit-identically; and chunked output must equal unchunked.
+print("D. autocorrelation in chunk mode")
+AC = {"enabled": True, "observable": {"default": "B_loc"}, "tprime_max": 4.0,
+      "n_tprime": 21, "snapshot_times": [0.0, 4.0]}
+HPC_AC = {"est_s_per_tprime_call": 0.01}
+name_ac = "chk_autocorr"
+fresh(name_ac)
+cfg_ac = write_cfg(name_ac, autocorr=AC, hpc=HPC_AC)
+rc, out = run_chunk(cfg_ac, 0, 4)
+assert rc == 0, out[-3000:]
+assert out.count("PAIR DONE") == 4, out[-2000:]
+assert out.count("H_P1 (autocorr t' evolution):") == 4, "H_P1 must be pruned once per pair"
+
+# STEP TIMING: 2 snapshots x 2 trajectories x (21 - 1) = 80 calls, every pair
+calls = [int(l.split()[4]) for l in out.splitlines() if l.strip().startswith("default ")
+         and len(l.split()) == 6]
+assert calls == [80, 80, 80, 80], f"autocorr call counts per pair: {calls}"
+print(f"  ok  4 pairs, H_P1 pruned per pair, autocorr calls per pair {calls}")
+
+C_first = {}
+for fn in sorted(os.listdir(results_dir(name_ac))):
+    with h5py.File(os.path.join(results_dir(name_ac), fn)) as f:
+        C = f["autocorr/default/C"][:]
+        assert C.shape == (2, 21) and C.dtype == np.complex128, (fn, C.shape, C.dtype)
+        assert np.array_equal(f["autocorr/snapshot_times"][:], [0.0, 4.0])
+        assert np.max(np.abs(C[:, 0].imag)) < 1e-12 and np.all(C[:, 0].real > 0)
+        C_first[fn] = C
+print("  ok  every pair has /autocorr/default/C (2, 21), C(0) real and > 0")
+
+os.remove(os.path.join(results_dir(name_ac), "r312_i15.h5"))
+rc, out = run_chunk(cfg_ac, 0, 4)
+assert rc == 0 and "3 skipped" in out and "1 ran" in out, out[-1500:]
+with h5py.File(os.path.join(results_dir(name_ac), "r312_i15.h5")) as f:
+    assert np.array_equal(f["autocorr/default/C"][:], C_first["r312_i15.h5"])
+print("  ok  resume recomputed the deleted pair, C bit-identical")
+
+name_un = "chk_autocorr_unchunked"
+fresh(name_un)
+cfg_un = write_cfg(name_un, autocorr=AC, hpc=HPC_AC)
+for j in range(4):
+    proc = subprocess.run([sys.executable, RUNNER, cfg_un, str(j)],
+                          cwd=ROOT, capture_output=True, text=True)
+    assert proc.returncode == 0, (proc.stdout + proc.stderr)[-2000:]
+proc = subprocess.run(
+    [sys.executable, os.path.join(ROOT, "tests", "chunk_vs_unchunked_check.py"),
+     results_dir(name_ac), results_dir(name_un)],
+    cwd=ROOT, capture_output=True, text=True,
+)
+assert proc.returncode == 0, (proc.stdout + proc.stderr)[-2000:]
+print("  ok  chunked == unchunked, incl. /autocorr datasets")
 
 print("\nAll runtime behaviour checks passed.")

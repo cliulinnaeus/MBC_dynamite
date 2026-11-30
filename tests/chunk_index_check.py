@@ -9,6 +9,7 @@ Covers, in the order they would fail cheapest-first:
   4. a chunk straddling a realization boundary advances realization_seed
   5. submit-side chunk count / array slicing agree with the runner's mapping
   6. reset-seed policies: legacy reuse vs per_trajectory independence
+  7. autocorr-aware sizing: t' evolve-call count and the est_s_per_tprime_call term
 """
 
 import os
@@ -22,7 +23,9 @@ from run_single_job import job_index_to_pair_chunk, job_index_to_seeds  # noqa: 
 from submit_jobs import (  # noqa: E402
     array_slices,
     auto_chunk_size,
+    autocorr_tprime_calls,
     count_chunks,
+    estimate_pair_breakdown,
     estimate_pair_seconds,
     generate_job_list,
 )
@@ -166,5 +169,69 @@ seen = {
 n_expect = len(range(0, 150, 7)) * len(range(0, 500, 23)) * 3
 assert len(seen) == n_expect, f"{len(seen)} != {n_expect}"
 ok(f"per_trajectory: {n_expect} sampled (r, i, cycle) triples, zero collisions")
+
+# --- 7. autocorr-aware sizing ------------------------------------------------
+print("7. autocorr-aware chunk sizing")
+import copy  # noqa: E402
+
+ac_cfg = {
+    "physical": {"N_p1": 16},
+    "simulation": {"total_time": 200.0, "dt": 2.0},
+    "autocorr": {"enabled": True, "observable": {"default": "B_loc"},
+                 "tprime_max": 100.0, "n_tprime": 501, "snapshot_times": [200.0]},
+    "hpc": {"est_s_per_step": 25, "est_setup_s": 3, "est_s_per_tprime_call": 8,
+            "time_minutes": 360},
+}
+assert autocorr_tprime_calls(ac_cfg) == 1 * 2 * 500
+b = estimate_pair_breakdown(ac_cfg)
+assert b["total"] == 3 + 100 * 25 + 1000 * 8 == estimate_pair_seconds(ac_cfg), b
+assert auto_chunk_size(ac_cfg) == 1
+ok(f"1-cycle pair: 1000 t' calls, {b['total'] / 60:.1f} min -> auto chunk 1")
+
+ref = copy.deepcopy(ac_cfg)
+ref["simulation"] = {"total_time": 2.0, "dt": 2.0}
+ref["autocorr"]["snapshot_times"] = [0.0]
+assert estimate_pair_seconds(ref) == 3 + 1 * 25 + 1000 * 8
+assert auto_chunk_size(ref) == 2
+ok("0-cycle reference pair: 1 throwaway step + 1000 t' calls -> auto chunk 2")
+
+two = copy.deepcopy(ac_cfg)
+two["autocorr"]["snapshot_times"] = [0.0, 200.0, 200]   # duplicate collapses
+assert autocorr_tprime_calls(two) == 2000
+nos = copy.deepcopy(ac_cfg)
+del nos["autocorr"]["snapshot_times"]                    # default: final step only
+assert autocorr_tprime_calls(nos) == 1000
+legacy = copy.deepcopy(ac_cfg)
+del legacy["autocorr"]["observable"]                     # back-compat B_loc default
+assert autocorr_tprime_calls(legacy) == 1000
+ok("snapshot dedupe, default snapshot, back-compat observable section")
+
+pw = copy.deepcopy(ac_cfg)
+pw["physical"]["N_p1"] = 8
+pw["autocorr"]["observable"]["pairwise"] = {
+    "enabled": True, "components": ["ZZ", "ZX", "XY"], "pairs": "all_ordered"}
+# default 2 + pairwise 1 + (8 j-sites x {Z, X, Y}) = 27 trajectories
+assert autocorr_tprime_calls(pw) == 27 * 500
+pw["autocorr"]["observable"]["pairwise"]["pairs"] = "upper"   # j >= 2: 7 sites
+assert autocorr_tprime_calls(pw) == (2 + 1 + 7 * 3) * 500
+ok("pairwise trajectory count mirrors compute_pairwise_autocorr")
+
+off = copy.deepcopy(ac_cfg)
+off["autocorr"]["enabled"] = False
+del off["hpc"]["est_s_per_tprime_call"]
+none_sel = copy.deepcopy(off)
+none_sel["autocorr"]["enabled"] = True
+none_sel["autocorr"]["observable"] = {"default": None}
+assert estimate_pair_seconds(off) == estimate_pair_seconds(none_sel) == 3 + 100 * 25
+ok("autocorr off / nothing selected: legacy estimate, knob not required")
+
+missing = copy.deepcopy(ac_cfg)
+del missing["hpc"]["est_s_per_tprime_call"]
+try:
+    estimate_pair_seconds(missing)
+    raise AssertionError("missing est_s_per_tprime_call must raise")
+except ValueError as e:
+    assert "est_s_per_tprime_call" in str(e)
+ok("autocorr on + est_s_per_tprime_call unset -> ValueError")
 
 print(f"\nAll {len(PASS)} checks passed.")
