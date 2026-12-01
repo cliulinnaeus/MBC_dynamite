@@ -105,7 +105,7 @@ No code change.
 - **D1 ✔** "after 1 cycle" = snapshot at t = T just before the reset (exact in mean, lower variance).
 - **D2 ✔** H_pp includes onsite disorder ω_i (= `get_H_P1()`).
 - **D3 ✔** L=17, W=10, Ω=2√2, T=200 μs, dt=2, NV→−X. W / Ω scans deferred to a later plan.
-- **D4 ✔** **50 Haar inits** × 150 realizations = **7500 pairs** (1 cycle).
+- **D4 ✔ → revised 2026-12-01: 150 r × 10 Haar inits = 1500 pairs** (paired design, D8).
 - **D5 ✔ → revised by the Step 3 measurement (2026-11-30): `n_tprime = 1001` (dt′ = 0.1 μs)**,
   `tprime_max = 100 μs`. The approved dt′ = 0.2 (Nyquist 15.7) aliases: onsite ω_i is uniform in
   [−W, W], so flip-flop detunings reach 2W = 20 rad/μs, not W. L=9 vs a dt′ = 0.05 reference: dt′ = 0.2
@@ -113,11 +113,9 @@ No code change.
   t′ cost. If the pilot shows C flat by ~50 μs, `tprime_max: 50` at dt′ = 0.1 restores the original cost.
 - **D6 ✔** CPU noshell + `prune_zeros`, chunk mode.
 - **D7 ✔ dropped** (no chained / multi-cycle runs).
-- **D8 ✔ (a)** separate reference run, 150 r × **2** Haar inits. Why 2: typicality. For a Haar P1
-  state (dimension D = 2^16), ⟨ψ|O|ψ⟩ = Tr(O)/D ± ~‖O‖/√D, i.e. init-to-init scatter ≈ 1/256 ≈ 0.4% of C.
-  Realization-to-realization scatter is O(1), so the realization average (150) sets the error bar. 2 inits
-  instead of 1 give an empirical check of that scatter. The same argument applies to the 1-cycle run;
-  50 inits there buys consistency with the cooling runs, not precision in C.
+- **D8 ✔ → revised 2026-12-01: paired**, `snapshot_times: [0.0, 200.0]` in every pair, no separate
+  reference run. The L=17 test showed ΔC (1 − 0 cycles) ≈ 5e-4 but an init-to-init offset ≈ 2e-3 in
+  ⟨b_z²⟩ = C(0); only same-init differences cancel it. (Old plan (a): separate 150 r × 2 i reference.)
 - **D9 ✔** size from the packed budget, `mem_mb: 3072`.
 
 ## How the t′ evolution works (no Heisenberg operators)
@@ -140,15 +138,17 @@ uncontended** (`test`), 9.5 mean / 11 slow tail on `serial_requeue`, **~25 s/ste
 **Only unknown: per-t′-call cost c.** A dt′=0.2 call still pays a minimum Krylov basis. My guess is
 c ≈ 0.7–2.2 s uncontended (~1/10–1/3 of a dt=2 step), ×3.7 packed → 2.6–8.2 s.
 
-| Run | per pair uncontended | per pair packed (`yao`) | pairs | core-h |
+**Measured (Step 6a, `test` node):** 10.7 s/step, **c = 1.96 s/call**, 65 min/snapshot, 149 min/pair with
+2 snapshots, MaxRSS 1.43 GB. Packed `yao` assumed ×~2.3 → 25 s/step, 4.6 s/call (pilot will measure).
+
+| Run | per pair uncontended | per pair packed (`yao`, est) | pairs | core-h |
 |---|---|---|---|---|
-| 1 cycle, n_tprime 1001 (2000 calls) | 12–14 min + 2000·c = **35–87 min** | 42 min + 2000·c = **2.2–5.3 h** | 7500 | 4400–10900 uncontended, **16000–39000 packed** |
-| 0 cycles (reference) | 2000·c = **23–73 min** | **1.5–4.6 h** | 300 | 120–370 / 430–1400 |
+| Paired 0+1 cycle, 2 snapshots × 2000 calls | **149 min** (measured) | **348 min** | 1500 | **3.7k uncontended, ~8.7k packed** |
 
 L=9 measurement (Step 3): c = 0.2–0.3 × a dt=2 step, inside the ⅒–⅓ guess.
 
-- `time_minutes: 360`, **1 pair/task** (placeholder pair 308 min = 86% → dry-run warns; 8 s/call is the
-  pessimistic end) → 7500 tasks (1 cycle; under the 10000 array cap), 300 (reference). Re-size after Step 6.
+- `time_minutes: 480`, **1 pair/task**, est 348 min = 73% → 1500 tasks (pilot 50). `yao` limit 60 days;
+  only 120 idle cores on 2026-12-01, so expect queueing.
 - Run 1-cycle and reference **sequentially** (our own concurrency drives the packing slowdown).
 - Memory: 1.27 GB plateau + H_P1 noshell matrix (~160 MB pruned) + 2 extra state vectors → ~1.5 GB;
   ask **`mem_mb: 3072`**. Never lower it for retries (plateau is set at build time).
@@ -185,8 +185,8 @@ L=9 measurement (Step 3): c = 0.2–0.3 × a dt=2 step, inside the ⅒–⅓ gue
 - [x] `test_nv_field_autocorr_L17.yaml` (`test` partition, 2 tasks × 1 pair r309 i14–15,
       `snapshot_times: [0, 200]` → c on both the Haar and the cooled state in one job)
 - [x] `pilot_nv_field_autocorr_L17_W10_Omega2.828_n1.yaml` (5 r × 10 i = 50 pairs)
-- [x] `nv_field_autocorr_L17_W10_Omega2.828_n1.yaml` (1 cycle, 150 r × 50 i)
-- [x] `nv_field_autocorr_L17_W10_Omega2.828_n0.yaml` (reference, 150 r × 2 i)
+- [x] `nv_field_autocorr_L17_W10_Omega2.828_n1.yaml` (paired, 150 r × 10 i; was 1 cycle 150 r × 50 i)
+- [x] ~~`nv_field_autocorr_L17_W10_Omega2.828_n0.yaml` (reference, 150 r × 2 i)~~ removed (paired design)
 
 ### Step 3: Local test
 - [x] Tests 1f in Docker (all pass); `submit_jobs.py <local L9> --local 2`: 4 pairs, 2000 t′ calls each,
@@ -219,7 +219,7 @@ L=9 measurement (Step 3): c = 0.2–0.3 × a dt=2 step, inside the ⅒–⅓ gue
       scripts/chunk_sweep_controller.sbatch`: packed c and s/step → set `est_s_per_step`,
       `est_s_per_tprime_call`, `pairs_per_task`; download; C flat by 100 μs? (D5)
 
-### Step 7: Submit 1-cycle, then reference (sequential)
+### Step 7: Submit production (paired, 1500 pairs)
 - [ ] `squeue -u cheliu` first; clean old same-name dirs; same controller command as 6b
 
 ### Step 8: Monitor → Step 9: Download (promptly; netscratch purge)
