@@ -139,22 +139,25 @@ uncontended** (`test`), 9.5 mean / 11 slow tail on `serial_requeue`, **~25 s/ste
 c ≈ 0.7–2.2 s uncontended (~1/10–1/3 of a dt=2 step), ×3.7 packed → 2.6–8.2 s.
 
 **Measured (Step 6a, `test` node):** 10.7 s/step, **c = 1.96 s/call**, 65 min/snapshot, 149 min/pair with
-2 snapshots, MaxRSS 1.43 GB. Packed `yao` assumed ×~2.3 → 25 s/step, 4.6 s/call (pilot will measure).
+2 snapshots, MaxRSS 1.43 GB.
 
-| Run | per pair uncontended | per pair packed (`yao`, est) | pairs | core-h |
+**Partition (2026-12-01, D10):** `serial_requeue`. Survey: yao 120 idle cores; serial_requeue 37.7k idle,
+preemptible; shared 6.1k idle but our r326 controllers waited 268 min (fairshare 0.094); sapphire projected
+start Dec 3; intermediate is for >3-day jobs. serial_requeue started 85 tasks in <1 min on 2026-11-06.
+Preemption ~0.08%/min (53 of ~4000 Aug runs) → ~15–20% of ~4 h pairs preempted once, ~8–10% extra compute;
+`--requeue` + chunk early-exit guard rerun them (no mid-pair checkpoint needed). Spreading over ~1700 nodes
+avoids the yao self-packing slowdown. Sizing: serial_requeue tail ≈ 1.6× test node → 17 s/step, 3.2 s/call.
+
+| Run | per pair (`test`, measured) | per pair (serial_requeue tail, est) | pairs | core-h |
 |---|---|---|---|---|
-| Paired 0+1 cycle, 2 snapshots × 2000 calls | **149 min** (measured) | **348 min** | 1500 | **3.7k uncontended, ~8.7k packed** |
+| Paired 0+1 cycle, 2 snapshots × 2000 calls | **149 min** | **242 min** | 1500 | **3.7k–6.1k** |
 
-L=9 measurement (Step 3): c = 0.2–0.3 × a dt=2 step, inside the ⅒–⅓ guess.
-
-- `time_minutes: 480`, **1 pair/task**, est 348 min = 73% → 1500 tasks (pilot 50). `yao` limit 60 days;
-  only 120 idle cores on 2026-12-01, so expect queueing.
-- Run 1-cycle and reference **sequentially** (our own concurrency drives the packing slowdown).
+- `time_minutes: 360`, **1 pair/task**, est 242 min = 67% → 1500 tasks (pilot 50).
 - Memory: 1.27 GB plateau + H_P1 noshell matrix (~160 MB pruned) + 2 extra state vectors → ~1.5 GB;
   ask **`mem_mb: 3072`**. Never lower it for retries (plateau is set at build time).
 - Autocorr runs aren't checkpointed: preemption or a deadline stop loses only the in-flight pair;
   requeue plus the sweeper rerun it, and finished pairs are skipped.
-- Partition: `yao` when idle, else `serial_requeue`.
+- Partition: `serial_requeue` (D10).
 
 ## Steps
 
@@ -215,7 +218,7 @@ L=9 measurement (Step 3): c = 0.2–0.3 × a dt=2 step, inside the ⅒–⅓ gue
       plateau-ish 82% of C(0). Same-init ΔC (1 − 0 cycles) ≈ +5e-4, smooth; **init-to-init offset ≈ 2e-3**
       (C(0) = ⟨b_z²⟩ differs ~1% between Haar states) → a separate-init reference (D8 a) is offset-noise
       limited → revisit D8/D4 before the pilot
-- [ ] 6b Pilot (50 pairs, `yao`) via `sbatch -D $SCRATCH/MBC_dynamite --export=ALL,CFG=<cfg>
+- [ ] 6b Pilot (50 pairs, `serial_requeue`) via `sbatch -D $SCRATCH/MBC_dynamite --export=ALL,CFG=<cfg>
       scripts/chunk_sweep_controller.sbatch`: packed c and s/step → set `est_s_per_step`,
       `est_s_per_tprime_call`, `pairs_per_task`; download; C flat by 100 μs? (D5)
 
