@@ -1,11 +1,10 @@
-# PILOT (yao, 50 pairs = 5 r x 10 i, 1 pair/task): packed s/step and s/call -> final sizing;
-# check C has flattened by t' = 100 us. Placeholders until the test job measures c:
-#   pair = 3 + 100*25 + 2000*8 = 308 min = 86% of 360 (warns; 8 s/call is the pessimistic end).
-# 1 cycle: fresh |-x>_NV (x) |Haar>_P1, evolve the full H for T = 200 us, then
-#   C(t') = <psi(T)| e^{iH_P1 t'} b_z e^{-iH_P1 t'} b_z |psi(T)>.
-# Measured just BEFORE the NV reset: C depends only on rho_P1, which the non-selective reset leaves
-# unchanged, so this equals C after the reset in mean, with lower variance
-# (tests/nv_field_autocorr_check.py T1). See plan.md.
+# PILOT (yao, 50 pairs = 5 r x 10 i, 1 pair/task): measure packed s/step and s/call -> final sizing.
+# PAIRED design (plan D8 revised 2026-12-01 after the L=17 cluster test): every pair records C at
+# t = 0 (0 cycles, Haar ~ infinite-T bath) AND t = T = 200 us (1 cycle, just before the NV reset).
+# Delta C = C(200) - C(0) from the SAME init cancels the init-to-init offset in <b_z^2> (~2e-3 vs a
+# ~5e-4 cooling signal at r309), so no separate reference run is needed.
+# Sizing from test_nv_field_autocorr_L17 (job 65083349): 10.7 s/step, 1.96 s/t'-call uncontended;
+# packed on yao x~2.3 -> est 25 s/step, 4.6 s/call -> pair = 3 + 100*25 + 2*2000*4.6 = 348 min = 73% of 480.
 
 physical:
   N_p1: 16
@@ -45,7 +44,7 @@ autocorr:
     default: B_loc
   tprime_max: 100.0
   n_tprime: 1001                # dt' = 0.1 us (0.2 aliased: 12% in-band S error at L=9; flip-flop detunings reach 2W = 20)
-  snapshot_times: [200.0]
+  snapshot_times: [0.0, 200.0]   # paired: 0 cycles, 1 cycle
 
 output:
   output_dir: "./results"
@@ -59,9 +58,9 @@ hpc:
   gpu: false
   use_shell: false
   prune_zeros: true
-  time_minutes: 360
-  est_s_per_step: 25.0
-  est_s_per_tprime_call: 8.0
+  time_minutes: 480
+  est_s_per_step: 25.0          # packed yao budget
+  est_s_per_tprime_call: 4.6   # 1.96 measured (test) x ~2.3 packing
   est_setup_s: 3
   mem_mb: 3072
   email: cheliu@g.harvard.edu
