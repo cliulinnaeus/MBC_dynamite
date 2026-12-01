@@ -93,7 +93,7 @@ autocorr:
   n_tprime: 1001                      # dt' = 0.1 us (D5, revised)
   snapshot_times: [200.0]             # end of cycle 1 = after 1 reset (in mean)
 output: {save_final_state: false}
-hpc: {partition: yao, gpu: false, use_shell: false, prune_zeros: true, time_minutes: 360, mem_mb: 3072,
+hpc: {partition: serial_requeue, gpu: false, use_shell: false, prune_zeros: true, time_minutes: 360, mem_mb: 3072,
       est_s_per_step: 25, est_s_per_tprime_call: 8, est_setup_s: 3}   # placeholders until Step 6
 ```
 **0 cycles (reference):** the same, except `n_init_states: 2`, `total_time: 2.0`, `dt: 2.0`,
