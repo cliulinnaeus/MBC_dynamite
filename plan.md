@@ -221,6 +221,13 @@ node-speed tail ≈ 1.6× test node → 17 s/step, 3.2 s/call.
 - [ ] 6b Pilot (50 pairs, `shared`) via `python submit_jobs.py <cfg>` (no controller needed for 50
       tasks; serial_requeue attempt 65263935 cancelled, see D10): packed c and s/step → set `est_s_per_step`,
       `est_s_per_tprime_call`, `pairs_per_task`; download; C flat by 100 μs? (D5)
+      - 2026-12-01 partial: array 65268703 on `shared` (task 16 hit a container I/O error at import, exited 0
+        → rerun 65298832_16; jobfile doesn't propagate python's exit code). 10 pairs (r309 × i14–23) done:
+        **163–182 min/pair**, 11.7–12.7 s/step, **2.15 s/t′ call**, MaxRSS 1.44 GB. Tasks 30–49 projected
+        to start ~midnight.
+      - r309 result: ΔC(τ) = (+1 ± 2)e-4 for all τ, consistent with 0; per-init ΔC spread σ ≈ 5.6e-4. The
+        6a "+5e-4" was 2-init noise (i14 +9e-4, i15 −3e-4). Pairing halves the SEM (1.7e-4 vs 3.5e-4
+        unpaired). C(τ) NOT flat at 100 μs: 0.1357 → 0.1338 → 0.1324 over [40,60]/[60,80]/[80,100].
 
 ### Step 7: Submit production (paired, 1500 pairs)
 - [ ] `squeue -u cheliu` first; clean old same-name dirs; same controller command as 6b
