@@ -594,10 +594,16 @@ echo "=========================================="
 # Run simulation using local singularity image (created by initiate_env.sh)
 export SINGULARITYENV_PYTHONPATH={python_libs}
 {run_cmd}
+rc=$?
 
 echo "=========================================="
 echo "End time: $(date)"
+echo "Exit code: $rc"
 echo "=========================================="
+# Propagate python's exit code so SLURM records FAILED (and sends the FAIL mail) instead of
+# COMPLETED -- the trailing echoes otherwise make every task exit 0 (e.g. pilot task
+# 65268703_16 died at import with an I/O error and still reported COMPLETED).
+exit $rc
 """
 
     jobfile_path = os.path.join(jobs_dir, f"jobfile_{job_name}.sh")
