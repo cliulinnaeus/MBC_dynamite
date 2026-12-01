@@ -5,10 +5,10 @@
 # Delta C = C(200) - C(0) from the SAME init cancels the init-to-init offset in <b_z^2> (~2e-3 vs a
 # ~5e-4 cooling signal at r309), so no separate reference run is needed.
 # Sizing from test_nv_field_autocorr_L17 (job 65083349): 10.7 s/step, 1.96 s/t'-call uncontended;
-# serial_requeue (2026-12-01: yao had 120 idle cores; serial_requeue 37k idle, 85 tasks started in <1 min on
-# 2026-11-06; shared waited 4.5 h). Slow tail ~1.6x the test node -> est 17 s/step, 3.2 s/call ->
-# pair = 3 + 100*17 + 2*2000*3.2 = 242 min = 67% of 360. Preemption (~0.08%/min in Aug) loses the in-flight
-# pair only; --requeue + the chunk early-exit guard rerun it (~15-20% of pairs, ~8-10% extra compute).
+# shared (2026-12-01: serial_requeue pilot 65263935 sat 25 min behind ~3.7k higher-priority jobs, our
+# fairshare ~0.09, projected start Dec 4; shared projected same day; user keeps yao free). Non-preemptible.
+# Node-speed tail ~1.6x the test node -> est 17 s/step, 3.2 s/call ->
+# pair = 3 + 100*17 + 2*2000*3.2 = 242 min = 67% of 360.
 
 physical:
   N_p1: 16
@@ -57,13 +57,13 @@ output:
 
 hpc:
   job_name: "nv_field_autocorr_L17_W10_Omega2.828_n1"
-  partition: "serial_requeue"
+  partition: "shared"
   account: "yao_lab"
   gpu: false
   use_shell: false
   prune_zeros: true
   time_minutes: 360
-  est_s_per_step: 17.0          # 10.7 test node x 1.6 serial_requeue tail
+  est_s_per_step: 17.0          # 10.7 test node x 1.6 node-speed tail
   est_s_per_tprime_call: 3.2   # 1.96 measured (test) x 1.6
   est_setup_s: 3
   mem_mb: 3072

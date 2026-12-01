@@ -141,23 +141,23 @@ c ≈ 0.7–2.2 s uncontended (~1/10–1/3 of a dt=2 step), ×3.7 packed → 2.6
 **Measured (Step 6a, `test` node):** 10.7 s/step, **c = 1.96 s/call**, 65 min/snapshot, 149 min/pair with
 2 snapshots, MaxRSS 1.43 GB.
 
-**Partition (2026-12-01, D10):** `serial_requeue`. Survey: yao 120 idle cores; serial_requeue 37.7k idle,
-preemptible; shared 6.1k idle but our r326 controllers waited 268 min (fairshare 0.094); sapphire projected
-start Dec 3; intermediate is for >3-day jobs. serial_requeue started 85 tasks in <1 min on 2026-11-06.
-Preemption ~0.08%/min (53 of ~4000 Aug runs) → ~15–20% of ~4 h pairs preempted once, ~8–10% extra compute;
-`--requeue` + chunk early-exit guard rerun them (no mid-pair checkpoint needed). Spreading over ~1700 nodes
-avoids the yao self-packing slowdown. Sizing: serial_requeue tail ≈ 1.6× test node → 17 s/step, 3.2 s/call.
+**Partition (2026-12-01, D10, revised same day):** `shared`. First choice was `serial_requeue`
+(37.7k idle, started 85 tasks in <1 min on 2026-11-06), but pilot 65263935 sat 25 min behind ~3.7k
+higher-priority jobs (our fairshare ~0.09; none of 370 recent starts had priority as low as ours);
+`sbatch --test-only` projected serial_requeue Dec 4, shared same day 17:01, sapphire Dec 3, yao 12:46
+(user keeps yao free). User chose shared: non-preemptible, so no lost pairs. Sizing kept at
+node-speed tail ≈ 1.6× test node → 17 s/step, 3.2 s/call.
 
-| Run | per pair (`test`, measured) | per pair (serial_requeue tail, est) | pairs | core-h |
+| Run | per pair (`test`, measured) | per pair (1.6× tail, est) | pairs | core-h |
 |---|---|---|---|---|
 | Paired 0+1 cycle, 2 snapshots × 2000 calls | **149 min** | **242 min** | 1500 | **3.7k–6.1k** |
 
 - `time_minutes: 360`, **1 pair/task**, est 242 min = 67% → 1500 tasks (pilot 50).
 - Memory: 1.27 GB plateau + H_P1 noshell matrix (~160 MB pruned) + 2 extra state vectors → ~1.5 GB;
   ask **`mem_mb: 3072`**. Never lower it for retries (plateau is set at build time).
-- Autocorr runs aren't checkpointed: preemption or a deadline stop loses only the in-flight pair;
+- Autocorr runs aren't checkpointed: a node failure or deadline stop loses only the in-flight pair;
   requeue plus the sweeper rerun it, and finished pairs are skipped.
-- Partition: `serial_requeue` (D10).
+- Partition: `shared` (D10).
 
 ## Steps
 
@@ -218,8 +218,8 @@ avoids the yao self-packing slowdown. Sizing: serial_requeue tail ≈ 1.6× test
       plateau-ish 82% of C(0). Same-init ΔC (1 − 0 cycles) ≈ +5e-4, smooth; **init-to-init offset ≈ 2e-3**
       (C(0) = ⟨b_z²⟩ differs ~1% between Haar states) → a separate-init reference (D8 a) is offset-noise
       limited → revisit D8/D4 before the pilot
-- [ ] 6b Pilot (50 pairs, `serial_requeue`) via `sbatch -D $SCRATCH/MBC_dynamite --export=ALL,CFG=<cfg>
-      scripts/chunk_sweep_controller.sbatch`: packed c and s/step → set `est_s_per_step`,
+- [ ] 6b Pilot (50 pairs, `shared`) via `python submit_jobs.py <cfg>` (no controller needed for 50
+      tasks; serial_requeue attempt 65263935 cancelled, see D10): packed c and s/step → set `est_s_per_step`,
       `est_s_per_tprime_call`, `pairs_per_task`; download; C flat by 100 μs? (D5)
 
 ### Step 7: Submit production (paired, 1500 pairs)
