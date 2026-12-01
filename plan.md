@@ -208,8 +208,13 @@ L=9 measurement (Step 3): c = 0.2–0.3 × a dt=2 step, inside the ⅒–⅓ gue
       pyyaml 6.0.3 / tqdm 4.70.0. `tests/nv_field_autocorr_check.py` passes on a compute node (job 65081854)
 
 ### Step 6: Cluster test → pilot
-- [ ] 6a Test job (`test` partition, uncontended): c on Haar vs cooled state, s/step, per-pair wall,
-      MaxRSS → BENCHMARKS.md row; download + sanity check
+- [x] 6a Test job array 65083349 (`test`, r309 × i14/i15, 2 snapshots): **149 min/pair** (est 160), cycle
+      10.7 s/step, **c = 1.96 s/call**, autocorr 88% of the pair (65 min/snapshot), MaxRSS 1.43 GB, `.err` clean,
+      ⟨H⟩ ptp ≤ 7e-13; downloaded (md5 match) → `results/test_nv_field_autocorr_L17/`; BENCHMARKS row added.
+      Physics: C drops ~7% in 1–2 μs, then decays slowly to τ = 100 μs (not flat at 50 → keep tprime_max 100);
+      plateau-ish 82% of C(0). Same-init ΔC (1 − 0 cycles) ≈ +5e-4, smooth; **init-to-init offset ≈ 2e-3**
+      (C(0) = ⟨b_z²⟩ differs ~1% between Haar states) → a separate-init reference (D8 a) is offset-noise
+      limited → revisit D8/D4 before the pilot
 - [ ] 6b Pilot (50 pairs, `yao`) via `sbatch -D $SCRATCH/MBC_dynamite --export=ALL,CFG=<cfg>
       scripts/chunk_sweep_controller.sbatch`: packed c and s/step → set `est_s_per_step`,
       `est_s_per_tprime_call`, `pairs_per_task`; download; C flat by 100 μs? (D5)
