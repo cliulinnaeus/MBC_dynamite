@@ -227,7 +227,7 @@ node-speed tail ≈ 1.6× test node → 17 s/step, 3.2 s/call.
         to start ~midnight.
       - r309 result: ΔC(τ) = (+1 ± 2)e-4 for all τ, consistent with 0; per-init ΔC spread σ ≈ 5.6e-4. The
         6a "+5e-4" was 2-init noise (i14 +9e-4, i15 −3e-4). Pairing halves the SEM (1.7e-4 vs 3.5e-4
-        unpaired). C(τ) NOT flat at 100 μs: 0.1357 → 0.1338 → 0.1324 over [40,60]/[60,80]/[80,100].
+        unpaired) for r309; over all 5: ratio 0.5–0.6 except r311 ≈ 1 (pilot notebook). C(τ) NOT flat at 100 μs: 0.1357 → 0.1338 → 0.1324 over [40,60]/[60,80]/[80,100].
       - 2026-12-02 complete: 50/50 pairs, 0 failures, md5-verified download. Per pair 84–186 min (median 174),
         12.7 s/step, 2.28 s/t′ call (median), MaxRSS 1.44 GB. See BENCHMARKS.md.
       - **⟨b_z²⟩ is heavy-tailed across realizations**: 0.16, 0.37, 3.2, 0.41, 70 (r309–313; r313 has a P1
