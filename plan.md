@@ -218,7 +218,7 @@ node-speed tail ≈ 1.6× test node → 17 s/step, 3.2 s/call.
       plateau-ish 82% of C(0). Same-init ΔC (1 − 0 cycles) ≈ +5e-4, smooth; **init-to-init offset ≈ 2e-3**
       (C(0) = ⟨b_z²⟩ differs ~1% between Haar states) → a separate-init reference (D8 a) is offset-noise
       limited → revisit D8/D4 before the pilot
-- [ ] 6b Pilot (50 pairs, `shared`) via `python submit_jobs.py <cfg>` (no controller needed for 50
+- [x] 6b Pilot (50 pairs, `shared`) via `python submit_jobs.py <cfg>` (no controller needed for 50
       tasks; serial_requeue attempt 65263935 cancelled, see D10): packed c and s/step → set `est_s_per_step`,
       `est_s_per_tprime_call`, `pairs_per_task`; download; C flat by 100 μs? (D5)
       - 2026-12-01 partial: array 65268703 on `shared` (task 16 hit a container I/O error at import, exited 0
@@ -228,6 +228,20 @@ node-speed tail ≈ 1.6× test node → 17 s/step, 3.2 s/call.
       - r309 result: ΔC(τ) = (+1 ± 2)e-4 for all τ, consistent with 0; per-init ΔC spread σ ≈ 5.6e-4. The
         6a "+5e-4" was 2-init noise (i14 +9e-4, i15 −3e-4). Pairing halves the SEM (1.7e-4 vs 3.5e-4
         unpaired). C(τ) NOT flat at 100 μs: 0.1357 → 0.1338 → 0.1324 over [40,60]/[60,80]/[80,100].
+      - 2026-12-02 complete: 50/50 pairs, 0 failures, md5-verified download. Per pair 84–186 min (median 174),
+        12.7 s/step, 2.28 s/t′ call (median), MaxRSS 1.44 GB. See BENCHMARKS.md.
+      - **⟨b_z²⟩ is heavy-tailed across realizations**: 0.16, 0.37, 3.2, 0.41, 70 (r309–313; r313 has a P1
+        close to the NV). Raw disorder average of C is dominated by r313 → report ΔC normalized by the
+        realization's ⟨b_z²⟩ (or decide the weighting explicitly).
+      - Normalized ΔC/⟨b_z²⟩ (τ-avg, mean ± SEM over 10 inits): r309 +0.06 ± 0.10 %, **r310 +1.42 ± 0.06 %**,
+        **r311 −0.99 ± 0.07 %**, r312 +0.04 ± 0.07 %, r313 −0.10 ± 0.03 %. Significant per realization but
+        sign varies; grand mean +0.09 ± 0.39 % (n_r = 5).
+      - Variance split (normalized, τ-avg): σ_init = 0.22 %, σ_real = 0.86 % → realizations dominate.
+        SEM at 1500 pairs: 150r×10i 0.070 %, 300r×5i 0.050 %, 500r×3i 0.039 %, 750r×2i 0.032 %.
+      - C₀(τ)/⟨b_z²⟩ at τ = 100 μs: 0.81, 0.78, 0.44, 0.73, 0.84, still decaying ~2–4 % per 50 μs
+        (r311 ~8 %) → not flat (D5 open).
+      - Open decisions before Step 7: (i) r × i allocation, (ii) normalization / averaging of C,
+        (iii) τ_max 100 vs 200 μs.
 
 ### Step 7: Submit production (paired, 1500 pairs)
 - [ ] `squeue -u cheliu` first; clean old same-name dirs; same controller command as 6b
