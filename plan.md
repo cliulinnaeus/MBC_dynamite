@@ -2,7 +2,7 @@
 
 (Previous plan — r326 P1-bond zeroJ run — all steps complete; see git history of this file, last at 4fc487e.)
 
-## Side task (2026-12-07): regenerate cycle-1 final states, r309–313 — 50 inits approved; S1–S5 done
+## Side task (2026-12-07): regenerate cycle-1 final states, r309–313 — DONE 2026-12-07
 
 The July cycle-1 states (`MBC_dynamite_gpu/final_state/prod_cooling_L17_Omega2.828_W10`, GPU) were deleted
 by the netscratch purge (0 files, checked 2026-12-07); no copy anywhere under `$SCRATCH` or locally.
@@ -36,7 +36,10 @@ Steps (each needs approval):
 - [x] S5 submitted 2026-12-07 10:28: array **66888096** [0-249] on `shared`. Pending `PartitionDown`: at submit
       every partition (shared, sapphire, serial_requeue, test) was State=DOWN (cluster-wide; nodes still
       running existing jobs) — starts automatically when partitions come back
-- [ ] S6 monitor; S7 **download states immediately** (rsync, md5) → local `final_state/<job>/`
+- [x] S6 all 250 COMPLETED (started 12:48 after maintenance, done 13:29): 250 × (.vec 2097160 B + .metadata + .weight.json),
+      exit 0 everywhere, 0 PAIR FAILED, pair 13.4–28.4 min (median 19.8), MaxRSS 1.20 GB; `.err` = Apptainer INFO only
+- [x] S7 rsync → local `final_state/`, `results/`, `log/cycle1_state_L17_W10_Omega2.828/`; md5 match on all 1000
+      state + h5 files. Check: t = 200 observables vs the 100-step pilot (50 shared pairs) max |Δ| 4.4e-9. **Done.**
 
 ## Goal
 
