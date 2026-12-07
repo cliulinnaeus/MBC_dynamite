@@ -295,7 +295,12 @@ node-speed tail ≈ 1.6× test node → 17 s/step, 3.2 s/call.
         enhancement at +√2Ω (1.02–1.22). Pilot notebook compares with the July ±X detection scan.
 
 ### Step 7: Submit production (paired, 500 pairs = 10 r × 50 i, τ_max 200)
-- [ ] dry run → push + cluster pull → `squeue -u cheliu`; clean old same-name dirs; `python submit_jobs.py <cfg>` (as 6b)
+- [x] W = 10 (2026-12-07): dry run 500 tasks / 09:00:00 / 361.7 min est (67%); pushed 6b4517a, cluster pulled;
+      queue empty, no old dirs; **submitted array 66916081 [0-499]** (pending Priority)
+- [ ] W = 0 and W = 5 companions (user 2026-12-07): `nv_field_autocorr_L17_W{0,5}_Omega2.828_n1.yaml`, same seeds,
+      sizing kept at W = 10 values (upper bound). W = 0 uses `onsite_enabled: false`: `true` + `W: 0` crashes
+      (all-zero P1 onsite-energy operator → dynamite check_conserves IndexError; L=9 smoke test). L=9 W=0 smoke
+      (`local_nv_field_autocorr_L9_W0.yaml`) passes. Dry runs clean (500 tasks each). Not yet submitted.
 
 ### Step 8: Monitor → Step 9: Download (promptly; netscratch purge)
 - [ ] completeness on disk (h5 count + open check), `.err` clean, controllers exit 0

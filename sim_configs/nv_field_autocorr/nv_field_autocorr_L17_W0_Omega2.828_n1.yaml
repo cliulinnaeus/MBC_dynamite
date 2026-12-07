@@ -1,0 +1,81 @@
+# PRODUCTION: 10 realizations (seeds 309-318) x 50 Haar inits (14-63) = 500 pairs (user, 2026-12-07).
+# W = 0 companion of nv_field_autocorr_L17_W10_Omega2.828_n1.yaml (user, 2026-12-07): identical except
+# disorder (off) and job_name. Same seeds (309-318 x 14-63), so the same P1 positions and Haar inits.
+# W = 0 -> onsite_enabled: false (true + W: 0 crashes: the all-zero 'P1 onsite energy' operator fails
+# dynamite's check_conserves, L=9 test 2026-12-07). So no 'P1 onsite energy' dataset in the h5.
+# Sizing kept at the W = 10 pilot values (upper bound: ||H|| and Krylov cost shrink with W).
+# Each realization is analysed on its own (no disorder average): 50 inits -> per-realization hole-depth
+# SEM ~ 17%/sqrt(50) ~ 2.4% (pilot sigma_init, 1 MHz band at -sqrt2*Omega); inits match the July
+# detection runs (i14-63) for a like-for-like per-realization comparison.
+# est_* re-checked against the pilot before submitting (plan Step 6b).
+# PAIRED design (plan D8 revised 2026-12-01 after the L=17 cluster test): every pair records C at
+# t = 0 (0 cycles, Haar ~ infinite-T bath) AND t = T = 200 us (1 cycle, just before the NV reset).
+# Delta C = C(200) - C(0) from the SAME init cancels the init-to-init offset in <b_z^2> (~2e-3 vs a
+# ~5e-4 cooling signal at r309), so no separate reference run is needed.
+# tau_max = 200 us (user, 2026-12-07; plan D5/iii): the July detection scan's T-/T+ peak is
+# 0.025-0.028 MHz wide per realization, below the 0.038 MHz resolution of a 100 us rectangular window;
+# 200 us gives 0.019 MHz. dt' stays 0.1 us -> n_tprime 2001, 4000 t' calls per snapshot.
+# Partition shared (2026-12-01: serial_requeue pilot 65263935 sat 25 min behind ~3.7k higher-priority
+# jobs, our fairshare ~0.09; user keeps yao free). Non-preemptible.
+# Sizing from the pilot on shared (50 pairs, 2026-12-02): s/step 8.3-16.7 (median 12.7), t' call
+# 1.05-2.40 s (median 2.28). Est at the slow end: 17 s/step, 2.5 s/call ->
+# pair = 3 + 100*17 + 2*4000*2.5 = 362 min = 67% of 540 (median node ~325 min).
+
+physical:
+  N_p1: 16
+  Omega: 2.8284271247461903   # 2 * sqrt(2)
+  number_density_ppm: 100
+  d_min: 1.0e-9
+
+prunning:
+  dimer_cutoff_ratio: 1.33
+  include_single_cutoff: null
+  truncate_ensemble: null
+
+sampling:
+  n_realizations: 10            # seeds 309-318
+  n_init_states: 50             # seeds 14-63
+  point_seed: 309
+  init_state_seed: 14
+  use_Haar: true
+  pairs_per_task: 1
+
+simulation:
+  NV_state: "-X"
+  total_time: 200.0
+  dt: 2.0
+
+observables:
+  pairwise: false
+
+disorder:
+  onsite_enabled: false        # W = 0. NOT 'true + W: 0': all-zero P1 onsite-energy operator crashes dynamite
+  W: 0.0                       # (check_conserves IndexError at the t=0 measurement; L=9 test 2026-12-07)
+
+# b_z = sum_i Jzz[0,i]/4 sigma_z^i (B_loc); t' evolution under H_P1 (P1-P1 + onsite, pruned).
+autocorr:
+  enabled: true
+  observable:
+    default: B_loc
+  tprime_max: 200.0             # resolve the ~0.03 MHz cooling hole (see header)
+  n_tprime: 2001                # dt' = 0.1 us (0.2 aliased: 12% in-band S error at L=9; flip-flop detunings reach 2W = 20)
+  snapshot_times: [0.0, 200.0]   # paired: 0 cycles, 1 cycle
+
+output:
+  output_dir: "./results"
+  output_filename: "simulation_results.h5"
+  save_final_state: false
+
+hpc:
+  job_name: "nv_field_autocorr_L17_W0_Omega2.828_n1"
+  partition: "shared"
+  account: "yao_lab"
+  gpu: false
+  use_shell: false
+  prune_zeros: true
+  time_minutes: 540
+  est_s_per_step: 17.0          # pilot on shared: max 16.7, median 12.7
+  est_s_per_tprime_call: 2.5   # pilot on shared: max 2.40, median 2.28
+  est_setup_s: 3
+  mem_mb: 3072
+  email: cheliu@g.harvard.edu
