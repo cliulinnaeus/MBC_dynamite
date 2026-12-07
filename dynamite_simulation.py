@@ -2893,7 +2893,11 @@ class BatchSimulation:
         if output_dir:
             os.makedirs(output_dir, exist_ok=True)
 
-        with h5py.File(output_path, "w") as f:
+        # Atomic write (.tmp + os.replace): requeue/resume skip a pair whose output
+        # exists, so a preemption mid-write must never leave a truncated file at
+        # output_path. A leftover *.h5.tmp is ignored (not *.h5) and overwritten.
+        tmp_path = output_path + ".tmp"
+        with h5py.File(tmp_path, "w") as f:
             # Store seeds as attributes
             f.attrs["realization_seed"] = self._realization_seed
             f.attrs["init_state_seed"] = self._init_state_seed
@@ -2914,6 +2918,7 @@ class BatchSimulation:
 
             # Save results (collective flat, pairwise grouped)
             _save_results_to_hdf5(f, self._results)
+        os.replace(tmp_path, output_path)
 
         print(f"Results saved to {output_path}")
 
@@ -3564,7 +3569,9 @@ class BatchSimulation:
         if output_dir:
             os.makedirs(output_dir, exist_ok=True)
 
-        with h5py.File(output_path, "w") as f:
+        # Atomic write (.tmp + os.replace): see save_single.
+        tmp_path = output_path + ".tmp"
+        with h5py.File(tmp_path, "w") as f:
             f.attrs["realization_seed"] = self._realization_seed
             f.attrs["L"] = len(self._points)
             zc = _resolve_zero_couplings(self.config or {})
@@ -3585,6 +3592,7 @@ class BatchSimulation:
 
             # Save results (collective flat, pairwise grouped)
             _save_results_to_hdf5(f, self._results)
+        os.replace(tmp_path, output_path)
 
         print(f"Results saved to {output_path}")
 
