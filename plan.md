@@ -2,7 +2,7 @@
 
 (Previous plan — r326 P1-bond zeroJ run — all steps complete; see git history of this file, last at 4fc487e.)
 
-## Side task (2026-12-07): regenerate cycle-1 final states, r309–313 — 50 inits approved; S1–S2 done
+## Side task (2026-12-07): regenerate cycle-1 final states, r309–313 — 50 inits approved; S1–S4 done
 
 The July cycle-1 states (`MBC_dynamite_gpu/final_state/prod_cooling_L17_Omega2.828_W10`, GPU) were deleted
 by the netscratch purge (0 files, checked 2026-12-07); no copy anywhere under `$SCRATCH` or locally.
@@ -28,7 +28,11 @@ Steps (each needs approval):
       max |Δψ| ≤ 9e-9; observables at t = 200 agree to 7e-9; ⟨H⟩ ptp 1e-13. Layout OK
       (`.psi.vec` / `.psi.metadata` / `.psi.weight.json`, cumulative_weight 1.0).
       Side finding: `submit_jobs.py --local` returns 0 even when the container's runner exits 1.
-- [ ] S3 dry run; S4 push + cluster pull (check sif / python_libs not purged)
+- [x] S3 dry run (2026-12-07): 250 tasks, array 0-249, `shared`, 01:30:00, 3072 MB, `--requeue`, chunk size 1,
+      est 28.4 min/pair (32%), jobfile propagates exit code
+- [x] S4 pushed eec8a0c..8d7d339; cluster `git pull` → 8d7d339, clean tree. `dynamite.sif` present (Nov 30
+      rebuild, 201 MB), `python_libs/` 1689 files (numpy 1.26.4, h5py 3.16.0, pyyaml 6.0.3, tqdm 4.70.0).
+      Queue empty; no old `log/` / `results/` / `final_state/` dirs for this job name
 - [ ] S5 submit; S6 monitor; S7 **download states immediately** (rsync, md5) → local `final_state/<job>/`
 
 ## Goal
