@@ -47,6 +47,7 @@ hpc:
   gpu: false
   use_shell: false
   prune_zeros: true
+  slepc_args: ['-mfn_max_it', '10000']   # one 200 us evolve: default MFN cap -> MaxIterationsError (L=9 test 2026-12-07); 10000 validated at dt = 100, L=17 (BENCHMARKS 2026-11-02)
   time_minutes: 30
   est_s_per_step: 5.0
   est_setup_s: 3

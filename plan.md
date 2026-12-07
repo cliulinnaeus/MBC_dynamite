@@ -2,7 +2,7 @@
 
 (Previous plan — r326 P1-bond zeroJ run — all steps complete; see git history of this file, last at 4fc487e.)
 
-## Side task (2026-12-07): regenerate cycle-1 final states, r309–313 — 50 inits approved; S1 done
+## Side task (2026-12-07): regenerate cycle-1 final states, r309–313 — 50 inits approved; S1–S2 done
 
 The July cycle-1 states (`MBC_dynamite_gpu/final_state/prod_cooling_L17_Omega2.828_W10`, GPU) were deleted
 by the netscratch purge (0 files, checked 2026-12-07); no copy anywhere under `$SCRATCH` or locally.
@@ -22,8 +22,12 @@ Steps (each needs approval):
 - [x] S1 configs (50 inits, user 2026-12-07): `sim_configs/nv_field_autocorr/cycle1_state_L17_W10_Omega2.828.yaml`
       (5 r × 50 i = 250 tasks, 1 step, est 28.4 min / 90) + local `local_cycle1_state_L9.yaml` (1 step) and
       `local_cycle1_state_L9_ref100.yaml` (100 × dt = 2), 2 r × 2 i each
-- [ ] S2 local test (Docker, L=9): one-step state vs 100-step (dt = 2) state, |⟨ψ₁|ψ₁₀₀⟩| ≈ 1 to ~1e-8;
-      file layout `final_state/<job>/r{rs}_i{is}.psi.{vec,metadata}` + weight sidecar
+- [x] S2 local test (Docker, L=9, 2026-12-07). First try: one 200 μs evolve → `MaxIterationsError` on all
+      4 pairs (default MFN cap) → added `hpc.slepc_args: ['-mfn_max_it', '10000']` (validated at dt = 100,
+      L=17, BENCHMARKS 2026-11-02). Then 4/4 ran: vs 100 × dt = 2, 1 − |⟨ψ₁₀₀|ψ₁⟩| ≤ 9e-14, phase ≤ 2e-12,
+      max |Δψ| ≤ 9e-9; observables at t = 200 agree to 7e-9; ⟨H⟩ ptp 1e-13. Layout OK
+      (`.psi.vec` / `.psi.metadata` / `.psi.weight.json`, cumulative_weight 1.0).
+      Side finding: `submit_jobs.py --local` returns 0 even when the container's runner exits 1.
 - [ ] S3 dry run; S4 push + cluster pull (check sif / python_libs not purged)
 - [ ] S5 submit; S6 monitor; S7 **download states immediately** (rsync, md5) → local `final_state/<job>/`
 
