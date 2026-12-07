@@ -3,11 +3,20 @@
 The autocorrelation of an observable A at measurement time t, evolved under the P1-only
 Hamiltonian H_P1 (the "spectral hole" probe -- the NV is frozen), is
 
-    C(t') = <psi(t)| e^{i H_P1 t'} A e^{-i H_P1 t'} A |psi(t)>.
+    C(t') = <psi(t)| A e^{i H_P1 t'} A e^{-i H_P1 t'} |psi(t)> = <A(0) A(t')>
+          = conj( <A(t') A(0)> ).
 
-The pipeline records C(t') at a set of snapshot times t; the Fourier transform to a spectrum
-S(omega) = int dt' C(t') e^{-i omega t'} is done by the user downstream (after the data returns),
-so this module intentionally does NOT compute the FFT.
+SIGN CONVENTION (verified 2026-12-03 against dense numpy at L=5, tests/autocorr_sign_convention_check.py):
+the stored C is the complex CONJUGATE of the usual <A(t') A(0)>. dynamite's ``State.dot(x)``
+conjugates its argument (returns <x|self>), not ``self``, so ``b.dot(A.dot(ph))`` below evaluates
+<A ph|b>. Re C is unaffected; Im C has the opposite sign. Downstream, take ``np.conj(C)`` to get
+<A(t') A(0)>, whose spectrum S(omega) = int dt' <A(t')A(0)> e^{+i omega t'} has omega > 0 = the bath
+absorbs energy omega. The stored convention is kept (not changed in code) so all runs share one
+convention.
+
+The pipeline records C(t') at a set of snapshot times t; the Fourier transform to a spectrum is
+done by the user downstream (after the data returns), so this module intentionally does NOT
+compute the FFT.
 
 Averaged over M Haar-random states, C approximates the thermal <.>_t (see
 notebooks/spectrum_analysis/noise_spectrum_L9.ipynb for the derivation). In the pipeline that Haar
@@ -115,10 +124,11 @@ def build_Bloc(Jzz: np.ndarray, use_shell: bool = False) -> Operator:
         B_loc = sum_{i=1}^{L-1} Jzz[0,i]/4 * sigmaz(i).
 
     NO extra minus sign -- Jzz already carries it, matching the Hamiltonian's NV-P1 term. (The
-    overall sign of B_loc is anyway immaterial to S(omega), since C(t') = <B_loc(t') B_loc> is
+    overall sign of B_loc is anyway immaterial to S(omega), since C(t') is quadratic in B_loc and
     invariant under B_loc -> -B_loc; the fix is for convention consistency.)
 
-    This is the observable A in the autocorrelation <B_loc(t') B_loc(0)>.
+    This is the observable A in the autocorrelation (stored as <B_loc(0) B_loc(t')> =
+    conj <B_loc(t') B_loc(0)>; see the module docstring).
 
     Parameters
     ----------
@@ -151,10 +161,12 @@ def compute_autocorr(
 
     Computes, over the grid ``tprime``,
 
-        C(t') = <psi| e^{i H t'} A e^{-i H t'} A |psi>
+        C(t') = <psi| A e^{i H t'} A e^{-i H t'} |psi> = conj( <psi| e^{i H t'} A e^{-i H t'} A |psi> )
 
-    and returns C only. The Fourier transform to a spectrum S(omega) is left to the caller
-    downstream (C is complex in general, so a two-sided complex FFT is the correct transform).
+    i.e. the CONJUGATE of <A(t') A(0)> (see the module docstring: ``State.dot`` conjugates its
+    argument). Re C is the symmetrized correlator either way; take ``np.conj(C)`` before a
+    sign-sensitive transform. Returns C only. The Fourier transform to a spectrum S(omega) is left to
+    the caller downstream (C is complex in general, so a two-sided complex FFT is the correct transform).
 
     Parameters
     ----------
@@ -192,7 +204,7 @@ def compute_autocorr(
 
     C = np.empty(N, dtype=np.complex128)
     for k in range(N):
-        # C(t'_k) = <b(t'_k)| A |ph(t'_k)>
+        # State.dot(x) = <x|self>, so this is <A ph(t'_k)| b(t'_k)> = conj <b| A |ph> = <A(0) A(t')>
         C[k] = b.dot(A.dot(ph))
         if k + 1 < N:                      # advance both by dt' (skip after the last sample)
             H.evolve(b, t=dt, result=b_buf); b, b_buf = b_buf, b
@@ -260,13 +272,16 @@ def compute_pairwise_autocorr(
 
     For every component ``(a, b)`` and pair ``(i, j)``, computes over the grid ``tprime``
 
-        C^{ab}_{ij}(t') = <psi| e^{i H t'} s_i^a e^{-i H t'} s_j^b |psi>
+        C^{ab}_{ij}(t') = <psi| s_j^b e^{i H t'} s_i^a e^{-i H t'} |psi> = <s_j^b(0) s_i^a(t')>
+                        = conj( <psi| e^{i H t'} s_i^a e^{-i H t'} s_j^b |psi> )
 
-    with bare Pauli operators ``s^a = sigma^a`` (no 1/2). Returns a complex array of shape
-    ``(len(components), len(pairs), len(tprime))``.
+    with bare Pauli operators ``s^a = sigma^a`` (no 1/2). Same convention as
+    :func:`compute_autocorr`: the CONJUGATE of <s_i^a(t') s_j^b(0)>, because ``State.dot``
+    conjugates its argument (verified against dense numpy, tests/autocorr_sign_convention_check.py).
+    Re C is unaffected. Returns a complex array of shape ``(len(components), len(pairs), len(tprime))``.
 
     Efficient shared-trajectory evaluation: with s^a Hermitian,
-    ``C^{ab}_{ij}(t') = (s_i^a |u(t')>).dot(v_{jb}(t'))`` where ``u = e^{-iHt'}|psi>`` and
+    ``C^{ab}_{ij}(t') = (s_i^a |u(t')>).dot(v_{jb}(t')) = <v_{jb}| s_i^a |u>`` where ``u = e^{-iHt'}|psi>`` and
     ``v_{jb} = e^{-iHt'} s_j^b|psi>``. Only ``u`` and the DISTINCT ``v_{jb}`` are evolved (once each,
     incrementally by dt'), reused across all correlators -> ~1 + 3*N_p1 trajectories rather than one
     evolve-pair per correlator.
@@ -322,7 +337,7 @@ def compute_pairwise_autocorr(
         w = {key: evolved_ops[key].dot(u) for key in evolved_keys}
         for ci, (a, b) in enumerate(components):
             for pi, (i, j) in enumerate(pairs):
-                # C^{ab}_{ij} = <s_i^a u | v_{jb}> = <u| s_i^a | v_{jb}>
+                # State.dot(x) = <x|self>: this is <v_{jb}| s_i^a |u> = conj <u| s_i^a |v_{jb}>
                 C[ci, pi, k] = w[(i, a)].dot(v[(j, b)])
         if k + 1 < N:
             H.evolve(u, t=dt, result=u_buf); u, u_buf = u_buf, u
