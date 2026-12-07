@@ -145,6 +145,9 @@ No code change.
 - **D2 ✔** H_pp includes onsite disorder ω_i (= `get_H_P1()`).
 - **D3 ✔** L=17, W=10, Ω=2√2, T=200 μs, dt=2, NV→−X. W / Ω scans deferred to a later plan.
 - **D4 ✔ → revised 2026-12-01: 150 r × 10 Haar inits = 1500 pairs** (paired design, D8).
+  **→ revised 2026-12-07 (user): 10 r (309–318) × 50 Haar inits (14–63) = 500 pairs.** Each realization is
+  analysed individually (no disorder average). Pilot hole band [−4.5, −3.5] MHz: σ_init ≈ 17 % per pair,
+  σ_real ≈ 0 → per-realization hole-depth SEM ≈ 2.4 % at 50 inits. Cost: 362 min/pair est, ≤ 3.0k core-h.
 - **D5 ✔ → revised by the Step 3 measurement (2026-11-30): `n_tprime = 1001` (dt′ = 0.1 μs)**,
   `tprime_max = 100 μs`. The approved dt′ = 0.2 (Nyquist 15.7) aliases: onsite ω_i is uniform in
   [−W, W], so flip-flop detunings reach 2W = 20 rad/μs, not W. L=9 vs a dt′ = 0.05 reference: dt′ = 0.2
@@ -284,15 +287,15 @@ node-speed tail ≈ 1.6× test node → 17 s/step, 3.2 s/call.
         SEM at 1500 pairs: 150r×10i 0.070 %, 300r×5i 0.050 %, 500r×3i 0.039 %, 750r×2i 0.032 %.
       - C₀(τ)/⟨b_z²⟩ at τ = 100 μs: 0.81, 0.78, 0.44, 0.73, 0.84, still decaying ~2–4 % per 50 μs
         (r311 ~8 %) → not flat (D5 open).
-      - Open decisions before Step 7: (i) r × i allocation, (ii) normalization / averaging of C,
+      - Open decisions before Step 7: (i) ~~r × i allocation~~ → **10 r × 50 i** (D4), (ii) ~~normalization / averaging of C~~ → moot (per-realization analysis),
         (iii) ~~τ_max 100 vs 200 μs~~ → **200 μs** (2026-12-07, D5).
       - 2026-12-03: stored C = conj⟨b_z(τ)b_z(0)⟩ (dynamite `State.dot` conjugates its argument);
         docstrings fixed + `tests/autocorr_sign_convention_check.py`. Re C unaffected; analysis conjugates
         on load. Corrected spectra: hole at ω = −√2Ω (S₁/S₀ 0.86–0.90 in [−4.5, −3.5] MHz, all 5 r),
         enhancement at +√2Ω (1.02–1.22). Pilot notebook compares with the July ±X detection scan.
 
-### Step 7: Submit production (paired, 1500 pairs)
-- [ ] `squeue -u cheliu` first; clean old same-name dirs; same controller command as 6b
+### Step 7: Submit production (paired, 500 pairs = 10 r × 50 i, τ_max 200)
+- [ ] dry run → push + cluster pull → `squeue -u cheliu`; clean old same-name dirs; `python submit_jobs.py <cfg>` (as 6b)
 
 ### Step 8: Monitor → Step 9: Download (promptly; netscratch purge)
 - [ ] completeness on disk (h5 count + open check), `.err` clean, controllers exit 0

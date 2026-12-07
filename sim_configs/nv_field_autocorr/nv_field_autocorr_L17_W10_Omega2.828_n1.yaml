@@ -1,4 +1,7 @@
-# PRODUCTION: 150 realizations (seeds 309-458, as the cooling chain) x 10 Haar inits = 1500 pairs.
+# PRODUCTION: 10 realizations (seeds 309-318) x 50 Haar inits (14-63) = 500 pairs (user, 2026-12-07).
+# Each realization is analysed on its own (no disorder average): 50 inits -> per-realization hole-depth
+# SEM ~ 17%/sqrt(50) ~ 2.4% (pilot sigma_init, 1 MHz band at -sqrt2*Omega); inits match the July
+# detection runs (i14-63) for a like-for-like per-realization comparison.
 # est_* re-checked against the pilot before submitting (plan Step 6b).
 # PAIRED design (plan D8 revised 2026-12-01 after the L=17 cluster test): every pair records C at
 # t = 0 (0 cycles, Haar ~ infinite-T bath) AND t = T = 200 us (1 cycle, just before the NV reset).
@@ -25,8 +28,8 @@ prunning:
   truncate_ensemble: null
 
 sampling:
-  n_realizations: 150
-  n_init_states: 10
+  n_realizations: 10            # seeds 309-318
+  n_init_states: 50             # seeds 14-63
   point_seed: 309
   init_state_seed: 14
   use_Haar: true
