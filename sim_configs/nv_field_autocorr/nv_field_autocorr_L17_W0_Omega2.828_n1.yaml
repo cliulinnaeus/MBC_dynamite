@@ -20,6 +20,10 @@
 # Sizing from the pilot on shared (50 pairs, 2026-12-02): s/step 8.3-16.7 (median 12.7), t' call
 # 1.05-2.40 s (median 2.28). Est at the slow end: 17 s/step, 2.5 s/call ->
 # pair = 3 + 100*17 + 2*4000*2.5 = 362 min = 67% of 540 (median node ~325 min).
+# Partition (2026-12-07): "sapphire,shared" -- SLURM starts each task on whichever frees first; both
+# non-preemptible. serial_requeue rejected: autocorr disables checkpointing, so a preempted ~6 h pair
+# restarts from zero, and our Nov serial_requeue arrays were requeued 0.012-0.13x per task-hour
+# (7-57% of 6 h tasks). sapphire = Sapphire Rapids, like the test node (10.7 s/step, 1.96 s/call).
 
 physical:
   N_p1: 16
@@ -68,7 +72,7 @@ output:
 
 hpc:
   job_name: "nv_field_autocorr_L17_W0_Omega2.828_n1"
-  partition: "shared"
+  partition: "sapphire,shared"   # see header
   account: "yao_lab"
   gpu: false
   use_shell: false
