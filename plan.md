@@ -2,6 +2,31 @@
 
 (Previous plan — r326 P1-bond zeroJ run — all steps complete; see git history of this file, last at 4fc487e.)
 
+## Side task (2026-12-07): regenerate cycle-1 final states, r309–313 — 50 inits approved; S1 done
+
+The July cycle-1 states (`MBC_dynamite_gpu/final_state/prod_cooling_L17_Omega2.828_W10`, GPU) were deleted
+by the netscratch purge (0 files, checked 2026-12-07); no copy anywhere under `$SCRATCH` or locally.
+Regenerate only r309–313 with **one evolve step**: `total_time: 200, dt: 200` → state at t = 200 μs (end
+of cycle 1, before the reset; saved after the last evolve, same point as July). Physics as July's
+`cooling_W10.yaml`: L = 17, NV → −X, Ω = 2√2, W = 10, Haar P1, `save_final_state: true`.
+CPU noshell + `prune_zeros` on `shared` (as the pilot), 1 pair per task.
+
+- **Inits: 50 (chosen)** (i14–63, = July detection runs; pilot's i14–23 ⊂) → 250 tasks, ~0.5 GB;
+  or 10 (i14–23, = autocorr pilot) → 50 tasks, ~0.1 GB.
+- **Cost:** Krylov work ∝ t·‖H‖, so one 200 μs evolve ≈ 100 × dt = 2 steps minus per-step
+  measurement overhead → est ≤ 100 × 17 s = 28 min/pair (pilot slow node). `time_minutes: 90`,
+  `mem_mb: 3072`. 250 tasks ≈ 120 core-h worst case (50 tasks ≈ 25).
+- **Not bit-identical to July** (CPU image vs GPU); agreement expected at Krylov tolerance.
+
+Steps (each needs approval):
+- [x] S1 configs (50 inits, user 2026-12-07): `sim_configs/nv_field_autocorr/cycle1_state_L17_W10_Omega2.828.yaml`
+      (5 r × 50 i = 250 tasks, 1 step, est 28.4 min / 90) + local `local_cycle1_state_L9.yaml` (1 step) and
+      `local_cycle1_state_L9_ref100.yaml` (100 × dt = 2), 2 r × 2 i each
+- [ ] S2 local test (Docker, L=9): one-step state vs 100-step (dt = 2) state, |⟨ψ₁|ψ₁₀₀⟩| ≈ 1 to ~1e-8;
+      file layout `final_state/<job>/r{rs}_i{is}.psi.{vec,metadata}` + weight sidecar
+- [ ] S3 dry run; S4 push + cluster pull (check sif / python_libs not purged)
+- [ ] S5 submit; S6 monitor; S7 **download states immediately** (rsync, md5) → local `final_state/<job>/`
+
 ## Goal
 
 Noise seen by the NV from the P1 bath, before and after one cooling cycle:

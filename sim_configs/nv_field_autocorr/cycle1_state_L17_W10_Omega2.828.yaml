@@ -1,0 +1,63 @@
+# Regenerate cycle-1 final states for r309-313 (plan "Side task", 2026-12-07).
+# The July GPU states (MBC_dynamite_gpu/final_state/prod_cooling_L17_Omega2.828_W10, from
+# sim_configs/prod_disorder_sweep/cooling_W10.yaml on branch-b) were deleted by the netscratch purge.
+# Same physics as July: fresh |-x>_NV (x) |Haar>_P1, full H, T = 200 us; seeds r309-313 x i14-63
+# (the July detection runs' realizations/inits; the autocorr pilot's i14-23 are a subset).
+# ONE evolve step (dt = total_time = 200): only the state at t = 200 us (end of cycle 1, before the
+# NV reset) is needed; it is saved after the last evolve. Krylov work ~ t*||H||, so one 200 us
+# evolve costs about 100 dt=2 steps minus the per-step measurements.
+# CPU noshell + prune_zeros on shared, as the autocorr pilot. Not bit-identical to July (GPU image);
+# agreement expected at Krylov tolerance.
+# Sizing: pilot slow node 17 s per dt=2 step -> est 100 x 17 = 1700 s; pair = 3 + 1700 s = 28 min
+# = 32% of 90. Memory: pilot MaxRSS 1.44 GB with autocorr; ask 3072 as the pilot.
+# 250 tasks x <= 28 min ~ 120 core-h worst case. States: 250 x 2 MB ~ 0.5 GB -> download at once.
+
+physical:
+  N_p1: 16
+  Omega: 2.8284271247461903   # 2 * sqrt(2)
+  number_density_ppm: 100
+  d_min: 1.0e-9
+
+prunning:
+  dimer_cutoff_ratio: 1.33
+  include_single_cutoff: null
+  truncate_ensemble: null
+
+sampling:
+  n_realizations: 5             # seeds 309-313
+  n_init_states: 50             # seeds 14-63
+  point_seed: 309
+  init_state_seed: 14
+  use_Haar: true
+  pairs_per_task: 1
+
+simulation:
+  NV_state: "-X"
+  total_time: 200.0
+  dt: 200.0                     # one evolve step -> state at t = 200 us
+
+observables:
+  pairwise: false
+
+disorder:
+  onsite_enabled: true
+  W: 10.0
+
+output:
+  output_dir: "./results"
+  output_filename: "simulation_results.h5"
+  state_output_dir: "./final_state"
+  save_final_state: true        # -> final_state/cycle1_state_L17_W10_Omega2.828/r{rs}_i{is}.psi.*
+
+hpc:
+  job_name: "cycle1_state_L17_W10_Omega2.828"
+  partition: "shared"
+  account: "yao_lab"
+  gpu: false
+  use_shell: false
+  prune_zeros: true
+  time_minutes: 90
+  est_s_per_step: 1700.0        # one 200 us step ~ 100 x 17 s (pilot slow node, per dt=2 step)
+  est_setup_s: 3
+  mem_mb: 3072
+  email: cheliu@g.harvard.edu
