@@ -300,7 +300,14 @@ node-speed tail ≈ 1.6× test node → 17 s/step, 3.2 s/call.
 - [ ] W = 0 and W = 5 companions (user 2026-12-07): `nv_field_autocorr_L17_W{0,5}_Omega2.828_n1.yaml`, same seeds,
       sizing kept at W = 10 values (upper bound). W = 0 uses `onsite_enabled: false`: `true` + `W: 0` crashes
       (all-zero P1 onsite-energy operator → dynamite check_conserves IndexError; L=9 smoke test). L=9 W=0 smoke
-      (`local_nv_field_autocorr_L9_W0.yaml`) passes. Dry runs clean (500 tasks each). Not yet submitted.
+      (`local_nv_field_autocorr_L9_W0.yaml`) passes. Dry runs clean (500 tasks each).
+- [x] Partition (user 2026-12-07): `sapphire,shared` for all three (non-preemptible; sapphire = faster Sapphire
+      Rapids). serial_requeue rejected: autocorr is not checkpointed (preempted 6 h pair restarts from 0), Nov
+      serial_requeue arrays requeued 0.012–0.13×/task-h (7–57 % of 6 h tasks). Fix b3b3906^: `save_single` /
+      `save_realization` now write .tmp + os.replace (a truncated h5 was skipped as done on requeue); outputs
+      bit-identical (chunk L=9, batch L=4 vs HEAD code).
+- [x] Submitted 2026-12-07 ~15:30: **W=0 66931209**, **W=5 66931221** (500 each, `sapphire,shared`). W=10 66916081:
+      270 running on shared, pending 230 moved to `sapphire,shared` (`scontrol update`)
 
 ### Step 8: Monitor → Step 9: Download (promptly; netscratch purge)
 - [ ] completeness on disk (h5 count + open check), `.err` clean, controllers exit 0
