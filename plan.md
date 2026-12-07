@@ -111,6 +111,11 @@ No code change.
   [−W, W], so flip-flop detunings reach 2W = 20 rad/μs, not W. L=9 vs a dt′ = 0.05 reference: dt′ = 0.2
   → 12% in-band L2 error in S_c(ω) (4% near √2Ω); dt′ = 0.1 → 0.2% (<0.1% near √2Ω). This doubles the
   t′ cost. If the pilot shows C flat by ~50 μs, `tprime_max: 50` at dt′ = 0.1 restores the original cost.
+  **→ revised 2026-12-07 (user): `tprime_max = 200 μs`, `n_tprime = 2001`** (dt′ = 0.1 kept). The July
+  detection scan (`MBC_dynamite_gpu/results/detect_cycle1_W10_*`, same seeds 309–458) has a T₋/T₊ peak
+  0.025–0.028 MHz wide (FWHM in √2Ω_d) per realization; a 100 μs rectangular window resolves 0.038 MHz,
+  200 μs → 0.019. Cost: 4000 t′ calls per snapshot, pair est 362 min (17 s/step, 2.5 s/call, pilot max
+  on shared), `time_minutes: 540` (67%); ≈ 1500 × 6 h ≈ 9k core-h.
 - **D6 ✔** CPU noshell + `prune_zeros`, chunk mode.
 - **D7 ✔ dropped** (no chained / multi-cycle runs).
 - **D8 ✔ → revised 2026-12-01: paired**, `snapshot_times: [0.0, 200.0]` in every pair, no separate
@@ -241,7 +246,11 @@ node-speed tail ≈ 1.6× test node → 17 s/step, 3.2 s/call.
       - C₀(τ)/⟨b_z²⟩ at τ = 100 μs: 0.81, 0.78, 0.44, 0.73, 0.84, still decaying ~2–4 % per 50 μs
         (r311 ~8 %) → not flat (D5 open).
       - Open decisions before Step 7: (i) r × i allocation, (ii) normalization / averaging of C,
-        (iii) τ_max 100 vs 200 μs.
+        (iii) ~~τ_max 100 vs 200 μs~~ → **200 μs** (2026-12-07, D5).
+      - 2026-12-03: stored C = conj⟨b_z(τ)b_z(0)⟩ (dynamite `State.dot` conjugates its argument);
+        docstrings fixed + `tests/autocorr_sign_convention_check.py`. Re C unaffected; analysis conjugates
+        on load. Corrected spectra: hole at ω = −√2Ω (S₁/S₀ 0.86–0.90 in [−4.5, −3.5] MHz, all 5 r),
+        enhancement at +√2Ω (1.02–1.22). Pilot notebook compares with the July ±X detection scan.
 
 ### Step 7: Submit production (paired, 1500 pairs)
 - [ ] `squeue -u cheliu` first; clean old same-name dirs; same controller command as 6b
