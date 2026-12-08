@@ -318,5 +318,13 @@ node-speed tail ≈ 1.6× test node → 17 s/step, 3.2 s/call.
       md5 matches cluster for all 1500 h5.
 
 ### Step 10: Process + analysis (local)
-- [ ] `process_results.py`; new `notebooks/analysis/nv_field_autocorr.ipynb`: Re/Im C(t′) for 0 vs 1
-      cycle; S(ω) (window + two-sided FFT), mark √2Ω; init-state spread diagnostic; house plot style
+- [x] `process_results.py` → `processed_results/nv_field_autocorr_L17_W{10,0,5}_Omega2.828_n1_averaged.h5` (2026-12-08;
+      init means agree with the raw h5 to 6e-14).
+- [x] New notebook `notebooks/analysis/autocorr/nv_field_autocorr_L17_W0_W5_W10.ipynb` (per realization, no disorder
+      average; pilot notebook left as is). Spectra: Hann overview; rectangular + plateau removed for detection, plateau =
+      mean over τ′ ∈ [199, 200] (C still drifts at 200 μs; a [160, 200] window leaves a 2π/τ_max ripple).
+      Main results:
+      - Narrow-band S₁/S₀ over [−4.1, −3.9] is < 1 in 30/30 (realization, W) cases (0.68–0.97), and over [+3.9, +4.1] it is > 1 in 29/30.
+      - The hole shows no systematic W dependence (r309/r310 identical across W).
+      - Detection T₋/T₊ resonance (5 realizations) coincides with a peak in S₁(+)/S₁(−), but is 3–9× larger on resonance.
+      - r311/r314/r318 (single strong P1) show a broad or inverted detection response; r313/r316 fits fail.
