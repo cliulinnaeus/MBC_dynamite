@@ -24,7 +24,7 @@ Sizing (BENCHMARKS.md, L = 17 noshell + prune, 7 collective obs):
 No per-array email (52+ arrays x rerun rounds); the multi-sweep controller mails END/FAIL.
 
 Run locally, commit the output:
-    python scripts/make_probe_scan_configs.py [--partition P]
+    python scripts/make_probe_scan_configs.py [--partition P] [--yao-every N]
 """
 
 import argparse
@@ -41,7 +41,10 @@ OMEGAS_D = [2.4748737341529163, 2.6516504294495533, 2.7399948302254876, 2.784144
             2.8549430786224810, 2.8726428069068915, 2.9168421421662435, 3.0052015195999664,
             3.181980515339464]
 WS = [0, 5]
-DEFAULT_PARTITION = "yao,serial_requeue,sapphire,shared"
+DEFAULT_PARTITION = "serial_requeue,sapphire,shared"
+# yao is the lab partition: only every YAO_EVERY-th probe config may use it (user 2026-12-08: "don't put
+# everything on yao"). With K = 13 sweeps in flight that is ~3 arrays, <= ~300 tasks of yao's 1344 cores.
+YAO_EVERY = 4
 
 
 def disorder_block(W: float) -> str:
@@ -168,11 +171,14 @@ hpc:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--partition", default=DEFAULT_PARTITION)
+    ap.add_argument("--yao-every", type=int, default=YAO_EVERY, help="0 = never use yao")
     args = ap.parse_args()
     os.makedirs(OUT, exist_ok=True)
 
     configs = [state_config(W, args.partition) for W in WS]
-    probes = [probe_config(W, om, s, args.partition) for W in WS for om in OMEGAS_D for s in ("+X", "-X")]
+    grid = [(W, om, s) for W in WS for om in OMEGAS_D for s in ("+X", "-X")]
+    probes = [probe_config(W, om, s, ("yao," + args.partition) if args.yao_every and i % args.yao_every == 0
+                           else args.partition) for i, (W, om, s) in enumerate(grid)]
     vals = [probe_config(10, OMEGA_COOL, s, args.partition, val=True) for s in ("+X", "-X")]
     for name, body in configs + probes + vals:
         with open(os.path.join(OUT, name + ".yaml"), "w") as f:

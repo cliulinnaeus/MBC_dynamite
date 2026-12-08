@@ -43,7 +43,7 @@ output:
 
 hpc:
   job_name: "cycle1_state_L17_W0_Omega2.828"
-  partition: "yao,serial_requeue,sapphire,shared"
+  partition: "serial_requeue,sapphire,shared"
   account: "yao_lab"
   gpu: false
   use_shell: false

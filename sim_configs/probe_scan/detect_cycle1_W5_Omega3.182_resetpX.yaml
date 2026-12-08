@@ -45,7 +45,7 @@ output:
 
 hpc:
   job_name: "detect_cycle1_W5_Omega3.182_resetpX"
-  partition: "yao,serial_requeue,sapphire,shared"
+  partition: "serial_requeue,sapphire,shared"
   account: "yao_lab"
   gpu: false
   use_shell: false

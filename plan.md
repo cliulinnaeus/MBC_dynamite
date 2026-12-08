@@ -71,11 +71,16 @@ is the W = 0 / 5 resonance weaker, or narrower than the coarse grid can see?
     controller instead of 52.
   - Known wrinkle: when a sweep nears the controller's 3-day limit, `chunk_sweep.sh` hands its config off to a
     single-config controller. That is fine, just noted.
-- [ ] **P2 Local test (Docker, L = 9):**
+- [x] **P2 Local test** (2026-12-08): `sim_configs/probe_scan/local_*` (L = 9, r309 × i14–15, Ω_d = 2.837, W = 0 and 5):
+  12/12 pairs done, no PAIR FAILED/Traceback; NV E(0) = ±Ω_d/√2 exactly; the probe starts from the saved state
+  (P1–P1 E(0) ≠ fresh Haar, and +X/−X share one measurement outcome); W = 0 output has no onsite dataset.
+  Partition revised (user: "don't put everything on yao"): `serial_requeue,sapphire,shared`, with `yao` added to
+  every 4th probe config only (13 of 52; ≲ 3 arrays ≈ 300 tasks on yao at K = 13). Originally planned:
   - state config (2 pairs) → probe config ±X with `--local 1`, for W = 0 and W = 5.
   - Check the h5 and state files exist, there is no `PAIR FAILED`/`Traceback`, and NV energy(t=0) = ±Ω_d/√2.
   - Run `multi_chunk_sweep.sh --dry-run`.
-- [ ] **P3 Dry runs** of all 57 configs: chunk counts, % of time limit, partition string, slepc args on state configs.
+- [x] **P3 Dry runs** (2026-12-08): all 56 exit 0, no warnings. States 125 tasks, 4 h (67 %); probes 100 tasks, 6 h
+  (76 %); validation 10 tasks; 2048 MB; `--requeue`. Originally: dry runs of all 57 configs: chunk counts, % of time limit, partition string, slepc args on state configs.
 - [ ] **P4 Push, then on the cluster:**
   - `git pull`; check `dynamite.sif` and `find python_libs -type f | wc -l` (purge).
   - Check `squeue` and that no old dirs share these job names.
