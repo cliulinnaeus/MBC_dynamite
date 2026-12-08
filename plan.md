@@ -81,19 +81,23 @@ is the W = 0 / 5 resonance weaker, or narrower than the coarse grid can see?
   - Run `multi_chunk_sweep.sh --dry-run`.
 - [x] **P3 Dry runs** (2026-12-08): all 56 exit 0, no warnings. States 125 tasks, 4 h (67 %); probes 100 tasks, 6 h
   (76 %); validation 10 tasks; 2048 MB; `--requeue`. Originally: dry runs of all 57 configs: chunk counts, % of time limit, partition string, slepc args on state configs.
-- [ ] **P4 Push, then on the cluster:**
+- [x] **P4 Push, then on the cluster:** (2026-12-08) cluster at acd3931; sif + python_libs present; no old dirs.
   - `git pull`; check `dynamite.sif` and `find python_libs -type f | wc -l` (purge).
   - Check `squeue` and that no old dirs share these job names.
   - Run `sbatch --test-only` on serial_requeue / sapphire / shared.
-- [ ] **P5 Validation (CPU):** W = 10 r309 states (50 pairs) → probe ±X at Ω_d = 2√2.
+- [x] **P5 Validation (CPU):** (2026-12-08, arrays 210264/210268, `serial_requeue`) **PASS**: 50 + 50 pairs; all 6
+  observables match July to ≤ 1.1e-8 rel (NV energy 4e-11). `total energy` now includes the `P1 onsite energy`
+  term (July's did not): total − onsite matches July to 4.8e-10. 105–124 min per 5 pairs = 12.6–14.9 s/step.
+  Original plan: W = 10 r309 states (50 pairs) → probe ±X at Ω_d = 2√2.
   - The init-averaged NV energy must match July `detect_cycle1_W10_Omega2.828_resetpX/r309.h5` and
     `cool_cycle2_W10_Omega2.828/r309.h5` (GPU, 50 inits) to ≲ 1e-6 relative.
   - Precedent: the CPU-regenerated W = 10 states matched July to 4.4e-9.
   - Also gives the packed step rate for sizing.
-- [ ] **P6 States** for W = 0 / 5 (2 sweeps); check 500 + 500 states; **download right away** (purge) to
-  `final_state/cycle1_state_L17_W{0,5}_Omega2.828/`.
+- [x] **P6 States** for W = 0 / 5 (2 sweeps); check 500 + 500 states; **download right away** (purge) to
+  `final_state/cycle1_state_L17_W{0,5}_Omega2.828/`. (2026-12-08: controller 210466, arrays 210708/210784,
+  250/250 COMPLETED, 0 reruns; 500 + 500 states downloaded, md5 match.)
 - [ ] **P7 Probe scan:** one multi-sweep controller over the 52 configs; watcher for failures and completion;
-  BENCHMARKS row.
+  BENCHMARKS row. — submitted 2026-12-08 as controller **252362** (`yao,shared`, K = 13).
 - [ ] **P8 Download** `results/detect_cycle1_W{0,5}_*` (26 000 small per-pair h5, rsync + md5; never overwrite local).
   `process_results.py` per config → 52 `processed_results/*_averaged.h5` (init means per realization).
 - [ ] **P9 Analysis.** Extend `nv_field_autocorr_L17_W0_W5_W10.ipynb`:
