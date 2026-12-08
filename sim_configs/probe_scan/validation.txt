@@ -1,0 +1,2 @@
+sim_configs/probe_scan/detect_cycle1_W10_Omega2.828_resetpX_val.yaml
+sim_configs/probe_scan/detect_cycle1_W10_Omega2.828_resetmX_val.yaml

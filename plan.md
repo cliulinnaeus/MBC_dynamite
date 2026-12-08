@@ -2,6 +2,103 @@
 
 (Previous plan — r326 P1-bond zeroJ run — all steps complete; see git history of this file, last at 4fc487e.)
 
+## ACTIVE (approved 2026-12-08, CPU chunk mode): fine Ω_d probe scan at W = 0 and W = 5
+
+**Goal.** Resolve the line shape of the ±X probe resonance at √2Ω_d ≈ 4.0 MHz for W = 0 and W = 5, on the same bath
+states as the autocorr production (r309–318 × i14–63), so they can be compared with the W = 10 fine scan
+(`detect_cycle1_W10_*`, July) and with S₁(±ω) per realization. Today W = 0 / 5 have only a coarse grid (one point on
+resonance); there the on-resonance T₋/T₊ is 0.9–3.5 versus 2.6–12.7 at W = 10 (notebook finding 8). Open question:
+is the W = 0 / 5 resonance weaker, or narrower than the coarse grid can see?
+
+**Platform (user, 2026-12-08): CPU, chunk mode** — large CPU throughput available.
+
+**Protocol** (identical to the W = 10 fine scan):
+- **Cycle 1:** fresh |−X⟩_NV ⊗ |Haar⟩_P1, Ω = 2√2, 200 μs. Save the state.
+- **Probe:** load the state and reset the NV to +X or −X by an X-basis measurement. Use the `main` defaults,
+  `reset_seed_policy: legacy`, offset 0, ε = 0. This is July's reset (`_nv_reset_on_loaded`, since 2026-05-04;
+  seed = init seed).
+- **Evolve** 200 μs at Ω_d, dt = 2, and record the 7 collective observables.
+- **Fit:** $T_\pm$ from the NV energy, as in the notebook.
+- **Runtime settings:** noshell + `prune_zeros`, default-mode pairs, chunked.
+
+**Ω_d grid:** the 13 W = 10 values, √2Ω_d = 3.5, 3.75, 3.875, 3.9375, 3.9625, 3.9875, **4.0**, 4.0125, 4.0375, 4.0625,
+4.125, 4.25, 4.5 MHz. Copy the exact floats from `MBC_dynamite_gpu/sim_configs/prod_disorder_sweep/detect_cycle1_W10_*`.
+−X at 2√2 is run as an ordinary probe; in July it was the cycle-2 file.
+
+**Sizes.**
+- States: 2 W × 500 pairs, plus 50 W = 10 validation pairs.
+- Probe: 2 W × 13 Ω_d × 2 resets × 500 pairs = **26 000 pairs** in 52 configs, plus 100 validation pairs.
+
+### Choices (recommendation first; user decided D1 = CPU)
+- **D2 Grid: all 13 Ω_d for both W (recommended)**, one 50-init ensemble throughout. Alternative: only the 8 new
+  near-resonance points, reusing July's coarse runs for 3.5 / 4.0 / 4.5 (+ 3.75 / 4.25 at W = 5). That saves ~40 %
+  (~10 400 pairs), but July's W = 0 used 150 inits from GPU-made states.
+- **D3 Partition: `serial_requeue,sapphire,shared` (recommended)**, with `sbatch --test-only` per partition first.
+  - Unlike the autocorr runs, these pairs are short (~20–50 min) and checkpoint every 50 steps (`.ckpt` dir per pair).
+  - Chunks skip finished pairs (atomic h5) on requeue, so a preemption costs at most half a pair.
+  - Controller stays on `shared`.
+- **D4 Inits: 50 (recommended)** vs 25.
+
+### Sizing (BENCHMARKS L = 17, noshell + prune, 7 collective obs, dt = 2)
+- **Probe pair = 100 steps.**
+  - Uncontended: ~9.4 s/step (16 min).
+  - Packed: 13–17 s/step median (22–28 min), up to 31–34 s/step (52–57 min). Sources: autocorr 2026-12-07,
+    traj_conv 2026-08-19 (16.7–33.5 packed).
+  - Estimate ~25 min median → 26 000 pairs ≈ **11 000 core-h** (range 7 000–25 000).
+    With ~1 000 cores in parallel that is ~11–25 h of wall time.
+- **Chunks:**
+  - `pairs_per_task: 6`, `est_s_per_step: 33` (slow tail), `est_setup_s: 3`, `time_minutes: 360`
+    (6 × 55 min = 92 % of 360 worst case; the deadline guard + sweeper absorb overruns).
+  - → 84 tasks per config, 4 368 tasks total.
+  - `mem_mb: 2048` (plateau 1.23–1.31 GB, no autocorr).
+- **States:** one 200 μs step with `slepc_args: ['-mfn_max_it','10000']` (as cycle1_state W10: 13–28 min/pair,
+  1.20 GB). `pairs_per_task: 6`, `time_minutes: 240`, `est_s_per_step: 1700`.
+  1 050 pairs ≈ 350 core-h. States: 2 MB each, 2.1 GB total.
+
+### Steps (each needs your go-ahead)
+- [x] **P1 Configs + driver** (2026-12-08). 56 configs (2 state, 52 probe, 2 validation) + `states.txt` / `probes.txt` /
+  `validation.txt` lists. Partition `yao,serial_requeue,sapphire,shared` (user asked to include `yao`; at 12:16 it was
+  1341/1344 cores busy, mostly one user's 6 h jobs ending 15–18 h today, only 5 jobs pending behind them).
+  `multi_chunk_sweep.sh` tested with stub sweeps under bash 5.2 and 4.4 (cluster bash = 4.4, no `wait -n -p`).
+  The W = 10 states from job 66888096 are still on the cluster (750 files), so P5 needs no state run. Plan as drafted:
+  - New `scripts/make_probe_scan_configs.py` generates `sim_configs/probe_scan/`:
+    - `cycle1_state_L17_W{0,5}_Omega2.828.yaml` (W = 0: `onsite_enabled: false`) and
+      `cycle1_state_L17_W10_Omega2.828_val.yaml` (r309 only).
+    - 52 × `detect_cycle1_W{0,5}_Omega{Ω_d}_reset{p,m}X.yaml`: `input.use_saved_state` from the matching state dir.
+    - 2 × `detect_cycle1_W10_Omega2.828_reset{p,m}X_val.yaml`.
+  - New `scripts/multi_chunk_sweep.sh` + controller sbatch: runs `chunk_sweep.sh` over a list of configs with at most K
+    sweeps at once (K = 13, ≤ 1 100 tasks in flight; lower K if packing slows pairs). Reuses its rerun logic; one
+    controller instead of 52.
+  - Known wrinkle: when a sweep nears the controller's 3-day limit, `chunk_sweep.sh` hands its config off to a
+    single-config controller. That is fine, just noted.
+- [ ] **P2 Local test (Docker, L = 9):**
+  - state config (2 pairs) → probe config ±X with `--local 1`, for W = 0 and W = 5.
+  - Check the h5 and state files exist, there is no `PAIR FAILED`/`Traceback`, and NV energy(t=0) = ±Ω_d/√2.
+  - Run `multi_chunk_sweep.sh --dry-run`.
+- [ ] **P3 Dry runs** of all 57 configs: chunk counts, % of time limit, partition string, slepc args on state configs.
+- [ ] **P4 Push, then on the cluster:**
+  - `git pull`; check `dynamite.sif` and `find python_libs -type f | wc -l` (purge).
+  - Check `squeue` and that no old dirs share these job names.
+  - Run `sbatch --test-only` on serial_requeue / sapphire / shared.
+- [ ] **P5 Validation (CPU):** W = 10 r309 states (50 pairs) → probe ±X at Ω_d = 2√2.
+  - The init-averaged NV energy must match July `detect_cycle1_W10_Omega2.828_resetpX/r309.h5` and
+    `cool_cycle2_W10_Omega2.828/r309.h5` (GPU, 50 inits) to ≲ 1e-6 relative.
+  - Precedent: the CPU-regenerated W = 10 states matched July to 4.4e-9.
+  - Also gives the packed step rate for sizing.
+- [ ] **P6 States** for W = 0 / 5 (2 sweeps); check 500 + 500 states; **download right away** (purge) to
+  `final_state/cycle1_state_L17_W{0,5}_Omega2.828/`.
+- [ ] **P7 Probe scan:** one multi-sweep controller over the 52 configs; watcher for failures and completion;
+  BENCHMARKS row.
+- [ ] **P8 Download** `results/detect_cycle1_W{0,5}_*` (26 000 small per-pair h5, rsync + md5; never overwrite local).
+  `process_results.py` per config → 52 `processed_results/*_averaged.h5` (init means per realization).
+- [ ] **P9 Analysis.** Extend `nv_field_autocorr_L17_W0_W5_W10.ipynb`:
+  - Fine-scan T₋/T₊ for W = 0 / 5 next to W = 10 per realization: peak height, FWHM, and position vs 4.0 MHz.
+  - Compare with S₁(+)/S₁(−) on the same grid.
+  - Update finding 8.
+
+**Resource estimate:** ~11 000 core-h median (7 000–25 000) + ~350 core-h of states; ~2 GB of states and
+~0.5 GB of results; ~1–2 days with queueing.
+
 ## Side task (2026-12-07): regenerate cycle-1 final states, r309–313 — DONE 2026-12-07
 
 The July cycle-1 states (`MBC_dynamite_gpu/final_state/prod_cooling_L17_Omega2.828_W10`, GPU) were deleted
