@@ -297,7 +297,7 @@ node-speed tail ≈ 1.6× test node → 17 s/step, 3.2 s/call.
 ### Step 7: Submit production (paired, 500 pairs = 10 r × 50 i, τ_max 200)
 - [x] W = 10 (2026-12-07): dry run 500 tasks / 09:00:00 / 361.7 min est (67%); pushed 6b4517a, cluster pulled;
       queue empty, no old dirs; **submitted array 66916081 [0-499]** (pending Priority)
-- [ ] W = 0 and W = 5 companions (user 2026-12-07): `nv_field_autocorr_L17_W{0,5}_Omega2.828_n1.yaml`, same seeds,
+- [x] W = 0 and W = 5 companions (user 2026-12-07): `nv_field_autocorr_L17_W{0,5}_Omega2.828_n1.yaml`, same seeds,
       sizing kept at W = 10 values (upper bound). W = 0 uses `onsite_enabled: false`: `true` + `W: 0` crashes
       (all-zero P1 onsite-energy operator → dynamite check_conserves IndexError; L=9 smoke test). L=9 W=0 smoke
       (`local_nv_field_autocorr_L9_W0.yaml`) passes. Dry runs clean (500 tasks each).
@@ -310,7 +310,12 @@ node-speed tail ≈ 1.6× test node → 17 s/step, 3.2 s/call.
       270 running on shared, pending 230 moved to `sapphire,shared` (`scontrol update`)
 
 ### Step 8: Monitor → Step 9: Download (promptly; netscratch purge)
-- [ ] completeness on disk (h5 count + open check), `.err` clean, controllers exit 0
+- [x] All 1500 tasks COMPLETED (2026-12-07/08), 0 FAILED/TIMEOUT. Each array: 500 h5 (r309–318 × i14–63), no .tmp,
+      every h5 opens with C (2, 2001) finite and snapshots [0, 200]. `.err`: Apptainer `INFO:` + 40 tasks with a
+      harmless X11 `No protocol specified`. **Near-miss:** W10 max 538.9 of 540 min (16 tasks > 510 min, all on
+      packed `sapphire` nodes, e.g. holy8a32605) — see BENCHMARKS 2026-12-07 autocorr row.
+- [x] Downloaded 2026-12-08 to `results/nv_field_autocorr_L17_W{10,0,5}_Omega2.828_n1/` (48 MB each) + `log/…`;
+      md5 matches cluster for all 1500 h5.
 
 ### Step 10: Process + analysis (local)
 - [ ] `process_results.py`; new `notebooks/analysis/nv_field_autocorr.ipynb`: Re/Im C(t′) for 0 vs 1
