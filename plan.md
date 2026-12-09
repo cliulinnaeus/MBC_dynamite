@@ -101,8 +101,13 @@ is the W = 0 / 5 resonance weaker, or narrower than the coarse grid can see?
   52/52 configs × 500 pairs. 49 configs clean; 3 (W5 2.828 −X, 2.873 −X, 3.005 +X) needed 1 rerun round after
   transient node errors (container `.so` Input/output error on holy7c20204/20504/20511; MPI PML on holy7c20204).
   623 serial_requeue preemptions, all resumed from checkpoints.
-- [ ] **P8 Download** `results/detect_cycle1_W{0,5}_*` (26 000 small per-pair h5, rsync + md5; never overwrite local).
+- [x] **P8 Download** `results/detect_cycle1_W{0,5}_*` (26 000 small per-pair h5, rsync + md5; never overwrite local).
   `process_results.py` per config → 52 `processed_results/*_averaged.h5` (init means per realization).
+  Done 2026-12-09: 52 result + 52 log dirs rsynced into empty local dirs (dry-run leftovers), 457 MB; per-dir md5
+  digests match the cluster (52/52); all 26 000 files checked locally (101 points, finite, E_NV(0) sign, onsite
+  dataset iff W = 5); 52 `processed_results/*_averaged.h5` (10 realizations × 50 inits, reset weights all 1),
+  spot-check vs raw mean 3e-15. Processed files hold the disorder average only; P9 builds per-realization
+  init means from `results/`.
 - [ ] **P9 Analysis.** Extend `nv_field_autocorr_L17_W0_W5_W10.ipynb`:
   - Fine-scan T₋/T₊ for W = 0 / 5 next to W = 10 per realization: peak height, FWHM, and position vs 4.0 MHz.
   - Compare with S₁(+)/S₁(−) on the same grid.
