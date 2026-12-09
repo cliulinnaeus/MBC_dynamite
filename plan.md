@@ -96,8 +96,11 @@ is the W = 0 / 5 resonance weaker, or narrower than the coarse grid can see?
 - [x] **P6 States** for W = 0 / 5 (2 sweeps); check 500 + 500 states; **download right away** (purge) to
   `final_state/cycle1_state_L17_W{0,5}_Omega2.828/`. (2026-12-08: controller 210466, arrays 210708/210784,
   250/250 COMPLETED, 0 reruns; 500 + 500 states downloaded, md5 match.)
-- [ ] **P7 Probe scan:** one multi-sweep controller over the 52 configs; watcher for failures and completion;
-  BENCHMARKS row. — submitted 2026-12-08 as controller **252362** (`yao,shared`, K = 13).
+- [x] **P7 Probe scan:** one multi-sweep controller over the 52 configs; watcher for failures and completion;
+  BENCHMARKS row. — controller **252362** (`yao,shared`, K = 13), 2026-12-08 14:36 → 12-09 02:57 (12.3 h), exit 0.
+  52/52 configs × 500 pairs. 49 configs clean; 3 (W5 2.828 −X, 2.873 −X, 3.005 +X) needed 1 rerun round after
+  transient node errors (container `.so` Input/output error on holy7c20204/20504/20511; MPI PML on holy7c20204).
+  623 serial_requeue preemptions, all resumed from checkpoints.
 - [ ] **P8 Download** `results/detect_cycle1_W{0,5}_*` (26 000 small per-pair h5, rsync + md5; never overwrite local).
   `process_results.py` per config → 52 `processed_results/*_averaged.h5` (init means per realization).
 - [ ] **P9 Analysis.** Extend `nv_field_autocorr_L17_W0_W5_W10.ipynb`:
