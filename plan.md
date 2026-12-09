@@ -108,10 +108,14 @@ is the W = 0 / 5 resonance weaker, or narrower than the coarse grid can see?
   dataset iff W = 5); 52 `processed_results/*_averaged.h5` (10 realizations × 50 inits, reset weights all 1),
   spot-check vs raw mean 3e-15. Processed files hold the disorder average only; P9 builds per-realization
   init means from `results/`.
-- [ ] **P9 Analysis.** Extend `nv_field_autocorr_L17_W0_W5_W10.ipynb`:
+- [x] **P9 Analysis.** Extend `nv_field_autocorr_L17_W0_W5_W10.ipynb`:
   - Fine-scan T₋/T₊ for W = 0 / 5 next to W = 10 per realization: peak height, FWHM, and position vs 4.0 MHz.
   - Compare with S₁(+)/S₁(−) on the same grid.
   - Update finding 8.
+  Done 2026-12-09: new notebook section "Fine probe scan at W = 0, 5" (cells 26–28) + disorder-average cell
+  extended to the fine grid at all W; findings 8 (rewritten) and 9 (new); report §3.6–3.7. Result: contrast
+  ≤ 1.7 at W = 0, 2.5–2.6 in 2/8 realizations at W = 5 (FWHM 0.04), 4.5–10 in 5/8 at W = 10 (FWHM 0.025–0.036);
+  S₁(+)/S₁(−) at 4.0 MHz has no W trend. Fine W = 5 on-resonance values equal July's coarse W = 5 exactly.
 
 **Resource estimate:** ~11 000 core-h median (7 000–25 000) + ~350 core-h of states; ~2 GB of states and
 ~0.5 GB of results; ~1–2 days with queueing.
