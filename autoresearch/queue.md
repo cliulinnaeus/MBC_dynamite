@@ -107,7 +107,8 @@ Waiting to be sent, in this order per agent:
 - density matrix, later: a fine scan of the profile around t = T for seeds 309–313, to test the predicted
   width of the locked packet (the dispatcher's "at least 6 μs" is predicted to fail for 320, 311, 313, 317,
   321).
-- Theorist: idle after E020. Nothing queued that it can do alone.
+- Theorist: idle after E022 (Obsidian `Questions.md` brought up to date, Q1 to Q5). Nothing queued that it
+  can do alone.
 - dynamite, after the submissions, a few minutes, no run: is the t = T point of a chained cycle measured
   before anything is done to the state (I4, spread jump in the last point)?
 - Theorist: after E015, nothing queued that it can do alone. The figures for C2 and C5 wait for the dynamite
@@ -240,9 +241,16 @@ Raised by E002: every fitted T₋/T₊ (N2, N3, C2, C5) mixes a fast plateau wit
    disk only) and `MBC_density_matrix/CLAUDE.md` §8a (committed). If an agent's window shows a held message
    from the dispatcher, approve it there.
 2. Confirm the headline (Obsidian `Todo.md` §0): the cooling limit (Q5) is the question, the hole lifetime (Q2)
-   is the mechanism.
-4. From the density-matrix agent: commit the 29 MB notebook `echo_vs_resets.ipynb` or not; and Obsidian Q4 has
-   not been updated with the echo results (D1 to D5).
+   is the mechanism. **New input, 2026-12-16 (the Theorist's proposal after the prior-work reading, at the top
+   of Obsidian `Questions.md`):** keep Q5 as the question and Q2 as the measurement; put the Q2 refill run at
+   L = 13 to 17 first, because the lifetime of the hole after the burning stops is the one item the reading
+   did not find in the literature and L = 7 cannot answer it (K4); do not lead with "a hole means
+   localization" (published for driven steady states, contested, and a localized hole in only 2 of 10
+   realizations here); carry the echo (Q4) as the second thread until the unconditional echo is seen at
+   L ≥ 10 and in the second code. The refill run is tier B with no plan yet (table above); the dynamite arm
+   can write the plan only after the sweep submissions are through, unless you say otherwise.
+4. From the density-matrix agent: commit the 29 MB notebook `echo_vs_resets.ipynb` or not. (Obsidian Q4 is now
+   up to date: the Theorist rewrote Q1 to Q5 in `Questions.md` on 2026-12-16 with today's results, E022.)
 5. From the Theorist: whether to pursue the two-branch correlator test (rank 4); where the importance-sampled
    run with a no-reset tail is (it may already hold refill data); the Zotero collection is still nested under
    "T1 Problem".
