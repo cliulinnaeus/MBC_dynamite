@@ -1,2 +1,3 @@
 id	date	question	agent	tier	status	result	evidence	cost
 E000	2026-12-16	baseline	Numerics (density matrix)	-	baseline	D1-D5, X1 recorded as owner-confirmed; echo at t=T after one exact reset, L=7 and 10; no cross-code check of the echo	findings.md (reply message; no report file)	0
+E000	2026-12-16	baseline	Theorist	-	baseline	C1-C5 recorded as owner-confirmed; hole at every W (S1/S0 0.68-0.97, 30/30), golden rule fails at W=10 (ratio 3.74 vs 1.37, 1.46); open O1-O3; data view ends 2026-12-08	findings.md (reply message; no report file)	0

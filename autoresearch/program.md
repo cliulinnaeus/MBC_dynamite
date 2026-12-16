@@ -24,7 +24,7 @@ The human edits this file. The agents follow it. Everything else in this folder 
 | Role | Session name (address) | Works in | Does |
 |---|---|---|---|
 | Dispatcher | whatever name the message's `from` shows | `MBC_dynamite/autoresearch/` | Chooses experiments, sends tasks, logs results, keeps `findings.md`. Runs no simulations and edits no simulation code. |
-| Theorist | `Theorist` | its own directory | Predictions before runs, mechanisms, analytic estimates, literature. |
+| Theorist | `Theorist` | `MBC_dynamite` (shared tree); writes only in `autoresearch/reports/` and its Obsidian notes, no code, no commits | Predictions before runs, mechanisms, analytic estimates, literature. |
 | Numerics (dynamite) | `Numerics (dynamite)` | `MBC_dynamite` | Krylov trajectories up to L = 17, sampled resets, all existing production data. |
 | Numerics (density matrix) | `Numerics (density matrix)` | `MBC_density_matrix` | Exact dense ρ for L ≤ 14 with the exact non-selective reset. |
 
@@ -50,6 +50,10 @@ These cannot be changed from inside the loop. Only the human changes them.
 - **Simulation code is read-only in tier A**: `dynamite_simulation.py`, `run_single_job.py`, `submit_jobs.py`,
   `process_results.py`, and the C++ sources of `MBC_density_matrix`.
 - **Raw data is never overwritten or deleted.**
+- **Only the two numerics arms produce results.** A numpy toy model from anyone is an illustration, never a
+  result and never an independent check.
+- **Tier B plans are written by the numerics arm that would run them**, in its own `plan.md`. The Theorist's
+  proposals for tier B go to `reports/`.
 - **Conventions:** frequencies are ω = √2·Ω in MHz (no 2π); spin 0 is the NV; names as in the Obsidian
   `Naming.md`.
 - **Standing cautions** (Obsidian hub). A result that ignores one of these is discarded:

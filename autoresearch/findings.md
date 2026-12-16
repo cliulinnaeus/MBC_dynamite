@@ -26,6 +26,25 @@ Exact non-selective reset, 5 Hamiltonians (seeds 309–313), Ω = 2√2 (ω = 4.
 
 Weaker, same source: an echo at 2T needs two resets; plateau −23 to −28 kHz (L = 7, single sample).
 
+### Theorist (E000, 2026-12-16)
+
+L = 17, r309–318 × 50 inits, one cooling cycle at ω_c = 4.0 MHz. Evidence:
+`notebooks/analysis/autocorr/nv_field_autocorr_L17_W0_W5_W10.ipynb`; C2, C3 and C5 add the Theorist's own
+arithmetic of 2026-12-08 on its printed tables (the scripts were lost, the numbers can be recomputed). The
+Theorist's view of the data ends 2026-12-08: it has not read the fine probe scan at W = 0 and 5, nor the echo
+study.
+
+| id | Claim | Numbers |
+|---|---|---|
+| C1 | One cycle burns a hole in the bare-bath spectrum at every W, with no systematic W dependence. So the existence of the hole is not evidence of localization. | Paired S₁/S₀ over [−4.1, −3.9] MHz is below 1 in 30 of 30 cases (0.68 to 0.97). r309: 0.78 / 0.74 / 0.74 at W = 0 / 5 / 10. |
+| C2 | The lowest-order golden rule from the bare S works at W = 0 and 5 and fails at W = 10. | (T₋/T₊) / (S₁(+)/S₁(−)) at 4.0 MHz: median 1.37 / 1.46 / 3.74, range 0.7–2.5 / 0.9–2.4 / 1.8–8.5 (8 realizations; W = 0 and 5 from the coarse probe grid). |
+| C3 | With the NV–P1 Ising term kept, the NV splitting depends on the P1 z-configuration: ω_NV(b) = 2√(Ω²/2 + b²), b = Σᵢ (J₀ᵢ/4)·sᵢ. The bare S(ω) neglects this. The formula is exact for static b; that it causes the gap in C2 is a **hypothesis**. | Median ω_NV: 4.05 (r309), 4.12 (r310), 5.1 to 16.7 MHz for r311, r314, r318, r316, r313. Support: in r309 and r310 the deepest 0.06 MHz bin of S₁/S₀ is at 4.03 or 4.09 in 6 of 6 cases, never below 4.0 (at the resolution limit). Not supported in r313, r316 (no hole at 12–17 MHz). |
+| C4 | There are two widths. The hole in S₁/S₀ is about 0.2 MHz wide. The probe resonance is Fourier-limited. | Probe FWHM 0.025–0.036 MHz against 0.886·2π/T = 0.028 MHz at T = 200 μs. "Width ∝ 1/T" is untested. |
+| C5 | The sharp probe resonance appears only where the bath field is frozen. Confounded with W and with the nearest-P1 coupling. | T₋/T₊ ≥ 7.3 only when C₀(200 μs)/⟨b_z²⟩ ≥ 0.7 (4 cases, all W = 10); ≤ 3.5 in every case below 0.6. Spearman 0.79 within W = 10 (n = 8). |
+
+C1 and I1 do not conflict: C1 is the 0.2 MHz hole in the bare spectrum (no W dependence), I1 is the 0.03 MHz
+probe resonance (grows with W). Explaining why they differ is the Theorist's open question O1.
+
 ### Cross-code agreement
 
 | id | Claim | Numbers |
@@ -43,12 +62,12 @@ corrected or dropped when its owner's baseline arrives.
 | id | Claim | Owner | Source |
 |---|---|---|---|
 | I1 | After one cooling cycle at ω_c = 4.0 MHz the ±X probe ratio T₋/T₊ has a sharp resonance at 4.0 MHz that grows with disorder: absent at W = 0, weak at W = 5, sharp at W = 10. | dynamite | fine probe scan, 2026-12-09 |
-| I2 | The spectral ratio S₁(+)/S₁(−) is flat in W, so T₋/T₊ ≫ S₁(+)/S₁(−) at large W is unexplained. | dynamite | same |
 | I4 | In bias-free trajectory data at L = 17 the ensemble revival at the end of cycles 2 and 3 is small: −3.2 and −5.3 kHz for r312, noise floor 1.7. Per trajectory it is several times larger, with both signs. (Same sign and size as the broad part of D1.) | dynamite | traj_conv data, 2026-12-07 |
 | I5 | Clusters with isolation η ≳ 2 to 3 block thermalization, with or without the NV. | dynamite | thermalization analysis |
 | I6 | Chained cycles with a reused reset draw are biased from cycle 3 on. A toy model shows the reused draw alone can create revivals at T and 2T. | dynamite | seed-bias study |
 
-(I3, the imported echo claim, is replaced by D1 and D2.)
+(I3, the imported echo claim, is replaced by D1 and D2. I2, "T₋/T₊ ≫ S₁(+)/S₁(−) at large W", is replaced by
+C2, which puts numbers on it.)
 
 ## Not established (do not cite as results)
 
@@ -58,6 +77,9 @@ corrected or dropped when its owner's baseline arrives.
 - Hole width = Fourier limit (0.886·2π/T = 0.028 MHz at T = 200 μs): an inference, never tested by changing T.
 - Whether the hole refills after the resets stop (Q2): no data.
 - Whether the echo needs the NV to be on resonance with the bath: not tested.
+- Why the golden rule fails at W = 10 (C2): the neglected NV–P1 term (C3) or probe backaction on a finite bath.
+  Not tested.
+- Whether the hole and the probe resonance follow ω_c: no cooling run exists at any ω_c other than 4.0 MHz.
 
 ## Established by this loop
 
