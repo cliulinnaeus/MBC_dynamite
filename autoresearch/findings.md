@@ -59,6 +59,39 @@ So "below 1 in 30 of 30" measures mostly a broad shift of weight from negative t
 localized hole is the extra 0.1 on the disorder average, and visible in 2 of 10 realizations. Open for the
 owner: the depth of the dip against its local baseline, per realization.
 
+**Update, E005 part 1 (dynamite, 2026-12-16; provisional: numbers and a draft figure, no report yet).** Depth of
+the dip = 1 − R(dip)/R(flanks), dip window −4.0 ± 0.10 MHz, flanks at ± 0.30 to 0.60 MHz from the centre,
+windows written before the run; a dip counts above 3 bootstrap errors (over initial states only).
+
+| Realization | W = 0 | W = 5 | W = 10 |
+|---|---|---|---|
+| r309 | 0.150 ± 0.033 * | 0.241 ± 0.026 * | 0.238 ± 0.029 * |
+| r310 | 0.130 ± 0.049 | 0.198 ± 0.035 * | 0.251 ± 0.041 * |
+| r312 | −0.017 ± 0.045 | 0.115 ± 0.034 * | 0.168 ± 0.052 * |
+| r315 | 0.049 ± 0.044 | 0.126 ± 0.015 * | 0.074 ± 0.058 |
+| r314 | 0.023 ± 0.007 * | −0.049 ± 0.033 | 0.078 ± 0.043 |
+| r317 | 0.027 ± 0.038 | 0.047 ± 0.040 | 0.123 ± 0.052 |
+
+No dip in r311, r313, r316, r318 (all within 3 errors, mostly within 1). False positives at the control
+frequencies −2.0 and −6.0 MHz: 2 of 60, so the error bar is too small in places and 3 to 4 errors is weak.
+Neither prediction on file is settled: the dispatcher read a dip in 2 seeds (r309, r310), the Theorist
+predicted 5 (r309, r310, r312, r315, r317). r309 and r310 are clear; r312 is marginal (3.4 and 3.2 errors);
+r315 passes at one W of three; r317 at none.
+
+![N1_dip_vs_local_baseline](figures/N1_dip_vs_local_baseline.png)
+*Raw S₁/S₀ near −4 MHz per realization with the dip window (dark) and the flanks (light). Draft by the owner:
+the annotations overlap some curves.*
+
+**Dispatcher's reading.** The table is what the figure shows for r309 and r310: a dip of 0.2 to 0.3 centred
+at −4.0 to −4.1 MHz at every W, visible by eye (r310 at W = 0 is as clear to the eye as the starred ones, at
+2.7 errors). For the other stars the figure does not show a dip. In r312 the curves are noisy with no feature
+at −4.0, and the left flank is raised by peaks up to 1.4, so the positive depth comes from the baseline, not
+from the dip window. In r315 at W = 5 the curve is a smooth trough 0.65 to 0.75 over the whole window, lowest
+near −4.1; the star comes from a very small error bar on a shallow feature. In r314 at W = 0 the curve is flat
+at 0.72 and 0.023 is a slope. So a localized hole at the cooling frequency is established in 2 of 10
+realizations, and "hole in 30 of 30" should not be used. For the owner, when E005 resumes: an error bar that
+includes the choice of flank, and a figure without the overlap.
+
 ### N2 · Mean T₋/T₊ on resonance against W
 
 **Claim.** The mean ±X probe ratio at ω_d = 4.0 MHz is largest at W = 10, but that mean is dominated by five

@@ -29,6 +29,20 @@ Submission steps of the sweep (`plan.md`), in order:
 | F7 | Blocks B + C (144 probe configs, controller) and D1 (6 arrays) | not submitted; needs the block A states and a passed F5 |
 | F8 | Block D2 (18 arrays), if still wanted after a first look at D1 | not submitted; the human decides |
 
+State from the dynamite arm, 17:35: context survived the crash (summary plus files); order accepted; one
+watcher polls every 5 min for the end of F5, the end of the controller, or a failed pair; the state download
+is one rsync to a new local folder, started when the block A + E states are verified, with nothing else
+running locally. Nothing waits for the human. The arm will report its first look at D1 before it submits D2
+(F8). A new SSH login will be needed if the master session expires.
+
+**Blindness of the sweep comparison.** The dispatcher's mistake: this file and `results.tsv` carried a one-line
+summary of the E011 predictions, and the dynamite arm read it at 17:30 on 2026-12-16, before any block A
+result was opened. The arm is therefore **not blind to three items**: the predicted positions for r314, the
+seeds predicted to have no hole near ω_c, and the predicted diagonal over off-diagonal ratio. It fixed its
+F10 hole statistic in `plan.md` (commit 122e3bc) with the E005 windows, which were written before it read
+the summary, and disclosed this there. The summaries are now removed from both files (they remain in the git
+history). Everything else in E011 is still blind for the arm.
+
 F9 (download, process) and F10 (analysis) are not submissions; tier A for the dynamite arm may start again
 once F7 is on the cluster and the human has decided on F8, or earlier if the human says so.
 
@@ -43,7 +57,7 @@ once F7 is on the cluster and the human has decided on F8, or earlier if the hum
 | id | Agent | Sent | Task | State |
 |---|---|---|---|---|
 | E003 | density matrix | 2026-12-16 | Rank 1: free tail of 50 T after m = 0, 10, 100, 1000 resets, L = 7, W = 0, 5, 10 | two figures on disk since 17:03, no report; the arm's session is gone (`mbc-density-matrix-f3` answered that it is a fresh session with no history) |
-| E005 | dynamite | 2026-12-16 | While the arrays run: depth of the dip at −4.0 MHz against its local baseline, per realization (Theorist predicts a dip in 5 seeds, the dispatcher reads 2); figures for N6, I5, N5 | **parked 2026-12-16** by the human's rule (submissions first). The script `scripts/ar_E005_dip_vs_local_baseline.py` exists (17:21), no report, no figure. To be sent again after F7 |
+| E005 | dynamite | 2026-12-16 | While the arrays run: depth of the dip at −4.0 MHz against its local baseline, per realization (Theorist predicts a dip in 5 seeds, the dispatcher reads 2); figures for N6, I5, N5 | **parked 2026-12-16** by the human's rule (submissions first). Part 1 (the dip) had already run once: numbers in `reports/E005_dip_numbers.json`, draft figure `figures/N1_dip_vs_local_baseline.png`, no report; result under N1 in `findings.md`, provisional. Report, clean figure and the N6, I5, N5 figures after F7 |
 | E010 | Theorist | 2026-12-16 | Test of C3 on the existing 4.0 MHz spectra: is there a dip in S₁/S₀ at the predicted positions for r311 (4.63 MHz) and r318 (7.35 MHz), which lie outside the window the Theorist calibrated on? Plus the figures for C3 and I4 | criteria committed (`942021a`); analysis script on disk (17:21), no result; the Theorist session is not reachable since the crash |
 
 Done so far:
@@ -56,7 +70,7 @@ Done so far:
 | E007 | dynamite | `keep` → K2: the fast drop of the NV energy is static-field dephasing, no free parameter. K1 extended to W = 5 |
 | E009 | dynamite | `keep` → K3: in one cycle 57 to 72 % of the NV's energy gain comes out of the bath; the bath share falls with the nearest NV–P1 coupling (ρ = −0.72 to −0.90). My prediction that the bath does not move at the plateau failed |
 | E012 | dynamite | `keep` → K2 extended: the plateau deficit is the same in the first cooling cycle (paired difference ≤ 0.002, n = 150), so it is not caused by the cooling; the field is not static over 2 to 10 μs |
-| E011 | Theorist | Predictions for the frequency sweep on file before block A: hole position per seed (r314 displaced to 3.71 and 5.47 MHz; none near ω_c in r313, r316, r318), probe line at Ω_d = Ω_c with a fixed sinc² shape, diagonal over off-diagonal ratio 1.3, named bond per seed. `reports/E011_theorist.md` |
+| E011 | Theorist | Predictions for the frequency sweep on file before block A. Contents only in `reports/E011_theorist.md`; they are kept out of this file until F9 so the dynamite arm compares blind (see "Blindness of the sweep comparison" below) |
 | E006 | Theorist | Part 1: sharp echo of seeds 314–323 predicted from the couplings, committed before the run (order and frequency derived, sizes calibrated on 309–313). Part 2: K2 formula confirmed; cooled z-distribution ruled out as the cause of the deficit and the asymmetry. `reports/E006_theorist.md` |
 
 Waiting to be sent, in this order per agent:

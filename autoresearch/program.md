@@ -69,6 +69,9 @@ One question, one prediction, one decisive number.
 
 - The **prediction is on file before the run** (in the queue entry): what number, what sign, what would count
   as wrong. For a numerical experiment the Theorist writes it and does not see the result first.
+- When a numerics arm is to compare blind (its analysis choices fixed before it sees the prediction), the
+  prediction's contents stay in its report file. `queue.md`, `results.tsv` and `findings.md` carry only the
+  path, until the comparison is done. The arm reads all three files, so a summary there breaks the blinding.
 - Prefer the experiment that separates two hypotheses over the one that adds data to a picture we already hold.
 - A result that removes a hypothesis is worth as much as one that adds a claim. Fewer ingredients is better.
 
