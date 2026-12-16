@@ -36,10 +36,11 @@ fail for r313 and r316; r318 shows an inverted dip.
 | id | Claim | Numbers |
 |---|---|---|
 | N1 | One cycle burns a hole in the bare-bath spectrum at every W, with no systematic W dependence. (Same data and same numbers as C1 below: one result, not two.) | S₁/S₀ over [−4.1, −3.9] MHz = 0.68–0.97 in 30 of 30 cases. Mirror band 1.03–1.35 in 29 of 30 (exception r314, W = 0: 0.985 ± 0.004). Disorder average about 0.8 at −4.0 MHz for every W. |
-| N2 | The ±X probe ratio on resonance is large only at W = 10. | T₋/T₊ at ω_d = 4.0 MHz, mean over realizations: 2.94 ± 0.57 (W = 0), 2.62 ± 0.46 (W = 5), 8.18 ± 4.7 (W = 10). Wings at 3.5 / 4.5 MHz: 2.05 / 2.78, 1.64 / 1.93, 1.59 / 1.67. |
+| N2 | Mean T₋/T₊ on resonance. The W = 10 mean is dominated by five realizations and differs from the W = 0 mean by only 1.1 σ; the W dependence is carried by N3, not by this mean. | T₋/T₊ at ω_d = 4.0 MHz, mean over realizations: 2.94 ± 0.57 (W = 0), 2.62 ± 0.46 (W = 5), 8.18 ± 4.7 (W = 10). Wings at 3.5 / 4.5 MHz: 2.05 / 2.78, 1.64 / 1.93, 1.59 / 1.67. |
 | N3 | The sharp probe resonance grows with W. (Replaces the imported I1.) | Contrast ≤ 1.7 at W = 0 (no peak). 2.5–2.6 with FWHM 0.04 MHz in 2 of 8 fittable realizations at W = 5. 4.5–10 with FWHM 0.025–0.036 MHz (upper bounds, grid-limited) in 5 of 8 at W = 10. |
 | N4 | The spectrum at the probe frequency does not explain the probe resonance. | S₁(+)/S₁(−) at 4.0 MHz, disorder average: 1.30, 1.30, 1.31 for W = 0, 5, 10 (no error bar in the report). |
-| N5 | Method: the autocorrelation computed from a saved state equals the in-run snapshot; CPU reproduces the July GPU run. | max \|ΔC\| = 0 at L = 9 (`tests/freq_sweep_local_check.py`, 2026-12-16); 1e-8 at L = 17 (W = 10, r309). |
+| N5 | Method, two separate checks. (i) The autocorrelation computed from a saved state equals the in-run snapshot, checked at L = 9 only; the L = 17 check is plan step F5, not done. (ii) CPU reproduces the July GPU probe run. | (i) max \|ΔC\| = 0 at L = 9 (`tests/freq_sweep_local_check.py`, 2026-12-16). (ii) Init-averaged NV energy of the probe run, W = 10, r309, L = 17: relative agreement 1e-8. |
+| N6 | With the reset draw reused in every cycle, chained cycles are biased from cycle 3 on; the 1 → 2 boundary is clean. Runs with a single reset are unaffected, which covers N1 to N5 and every run of the frequency-sweep plan. (Was the imported I6. From the owner's notes of 2026-08-19, not re-run. Notebook `notebooks/analysis/MBC_reset/traj_conv_cycles.ipynb`.) | Reused draw, `traj_conv_cycle3`: P1-sector jumps across the reset of up to 127 σ (r313 flip-flop); corr(per-trajectory jump, reused draw) ≈ 0.6. Distinct draw per cycle (`reset_seed_offset` 30000): every P1 observable continuous within 2.5 σ. |
 
 ### Theorist (E000, 2026-12-16)
 
@@ -76,18 +77,14 @@ Gaps: no cross-check at L = 10 or 14. **The echo itself has no cross-code check*
 and unbiased reset seeds). The only contact is I4 above: same sign, but weak (net −1.0 ± 0.8 and −3.1 ± 1.0 kHz)
 and from dt = 2 μs data.
 
-## Imported, not addressed in the owner's baseline
+## Working hypotheses (owner does not claim them)
 
-Copied by the dispatcher on 2026-12-16 from the Obsidian hub and from earlier session notes. The dynamite
-baseline did not mention them, so they stay unconfirmed.
+| id | Hypothesis | Evidence and what is open |
+|---|---|---|
+| I5 | Clusters with isolation η ≳ 2 to 3 block thermalization, with or without the NV. η_ij = \|Jzz_ij\| / √(Σ_k (Jzz_ik² + Jzz_jk²)). (dynamite, notes of 2026-11-04, not re-derived.) | Three long-time seeds at W = 0, ω = 4.0 MHz, t = 200 μs: r312 P1 pair (8,11) with η = 5.6; r313 NV–spin 12 bond (32.5 MHz) with η = 3.95; r314 thermalizes. Ranking extremes: worst seed 432 has η = 5.35 and 9.6, best seed 484 has strong bonds with η ≈ 1. Open: n = 3, and the t = 20 μs data cannot discriminate (η adds nothing after controlling for \|J\|). Notebooks `notebooks/analysis/Jzz_vs_pairwise_correlation.ipynb`, `notebooks/analysis/thermalization_and_isolated_spins.ipynb`. |
 
-| id | Claim | Owner | Source |
-|---|---|---|---|
-| I5 | Clusters with isolation η ≳ 2 to 3 block thermalization, with or without the NV. | dynamite | thermalization analysis |
-| I6 | Chained cycles with a reused reset draw are biased from cycle 3 on. | dynamite | seed-bias study |
-
-(I1 is replaced by N3. I3, the imported echo claim, is replaced by D1 and D2. I2, "T₋/T₊ ≫ S₁(+)/S₁(−) at large W", is replaced by
-C2, which puts numbers on it.)
+History of the imported claims: I1 is replaced by N3; I2 by C2, which puts numbers on it; I3 by D1 and D2; I4 is
+the weak observation in the Theorist section; I6 is now N6.
 
 ## Not established (do not cite as results)
 
