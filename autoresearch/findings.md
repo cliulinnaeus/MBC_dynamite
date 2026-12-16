@@ -904,6 +904,94 @@ Blue: after 100 resets. Grey: m = 0 control. Band: background.*
 - **For the owner, next time this is plotted:** the width of the locked packet (how far from T the
   oscillation stays above the control), which the ± 3 μs window does not show.
 
+### K6 · At L = 7 the two outcomes of a reset carry echoes of opposite sign at t = T; the recorded echo is what is left after they cancel
+
+**Claim (E017, density matrix, 2026-12-16; exact, last reset resolved by outcome, earlier resets
+non-selective, 41 periods, 0.2 μs).** After the NV is found in +X the NV energy has a maximum at t = T; after
+−X it has a minimum. The non-selective echo of D1, D2 and K5 is their weighted sum.
+
+**Numbers (W = 10, m = 1, kHz; prediction E014 on file first, commit 2eede14).**
+
+| Seed | Weight of +X | ΔE₊ measured (predicted) | ΔE₋ measured (predicted) | Weighted sum = recorded echo |
+|---|---|---|---|---|
+| 309 | 0.059 | +68.6 (+41) | −5.7 (−3.0) | −1.4 |
+| 310 | 0.061 | +98.5 (+50) | −7.3 (−3.4) | −0.8 |
+| 311 | 0.421 | +303.6 (+242) | −293.4 (−233) | −42.3 |
+| 312 | 0.169 | +119.1 (+121) | −24.5 (−16) | −0.6 |
+| 313 | 0.304 | +390.6 (+215) | −196.1 (−127) | −18.1 |
+
+- Check done before any branch number was looked at: P₊E₊(t) + P₋E₋(t) equals the recorded curve at all times
+  and for all observables, largest deviation 1 × 10⁻¹⁰ MHz over 2460 cases.
+- Seeds 314–323 (W = 10, m = 1): ΔE₊ > 0 in 9 of 10 (323, almost no tilt: −0.8 ± 3.4), ΔE₋ < 0 in 10 of 10.
+  At m = 100 and at W = 0: ΔE₊ > 0 in 14 of 15, ΔE₋ < 0 in 15 of 15, in every case.
+
+**Against the prediction.** All four "wrong if" conditions of E014 are not met: no seed with ΔE₊ ≤ 0, none
+with ΔE₋ > 0, the difference above the stated floor in 5 of 5, rank order identical (ρ = 1.0). ΔE₊ inside
+its range in 5 of 5; ΔE₋ in 3 of 5. Off: the survival factor (0.37 to 0.69 against 0.35) and the branch
+weight (inside the range only for 311). The rival reading, both branches negative and equal to the recorded
+echo, fails in 5 of 5.
+
+**Seen after the fact (owner): why the recorded echo grows with the number of resets.** Means over 15 seeds:
+
+| W | m | +X part P₊ΔE₊ | −X part P₋ΔE₋ | Sum | Share of the −X part cancelled (median) |
+|---|---|---|---|---|---|
+| 10 | 1 | +44 | −52 | −8 | 0.75 |
+| 10 | 100 | +38 | −82 | −44 | 0.26 |
+| 0 | 1 | +24 | −40 | −16 | 0.37 |
+| 0 | 100 | +26 | −84 | −58 | 0.12 |
+
+The −X part grows with m in 14 of 15 seeds (W = 10) and 15 of 15 (W = 0); the +X part does not. The model of
+E014 cancels exactly and takes the remainder from data, so this growth has no explanation yet.
+
+**Status.** `keep`: exact numerics, prediction on file before the run, identity check, figures below.
+- **Prior work.** The opposite combs in the two outcomes and the conditional revival are known for a
+  non-interacting bath (Çakır and Takagahara 2008). What this adds: the same in an interacting dipolar bath,
+  and that the unconditional echo is the uncancelled remainder, which grows with m through the −X branch.
+- ΔE₊ and ΔE₋ are tied by the sum rule; with the recorded echo small there is one free number per seed.
+- L = 7, one disorder draw per seed, only the last reset resolved.
+- Correction to K5 from the owner: the 4 to 9 μs "background" contains locked signal, so "318 below twice
+  its background at W = 10" was too strict; against the level expected from averaging 41 unrelated periods
+  its echo is 5.7 times. 319 at W = 0 stays unresolved (1.8 times).
+
+Report `reports/E017_density_matrix.md`; scripts `MBC_density_matrix/tools/autoresearch_E017*.py` (that repo,
+commit 163c21a); data `MBC_density_matrix/data/echo_branches_L7`, `echo_Tscan_L7_newseeds_m1`.
+
+![K6 branch profiles W = 10](figures/E017_branch_profiles_W10.png)
+
+*Raw NV energy around t = T, mean over 41 periods, seeds 309–313 at W = 10. Red: after outcome +X. Blue: after
+−X. Grey: both, as recorded. Top m = 1, bottom m = 100.*
+
+![K6 measured against predicted](figures/E017_measured_vs_predicted.png)
+
+*Measured against predicted ΔE₊ and −ΔE₋ at W = 10, m = 1. Horizontal bars: range of E014. Vertical: background.*
+
+![K6 branch profiles W = 0](figures/E017_branch_profiles_W0.png)
+
+*The same as the first figure at W = 0.*
+
+![K6 branch profiles, new seeds](figures/E017_branch_profiles_W10_new_seeds.png)
+
+*The same at W = 10 for seeds 314–323.*
+
+**Dispatcher's reading.**
+- The claim is visible in the raw curves without any processing: in every panel of seeds 309–313 the red
+  curve has a maximum at the dashed line and the blue one a minimum, at both m and both W. The grey curve
+  lies on the blue one where the +X weight is small (309, 310) and between the two where it is large (311).
+- Second figure: all ten points lie on or above the diagonal, within the bars for +X; the two weakest seeds
+  are above the predicted range for −X. The prediction is on the low side throughout, by up to a factor 2.
+- What kind of feature it is depends on the coupling. In the weakly coupled seeds (309, 310, 314, 315, 316,
+  319) the +X branch is an oscillation of constant amplitude across the whole ± 4 μs window; the peak at T is
+  no higher than its neighbours. There "ΔE₊" is the amplitude of a persistent oscillation whose phase is
+  locked to the reset period, not a revival localized at T. In the strongly coupled seeds (311, 313, 320)
+  there is a spike at T that stands out of the neighbouring samples. Both pass the test; they are not the same
+  picture, and "echo" fits only the second.
+- In several panels the +X branch also sits at a different mean level over the whole window (312, 313, 317,
+  321: higher by 0.1 to 0.3 MHz; 309 at W = 0, m = 1 and 323: lower). The outcome changes the NV energy for
+  the whole following period, not only at t = T. Not part of the test; nobody has looked at it.
+- Bottom rows: at m = 100 the blue and grey curves show a clearer dip at T than at m = 1 (309, 310, 312), while
+  the red ones look the same. This is the owner's "the −X part grows" seen directly.
+- Seed 320: sample-to-sample sign changes, 0.2 μs does not resolve it; only the point at T counts.
+
 ---
 
 ## Prior work: what is already known (Theorist, E015 and E016, 2026-12-16)
