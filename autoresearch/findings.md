@@ -15,7 +15,7 @@ How to read an entry:
 Energies are NV energies in kHz unless a unit is given. Errors are the spread over Hamiltonians (sem over
 seeds), not over initial states. m = number of resets. ω = √2·Ω in MHz.
 
-Figures still missing: N5, N6, C3, C5, I4, I5.
+Figures still missing: N5, N6, C5, I4, I5.
 
 ---
 
@@ -212,10 +212,46 @@ The bare S(ω) neglects this. The formula is exact for static b. That it causes 
 r309 and r310 the deepest 0.06 MHz bin of S₁/S₀ is at 4.03 or 4.09 in 6 of 6 cases, never below 4.0 (at the
 resolution limit). Not supported in r313, r316 (no hole at 12–17 MHz).
 
-**Status.** Owner-confirmed (Theorist) as formula; hypothesis as explanation. **Figure: missing.**
+**Status.** The formula stands (exact for static b; K2 rests on it and holds). **As a rule for where the hole
+sits, C3 is contradicted beyond the weakly coupled seeds (E010, 2026-12-16, `keep` as a failed prediction).**
 
-**Dispatcher's reading.** It fits one thing seen under N1: the two realizations with a clear localized dip (r309,
-r310) are the two whose median ω_NV is close to 4.0.
+**Test (E010, Theorist).** Two seeds whose predicted position lies outside the window the model was
+calibrated on: r311 at 4.63 MHz and r318 at 7.35 MHz. Window, flanks, thresholds and the verdict rule were
+committed before the spectra were opened at these positions (commit 942021a). Depth D = S₁/S₀ of the flanks
+minus S₁/S₀ of the window; error from a paired bootstrap over 50 initial states.
+
+| Seed | Predicted | D at W = 0 | W = 5 | W = 10 | σ | Verdict |
+|---|---|---|---|---|---|---|
+| r311 | 4.63 MHz | −0.064 | +0.008 | +0.008 | 0.006 | absent in all three (predicted: dip of 0.05 to 0.15 in at least two) |
+| r318 | 7.35 MHz | +0.029 | +0.088 | −0.037 | 0.030 to 0.033 | absent, inconclusive (2.96σ), absent (predicted: dip at W = 10) |
+
+By the rule on file, "contradicted" needs both seeds absent at W = 10 with σ below 0.05: met. Over all ten
+seeds: 8 dips in 30 seed × W cases, 7 of them within 0.1 MHz of ω_c = 4.0 MHz, where a hole at the drive
+frequency and a hole at the shifted splitting cannot be told apart. The only displaced dip is r314 at W = 10
+(D = +0.23, 6σ, minimum at 4.70 against 4.57 predicted), on a seed used for calibration.
+
+Limits, from the owner: not blind (a coarse search on 2026-12-08 had pointed near 4.63 for one r311 case);
+the statistic cancels any feature wider than about 1 MHz; the analysis is the Theorist's own script on the
+dynamite arm's spectra, to be repeated with the arm's E005 statistic when its tier A work resumes.
+
+![C3_predicted_hole_positions](figures/C3_predicted_hole_positions.png)
+*S₁/S₀ on the cooling side for the ten realizations, three W. Red: predicted position and test window; grey:
+flanks; grey dashed line: ω_c = 4.0 MHz; triangles: smoothed minimum within ± 0.6 MHz.*
+
+**Dispatcher's reading.** The figure supports the verdict.
+- r311: the three curves are flat at 0.88 to 0.95 through the red window; at W = 0 the window is higher than
+  its flanks. No dip.
+- r318: no dip centred at 7.35 at W = 10. What is there is a broad depression (0.7 to 0.9) from 5.5 to 7.4 MHz
+  that ends in a rise near 7.5, in all three W. The owner reports this as seen afterwards, not as a success.
+- r309 and r310: a narrow dip to 0.65 to 0.75 at 4.0 to 4.1 MHz at every W, the clearest features in the
+  figure. This agrees with E005 part 1 under N1, which used a different statistic.
+- r314 at W = 10: the curve falls from 0.95 at 4.0 to 0.68 at 4.7 and rises to 1.2 by 5.5. It reads as much
+  as an edge as a dip; one case in three W.
+- r313 and r316: above 10 MHz the ratio is noise (S₀ too weak); nothing can be said there.
+
+What is left of C3 as an explanation: the hole is seen at the cooling frequency in the seeds whose NV is
+weakly coupled, and not at the shifted frequency in the seeds that are strongly coupled. Whether the hole
+follows ω_c is what the frequency sweep tests.
 
 ### C4 · Two widths
 
