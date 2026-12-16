@@ -14,8 +14,8 @@ take longer, so they need to be run first."
 
 | Order | What | Who | State |
 |---|---|---|---|
-| 1 | **Frequency sweep, step F3** (dry runs of all 194 configs: task counts, percent of the time limit, partitions) | dynamite | **Running.** Approved by the human in the dynamite session. Tier A paused for this arm. |
-| 2 | Sweep steps F4 to F7 as each is approved (push and pull; cluster validation; blocks A + E; blocks B + C + D1) | dynamite, human | each needs the human's go-ahead in the dynamite window |
+| 1 | **Frequency sweep, step F4** (push to GitHub, `git pull` on the cluster, purge and environment checks, `sbatch --test-only`; about 15 min, no compute, no jobs submitted) | dynamite | **Waits for the human's go-ahead in the dynamite window.** F3 is done: 194 dry runs clean. |
+| 2 | Then F5 (cluster validation of the autocorrelation-from-state path, 5 pairs, about 25 core-h), F6 (blocks A + E, about 3 300 core-h, 13 000 states to download at once), F7 (blocks B + C + D1) | dynamite, human | each needs the human's go-ahead in the dynamite window |
 | 3 | Prediction file for the sweep (rank 3), on file before block A is submitted in F6 | Theorist | **in flight as E011** |
 | 4 | Tier A, in the time left | all | see below |
 
@@ -24,6 +24,7 @@ take longer, so they need to be run first."
 | id | Agent | Sent | Task | State |
 |---|---|---|---|---|
 | E003 | density matrix | 2026-12-16 | Rank 1: free tail of 50 T after m = 0, 10, 100, 1000 resets, L = 7, W = 0, 5, 10 | sent, no reply yet |
+| E012 | dynamite | 2026-12-16 | While F4 waits: plateau of the first cooling cycle against the static-field value (the Theorist's test S1; predicted the same −0.07 deficit) | sent, no reply yet |
 | E011 | Theorist | 2026-12-16 | Prediction file for the frequency sweep, before block A is submitted (F6): hole position and visibility per seed, probe resonance, diagonal against off-diagonal, bond energies | sent, no reply yet |
 
 Done so far:
@@ -162,13 +163,14 @@ Raised by E002: every fitted T₋/T₊ (N2, N3, C2, C5) mixes a fast plateau wit
 
 ## Needs the human now
 
+0. **Frequency sweep, F4: go-ahead needed in the dynamite window.** Push to GitHub, `git pull` on the cluster,
+   purge and environment checks, `sbatch --test-only`. About 15 min, no compute, nothing submitted. After it
+   comes F5: cluster validation, 5 pairs, about 25 core-h.
 1. Done 2026-12-16: go given; tier A standing approval written into `MBC_dynamite/CLAUDE.md` (gitignored, on
    disk only) and `MBC_density_matrix/CLAUDE.md` §8a (committed). If an agent's window shows a held message
    from the dispatcher, approve it there.
 2. Confirm the headline (Obsidian `Todo.md` §0): the cooling limit (Q5) is the question, the hole lifetime (Q2)
    is the mechanism.
-3. Frequency sweep: F3 is first in line. If the dynamite window asks for the go-ahead, one word there starts
-   it. The same for each later step (F4 push and pull, F5 cluster validation, F6 blocks A + E).
 4. From the density-matrix agent: commit the 29 MB notebook `echo_vs_resets.ipynb` or not; and Obsidian Q4 has
    not been updated with the echo results (D1 to D5).
 5. From the Theorist: whether to pursue the two-branch correlator test (rank 4); where the importance-sampled
