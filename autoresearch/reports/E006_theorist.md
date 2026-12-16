@@ -86,4 +86,78 @@ sits at ω/2π = 0.64 in every seed.
 
 ## Part 2: the static-field prediction used in K2
 
-Pending: follows below in this file.
+Pen and paper. Read: `findings.md` K2 and `reports/E007_dynamite.md`.
+
+### The formula is right
+
+For a static field b the NV sees H = a·σx + b·σz with a = Ω_d/√2. A Bloch vector starting at ±x̂ precesses about
+n = (a, 0, b)/√(a² + b²):
+
+⟨σx⟩(t) = ±[cos²θ + sin²θ·cos(ω_b t)], cos²θ = a²/(a² + b²), ω_b = 2√(a² + b²).
+
+The second term dephases over configurations, so E(t)/E(0) → ⟨(Ω_d²/2)/(Ω_d²/2 + b²)⟩. That is c_pred.
+Two things follow from the same line:
+
+- **In this model the plateau is exactly the same for +X and −X, for any distribution of b**, uniform or
+  not. cos²θ is even in b and does not know the sign of the reset.
+- A single sample at t = 2 μs still holds the term ⟨sin²θ·cos(ω_b t)⟩ where one P1 dominates b, because then
+  |b| takes nearly one value and nothing dephases. That adds scatter of either sign, not a deficit.
+  Evaluating c_pred(t) = ⟨cos²θ + sin²θ·cos(ω_b t)⟩ at the sample times removes it, with no new parameter.
+
+### Equal weighting after one cooling cycle is good to about 0.005
+
+Only even moments of b enter. ⟨b²⟩ = Σᵢ J₀ᵢ²/16 + Σ_{i≠j} J₀ᵢJ₀ⱼ⟨sᵢsⱼ⟩/16. A flip-flop swaps ↑↓ and ↓↑, which
+leaves sᵢsⱼ of that pair unchanged, so the first-order effect of cooling on ⟨b²⟩ is zero. What is left is
+second order in the site polarizations, J₀ᵢJ₀ⱼ⟨sᵢ⟩⟨sⱼ⟩/8 for a cooled pair. One cycle removes at most 1.2 MHz,
+a third of a quantum, so |⟨sᵢ⟩| is at most about 0.15 on two sites. With dc/d ln b² = −c(1 − c):
+
+|Δc| ≲ c(1 − c) × 2 × 0.02 × |J₀ᵢJ₀ⱼ|/Σ J₀ₖ² ≤ 0.005, and of either sign, since J₀ᵢJ₀ⱼ has either sign.
+
+### Can a cooled z-distribution explain the deficit and the asymmetry? No.
+
+- Deficit: too small by more than a factor 10, and without a fixed sign.
+- ±X asymmetry: exactly zero in the static model, whatever the distribution.
+
+### What can
+
+The deficit says the field is **not static** over the first 2 to 10 μs. Read as extra field variance,
+Δc = −c(1 − c)·Δln b², so −0.07 at c = 0.5 needs Δln b² ≈ +0.28. That form peaks at mid-range plateaus, as
+observed. Read as the first part of the NV's relaxation, it is a loss of 10 to 15 % of the dressed
+polarization in 2 μs. Both readings give:
+
+- one sign (anything non-static lowers |E|);
+- more at W = 5 than at W = 10 (the field is less frozen there: C₀(200 μs)/⟨b_z²⟩ is 0.24–0.62 against
+  0.42–0.83);
+- growth with the plateau window. E007 already shows it: −0.096 at 2 μs against −0.119 over 2 to 10 μs at
+  the upper end.
+
+So flip-flops of the strongly coupled P1 within the first few μs are the natural cause of the deficit.
+
+The asymmetry needs more than a moving field. On an infinite-temperature bath a field that only switches is
+±X symmetric. Two candidates:
+
+- **(A) Early energy exchange with the cooled bath.** After one cycle S₁(+ω) exceeds S₁(−ω) by 10 to 30 %
+  over a broad range, so +X loses energy faster than −X. Size: (deficit/c) × (spectral asymmetry) ≈
+  (0.07/0.6) × 0.2 ≈ 0.02. Sign: −X above +X. Both as observed. It grows with the coupling because the early
+  loss does.
+- **(B) The bath Hamiltonian depends on the NV's dressed state**, H_pp ∓ √(a² + b_z²). The NV-mediated term
+  shifts pair detunings by about J₀ᵢJ₀ⱼ/(8a), which is 0.3 to 0.6 MHz for |J₀ᵢ|max of 5 to 10 MHz, with
+  opposite sign for ±X. Different pairs then flip-flop in the two cases. It scales as |J₀ᵢ|max²/Ω_d.
+
+### Existing-data analyses that separate them
+
+| Analysis (data on disk) | Cooled distribution | Non-static field | My call |
+|---|---|---|---|
+| **S1.** Plateau of the first cooling cycle itself (−X on the Haar state, exactly uniform weights, same 150 realizations, dt = 2 μs) against c_pred | deficit gone | same −0.07 | same deficit, within 0.02 |
+| **S2.** Deficit/(c(1 − c)) against 1 − C₀(τ)/C₀(0) at τ = 2 and 10 μs, r309–318 at W = 5 and 10 (S₀ data, 20 points) | no relation | rank correlation ≥ 0.5, and W = 5 above W = 10 in at least 8 of 10 realizations | as in the column |
+| **S3.** Plateau ratio −X/+X at 4.0 MHz against the wings, paired over the 150 realizations | — | (A): ratio − 1 larger at 4.0 by about the tail-ratio contrast (1.6 against 1.2). (B): no peak at 4.0, larger at 3.5 than at 4.5 | (A), low confidence |
+| **S4.** If a +X probe of an uncooled bath exists: its plateau against the first cycle's | — | (A): ratio 1.000. (B): asymmetry still there | (A) |
+
+S1 is the decisive one for the question as asked, and costs a few minutes on existing files.
+
+### Caveats
+
+- Orders of magnitude only; nothing here is fitted.
+- (A) and (B) are not exclusive. S3 and S4 measure their shares.
+- dt = 2 μs: the drop itself is not resolved in the dynamite data. The density-matrix arm at 0.02 μs steps
+  could show the precession and its dephasing directly at L = 7 or 10.

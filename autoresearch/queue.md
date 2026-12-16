@@ -16,7 +16,7 @@ take longer, so they need to be run first."
 |---|---|---|---|
 | 1 | **Frequency sweep, step F3** (dry runs of all 194 configs: task counts, percent of the time limit, partitions) | dynamite | Told to take it up and park E009. It may still ask for the go-ahead in its own window. |
 | 2 | Sweep steps F4 to F7 as each is approved (push and pull; cluster validation; blocks A + E; blocks B + C + D1) | dynamite, human | each needs the human's go-ahead in the dynamite window |
-| 3 | Prediction file for the sweep (rank 3), on file before block A is submitted in F6 | Theorist | next after part 1 of E006 |
+| 3 | Prediction file for the sweep (rank 3), on file before block A is submitted in F6 | Theorist | **in flight as E011** |
 | 4 | Tier A, in the time left | all | see below |
 
 ## In flight
@@ -25,7 +25,7 @@ take longer, so they need to be run first."
 |---|---|---|---|---|
 | E003 | density matrix | 2026-12-16 | Rank 1: free tail of 50 T after m = 0, 10, 100, 1000 resets, L = 7, W = 0, 5, 10 | sent, no reply yet |
 | E009 | dynamite | 2026-12-16 | Energy bookkeeping per term over one cycle | **parked** behind F3 |
-| E006 | Theorist | 2026-12-16 | Part 1: sharp echo of ten unrun seeds (314–323, L = 7) predicted from the couplings. Part 2: check the static-field derivation behind K2; explain the −0.07 deficit and the 2 % asymmetry | sent, no reply yet |
+| E011 | Theorist | 2026-12-16 | Prediction file for the frequency sweep, before block A is submitted (F6): hole position and visibility per seed, probe resonance, diagonal against off-diagonal, bond energies | sent, no reply yet |
 
 Done so far:
 
@@ -35,16 +35,20 @@ Done so far:
 | E002 | dynamite | `keep` → K1: at W = 10 the wing ratio ranks with the nearest NV–P1 coupling, not with η |
 | E004 | density matrix | Figures for D2 to D5 and X1; D1 to D3 and X1 reworded by the owner. `discard`, pending the cross-code check |
 | E007 | dynamite | `keep` → K2: the fast drop of the NV energy is static-field dephasing, no free parameter. K1 extended to W = 5 |
+| E006 | Theorist | Part 1: sharp echo of seeds 314–323 predicted from the couplings, committed before the run (order and frequency derived, sizes calibrated on 309–313). Part 2: K2 formula confirmed; cooled z-distribution ruled out as the cause of the deficit and the asymmetry. `reports/E006_theorist.md` |
 
 Waiting to be sent, in this order per agent:
 
-- density matrix: **E008** (after E003 and after part 1 of E006: the ten new seeds, as an out-of-sample test of
-  the Theorist's tilt picture), then rank 6 (echo off resonance) and rank 7 (where the cold sits), whose
+- density matrix: **E008** (after E003: the ten new seeds 314–323, as an out-of-sample test of the Theorist's
+  tilt picture; prediction on file: seed 320 largest at about −150 kHz, 322 and 323 near zero, rank correlation
+  with the tilt amplitude at least 0.6), then rank 6 (echo off resonance) and rank 7 (where the cold sits), whose
   predictions are on file (E001 b, c).
 - dynamite, only while no sweep step is open: E009 (parked), then **E005** (figures for N5, N6, I5; the N1 dip
   against its local baseline), then the redo of C2 and N3 with the fit-free tail ratio on the fine scans.
-- Theorist: **rank 3** (prediction file for the frequency sweep, before F6), then **E010** (figures for C3, C5,
-  I4, C2).
+- Theorist: **E010** (figures for C3, C5, I4, C2), after E011.
+- dynamite, a few minutes each, from the Theorist's E006: S1, the plateau of the first cooling cycle against
+  c_pred (predicted: the same −0.07 deficit within 0.02; a cooled-distribution cause would give none); S2 to
+  S4 as listed in `reports/E006_theorist.md`.
 
 **Predictions on file, written before the runs** (Theorist, `reports/E001_theorist.md`):
 

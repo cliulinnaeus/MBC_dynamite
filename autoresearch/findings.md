@@ -425,8 +425,10 @@ discriminate (η adds nothing after controlling for |J|). Notebooks
 - Whether the hole and the probe resonance follow ω_c: no cooling run exists at any ω_c other than 4.0 MHz.
 - What the on-resonance probe ratio ranks with: η by the fitted T₋/T₊, |J₀ᵢ|max by the fit-free ratio (E002).
 - Why the plateau sits 0.07 below the static-field value, and why it carries a 2 % ±X asymmetry that grows
-  with the nearest NV–P1 coupling (K2). Candidates named by the owner: flip-flops of the strongest P1 bond
-  during the first 2 μs, or the z-distribution of the cooled bath.
+  with the nearest NV–P1 coupling (K2). The Theorist (E006) rules out the cooled z-distribution and says the
+  deficit means the field is not static over the first 2 to 10 μs (flip-flops of the strongly coupled P1), and
+  the asymmetry needs energy exchange. Its test, on file: the plateau of the first cooling cycle itself (Haar
+  state, exactly uniform weights) should show the same −0.07 within 0.02. Not yet run.
 - How much of the NV energy change in a cycle is energy removed from the bath (P1–P1 and onsite terms) and
   how much is exchange with the NV–P1 term (E009).
 
@@ -504,8 +506,10 @@ it.
 - At W = 5 the ranking passes but the size criterion is borderline (+X: 0.10–0.12).
 - The second half of the prediction, a plateau that is the same for ±X, **failed weakly**: a 2 % asymmetry
   that grows with the nearest NV–P1 coupling.
-- The prediction was derived by the dispatcher from the Theorist's C3. The Theorist has not yet confirmed the
-  derivation (E006).
+- The prediction was derived by the dispatcher from the Theorist's C3. **The Theorist confirmed it in E006:**
+  for a static field ⟨σx⟩(t) = ±[cos²θ + sin²θ·cos(ω_b t)], so the plateau is the same for ±X for any
+  distribution of b, and one cooling cycle changes c_pred by at most 0.005. So neither the deficit nor the
+  asymmetry can come from the cooled z-distribution.
 - dt = 2 μs, so the drop itself is not resolved; "plateau" is the first sample, or the 2–10 μs mean.
 - The fitted plateau models asked for in the task do not work (asymptote ρ = 0.30–0.78, 40–97 failed fits of
   150); the owner replaced them with fit-free measures.
