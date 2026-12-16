@@ -300,6 +300,23 @@ output:
     return name, body
 
 
+def validation_config() -> tuple[str, str]:
+    """Step F5: autocorrelation from the December W = 10 cycle-1 states (omega_c = 4.0), r309 x i14-18.
+
+    C must reproduce the December in-run snapshot at t = 200 us (results/nv_field_autocorr_L17_W10_Omega2.828_n1)
+    to ~1e-8; those states came from one 200 us evolve step, the snapshot from 100 steps of dt = 2. Short, so it
+    may use serial_requeue (a preempted pair restarts, which costs at most one ~3 h pair)."""
+    name = "val_nv_field_autocorr_L17_W10_Oc2.828_s1"
+    body, _ = autocorr_config(10, 4.0, "serial_requeue,shared")[1], None
+    body = body.replace('job_name: "nv_field_autocorr_L17_W10_Oc2.828_s1"', f'job_name: "{name}"')
+    body = body.replace("./final_state/cool1_L17_W10_Oc2.828", "./final_state/cycle1_state_L17_W10_Omega2.828")
+    body = body.replace("n_realizations: 10            # seeds 309-318", "n_realizations: 1             # seed 309")
+    body = body.replace("n_init_states: 50             # seeds 14-63", "n_init_states: 5              # seeds 14-18")
+    body = body.replace("block D1: S_1", "VALIDATION (step F5): S_1").replace("block D2: S_1", "VALIDATION (step F5): S_1")
+    assert "cycle1_state_L17_W10_Omega2.828" in body and name in body and "seed 309" in body and "seeds 14-18" in body
+    return name, body
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--partition", default=CHECKPOINTED_PARTITION,
@@ -332,13 +349,14 @@ def main() -> None:
         local.append(autocorr_ref_config(W, 3.0))
     local.append(cool_config(10, PAIRWISE_MHZ, "test", local=True, pairwise=True))
 
-    lists = {"cool.txt": cool, "pairwise.txt": pairwise, "cool_and_pairwise.txt": cool + pairwise,
+    val = [validation_config()]
+    lists = {"validation.txt": val, "cool.txt": cool, "pairwise.txt": pairwise, "cool_and_pairwise.txt": cool + pairwise,
              "probes.txt": probes, "autocorr_d1.txt": d1, "autocorr_d2.txt": d2, "local.txt": local}
-    everything = cool + pairwise + probes + d1 + d2 + local
+    everything = cool + pairwise + probes + d1 + d2 + local + val
     names = [n for n, _ in everything]
     assert len(set(names)) == len(names), "job_name collision"
     # Every loaded state directory must be written by a config of this set.
-    made = {f"./final_state/{n}" for n, _ in cool + pairwise + local}
+    made = {f"./final_state/{n}" for n, _ in cool + pairwise + local} | {"./final_state/cycle1_state_L17_W10_Omega2.828"}
     for n, body in everything:
         for line in body.splitlines():
             if line.strip().startswith("state_input_dir:"):
