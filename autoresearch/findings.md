@@ -15,7 +15,7 @@ How to read an entry:
 Energies are NV energies in kHz unless a unit is given. Errors are the spread over Hamiltonians (sem over
 seeds), not over initial states. m = number of resets. ω = √2·Ω in MHz.
 
-Figures still missing: N5, N6, C5, I4, I5.
+Figures still missing: N5, N6, C5, I5.
 
 ---
 
@@ -282,7 +282,45 @@ s = E(T) − [2E(T−2) − E(T−4)]. Per trajectory it is several times larger
 statistic at the end of cycle 1, where no reset precedes, is −2.2 ± 0.2. **Net: −1.0 ± 0.8 (cycle 2), −3.1 ± 1.0
 (cycle 3).**
 
-**Status.** Weak. **Figure: missing.**
+**Status.** Weak, and weaker than on file: **the mean revival does not replicate in a second block of 500
+trajectories** (Theorist, 2026-12-16, logged as E013b, `discard`).
+
+| r312, s(T) in kHz | block 1 (inits 14–513) | block 2 (inits 514–1013) | both | minus cycle 1 |
+|---|---|---|---|---|
+| cycle 1, no reset before it | −2.18 ± 0.17 | −2.46 ± 0.17 | −2.32 ± 0.12 | — |
+| cycle 2 | −3.24 ± 0.77 | −2.24 ± 0.80 | −2.74 ± 0.56 | **−0.4 ± 0.6** |
+| cycle 3, fresh draw | −5.30 ± 1.00 | −2.83 ± 1.07 | −4.07 ± 0.73 | **−1.7 ± 0.7** |
+
+The net on file for cycle 2 (−1.0 ± 0.8) is replaced by −0.4 ± 0.6; cycle 3 is 2.4σ on the two blocks. r313
+flips sign between the blocks (−27 ± 12 and −32 ± 16 against +15 ± 12 and +14 ± 16). Against the same
+statistic at 50 other times of the cycle (range −3.5 to +3.4 kHz) only cycle 3 of block 1 lies outside.
+
+**New observation, not a claim.** The spread of s over trajectories jumps at t = T in every cycle that follows
+a reset and not in cycle 1, in both blocks and both seeds: r312 17 to 24 kHz against 3.8 elsewhere; r313 270
+to 360 against 14. In r312 76 to 87 % of the trajectories are negative (median −9 and −15 kHz). The owner's
+reading, as a hypothesis: each trajectory carries one outcome of the reset and does something at t = T with a
+sign that depends on the outcome; only the mean is a property of the physical state, and the spread depends
+on how the reset is unravelled. Not checked by the dynamite arm; in particular not checked in the code that
+the t = T point of a chained cycle is measured before anything is done to the state.
+
+![I4_revival_statistic](figures/I4_revival_statistic.png)
+*Top left: s(t) of the mean over the last 50 μs, r312. Top right: spread of s over trajectories against time
+in the cycle (r312 solid, r313 dotted). Bottom: mean s(T) per cycle, filled = block 1, open = block 2; grey =
+range of the same statistic at 50 other times.*
+
+**Dispatcher's reading.**
+- Bottom left supports the table: the open points (block 2) sit at −2.2 to −2.8, on the cycle 1 value, and
+  inside the grey band. Only the two filled cycle 3 points are below it.
+- Top left shows why the statistic is weak: s(t) of the mean swings between −3.5 and +4 kHz at every 2 μs
+  step through the whole last 50 μs, in all three cycles alike. A value of −2 to −5 at t = T is one more swing.
+  The sampling is at the edge of an oscillation it does not resolve (standing caution on dt = 2 μs).
+- Top right: the jump at t = T is unmistakable, a factor of 5 in r312 and more than 20 in r313, in one or two
+  points. It is also large in the first 10 μs of cycles 2 and 3, right after the reset, where it is expected.
+  A jump confined to the last point of a run is also what a bookkeeping artifact would look like, so this
+  needs the owner's check of the code path before it is used for anything.
+- A test that does not depend on the dynamite code: the density-matrix arm can follow each reset outcome
+  separately at L = 7 and see whether the two branches carry echoes of opposite sign at t = T that nearly
+  cancel in the sum. Queued.
 
 ---
 

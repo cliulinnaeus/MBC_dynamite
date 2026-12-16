@@ -58,7 +58,6 @@ once F7 is on the cluster and the human has decided on F8, or earlier if the hum
 |---|---|---|---|---|
 | E003 | density matrix | 2026-12-16 | Rank 1: free tail of 50 T after m = 0, 10, 100, 1000 resets, L = 7, W = 0, 5, 10 | two figures on disk since 17:03, no report; the arm's session is gone (`mbc-density-matrix-f3` answered that it is a fresh session with no history) |
 | E005 | dynamite | 2026-12-16 | While the arrays run: depth of the dip at −4.0 MHz against its local baseline, per realization (Theorist predicts a dip in 5 seeds, the dispatcher reads 2); figures for N6, I5, N5 | **parked 2026-12-16** by the human's rule (submissions first). Part 1 (the dip) had already run once: numbers in `reports/E005_dip_numbers.json`, draft figure `figures/N1_dip_vs_local_baseline.png`, no report; result under N1 in `findings.md`, provisional. Report, clean figure and the N6, I5, N5 figures after F7 |
-| — | Theorist | 2026-12-16 | I4 figure from existing data, in the time left of E013 | started; short reply when done or dropped |
 
 Done so far:
 
@@ -72,6 +71,7 @@ Done so far:
 | E012 | dynamite | `keep` → K2 extended: the plateau deficit is the same in the first cooling cycle (paired difference ≤ 0.002, n = 150), so it is not caused by the cooling; the field is not static over 2 to 10 μs |
 | E010 | Theorist | `keep`, as a failed prediction: no dip at the shifted position predicted by C3 in r311 or r318, by a rule committed first. C3 is contradicted as a rule for where the hole sits, beyond the weakly coupled seeds. Figure for C3 now exists |
 | E013 | Theorist | Amendment to the sweep prediction after E010, on file before any block A result is downloaded. E011 is unchanged; the amendment says what is withdrawn, kept and replaced, and names one separating observation. Contents only in `reports/E013_theorist.md` (blind comparison). Obsidian Q1 updated by the Theorist |
+| E013b | Theorist | I4: `discard`. The mean revival at t = T at L = 17 does not replicate in a second block of 500 trajectories (cycle 2 net −0.4 ± 0.6 kHz). New and unchecked: the spread over trajectories jumps at t = T after a reset. Figure for I4 now exists |
 | E011 | Theorist | Predictions for the frequency sweep on file before block A. Contents only in `reports/E011_theorist.md`; they are kept out of this file until F9 so the dynamite arm compares blind (see "Blindness of the sweep comparison" below) |
 | E006 | Theorist | Part 1: sharp echo of seeds 314–323 predicted from the couplings, committed before the run (order and frequency derived, sizes calibrated on 309–313). Part 2: K2 formula confirmed; cooled z-distribution ruled out as the cause of the deficit and the asymmetry. `reports/E006_theorist.md` |
 
@@ -85,7 +85,14 @@ Waiting to be sent, in this order per agent:
   a time: E005 again, then the redo of N2, N3 and C2 with the fit-free tail ratio on the fine scans.
 - dynamite, after the submissions, a few minutes: repeat the E010 test (r311 at 4.63 MHz, r318 at 7.35 MHz)
   with the E005 statistic, so the verdict on C3 does not rest on the Theorist's script alone.
-- Theorist: after E013, nothing queued that it can do alone. The figures for C2 and C5 wait for the dynamite
+- density matrix, after E008: follow each reset outcome separately at L = 7 (selective reset, both branches,
+  weights kept). Do the branches carry echoes of opposite sign at t = T that nearly cancel in the sum? Tests
+  the Theorist's reading of the spread jump under I4 without the dynamite code. Prediction to be written
+  by the Theorist first.
+- dynamite, after the submissions, a few minutes, no run: is the t = T point of a chained cycle measured
+  before anything is done to the state (I4, spread jump in the last point)?
+- Theorist: idle. Next for it: the prediction for the outcome-resolved echo, sent when the density-matrix
+  arm has answered on E003. The figures for C2 and C5 wait for the dynamite
   arm's redo with the fit-free tail ratio, since K2 shows the fitted T₋/T₊ they rest on mixes plateau and tail.
 - dynamite, after the submissions, about 20 min, its own proposal after E009: split the bath share at the plateau into ZZ, flip-flop
   and onsite, and rank it against the largest P1–P1 flip-flop coupling.
