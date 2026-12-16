@@ -25,6 +25,9 @@ existing data, which needs no run.
 | E001 | Theorist | Predictions, a few lines each, for E003 and for ranks 6 and 7: sign, size, time scale, and what would count as wrong. For E003 also say which wait Hamiltonian is the right one (O3: no-reset tail, drive off, detuned drive). 30 min. | at once |
 | E002 | dynamite | Rank 5: does T₋/T₊ rank with the nearest NV–P1 coupling or with η? Analysis only. | at once |
 | E003 | density matrix | Rank 1: relaxation after the resets stop. | when E001 lands |
+| E004 | density matrix | Figure backfill, while waiting for E001: redo the D2 and D3 figures with the L = 10 data to m = 1000 and with every seed shown; new figures for D4 (energy per term at the echo), D5 (step norm against m) and X1 (z-scores at L = 12). Answer the dispatcher's readings under D1 to D3. Analysis only. | at once |
+| E005 | dynamite | Figure backfill, after E002: N5, N6, I5; and for N1 the depth of the dip at −4 MHz against its local baseline, per realization (the dispatcher's reading is that the localized hole is clear in 2 of 10). Analysis only. | after E002 |
+| E006 | Theorist | Figure backfill, after E001: C3 (predicted ω_NV per configuration against the position of the dip), C5, I4, and C2 as the ratio itself per W. From existing data only. | after E001 |
 
 ## Tier A: can run without the human once the program is confirmed
 
@@ -76,6 +79,19 @@ Each needs a plan in the owning repo's `plan.md`, approved step by step. A new p
 | Cycle-length sweep (Q1, C4) | dynamite | no plan yet |
 | Any density-matrix scan at L = 10 (cluster `test` partition) | density matrix | no plan open; its `plan.md` rev 6 is complete |
 | Cross-code check of the energy observables at L = 10 and L = 14 (X1 covers only L = 12) | both arms | no plan yet |
+
+## Raised by the figures (dispatcher's readings, 2026-12-16)
+
+Looking at the owners' existing figures with the claims next to them gave four mismatches. Details are under
+each finding in `findings.md`. They go to the owners in E004 and E005.
+
+1. **N1 / C1.** "Hole in 30 of 30" is a band average below 1. The raw curves show a dip localized at −4 MHz in
+   2 of 10 realizations; elsewhere S₁/S₀ is below 1 over the whole window, and the disorder average is a broad
+   tilt (0.9 for ω < 0, 1.1 for ω > 0) with a dip to 0.8 on top.
+2. **D2.** At L = 7 the sharp echo is at least as large at W = 0 as at W = 10. The claim quotes W = 10 only.
+3. **D1.** The seed means are dominated by one seed at each size (311 at L = 7, 310 at L = 10).
+4. **D2, D3.** The figures stop at m = 100 (L = 7) and m = 10 (L = 10); the m = 300 and 1000 numbers have no
+   figure.
 
 ## Needs the human now
 

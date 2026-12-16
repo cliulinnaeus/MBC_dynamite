@@ -18,6 +18,7 @@ The human edits this file. The agents follow it. Everything else in this folder 
 | `run.log` + `grep` | a full report in `reports/` + a 6-line reply message |
 | `results.tsv`, keep / discard / crash | `results.tsv`, same three statuses |
 | ideas in the agent's head | `queue.md` |
+| `progress.png`, the human looking at the curve | the Obsidian mirror: every finding with its figure |
 
 ## The org
 
@@ -95,12 +96,54 @@ human" in `queue.md`, and the loop goes on with tier A work.
 
 | Status | Meaning | Effect |
 |---|---|---|
-| `keep` | The number settles the prediction, for or against, beyond its error bar, **and** it is checked independently: by the other numerics arm at a size both can reach, or by a theory prediction that was on file first. | A claim is added to, changed in, or removed from `findings.md`. |
+| `keep` | The number settles the prediction, for or against, beyond its error bar, **and** it is checked independently: by the other numerics arm at a size both can reach, or by a theory prediction that was on file first, **and** it has a figure in which the human can see it (see "Figures"). | A claim is added to, changed in, or removed from `findings.md`. |
 | `discard` | Inconclusive, within noise, not checked, or it breaks a standing caution. | `findings.md` unchanged. The row stays in `results.tsv`. |
 | `crash` | The run failed or ran over budget. | One retry if the cause is trivial, otherwise move on. |
 
 A result waiting for its independent check is logged as `discard` with "pending check" and the check goes to
 the top of the queue.
+
+## Figures: the human's check
+
+The human checks every claim by looking at the numerical evidence, in Obsidian. So every finding carries at
+least one figure, and a claim without a figure is never `keep`.
+
+A figure that supports a finding:
+
+- **is made by the owning arm from its data**, never by the dispatcher. The report names the notebook cell or
+  script that makes it, so it can be regenerated;
+- **shows the raw curves the number is read from**, with the number marked on them. A plot of the final number
+  alone is not evidence. Show every realization or seed, not only the mean;
+- uses the house style (the `plot-style` skill of `MBC_dynamite`), and the agent renders it and looks at the
+  PNG before sending it;
+- is saved as `autoresearch/figures/<finding or experiment id>_<short name>.png`, no spaces in the name.
+
+The dispatcher looks at every figure with the claim next to it before it goes into `findings.md`, and writes
+what it sees under "Dispatcher's reading". If the figure does not show what the claim says, the dispatcher
+says so there and sends the mismatch back to the owner; it does not change the owner's number. A figure made
+before newer data arrived is marked stale and replaced.
+
+## Obsidian: the human's window
+
+`autoresearch/` in the repo is the source of truth. After every change the dispatcher mirrors it, one way,
+with `python autoresearch/sync_obsidian.py`, into the vault folder `MBC theory paper/Autoresearch/`:
+
+| Note | Mirrors |
+|---|---|
+| `AR Findings` | `findings.md`, with the figures embedded |
+| `AR Queue` | `queue.md` |
+| `AR Results` | `results.tsv` as a table |
+| `AR Program` | this file |
+| `figures/` | `figures/` |
+| `AR Notes for the dispatcher` | nothing: it belongs to the human. The dispatcher reads it at every loop step and never writes to it. |
+
+The mirrored notes are overwritten at every sync, so the human writes comments, doubts and requests in
+`AR Notes for the dispatcher`, not in the mirrors. Each note the human leaves there is answered in the queue
+(a new entry, a re-rank, or a line under "Needs the human now").
+
+The dispatcher writes only inside `Autoresearch/`. The older notes of the vault (Hub, Questions, Todo, Topics)
+stay with the human and the Theorist; when a finding becomes `keep`, the dispatcher asks the Theorist to bring
+the affected Question up to date.
 
 ## Messages
 
@@ -118,13 +161,14 @@ tier:       A, 30 min   |   B, plan only, do not run
 report:     /Users/cheliu/Documents/Code/MBC_dynamite/autoresearch/reports/E012_<role>.md
 ```
 
-**Reply (agent → dispatcher)**, to the `from` of the task, at most 8 lines
+**Reply (agent → dispatcher)**, to the `from` of the task, at most 9 lines
 
 ```
 [AR E012] DONE | FAILED | BLOCKED | NEEDS-HUMAN: <one line with the answer>
 result:  <the number ± error, units>
 verdict: supports | contradicts | inconclusive
 report:  <absolute path>
+figure:  <absolute path of the PNG that shows the result, already looked at>
 cost:    <wall minutes, core-hours>
 next:    <one follow-up worth doing, with its tier>
 ```
@@ -154,14 +198,15 @@ The dispatcher's memory is the three files, not its context. On every wake-up it
 
 LOOP:
 
-1. Read the state. Note which agents are idle.
-2. Process each reply that has arrived: read the report, decide keep / discard / crash, append the row to
-   `results.tsv`, update `findings.md` if it is a keep, re-rank `queue.md`.
+1. Read the state, and the human's `AR Notes for the dispatcher` in Obsidian. Note which agents are idle.
+2. Process each reply that has arrived: read the report, **look at the figure**, decide keep / discard /
+   crash, append the row to `results.tsv`, update `findings.md` if it is a keep, re-rank `queue.md`.
 3. For each idle agent, pick the highest-ranked queue entry it can do in tier A. If the entry has no
    prediction, ask the Theorist for one first.
 4. Send the task. One experiment in flight per agent.
 5. Commit `autoresearch/` (explicit paths with `git commit --only`, never `-a`: two sessions commit in this
-   tree). First check `git status --short autoresearch | grep ' 2\.'` for iCloud conflict copies.
+   tree). First check `git status --short autoresearch | grep ' 2\.'` for iCloud conflict copies. Then
+   mirror to Obsidian: `python autoresearch/sync_obsidian.py`.
 6. Go to 1 when the next reply arrives.
 
 **Do not stop to ask whether to continue.** While there is tier A work and an idle agent, dispatch. If the
@@ -169,4 +214,5 @@ queue runs dry, ask the Theorist for the three experiments that would most chang
 the Obsidian `Questions.md` and `Todo.md`. The loop pauses only when every agent is waiting for the human, and
 then the dispatcher says exactly what each one is waiting for.
 
-The human steers by editing this file and `queue.md`, and by answering the "Needs the human" list.
+The human steers by editing this file and `queue.md`, by writing in `AR Notes for the dispatcher`, and by
+answering the "Needs the human" list.
