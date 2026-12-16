@@ -14,7 +14,7 @@ take longer, so they need to be run first."
 
 | Order | What | Who | State |
 |---|---|---|---|
-| 1 | **Frequency sweep, steps F4 to F10** | dynamite | **Running: the human approved F4 to F10 in the dynamite session.** F3 done (194 dry runs clean). Now F4 (push, pull, checks), then F5 (cluster validation, about 25 core-h), then F6 (blocks A + E). The arm reports each launch in one line and takes no tier A until a step waits on the cluster. |
+| 1 | **Frequency sweep, steps F4 to F10** | dynamite | **On the cluster since 2026-12-16.** F4 done. F5 running (array 2979575, 5 pairs, about 3 h). F6 running (blocks A + E, controller 2979810, 13 000 pairs, 6 h to a day). F7 (probes and D1) starts when the block A states exist and F5 passes. All approved by the human in the dynamite session. The arm will not open a block A result before F9. |
 | 3 | Prediction file for the sweep (rank 3), on file before block A is submitted in F6 | Theorist | **Done, E011, committed before block A.** `reports/E011_theorist.md` |
 | 4 | Tier A, in the time left | all | see below |
 
@@ -23,6 +23,7 @@ take longer, so they need to be run first."
 | id | Agent | Sent | Task | State |
 |---|---|---|---|---|
 | E003 | density matrix | 2026-12-16 | Rank 1: free tail of 50 T after m = 0, 10, 100, 1000 resets, L = 7, W = 0, 5, 10 | sent, no reply yet |
+| E005 | dynamite | 2026-12-16 | While the arrays run: depth of the dip at −4.0 MHz against its local baseline, per realization (Theorist predicts a dip in 5 seeds, the dispatcher reads 2); figures for N6, I5, N5 | sent, no reply yet |
 | E010 | Theorist | 2026-12-16 | Test of C3 on the existing 4.0 MHz spectra: is there a dip in S₁/S₀ at the predicted positions for r311 (4.63 MHz) and r318 (7.35 MHz), which lie outside the window the Theorist calibrated on? Plus the figures for C3 and I4 | sent, no reply yet |
 
 Done so far:
@@ -44,8 +45,8 @@ Waiting to be sent, in this order per agent:
   tilt picture; prediction on file: seed 320 largest at about −150 kHz, 322 and 323 near zero, rank correlation
   with the tilt amplitude at least 0.6), then rank 6 (echo off resonance) and rank 7 (where the cold sits), whose
   predictions are on file (E001 b, c).
-- dynamite, only while sweep arrays are running or waiting: **E005** (figures for N5, N6, I5; the N1 dip
-  against its local baseline), then the redo of C2 and N3 with the fit-free tail ratio on the fine scans.
+- dynamite, only while sweep arrays are running or waiting: after E005, the redo of N2, N3 and C2 with the
+  fit-free tail ratio on the fine scans.
 - Theorist: after E010, nothing queued that it can do alone. The figures for C2 and C5 wait for the dynamite
   arm's redo with the fit-free tail ratio, since K2 shows the fitted T₋/T₊ they rest on mixes plateau and tail.
 - dynamite, about 20 min, its own proposal after E009: split the bath share at the plateau into ZZ, flip-flop
