@@ -1,20 +1,31 @@
 # Queue
 
 Ranked experiments. The dispatcher re-ranks after every result; the human may reorder or delete anything.
-Status of this file: **2026-12-16, all three baselines in. Waiting for the human to say go.** Nothing has been
-dispatched except the E000 handshake.
+Status of this file: **2026-12-16, loop running.** The human said go and had the tier A standing approval
+written into both `CLAUDE.md` files. First wave sent.
 
 Target question (Obsidian, proposed 2026-12-07, not confirmed): does resetting one resonant spin cool the bath,
 or only the narrow slice of it that is resonant with that spin?
 
 ## In flight
 
-Nothing. E000 is done for all three agents (rows in `results.tsv`).
+| id | Agent | Sent | Task | State |
+|---|---|---|---|---|
+| E001 | Theorist | 2026-12-16 | Predictions for E003, rank 6 and rank 7 | sent, no reply yet |
+| E002 | dynamite | 2026-12-16 | Rank 5: T₋/T₊ against nearest NV–P1 coupling and η, 150 realizations | sent, no reply yet |
+| E004 | density matrix | 2026-12-16 | Figures for D2 to D5 and X1; answers to the dispatcher's readings | sent, no reply yet |
+
+Waiting to be sent: E003 (density matrix, when E001 part (a) lands), E005 (dynamite, after E002), E006
+(Theorist, after E001).
+
+**The frequency sweep comes first for the dynamite arm.** Its plan (`plan.md`, F3 to F10, about 28 000 core-h)
+is between the human and that arm. The loop gives the arm tier A analysis only while it is idle; if the human
+gives a go-ahead for a sweep step, the arm does that and parks the loop task.
 
 Outside the loop: the density-matrix agent has downloaded the L = 10 reset-period scan to 1000 resets
 (`data/echo_Tscan_L10_m1000/`); its numbers are in D2 to D4.
 
-## First wave, sent when the human says go
+## First wave (go given 2026-12-16)
 
 The Theorist is the bottleneck: every numerical experiment needs its prediction first. So its first task is a
 batch of short predictions, and the arms start as each one lands. The dynamite arm starts on analysis of
@@ -95,12 +106,9 @@ each finding in `findings.md`. They go to the owners in E004 and E005.
 
 ## Needs the human now
 
-1. **Say go to `program.md`, and say the tier A standing approval where each agent can hear it.** All three
-   agents have answered that a message from the dispatcher is not enough, which is what the program says.
-   Tier A overrides the "wait for approval before each step" rule of `CLAUDE.md` for local runs and analysis
-   only. Two ways: say it once in each of the three sessions, or have one line added to `CLAUDE.md` (and to
-   the `CLAUDE.md` of `MBC_density_matrix`). Without it the dynamite arm does analysis of existing data only
-   and asks before every local run.
+1. Done 2026-12-16: go given; tier A standing approval written into `MBC_dynamite/CLAUDE.md` (gitignored, on
+   disk only) and `MBC_density_matrix/CLAUDE.md` §8a (committed). If an agent's window shows a held message
+   from the dispatcher, approve it there.
 2. Confirm the headline (Obsidian `Todo.md` §0): the cooling limit (Q5) is the question, the hole lifetime (Q2)
    is the mechanism.
 3. Frequency sweep: go-ahead for F3, in the dynamite session.

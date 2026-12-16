@@ -89,6 +89,9 @@ before any simulation run.
 
 A tier A experiment that runs past 60 minutes is stopped and logged as `crash`.
 
+Tier B work that the human has approved in an agent's own session (for example a step of the frequency
+sweep) comes before any tier A task: the agent does it and tells the dispatcher the tier A task is parked.
+
 A tier B idea is not a reason to stop. The agent writes the plan, the dispatcher lists it under "Needs the
 human" in `queue.md`, and the loop goes on with tier A work.
 
