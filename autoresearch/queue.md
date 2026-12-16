@@ -7,12 +7,24 @@ written into both `CLAUDE.md` files. First wave sent.
 Target question (Obsidian, proposed 2026-12-07, not confirmed): does resetting one resonant spin cool the bath,
 or only the narrow slice of it that is resonant with that spin?
 
+## Priority: tier B first
+
+Set by the human on 2026-12-16: "F3 of dynamite moves up the priority queue. Tier B tasks of dynamite always
+take longer, so they need to be run first."
+
+| Order | What | Who | State |
+|---|---|---|---|
+| 1 | **Frequency sweep, step F3** (dry runs of all 194 configs: task counts, percent of the time limit, partitions) | dynamite | Told to take it up and park E009. It may still ask for the go-ahead in its own window. |
+| 2 | Sweep steps F4 to F7 as each is approved (push and pull; cluster validation; blocks A + E; blocks B + C + D1) | dynamite, human | each needs the human's go-ahead in the dynamite window |
+| 3 | Prediction file for the sweep (rank 3), on file before block A is submitted in F6 | Theorist | next after part 1 of E006 |
+| 4 | Tier A, in the time left | all | see below |
+
 ## In flight
 
 | id | Agent | Sent | Task | State |
 |---|---|---|---|---|
 | E003 | density matrix | 2026-12-16 | Rank 1: free tail of 50 T after m = 0, 10, 100, 1000 resets, L = 7, W = 0, 5, 10 | sent, no reply yet |
-| E009 | dynamite | 2026-12-16 | Energy bookkeeping per term over one cycle: how much of the NV energy change comes out of the bath, how much is exchange with the NV–P1 term | sent, no reply yet |
+| E009 | dynamite | 2026-12-16 | Energy bookkeeping per term over one cycle | **parked** behind F3 |
 | E006 | Theorist | 2026-12-16 | Part 1: sharp echo of ten unrun seeds (314–323, L = 7) predicted from the couplings. Part 2: check the static-field derivation behind K2; explain the −0.07 deficit and the 2 % asymmetry | sent, no reply yet |
 
 Done so far:
@@ -29,13 +41,10 @@ Waiting to be sent, in this order per agent:
 - density matrix: **E008** (after E003 and after part 1 of E006: the ten new seeds, as an out-of-sample test of
   the Theorist's tilt picture), then rank 6 (echo off resonance) and rank 7 (where the cold sits), whose
   predictions are on file (E001 b, c).
-- dynamite: **E005** (figures for N5, N6, I5; the N1 dip against its local baseline), then the redo of C2 and
-  N3 with the fit-free tail ratio on the fine scans.
-- Theorist: **E010** (figures for C3, C5, I4, C2), then rank 3 (prediction file for the frequency sweep).
-
-**The frequency sweep comes first for the dynamite arm.** Its plan (`plan.md`, F3 to F10, about 28 000 core-h)
-is between the human and that arm. The loop gives the arm tier A analysis only while it is idle; if the human
-gives a go-ahead for a sweep step, the arm does that and parks the loop task.
+- dynamite, only while no sweep step is open: E009 (parked), then **E005** (figures for N5, N6, I5; the N1 dip
+  against its local baseline), then the redo of C2 and N3 with the fit-free tail ratio on the fine scans.
+- Theorist: **rank 3** (prediction file for the frequency sweep, before F6), then **E010** (figures for C3, C5,
+  I4, C2).
 
 **Predictions on file, written before the runs** (Theorist, `reports/E001_theorist.md`):
 
@@ -152,7 +161,8 @@ Raised by E002: every fitted T₋/T₊ (N2, N3, C2, C5) mixes a fast plateau wit
    from the dispatcher, approve it there.
 2. Confirm the headline (Obsidian `Todo.md` §0): the cooling limit (Q5) is the question, the hole lifetime (Q2)
    is the mechanism.
-3. Frequency sweep: go-ahead for F3, in the dynamite session.
+3. Frequency sweep: F3 is first in line. If the dynamite window asks for the go-ahead, one word there starts
+   it. The same for each later step (F4 push and pull, F5 cluster validation, F6 blocks A + E).
 4. From the density-matrix agent: commit the 29 MB notebook `echo_vs_resets.ipynb` or not; and Obsidian Q4 has
    not been updated with the echo results (D1 to D5).
 5. From the Theorist: whether to pursue the two-branch correlator test (rank 4); where the importance-sampled

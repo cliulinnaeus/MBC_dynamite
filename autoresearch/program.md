@@ -89,8 +89,17 @@ before any simulation run.
 
 A tier A experiment that runs past 60 minutes is stopped and logged as `crash`.
 
-Tier B work that the human has approved in an agent's own session (for example a step of the frequency
-sweep) comes before any tier A task: the agent does it and tells the dispatcher the tier A task is parked.
+**Tier B runs first** (the human, 2026-12-16: "Tier B tasks of dynamite always take longer, so they need to be
+run first"). Cluster work takes days, tier A takes minutes, so:
+
+- An approved tier B step always comes before any tier A task. The agent does it and tells the dispatcher the
+  tier A task is parked.
+- Tier A fills the time while cluster jobs run and while a tier B step waits for the human.
+- When a tier B step finishes and the next one needs the human, the agent tells the dispatcher at once (step
+  done, next step, its cost), and the dispatcher puts it at the top of "Needs the human now". A tier B step
+  must never sit waiting because nobody told the human.
+- A prediction that a tier B run is meant to test goes to the top of the Theorist's queue, so it is on file
+  before the jobs are submitted.
 
 A tier B idea is not a reason to stop. The agent writes the plan, the dispatcher lists it under "Needs the
 human" in `queue.md`, and the loop goes on with tier A work.
