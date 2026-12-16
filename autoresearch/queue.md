@@ -57,7 +57,6 @@ once F7 is on the cluster and the human has decided on F8, or earlier if the hum
 | id | Agent | Sent | Task | State |
 |---|---|---|---|---|
 | E021 | density matrix | 2026-12-16 | Periods 284 to 440 μs at W = 10 and W = 0, m = 0 and 100, 15 seeds: does the drop of the control-subtracted echo above 244 μs go on? Statistic and the dispatcher's prediction fixed in the task (flat: long-period level at least 0.9 of the 120 to 240 μs level; outcome difference within ± 0.1). At most 4 processes | sent |
-| E020 | Theorist | 2026-12-16 | Prediction: why does the −X part of the echo grow with the number of resets, and what should a restart from the m = 100 populations without coherences show? | sent |
 | E005 | dynamite | 2026-12-16 | While the arrays run: depth of the dip at −4.0 MHz against its local baseline, per realization (Theorist predicts a dip in 5 seeds, the dispatcher reads 2); figures for N6, I5, N5 | **parked 2026-12-16** by the human's rule (submissions first). Part 1 (the dip) had already run once: numbers in `reports/E005_dip_numbers.json`, draft figure `figures/N1_dip_vs_local_baseline.png`, no report; result under N1 in `findings.md`, provisional. Report, clean figure and the N6, I5, N5 figures after F7 |
 
 Done so far:
@@ -70,6 +69,7 @@ Done so far:
 | E007 | dynamite | `keep` → K2: the fast drop of the NV energy is static-field dephasing, no free parameter. K1 extended to W = 5 |
 | E009 | dynamite | `keep` → K3: in one cycle 57 to 72 % of the NV's energy gain comes out of the bath; the bath share falls with the nearest NV–P1 coupling (ρ = −0.72 to −0.90). My prediction that the bath does not move at the plateau failed |
 | E012 | dynamite | `keep` → K2 extended: the plateau deficit is the same in the first cooling cycle (paired difference ≤ 0.002, n = 150), so it is not caused by the cooling; the field is not static over 2 to 10 μs |
+| E020 | Theorist | Prediction on file for why the echo grows with resets: earlier resets store a comb in conserved populations of the bath, and the last reset hands it to the −X branch. Test 1: restart from the m = 100 branch states with coherences removed in the eigenbasis of the P1-only Hamiltonian; the −X part keeps at least 70 % (wrong if it falls back to its m = 1 value). Test 2, which separates it from "cold bath only": earlier resets at T ± 40 μs, last period at T; the growth is lost. One reset alone cannot write the observed size (derived bound exceeded in 7 of 13 seeds). The size of the stored comb is not derived. `reports/E020_theorist.md` |
 | E019 | density matrix | `discard`, not decisive: the echo does not fall with the reset period within the resolution (pooled −0.14 ± 0.19 at W = 10, −0.06 ± 0.25 at W = 0; a fall by half is 2 errors away), E018 not contradicted. Control-subtracted at W = 10: −0.28 ± 0.12, all 13 seeds negative. After the fact: the difference between the two outcomes is flat to ± 0.03. Under K5 in `findings.md` |
 | E017 | density matrix | `keep` → K6: the two outcomes of a reset carry echoes of opposite sign at t = T (+69 to +391 kHz after +X, −6 to −293 after −X, 5 of 5 seeds; 9 and 10 of 10 new seeds); the recorded echo is the remainder. E014 holds on all four tests; identity check to 10⁻¹⁰ MHz. After the fact: the recorded echo grows with m because the −X part grows |
 | E018 | Theorist | Prediction on file: at L = 7 the echo does **not** fall with the reset period (pooled change within ± 25 % between the 14 shortest and 14 longest periods, both W), against the Theorist's own suggestion in E016; a diffusing continuum would give a fall by half or more. The test resolves only that difference, and only pooled over 13 seeds. From E008: order, sign and group split kept; the size law withdrawn and replaced after the fact by a proportionality that is not derived. Width of the locked packet predicted per seed (0.5 μs to over 20 μs). A run that separates the tilt picture from "nearest P1" is named: ω = 8 MHz at L = 7. `reports/E018_theorist.md` |
@@ -96,8 +96,10 @@ Waiting to be sent, in this order per agent:
   with the E005 statistic, so the verdict on C3 does not rest on the Theorist's script alone.
 - density matrix: the outcome-resolved echo is sent as E017 (possible with an analysis script on the saved
   pre-reset state, no source change; the C++ code itself cannot follow a branch).
-- density matrix, after E019 and once E020 is on file: which part of the state makes the −X part grow with m
-  (restart from the m = 100 populations without their coherences), the arm's own proposal.
+- density matrix, after E021, prediction on file (E020): (1) restart from the m = 100 branch states made
+  diagonal in the eigenbasis of the P1-only Hamiltonian with disorder, and in the z basis; (2) the
+  cross-period test, resets 1 to m − 1 at T ± 40 μs and the last period at T; (3) P₊, the +X part and the
+  −X part at m = 10, 100, 1000 for seeds 314–321 against the per-seed ranges in E020.
 - density matrix, after that, about 10 min per Ω: the period scan at ω = 8 MHz, L = 7, which the Theorist
   names as the run that separates the tilt picture from "the nearest P1 sets the size" (echo of 311 and
   320 rises by 1.3 to 1.5, of 309, 310, 314–316 halves). Combines with rank 6 (echo off resonance, ω = 3.0
@@ -105,7 +107,7 @@ Waiting to be sent, in this order per agent:
 - density matrix, later: a fine scan of the profile around t = T for seeds 309–313, to test the predicted
   width of the locked packet (the dispatcher's "at least 6 μs" is predicted to fail for 320, 311, 313, 317,
   321).
-- Theorist: after E020, nothing queued that it can do alone.
+- Theorist: idle after E020. Nothing queued that it can do alone.
 - dynamite, after the submissions, a few minutes, no run: is the t = T point of a chained cycle measured
   before anything is done to the state (I4, spread jump in the last point)?
 - Theorist: after E015, nothing queued that it can do alone. The figures for C2 and C5 wait for the dynamite
