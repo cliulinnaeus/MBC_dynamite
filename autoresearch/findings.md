@@ -5,8 +5,8 @@ experiment is logged as `keep` in `results.tsv`, or when an owner corrects its o
 
 How to read an entry:
 
-- **Status** says who stands behind the claim and whether a second arm has checked it. Nothing here is `keep`
-  yet.
+- **Status** says who stands behind the claim and whether a second arm has checked it. Only the entries under
+  "Established by this loop" at the end are `keep` (so far: K1).
 - **Figure** is made by the owning arm from its data. A claim with "Figure: missing" has no visible evidence
   yet and cannot become `keep`.
 - **Dispatcher's reading** is what the dispatcher sees when it looks at the figure with the claim next to it.
@@ -358,9 +358,56 @@ discriminate (η adds nothing after controlling for |J|). Notebooks
 - Whether the echo needs disorder. The D2 figure suggests the sharp part does not (dispatcher's reading).
 - Why the golden rule fails at W = 10 (C2): the neglected NV–P1 term (C3) or probe backaction on a finite bath.
 - Whether the hole and the probe resonance follow ω_c: no cooling run exists at any ω_c other than 4.0 MHz.
+- What the on-resonance probe ratio ranks with: η by the fitted T₋/T₊, |J₀ᵢ|max by the fit-free ratio (E002).
+- Whether the fast drop to a plateau in E_NV(t) is the static-field effect of C3. For a static field b the
+  time-averaged NV energy is (Ω²/2)/(Ω²/2 + b²) of its initial value, the same for ±X. Not tested (E007).
 
 History of the imported claims: I1 is replaced by N3; I2 by C2; I3 by D1 and D2; I6 is now N6.
 
 ## Established by this loop
 
-None yet.
+### K1 · At W = 10 the off-resonance probe ratio ranks with the nearest NV–P1 coupling, not with η
+
+**Claim.** After one cycle at 4.0 MHz, the ±X probe ratio in the wings (ω_d = 3.5 and 4.5 MHz) at W = 10 ranks
+across realizations with the largest NV–P1 coupling |J₀ᵢ|max and not with the isolation η. This is a ranking
+across 150 geometries, not a mechanism.
+
+**Numbers.** Spearman ρ against |J₀ᵢ|max, W = 10: +0.68 ± 0.07 (3.5 MHz, n = 91), +0.65 ± 0.07 (4.5 MHz,
+n = 127); unchanged with η held fixed (+0.67, +0.65). Against η: +0.20 ± 0.11, +0.15 ± 0.09. A fit-free ratio
+(time-averaged E/E₀, keeps every realization) gives +0.60 ± 0.07 and +0.66 ± 0.05. Errors are bootstrap over
+realizations.
+
+**Status.** `keep` (E002, dynamite, 2026-12-16). Prediction on file first (Obsidian Q3: the wings come from a
+strong NV–P1 bond; wrong if ρ is compatible with zero or η ranks better). Two measures agree. Not checked by
+the density-matrix arm. Report `reports/E002_dynamite.md`; script `scripts/ar_E002_tratio_vs_coupling.py`;
+data `../MBC_dynamite_gpu/results/prod_reset_L17_Omega{2.475,2.828,3.182}_W{5,10}_reset{m,p}X`.
+
+**Not kept from the same experiment.**
+- W = 5 wings: +0.09 ± 0.11 (3.5 MHz, a miss by the rule on file) and +0.35 ± 0.11 (4.5 MHz).
+- On resonance (4.0 MHz) the answer depends on the measure. The fitted T₋/T₊ ranks with η (+0.56 ± 0.07 at
+  W = 5, +0.48 ± 0.07 at W = 10); the fit-free ratio ranks with |J₀ᵢ|max and against η; the two measures are
+  anticorrelated there (ρ = −0.26, −0.29). No claim.
+
+![K1 T-/T+ against coupling and eta](figures/E002_Tratio_vs_coupling_eta.png)
+
+*Fitted T₋/T₊ against |J₀ᵢ|max (left) and η_max (right), one point per realization, W = 5 (blue) and W = 10
+(red), at 3.5, 4.0 and 4.5 MHz. ρ and partial ρ on each panel.*
+
+![K1 raw decays at W = 10](figures/E002_raw_decays_W10.png)
+
+*The raw curves the ratios are read from: E_NV(t)/E_NV(0) for all 150 realizations at W = 10, coloured by
+|J₀ᵢ|max. Top: reset to −X. Bottom: reset to +X.*
+
+**Dispatcher's reading.**
+- Scatter: the red points in the top-left and bottom-left panels rise with |J₀ᵢ|max, from about 1 below 1 MHz
+  to 3–30 near 10 MHz; the right column shows no trend. Supported. Two limits: above about 12 MHz a handful of
+  points fall back to 1 or below, so the trend is not monotonic at the top; and the fit rejects 17 to 28
+  realizations per panel, almost all of them the strongest bonds (median 24 MHz against 3.4 for those kept).
+  The fit-free numbers, which keep them, are what make this a `keep`.
+- Raw decays: this is the clearest picture in the whole file. The NV energy falls within a few μs to a
+  plateau, and the height of the plateau is ordered almost perfectly by |J₀ᵢ|max, for −X and +X alike: weak
+  coupling stays near 1, strong coupling goes to 0. The ±X difference that T₋/T₊ measures is a small
+  difference between two curves that are both dominated by this plateau.
+- **Consequence for N2, N3, C2 and C5.** They all use T from a stretched exponential, which has no plateau.
+  The owner says the same in its caveats. Until the plateau and the slow tail are separated (E007), every
+  fitted T₋/T₊ in this file is a mixture of the two.

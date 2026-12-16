@@ -12,11 +12,13 @@ or only the narrow slice of it that is resonant with that spin?
 | id | Agent | Sent | Task | State |
 |---|---|---|---|---|
 | E001 | Theorist | 2026-12-16 | Predictions for E003, rank 6 and rank 7 | sent, no reply yet |
-| E002 | dynamite | 2026-12-16 | Rank 5: T₋/T₊ against nearest NV–P1 coupling and η, 150 realizations | sent, no reply yet |
+| E007 | dynamite | 2026-12-16 | Plateau against slow tail in E_NV(t); plateau tested against the static-field formula of C3, no fit | sent, no reply yet |
 | E004 | density matrix | 2026-12-16 | Figures for D2 to D5 and X1; answers to the dispatcher's readings | sent, no reply yet |
 
-Waiting to be sent: E003 (density matrix, when E001 part (a) lands), E005 (dynamite, after E002), E006
-(Theorist, after E001).
+Done: E002 (dynamite) → `keep`, finding K1.
+
+Waiting to be sent: E003 (density matrix, when E001 part (a) lands), E005 (dynamite, after E007), E006
+(Theorist, after E001; it should also confirm or correct the static-field prediction used in E007).
 
 **The frequency sweep comes first for the dynamite arm.** Its plan (`plan.md`, F3 to F10, about 28 000 core-h)
 is between the human and that arm. The loop gives the arm tier A analysis only while it is idle; if the human
@@ -51,7 +53,9 @@ dynamite arm does only after the human has said so in its own session (see "Need
 | 2 | Q4, D1, D2 | **Cross-code check of the echo.** The same L = 7 chain with sampled resets, dt ≤ 0.2 μs, unbiased reset seeds, same couplings. Does the dip at t = T agree with D1 and D2 within errors? This turns D1 and D2 into `keep`, or removes them. The arm must first say how many trajectories reach a 1 kHz error. Run. | dynamite | untimed (L = 9: 4 pairs × 100 steps in 10–15 s) | D1, D2 |
 | 3 | O2, plan F | **Prediction file for the frequency sweep, before block A runs (step F6).** Per seed, the predicted position and shape of the bare-S hole at ω_c = 3.0, 4.0, 5.0 from the couplings (2¹⁶ configurations): at 2√(ω_c²/4 + b²), above ω_c by about 2b²/ω_c, so a larger offset at 3.0 than at 5.0 (r310: +0.16, +0.12, +0.10 MHz), while the probe resonance stays at Ω_d = Ω_c. Needs 0.05 MHz resolution to test. | Theorist (A1) | untimed | is the prediction |
 | 4 | O1, C2, C3, N4 | **Golden rule with the NV–P1 term kept.** Derive the two-branch correlator (bath Hamiltonians H_pp ∓ √(Ω²/2 + b_z²)), its validity range and small-b limit; give a formula both arms can implement and a predicted ratio for one small-L case. Then the density-matrix arm checks it exactly. Separates "neglected term" from "probe backaction". | Theorist (A2), then density matrix | untimed | is the prediction |
-| 5 | Q3, C5 | **Does T₋/T₊ at 4.0 MHz and in the wings (3.5, 4.5) rank with the nearest NV–P1 coupling or with η?** Coarse scans, 150 realizations, W = 5 and 10; Spearman ρ with a bootstrap error. Also breaks the confound in C5. Analysis only. | dynamite (5a) | 30 min, timed | Obsidian Q3: the pedestal (wings) comes from a strong NV–P1 bond, so the wings rank with the nearest-P1 coupling |
+| 5 | Q3, C5 | **Done (E002, keep → K1).** At W = 10 the wings rank with the nearest NV–P1 coupling (ρ ≈ +0.65), not with η. W = 5 and on resonance: no claim. | dynamite | 30 min | — |
+| 5a | K1, N2, N3, C2, C5 | **In flight (E007).** E_NV(t) drops in a few μs to a plateau ordered by the nearest NV–P1 coupling; the stretched-exponential T mixes plateau and tail. Fit with a plateau; test the plateau against (Ω²/2)/(Ω²/2 + b²) averaged over configurations, no free parameter; rank the tail separately. | dynamite | 30 min | plateau follows the static-field value (ρ > 0.9, median error < 0.1) and c₋/c₊ = 1; dispatcher's derivation from C3, Theorist to confirm |
+| 5b | N3 | The same separation on the fine W = 10 scan (r309–458 × 13 ω_d): resonance contrast of the tail, per realization. | dynamite | untimed | after E007 |
 | 6 | Q4, Q5 | **Is the echo tied to resonance?** Reset-period scan with Ω off 2√2 (ω = 3.0 and 5.0 MHz), W = 10, 100 resets, 41 T × 5 seeds per Ω, L = 7. | density matrix | 10 min per Ω, timed | E001 |
 | 7 | Q5 | **Where the cold sits.** From the 30 saved final states: bath energy per site and per term against distance to the NV, against W. Analysis only. | density matrix | 25 min, timed | E001 |
 | 8 | Q1, C3 | **What sets the position of the hole: pair flip-flop lines or the configuration-shifted NV splitting?** Per realization (10 r × 3 W), compare the position and depth of the S₁/S₀ dip near −4.0 MHz with (i) the flip-flop lines of its strongest pairs and (ii) the Theorist's ω_NV(b) of C3. Two predictions, one data set. Analysis only. | dynamite (5b), predictions from Theorist (A3) | 30 min, timed | C3 for (ii); pair list for (i) to be written |
