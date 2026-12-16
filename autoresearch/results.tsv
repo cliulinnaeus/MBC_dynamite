@@ -1,1 +1,2 @@
 id	date	question	agent	tier	status	result	evidence	cost
+E000	2026-12-16	baseline	Numerics (density matrix)	-	baseline	D1-D5, X1 recorded as owner-confirmed; echo at t=T after one exact reset, L=7 and 10; no cross-code check of the echo	findings.md (reply message; no report file)	0

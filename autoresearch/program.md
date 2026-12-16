@@ -136,7 +136,8 @@ dispatcher, so the ledger stays complete.
 id	date	question	agent	tier	status	result	evidence	cost
 ```
 
-`evidence` is the report path. `question` is the Obsidian question (Q1 to Q5) or a finding id.
+`evidence` is the report path. `question` is the Obsidian question (Q1 to Q5) or a finding id. The E000 rows
+carry the status `baseline`: recorded, stood behind by their owner, not checked by a second arm.
 
 ## The loop
 
