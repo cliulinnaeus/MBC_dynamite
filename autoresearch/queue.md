@@ -57,6 +57,7 @@ once F7 is on the cluster and the human has decided on F8, or earlier if the hum
 | id | Agent | Sent | Task | State |
 |---|---|---|---|---|
 | E008 | density matrix | 2026-12-16 | Ten new seeds 314–323 at L = 7, W = 10 and W = 0, m = 100: per-seed sharp echo against the Theorist's prediction on file (E006 part 1). At most 4 processes | sent |
+| E015 | Theorist | 2026-12-16 | Second literature pass (rank 13): echo at the reset period, hole burning and refill in disordered spin baths, outcome-dependent dynamics after a reset. Reading only | sent |
 | E005 | dynamite | 2026-12-16 | While the arrays run: depth of the dip at −4.0 MHz against its local baseline, per realization (Theorist predicts a dip in 5 seeds, the dispatcher reads 2); figures for N6, I5, N5 | **parked 2026-12-16** by the human's rule (submissions first). Part 1 (the dip) had already run once: numbers in `reports/E005_dip_numbers.json`, draft figure `figures/N1_dip_vs_local_baseline.png`, no report; result under N1 in `findings.md`, provisional. Report, clean figure and the N6, I5, N5 figures after F7 |
 
 Done so far:
@@ -92,7 +93,7 @@ Waiting to be sent, in this order per agent:
   file, E014. Whether it needs a source change (then tier B) is asked inside E008.
 - dynamite, after the submissions, a few minutes, no run: is the t = T point of a chained cycle measured
   before anything is done to the state (I4, spread jump in the last point)?
-- Theorist: idle after E014. Nothing queued that it can do alone. The figures for C2 and C5 wait for the dynamite
+- Theorist: after E015, nothing queued that it can do alone. The figures for C2 and C5 wait for the dynamite
   arm's redo with the fit-free tail ratio, since K2 shows the fitted T₋/T₊ they rest on mixes plateau and tail.
 - dynamite, after the submissions, about 20 min, its own proposal after E009: split the bath share at the plateau into ZZ, flip-flop
   and onsite, and rank it against the largest P1–P1 flip-flop coupling.
