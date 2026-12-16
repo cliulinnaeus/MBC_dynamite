@@ -11,14 +11,22 @@ or only the narrow slice of it that is resonant with that spin?
 
 | id | Agent | Sent | Task | State |
 |---|---|---|---|---|
-| E001 | Theorist | 2026-12-16 | Predictions for E003, rank 6 and rank 7 | sent, no reply yet |
+| E001 | Theorist | 2026-12-16 | Predictions for E003, rank 6 and rank 7 | part (a) in (`reports/E001_theorist.md`); (b), (c) still to come |
+| E003 | density matrix | 2026-12-16 | Rank 1: free tail of 50 T after m = 0, 10, 100, 1000 resets, L = 7, W = 0, 5, 10 | sent, no reply yet |
 | E007 | dynamite | 2026-12-16 | Plateau against slow tail in E_NV(t); plateau tested against the static-field formula of C3, no fit | sent, no reply yet |
-| E004 | density matrix | 2026-12-16 | Figures for D2 to D5 and X1; answers to the dispatcher's readings | sent, no reply yet |
 
-Done: E002 (dynamite) → `keep`, finding K1.
+Done: E002 (dynamite) → `keep`, finding K1. E004 (density matrix) → figures for D2 to D5 and X1; D1, D2, D3
+and X1 reworded by the owner; logged `discard`, pending the cross-code check.
 
-Waiting to be sent: E003 (density matrix, when E001 part (a) lands), E005 (dynamite, after E007), E006
-(Theorist, after E001; it should also confirm or correct the static-field prediction used in E007).
+Waiting to be sent: E005 (dynamite, after E007), E006 (Theorist, after E001; it should also confirm or correct
+the static-field prediction used in E007), E008 (density matrix, after E003: 10 more seeds at L = 7).
+
+**Prediction on file for E003** (Theorist, E001a, written before the run). Wait with the drive left on, plus an
+m = 0 control. Clock 1: a sharp echo at every kT, same sign, shrinking by r = 0.45 ± 0.10 per period at
+m ≥ 100, so −11 kHz at 3T and nothing above 3 kHz from 6T on; r smaller at W = 0. Clock 2: no refill at L = 7,
+the difference to the control stays negative and keeps at least 0.8 of its maximum. Wrong if the train does not
+decay, the sign alternates, r(W = 0) ≥ r(W = 10), or the difference to the control falls by more than 30 % in
+4 of 5 seeds. The Theorist adds that a null for clock 2 at L = 7 says nothing about L = 17.
 
 **The frequency sweep comes first for the dynamite arm.** Its plan (`plan.md`, F3 to F10, about 28 000 core-h)
 is between the human and that arm. The loop gives the arm tier A analysis only while it is idle; if the human
@@ -51,6 +59,8 @@ dynamite arm does only after the human has said so in its own session (see "Need
 |---|---|---|---|---|---|
 | 1 | Q2, O3 | **Relaxation after the resets stop.** After m = 10 / 100 / 1000 resets, stop resetting and record a free tail of 50 T, all 7 energy observables, at W = 0, 5, 10, L = 7. Does the cooled bath relax back, and how fast relative to T? One clock or two? This measures energies, not S(ω): it is the refill question in the time domain. | density matrix | 10 min, timed | E001 |
 | 2 | Q4, D1, D2 | **Cross-code check of the echo.** The same L = 7 chain with sampled resets, dt ≤ 0.2 μs, unbiased reset seeds, same couplings. Does the dip at t = T agree with D1 and D2 within errors? This turns D1 and D2 into `keep`, or removes them. The arm must first say how many trajectories reach a 1 kHz error. Run. | dynamite | untimed (L = 9: 4 pairs × 100 steps in 10–15 s) | D1, D2 |
+| 2a | X1, every multi-cycle dynamite number | **Is dynamite's multi-cycle estimator biased?** At L = 12 its mean sits +0.2 sem above the exact value in every cycle after a reset, in bath observables too; cycle 1 is clean (+0.02). All points share 100 initial states, so it is unresolved. Decisive: the same comparison at L = 7 with many more initial states (so 0.2 of the old sem is several new sem) and independent states per point. Run in both arms. | dynamite and density matrix | untimed | if unbiased, mean z over cycles 2 to 5 is 0 within 1/√N; the owner suspects the weighted estimator |
+| 2b | D2 | **Is the sharp echo typical or rare?** 10 more seeds at L = 7, W = 10 and W = 0, 100 resets; per-seed sharp part against \|J₀ᵢ\|max. E008. | density matrix | 10 min, timed | from the 5 seeds on file: negative in at least 8 of 10 new seeds at m = 100, median between −5 and −65 kHz |
 | 3 | O2, plan F | **Prediction file for the frequency sweep, before block A runs (step F6).** Per seed, the predicted position and shape of the bare-S hole at ω_c = 3.0, 4.0, 5.0 from the couplings (2¹⁶ configurations): at 2√(ω_c²/4 + b²), above ω_c by about 2b²/ω_c, so a larger offset at 3.0 than at 5.0 (r310: +0.16, +0.12, +0.10 MHz), while the probe resonance stays at Ω_d = Ω_c. Needs 0.05 MHz resolution to test. | Theorist (A1) | untimed | is the prediction |
 | 4 | O1, C2, C3, N4 | **Golden rule with the NV–P1 term kept.** Derive the two-branch correlator (bath Hamiltonians H_pp ∓ √(Ω²/2 + b_z²)), its validity range and small-b limit; give a formula both arms can implement and a predicted ratio for one small-L case. Then the density-matrix arm checks it exactly. Separates "neglected term" from "probe backaction". | Theorist (A2), then density matrix | untimed | is the prediction |
 | 5 | Q3, C5 | **Done (E002, keep → K1).** At W = 10 the wings rank with the nearest NV–P1 coupling (ρ ≈ +0.65), not with η. W = 5 and on resonance: no claim. | dynamite | 30 min | — |
@@ -97,16 +107,24 @@ Each needs a plan in the owning repo's `plan.md`, approved step by step. A new p
 
 ## Raised by the figures (dispatcher's readings, 2026-12-16)
 
-Looking at the owners' existing figures with the claims next to them gave four mismatches. Details are under
-each finding in `findings.md`. They go to the owners in E004 and E005.
+Answered by the density-matrix arm in E004 (details under D1 to D3 and X1 in `findings.md`):
 
-1. **N1 / C1.** "Hole in 30 of 30" is a band average below 1. The raw curves show a dip localized at −4 MHz in
-   2 of 10 realizations; elsewhere S₁/S₀ is below 1 over the whole window, and the disorder average is a broad
-   tilt (0.9 for ω < 0, 1.1 for ω > 0) with a dip to 0.8 on top.
-2. **D2.** At L = 7 the sharp echo is at least as large at W = 0 as at W = 10. The claim quotes W = 10 only.
-3. **D1.** The seed means are dominated by one seed at each size (311 at L = 7, 310 at L = 10).
-4. **D2, D3.** The figures stop at m = 100 (L = 7) and m = 10 (L = 10); the m = 300 and 1000 numbers have no
-   figure.
+- **D2: the sharp echo does not need disorder.** Confirmed. Present at W = 0 in 5 of 5 seeds; no W dependence
+  resolved (paired W = 0 minus W = 10: −10.5 ± 14.2 kHz).
+- **D1, D2: one seed dominating.** For the sharp part it is two seeds of five (311, 313), at both sizes; the
+  median is now quoted next to the mean. The broad part is not made by one seed.
+- **D1: the m = 1 sharp dip at L = 7 is not established** (seed 311 alone, partly its own background).
+- **D3 wording** corrected. **D2, D3 figures** redone to m = 1000 with every seed.
+- **New, from the X1 figure:** a one-sided offset of +0.2 sem between dynamite and the exact result in every
+  cycle after a reset. Now rank 2a.
+
+Still open, with the dynamite arm in E005:
+
+- **N1 / C1.** "Hole in 30 of 30" is a band average below 1. The raw curves show a dip localized at −4 MHz in
+  2 of 10 realizations; elsewhere S₁/S₀ is below 1 over the whole window, and the disorder average is a broad
+  tilt (0.9 for ω < 0, 1.1 for ω > 0) with a dip to 0.8 on top.
+
+Raised by E002: every fitted T₋/T₊ (N2, N3, C2, C5) mixes a fast plateau with the slow tail. In flight as E007.
 
 ## Needs the human now
 

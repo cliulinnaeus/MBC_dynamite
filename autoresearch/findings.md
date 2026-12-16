@@ -15,7 +15,7 @@ How to read an entry:
 Energies are NV energies in kHz unless a unit is given. Errors are the spread over Hamiltonians (sem over
 seeds), not over initial states. m = number of resets. ω = √2·Ω in MHz.
 
-Figures still missing: N5, N6, C3, C5, D4, D5, X1, I4, I5. Stale (made before the L = 10, m = 1000 data): D2, D3.
+Figures still missing: N5, N6, C3, C5, I4, I5.
 
 ---
 
@@ -222,106 +222,170 @@ statistic at the end of cycle 1, where no reset precedes, is −2.2 ± 0.2. **Ne
 Exact non-selective reset, 5 Hamiltonians (seeds 309–313), Ω = 2√2 (ω = 4.0 MHz). Source: notebook
 `notebooks/analysis/MBC_reset/echo_vs_resets.ipynb`; conclusions
 `MBC_density_matrix/analysis/echo_vs_resets_conclusions.md`; data `MBC_density_matrix/data/echo_Tscan_L7`,
-`_L10`, `_L7_fine`, `grid_echo_L7`, `grid_echo_L10`, `echo_Tscan_L10_m1000`. Figures from
-`MBC_density_matrix/analysis/figures/`, made 2026-12-14, before the L = 10 scan to 1000 resets.
+`_L10`, `_L7_fine`, `grid_echo_L7`, `grid_echo_L10`, `echo_Tscan_L10_m1000`. Figures and per-seed numbers for D2
+to D5 and X1: experiment E004 (`reports/E004_density_matrix.md`, script
+`MBC_density_matrix/tools/autoresearch_E004.py`, 2026-12-16). "Sharp" = single 0.2 μs sample at t = T; "broad" =
+average over ±1 μs; both after removing a 20 μs running mean and averaging over the reset periods.
 
-### D1 · An echo at t = T after one exact reset
+All of D1 to D5 are owner-confirmed with figures. None is `keep`: **the echo has no cross-code check** (queue
+rank 2), and there are only five Hamiltonians.
 
-**Claim.** The NV energy dips at t = T after **one** exact reset. No dip at m = 0. The dip moves with T (41
-periods scanned).
+### D1 · A broad echo at t = T after one exact reset
 
-**Numbers.** Broad part (±1 μs mean), W = 10. L = 7: −5.0 ± 2.2 (m = 1), −7.0 ± 2.2 (m = 10). L = 10: −4.7 ± 1.6,
-−7.5 ± 1.9.
+**Claim (reworded by the owner in E004).** After one exact reset the NV energy shows a dip a few μs wide at
+t = T, in all 5 seeds at both sizes. No dip at m = 0. The dip moves with T. The evidence at m = 1 is the broad
+read-out; a *sharp* dip at m = 1 is **not established at L = 7** (see D2).
 
-**Status.** Owner-confirmed (density matrix). **No cross-code check** (queue rank 2).
+**Numbers.** Broad part, W = 10, kHz, per seed 309 / 310 / 311 / 312 / 313:
+
+| L | m | per seed | mean ± sem | median |
+|---|---|---|---|---|
+| 7 | 1 | −1.5, −1.4, −5.5, −13.1, −3.3 | −5.0 ± 2.2 | −3.3 |
+| 7 | 10 | −3.5, −3.1, −7.8, −15.0, −5.5 | −7.0 ± 2.2 | −5.5 |
+| 10 | 1 | −2.0, −10.7, −4.6, −2.8, −3.3 | −4.7 ± 1.6 | −3.3 |
+| 10 | 10 | −3.5, −13.4, −8.6, −3.6, −8.5 | −7.5 ± 1.9 | −8.5 |
 
 ![D1 and D2 echo shape at L = 7](figures/D1_D2_echo_shape_L7_W10.png)
 
 *L = 7, W = 10, 0.02 μs steps. NV energy against d = t − T, averaged over the 41 reset periods, for m = 0, 1,
-10, 100 resets. Top: each seed. Bottom: mean of 5 seeds.*
+10, 100 resets. Top: each seed. Bottom: mean of 5 seeds. (Made 2026-12-14.)*
 
 ![D1 echo ridge at L = 10](figures/D1_echo_ridge_L10_W10.png)
 
-*L = 10, W = 10, same quantity on a wider window, m = 0, 1, 2, 10.*
+*L = 10, W = 10, same quantity on a wider window, m = 0, 1, 2, 10. (Made 2026-12-14.)*
 
-**Dispatcher's reading.** Supported: nothing at d = 0 for m = 0, a dip at d = 0 from m = 1 on, at both sizes.
-Two things the numbers do not say. At L = 7 the traces are dominated by one seed (311, swings of ±100 kHz), and
-at L = 10 the mean dip is dominated by seed 310 (−10 to −14 kHz against −2 to −5 for the others). And at L = 7
-the m = 0 mean already fluctuates by ±10 kHz, so the m = 1 dip of −13 is not far above the background of this
-5-seed mean.
+**Dispatcher's reading.** The L = 10 figure supports the claim: flat at m = 0, a dip about 10 μs wide at d = 0
+from m = 1 on. The largest seed is 312 at L = 7 and 310 at L = 10, but the medians are 50 to 110 % of the means,
+so no single seed makes the broad part. The first reading (2026-12-16), that the L = 7 m = 1 dip is not far
+above the background, was confirmed by the owner: in the fine scan the m = 1 value at d = 0 is −14.0 ± 11.9 and
+comes from seed 311 alone, which already reads −33 at m = 0.
 
-### D2 · The sharp part grows with the number of resets
+### D2 · A sharp echo that grows with the number of resets, carried by two of five seeds
 
-**Claim.** The sharp part (single sample at t = T, lobe ≈ ±0.2 μs) grows with m. At L = 7 it saturates; at L = 10
-it is still growing at m = 1000 (+12 % from m = 300, by the owner's reading; the seed spread is larger than that
-step). Sign is the same in 5 of 5 seeds.
+**Claim (reworded by the owner in E004).** The single-sample dip at t = T grows with m. It is clear from m ≈ 10.
+Two seeds (311 and 313) carry it at both sizes; seed 309 stays below 10 kHz everywhere, so the mean and the
+median differ by up to a factor of 2. At L = 7 it levels off; at L = 10 it still grows from m = 300 to 1000 in
+4 of 5 seeds. **It does not need disorder:** at W = 0 it is present in 5 of 5 seeds, and no W dependence is
+resolved.
 
-**Numbers.** W = 10. L = 7: −12.7 ± 8.1 (m = 1), −35.6 ± 15.7 (10), −54.3 ± 24.6 (100), −59.9 ± 27.5 (1000).
-L = 10: −7.0 ± 3.0 (m = 1), −48.5 ± 18.0 (100), −56.2 ± 21.2 (300), −63.1 ± 23.4 (1000).
+**Numbers.** Sharp part, W = 10, kHz, per seed 309 / 310 / 311 / 312 / 313:
 
-**Status.** Owner-confirmed (density matrix). No cross-code check.
+| L | m | per seed | mean ± sem | median |
+|---|---|---|---|---|
+| 7 | 1 | −1.4, −0.8, −42.3, −0.6, −18.1 | −12.7 ± 8.1 | −1.4 |
+| 7 | 10 | −4.0, −3.8, −88.0, −32.9, −49.4 | −35.6 ± 15.7 | −32.9 |
+| 7 | 100 | −5.2, −7.1, −140.3, −54.8, −64.0 | −54.3 ± 24.6 | −54.8 |
+| 7 | 1000 | −8.0, −8.8, −157.8, −50.8, −73.9 | −59.9 ± 27.5 | −50.8 |
+| 10 | 1 | −3.2, −9.5, −16.7, +1.4, −6.9 | −7.0 ± 3.0 | −6.9 |
+| 10 | 10 | −6.3, −19.2, −58.8, −10.5, −46.7 | −28.3 ± 10.4 | −19.2 |
+| 10 | 100 | −7.8, −24.0, −93.3, −27.1, −90.6 | −48.5 ± 18.0 | −27.1 |
+| 10 | 300 | −8.5, −29.8, −106.7, −28.3, −107.6 | −56.2 ± 21.2 | −29.8 |
+| 10 | 1000 | −9.0, −41.6, −119.5, −26.5, −118.7 | −63.1 ± 23.4 | −41.6 |
+
+Against W, L = 7, m = 100: −64.8 ± 23.0 (W = 0), −59.5 ± 24.4 (W = 5), −54.3 ± 24.6 (W = 10). Paired by seed,
+W = 0 minus W = 10: −10.5 ± 14.2. The medians reverse the order (−46.5, −40.1, −54.8).
 
 ![D2 sharp part against number of resets](figures/D2_sharp_vs_resets.png)
 
-*Single 0.2 μs sample at t = T (filled) and t = 2T (open) against m + 1, for W = 0, 5, 10.* **Stale:** it stops
-at m = 100 for L = 7 and at m = 10 for L = 10, so the m = 300 and 1000 numbers above are not in it.
+*Top: sharp part against m + 1 for L = 7 (W = 0, 5, 10) and L = 10 (W = 10); every seed thin, mean ± sem black,
+median grey squares. Bottom: the per-seed profiles at m = 1000 that the last point is read from, d = 0 marked.*
 
-**Dispatcher's reading.** Growth with m is supported up to m = 100 at L = 7. Saturation at L = 7 and continued
-growth at L = 10 cannot be seen in this figure. One thing the claim leaves out: at L = 7 the sharp echo is at
-least as large at **W = 0** (about −65 at m = 100) as at W = 10 (−54). The sharp part does not need disorder.
+**Dispatcher's reading.** The figure shows what the reworded claim says. In every panel two lines (311 light
+blue, 313 orange) run to −110 … −160 kHz and two (309, 310) stay near zero; the mean sits between two groups
+and describes neither. The W = 0 panel looks like the W = 10 panel. In the bottom row the dip is one sample wide
+with positive lobes on both sides, so at 0.2 μs sampling its shape is not resolved; only the L = 7 fine scan
+(figure under D1) resolves it. Open: what distinguishes seeds 311 and 313 (E008).
 
-### D3 · The broad part fades under many resets
+### D3 · The broad part peaks after a few resets and then fades
 
-**Claim.** The broad part fades under many resets, at both sizes, and is already gone at W = 0.
+**Claim (reworded by the owner in E004).** The broad part is largest near m = 3 to 10 and fades under many
+resets, at both sizes and at every W. At W = 0 it appears as at W = 5 and 10 but smaller, and fades first: gone
+within errors by m = 100.
 
 **Numbers.** W = 10. L = 7: −4.6 ± 1.1 (m = 100), −2.8 ± 1.1 (300), −1.4 ± 1.4 (1000). L = 10: −7.5 ± 1.9 (10),
-−3.5 ± 1.2 (100), −1.1 ± 2.2 (1000). W = 0, L = 7: −0.3 ± 1.9 at m = 100.
-
-**Status.** Owner-confirmed (density matrix). No cross-code check.
+−3.5 ± 1.2 (100), −1.1 ± 2.2 (1000). W = 0, L = 7: −3.2 ± 1.8 (m = 1), −4.1 ± 1.6 (3), −3.4 ± 0.9 (10),
+−0.3 ± 1.9 (100), +1.1 ± 2.3 (1000). Peak at W = 5 and 10: −6.0 and −7.1.
 
 ![D3 broad part against number of resets](figures/D3_broad_vs_resets.png)
 
-*±1 μs average at t = T (filled) and t = 2T (open) against m + 1.* **Stale** in the same way as the D2 figure.
+*Top: broad part against m + 1, every seed, mean ± sem, median. Bottom: per-seed profiles at m = 10 on a ±15 μs
+window.*
 
-**Dispatcher's reading.** At L = 7 the figure shows a maximum near m = 3 to 10 and a decline to m = 100, for
-every W. "Already gone at W = 0" holds at m = 100 only: at m = 3 to 5 the W = 0 broad part is about −4 kHz. The
-fade at L = 10 is not in the figure (it ends at m = 10, still growing).
+**Dispatcher's reading.** Supported. The mean curves all dip to −4 … −8 near m = 3 to 10 and return towards
+zero by m = 1000, and mean and median agree. In the bottom row a dip several μs wide is visible in the mean at
+W = 5 and 10 and at L = 10; at W = 0 it is weak against the background. Single seeds can be far from the mean
+(312 at L = 7, 310 at L = 10, down to −16), and at large m some seeds turn positive.
 
-### D4 · Where the energy of the echo goes
+### D4 · At the echo the energy moves from the NV term into the NV–P1 term
 
-**Claim.** At the echo the energy leaves the NV term and the total is flat to rounding. After few resets it is
-shared between the NV–P1 term and the bath; after many resets it goes almost entirely into the NV–P1 term, not
-the bath.
+**Claim.** At the sharp echo the energy leaves the NV term and the total is flat to rounding. After many resets
+it goes almost entirely into the NV–P1 term: at m = 1000 that is the largest compensating term in all 5 seeds.
+At m = 10 it is not (in seeds 310 and 311 the onsite term takes more). The bath terms change sign between
+seeds, so their small means are cancellation, not absence.
 
 **Numbers.** L = 10, W = 10, sharp part. m = 10: NV −24.0 ± 10.7, NV–P1 +12.0 ± 5.8, P1–P1 +4.5 ± 2.8, onsite
-+7.5 ± 5.8. m = 1000: NV −62.1 ± 24.5, NV–P1 +57.2 ± 22.2, P1–P1 +1.4 ± 4.7, onsite +3.5 ± 5.9.
++7.5 ± 5.8. m = 1000: NV −62.1 ± 24.5, NV–P1 +57.2 ± 22.2, P1–P1 +1.4 ± 4.7, onsite +3.5 ± 5.9, total 0.0.
+Onsite at m = 1000 per seed: +25.6 (311), −9.6 (313).
 
-**Status.** Owner-confirmed (density matrix). **Figure: missing.**
+![D4 energy per term at the echo](figures/D4_energy_per_term.png)
+
+*L = 10, W = 10. Top: sharp part of each energy term against m + 1, per seed and mean. Bottom: the raw curves at
+m = 1000 (value minus the level 1 to 3 μs away).*
+
+**Dispatcher's reading.** Supported. The NV and NV–P1 panels are mirror images, in the m dependence and in the
+raw curves at m = 1000, and the total is flat. The same two seeds (311, 313) carry both. The late sharp echo is
+an exchange between the NV and its own coupling to the bath spins; the bath's internal energy hardly takes
+part.
 
 ### D5 · No steady state within 1000 resets
 
-**Numbers.** Step norm ‖ρ(n+1) − ρ(n)‖_F ends at 2e-7 to 1e-4, power law with median slope −1.2; below 1e-6 in
-4 of 30 chains.
+**Claim.** The state is still changing after 1000 resets. The decay of the step norm is roughly a power law,
+but several chains bend downward in the last decade (most at W = 0) and may be approaching a fixed point faster
+than the fitted slope says.
 
-**Status.** Owner-confirmed (density matrix). **Figure: missing.**
+**Numbers.** Step norm ‖ρ(n+1) − ρ(n)‖_F ends at 1.8e-7 to 1.0e-4; median late slope −1.22 (range −0.65 to
+−3.21); below 1e-6 in 4 of 30 chains (L = 7 W = 0 seed 311; L = 10 W = 0 seeds 311, 312; L = 10 W = 5 seed 311).
 
-Weaker, same source: an echo at 2T needs two resets; plateau −23 to −28 kHz (L = 7, single sample). The open
-symbols in the D2 figure show it.
+![D5 step norm against cycle](figures/D5_step_norm.png)
+
+*Step norm against cycle number for the 30 chains at T = 200 μs, log-log, with fits over the last decade.*
+
+**Dispatcher's reading.** Supported: no curve flattens to a floor, and most are straight lines of slope near
+−1 over the last decade. "Power law" is a local description, as the owner says: the W = 0 chains (dark blue)
+turn down steeply at the end. The W = 10 chains are the slowest to settle.
+
+Weaker, same source: an echo at 2T needs two resets; plateau −23 to −28 kHz (L = 7, single sample). No figure
+of its own yet.
 
 ---
 
 ## Cross-code agreement
 
-### X1 · Density matrix and dynamite agree on the energies at L = 12
+### X1 · Density matrix and dynamite agree on the energies at L = 12 to about 0.2–0.4 sem, with a one-sided offset in the reset cycles
 
-**Claim.** Density matrix and dynamite (Haar-state mean) agree on all 7 energy observables at L = 12, with
-bit-identical couplings.
+**Claim (reworded by the owner in E004).** At L = 12, with bit-identical couplings, dynamite's Haar-state mean
+and the exact density matrix agree within about 0.2 to 0.4 standard errors. There is a one-sided offset of that
+size in the cycles after a reset, in the bath observables as well as in the total energy. It is unresolved:
+all points of a seed share the same 100 initial states, so its significance cannot be judged from this data.
+The owner names dynamite's weighted estimator as the suspect.
 
-**Numbers.** 2026-09-16: 5 seeds × 5 cycles × 7 observables × 21 points, max |z| = 3.74 over 3125 points, 4 above
-3σ against 8.4 expected. Flagged, not failed: the block-mean z of the total energy drifts from +0.03 to +0.63 by
-cycle 5.
+**Numbers.** 2026-09-16 data. 3125 points, max |z| = 3.74, 4 above 3σ against 8.4 expected. Mean z = +0.20,
+sd 0.93. Cycle 1 (no reset before it): +0.02. Cycles 2 to 5: +0.21 to +0.28. By observable: NV −0.14, NV–P1
++0.15, P1–P1 ZZ +0.18, flip-flop +0.28, onsite +0.27, total +0.44. Block-mean z of the total energy over cycles
+1 to 5: +0.03, +0.47, +0.54, +0.55, +0.63.
 
-**Status.** Owner-confirmed (density matrix). **Figure: missing.**
+![X1 z-scores at L = 12](figures/X1_zscores_L12.png)
+
+*Left: histogram of z = (dynamite mean − exact)/sem against the unit normal. Right: block-mean z of the total
+energy against cycle, per seed and mean.*
+
+**Dispatcher's reading.** The histogram is visibly shifted to the right of the unit normal; this is not a clean
+pass. In the right panel 4 of 5 seeds sit near +1 from cycle 3 on and the fifth (311) climbs from −1.1 to +0.75,
+so the offset grows after the first reset and is not one seed. Two bookkeeping mismatches for the owner: the
+figure says 6 observables where the claim said 7, and 5 × 5 × 6 × 21 = 3150, not 3125.
+
+This matters beyond X1: it is the only cross-code test of the multi-cycle dynamite estimator, and every
+multi-cycle dynamite number rests on that estimator. Resolving it is queue rank 2a.
 
 Gaps: no cross-check at L = 10 or 14. **The echo itself has no cross-code check** (dynamite would need
 dt ≤ 0.2 μs and unbiased reset seeds). The only contact is I4: same sign, but weak and from dt = 2 μs data.
@@ -355,7 +419,8 @@ discriminate (η adds nothing after controlling for |J|). Notebooks
   without one, a weak revival at T appeared for reused and fresh draws alike.
 - Whether the hole refills after the resets stop (Q2): no data.
 - Whether the echo needs the NV to be on resonance with the bath: not tested.
-- Whether the echo needs disorder. The D2 figure suggests the sharp part does not (dispatcher's reading).
+- Whether the sharp echo is typical or rare: two of five seeds carry it (D2). Ten more seeds in E008.
+- Whether dynamite's multi-cycle estimator is biased by about 0.2 sem (X1).
 - Why the golden rule fails at W = 10 (C2): the neglected NV–P1 term (C3) or probe backaction on a finite bath.
 - Whether the hole and the probe resonance follow ω_c: no cooling run exists at any ω_c other than 4.0 MHz.
 - What the on-resonance probe ratio ranks with: η by the fitted T₋/T₊, |J₀ᵢ|max by the fit-free ratio (E002).
