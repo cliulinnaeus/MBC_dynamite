@@ -6,7 +6,7 @@ experiment is logged as `keep` in `results.tsv`, or when an owner corrects its o
 How to read an entry:
 
 - **Status** says who stands behind the claim and whether a second arm has checked it. Only the entries under
-  "Established by this loop" at the end are `keep` (so far: K1).
+  "Established by this loop" at the end are `keep` (so far: K1, K2).
 - **Figure** is made by the owning arm from its data. A claim with "Figure: missing" has no visible evidence
   yet and cannot become `keep`.
 - **Dispatcher's reading** is what the dispatcher sees when it looks at the figure with the claim next to it.
@@ -424,8 +424,11 @@ discriminate (η adds nothing after controlling for |J|). Notebooks
 - Why the golden rule fails at W = 10 (C2): the neglected NV–P1 term (C3) or probe backaction on a finite bath.
 - Whether the hole and the probe resonance follow ω_c: no cooling run exists at any ω_c other than 4.0 MHz.
 - What the on-resonance probe ratio ranks with: η by the fitted T₋/T₊, |J₀ᵢ|max by the fit-free ratio (E002).
-- Whether the fast drop to a plateau in E_NV(t) is the static-field effect of C3. For a static field b the
-  time-averaged NV energy is (Ω²/2)/(Ω²/2 + b²) of its initial value, the same for ±X. Not tested (E007).
+- Why the plateau sits 0.07 below the static-field value, and why it carries a 2 % ±X asymmetry that grows
+  with the nearest NV–P1 coupling (K2). Candidates named by the owner: flip-flops of the strongest P1 bond
+  during the first 2 μs, or the z-distribution of the cooled bath.
+- How much of the NV energy change in a cycle is energy removed from the bath (P1–P1 and onsite terms) and
+  how much is exchange with the NV–P1 term (E009).
 
 History of the imported claims: I1 is replaced by N3; I2 by C2; I3 by D1 and D2; I6 is now N6.
 
@@ -474,5 +477,63 @@ data `../MBC_dynamite_gpu/results/prod_reset_L17_Omega{2.475,2.828,3.182}_W{5,10
   coupling stays near 1, strong coupling goes to 0. The ±X difference that T₋/T₊ measures is a small
   difference between two curves that are both dominated by this plateau.
 - **Consequence for N2, N3, C2 and C5.** They all use T from a stretched exponential, which has no plateau.
-  The owner says the same in its caveats. Until the plateau and the slow tail are separated (E007), every
-  fitted T₋/T₊ in this file is a mixture of the two.
+  The owner says the same in its caveats. E007 separated the two (see K2): every fitted T₋/T₊ in this file is
+  a mixture of plateau and tail, and the numbers of N2, N3, C2 and C5 need to be redone with the tail alone.
+
+**Update from E007 (2026-12-16).** With the plateau removed, the fit-free tail ratio κ₊/κ₋ in the wings still
+ranks with |J₀ᵢ|max: +0.54 ± 0.09 and +0.50 ± 0.08 at W = 10, and now also at W = 5 (+0.47 ± 0.07, +0.44 ± 0.08).
+So K1 survives, and extends to W = 5. On resonance the tail ranks only weakly with either predictor (W = 10:
+|J₀ᵢ|max +0.22 ± 0.10, η +0.31 ± 0.08; W = 5: +0.33 ± 0.10, η +0.01), so the η signal that the fitted T showed
+there in E002 (+0.48 to +0.56) came largely from the fit model.
+
+### K2 · The fast drop of the NV energy is static-field dephasing, fixed by the couplings with no free parameter
+
+**Claim.** After a reset to ±X the NV energy falls within the first 2 μs to a plateau. Across 150 realizations
+the height of the plateau follows c_pred = ⟨(Ω_d²/2)/(Ω_d²/2 + b²)⟩, the average over all 2¹⁶ P1
+z-configurations with b = Σᵢ (J₀ᵢ/4)·sᵢ, computed from the couplings alone. The measured plateau sits about
+0.07 below that value, with one sign. The large ±X asymmetry is not in the plateau but in the slow tail after
+it.
+
+**Numbers.** Coarse ±X probes, W = 5 and 10, ω_d = 3.5, 4.0, 4.5 MHz, r309–458. Spearman ρ(plateau, c_pred) =
+0.95–0.98 in all 12 cells. Median |plateau − c_pred|: 0.06–0.09 at W = 10, 0.07–0.12 at W = 5. Signed offset
+−0.055 to −0.12 everywhere. Plateau ratio (−X over +X) 1.015–1.023 (± 0.007–0.017), ranking with |J₀ᵢ|max at
++0.48 to +0.73 and not with η. Tail ratio κ₊/κ₋ = 1.11–1.31 in the wings and 1.61–1.62 on resonance, at both W.
+
+**Status.** `keep` (E007, dynamite, 2026-12-16) for the plateau at W = 10: the prediction was on file first
+(ρ > 0.9 and median error < 0.1) and has no adjustable number. Limits:
+- At W = 5 the ranking passes but the size criterion is borderline (+X: 0.10–0.12).
+- The second half of the prediction, a plateau that is the same for ±X, **failed weakly**: a 2 % asymmetry
+  that grows with the nearest NV–P1 coupling.
+- The prediction was derived by the dispatcher from the Theorist's C3. The Theorist has not yet confirmed the
+  derivation (E006).
+- dt = 2 μs, so the drop itself is not resolved; "plateau" is the first sample, or the 2–10 μs mean.
+- The fitted plateau models asked for in the task do not work (asymptote ρ = 0.30–0.78, 40–97 failed fits of
+  150); the owner replaced them with fit-free measures.
+
+Report `reports/E007_dynamite.md`; script `scripts/ar_E007_plateau_vs_static_field.py`.
+
+![K2 plateau against the static-field prediction](figures/E007_plateau_vs_static_field.png)
+
+*Measured plateau against c_pred, one point per realization. Top: the first sample, E(2 μs)/E(0). Bottom: the
+mean over 2–10 μs. Columns: probe frequency. Filled: W = 10. Open: W = 5. Dashed: y = x.*
+
+![K2 raw decays with the predicted plateau](figures/E007_raw_decays_with_fit.png)
+
+*Six realizations at W = 10, 4.0 MHz, from weak to strong NV–P1 coupling. Dots: raw ±X data. Dashed: c_pred.
+Solid: the two-point tail rate from 4 to 200 μs.*
+
+**Dispatcher's reading.**
+- Bottom row of the first figure: the points form a tight band along y = x over the whole range from 0 to 1,
+  and nearly all lie below the line. The deficit is largest in the middle (up to 0.2 at c_pred = 0.3–0.8) and
+  vanishes at both ends. The open squares (W = 5) lie lower than the filled ones (W = 10): the deficit is larger
+  at weaker disorder, which is what one expects if it comes from the bath moving during the first μs. One
+  realization sits well above the line in every panel (c_pred ≈ 0.3, measured ≈ 0.5).
+- Second figure: the dashed line predicts where each curve starts its slow decay, from r453 (0.8 MHz, starts
+  near 1) to r428 (37 MHz, starts near 0.08). The −X and +X curves separate gradually over the tail in the
+  weakly coupled panels, and already at the first samples in r331 (9.9 MHz), which is the 2 % plateau
+  asymmetry. The solid two-point lines do not follow the data: the tail falls faster during the first 50 μs
+  and then slows, so κ is a crude rate, not a description of the tail.
+- **What this suggests, not a result.** Most of the change of the NV energy in a cycle is the NV aligning with
+  the static field of its neighbours. In that picture the energy goes into the NV–P1 term, as D4 shows for the
+  echo, and not out of the bath. How much of the NV energy change is energy really removed from the bath is
+  the question of E009.

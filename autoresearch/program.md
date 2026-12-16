@@ -192,7 +192,9 @@ id	date	question	agent	tier	status	result	evidence	cost
 ```
 
 `evidence` is the report path. `question` is the Obsidian question (Q1 to Q5) or a finding id. The E000 rows
-carry the status `baseline`: recorded, stood behind by their owner, not checked by a second arm.
+carry the status `baseline`: recorded, stood behind by their owner, not checked by a second arm. A task whose
+product is a prediction carries the status `prediction`: it is on file, there is nothing to judge until the
+run it predicts comes back.
 
 ## The loop
 

@@ -11,29 +11,48 @@ or only the narrow slice of it that is resonant with that spin?
 
 | id | Agent | Sent | Task | State |
 |---|---|---|---|---|
-| E001 | Theorist | 2026-12-16 | Predictions for E003, rank 6 and rank 7 | part (a) in (`reports/E001_theorist.md`); (b), (c) still to come |
 | E003 | density matrix | 2026-12-16 | Rank 1: free tail of 50 T after m = 0, 10, 100, 1000 resets, L = 7, W = 0, 5, 10 | sent, no reply yet |
-| E007 | dynamite | 2026-12-16 | Plateau against slow tail in E_NV(t); plateau tested against the static-field formula of C3, no fit | sent, no reply yet |
+| E009 | dynamite | 2026-12-16 | Energy bookkeeping per term over one cycle: how much of the NV energy change comes out of the bath, how much is exchange with the NV–P1 term | sent, no reply yet |
+| E006 | Theorist | 2026-12-16 | Part 1: sharp echo of ten unrun seeds (314–323, L = 7) predicted from the couplings. Part 2: check the static-field derivation behind K2; explain the −0.07 deficit and the 2 % asymmetry | sent, no reply yet |
 
-Done: E002 (dynamite) → `keep`, finding K1. E004 (density matrix) → figures for D2 to D5 and X1; D1, D2, D3
-and X1 reworded by the owner; logged `discard`, pending the cross-code check.
+Done so far:
 
-Waiting to be sent: E005 (dynamite, after E007), E006 (Theorist, after E001; it should also confirm or correct
-the static-field prediction used in E007), E008 (density matrix, after E003: 10 more seeds at L = 7).
+| id | Agent | Outcome |
+|---|---|---|
+| E001 | Theorist | Predictions on file for E003 (a), the off-resonance echo (b) and where the cold sits (c). `reports/E001_theorist.md` |
+| E002 | dynamite | `keep` → K1: at W = 10 the wing ratio ranks with the nearest NV–P1 coupling, not with η |
+| E004 | density matrix | Figures for D2 to D5 and X1; D1 to D3 and X1 reworded by the owner. `discard`, pending the cross-code check |
+| E007 | dynamite | `keep` → K2: the fast drop of the NV energy is static-field dephasing, no free parameter. K1 extended to W = 5 |
 
-**Prediction on file for E003** (Theorist, E001a, written before the run). Wait with the drive left on, plus an
-m = 0 control. Clock 1: a sharp echo at every kT, same sign, shrinking by r = 0.45 ± 0.10 per period at
-m ≥ 100, so −11 kHz at 3T and nothing above 3 kHz from 6T on; r smaller at W = 0. Clock 2: no refill at L = 7,
-the difference to the control stays negative and keeps at least 0.8 of its maximum. Wrong if the train does not
-decay, the sign alternates, r(W = 0) ≥ r(W = 10), or the difference to the control falls by more than 30 % in
-4 of 5 seeds. The Theorist adds that a null for clock 2 at L = 7 says nothing about L = 17.
+Waiting to be sent, in this order per agent:
+
+- density matrix: **E008** (after E003 and after part 1 of E006: the ten new seeds, as an out-of-sample test of
+  the Theorist's tilt picture), then rank 6 (echo off resonance) and rank 7 (where the cold sits), whose
+  predictions are on file (E001 b, c).
+- dynamite: **E005** (figures for N5, N6, I5; the N1 dip against its local baseline), then the redo of C2 and
+  N3 with the fit-free tail ratio on the fine scans.
+- Theorist: **E010** (figures for C3, C5, I4, C2), then rank 3 (prediction file for the frequency sweep).
 
 **The frequency sweep comes first for the dynamite arm.** Its plan (`plan.md`, F3 to F10, about 28 000 core-h)
 is between the human and that arm. The loop gives the arm tier A analysis only while it is idle; if the human
 gives a go-ahead for a sweep step, the arm does that and parks the loop task.
 
-Outside the loop: the density-matrix agent has downloaded the L = 10 reset-period scan to 1000 resets
-(`data/echo_Tscan_L10_m1000/`); its numbers are in D2 to D4.
+**Predictions on file, written before the runs** (Theorist, `reports/E001_theorist.md`):
+
+- *E003, relaxation after the resets stop.* Wait with the drive left on, plus an m = 0 control. Clock 1: a
+  sharp echo at every kT, same sign, shrinking by r = 0.45 ± 0.10 per period at m ≥ 100, so −11 kHz at 3T and
+  nothing above 3 kHz from 6T on; r smaller at W = 0. Clock 2: no refill at L = 7, the difference to the
+  control stays negative and keeps at least 0.8 of its maximum. Wrong if the train does not decay, the sign
+  alternates, r(W = 0) ≥ r(W = 10), or the difference to the control falls by more than 30 % in 4 of 5 seeds.
+  A null for clock 2 at L = 7 says nothing about L = 17.
+- *Rank 6, echo off resonance.* The echo does not need 4.0 MHz: present at 3.0 and 5.0, still at t = T, sharp
+  part 0.91 and 1.05 of its 4.0 value in the seed mean; fast oscillation at seed-specific frequencies given
+  with no free parameter. Wrong if either echo is below 25 % of its 4.0 value, or the oscillation is at ω/2π
+  in every seed.
+- *Rank 7, where the cold sits.* Not near the NV: no dependence of the per-site change on distance (rank
+  correlation −0.94 to +0.43 across seeds); the onsite term carries about 60 % of the removed bath energy at
+  W = 10; at least one P1 polarized beyond 0.3 per seed. Wrong if the change tracks closeness to the NV (above
+  +0.6 in 4 of 5 seeds), the onsite share is below 30 %, or no P1 is beyond 0.1.
 
 ## First wave (go given 2026-12-16)
 

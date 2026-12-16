@@ -99,10 +99,117 @@ If a decay of |D_m| shows at W = 5 only, that fits the two-clock picture and is 
   against the last cycle of the train is the direct burn, wait, probe number. Prediction: equal within 10 % at
   W = 10.
 
-## (b) Echo off resonance
+## Method for (b) and (c)
 
-Pending: follows below in this file.
+Closed-form estimates evaluated on the couplings the density-matrix arm uses
+(`MBC_density_matrix/data/realizations/R{309..313}_N6_W{0,5,10}.txt`, read only). Script:
+`autoresearch/reports/E001_theorist_estimate.py` (numpy only, runs in under a second:
+`python autoresearch/reports/E001_theorist_estimate.py`). It is not a simulation and not a result. It turns
+the working picture into numbers so they can be wrong.
+
+- **Tilt model (b).** For each of the 64 P1 configurations, amplitude (ω/2)·sin²θ and frequency ω_b/2π of
+  the NV-energy oscillation after a reset.
+- **Pair rate model (c).** Configurations connected by P1 pair flip-flops. A flip-flop of energy ω_pair is
+  taken per cycle with the Rabi probability for coupling g = |J₀ᵢ − J₀ⱼ|/4 · 2|Jpm|/ω_pair and detuning
+  ω_pair − ω_b, weighted by the NV's lower dressed-state population cos²(θ/2) for cooling and sin²(θ/2) for
+  heating, plus the counter-rotating channel. Iterated m times from the uniform distribution. It ignores that
+  configurations are not eigenstates (poor at W = 0), the flip-flop energy term, and collective processes.
+
+## (b) Echo off resonance (ω = 3.0 and 5.0 MHz, W = 10, 100 resets)
+
+**I predict that the echo does not need ω = 4.0.** Nothing in the working picture singles out a frequency.
+
+- **P-b1.** The echo is there at both frequencies, negative, and still at t = T. It follows the reset period,
+  not ω.
+- **P-b2, sharp part.** Its size scales with the tilt amplitude. Seed mean: 0.91 of the ω = 4.0 value at 3.0
+  and 1.05 at 5.0, so −49 and −57 kHz against −54.3 ± 24.6. Not resolvable in the mean. The test is per seed,
+  where the two groups move in opposite directions:
+
+  | seed | max \|J₀ᵢ\| (MHz) | ratio at 3.0 | ratio at 5.0 |
+  |---|---|---|---|
+  | 309 | 2.1 | 1.22 | 0.84 |
+  | 310 | 2.5 | 1.20 | 0.84 |
+  | 312 | 4.0 | 1.06 | 0.92 |
+  | 313 | 11.3 | 0.88 | 1.06 |
+  | 311 | 17.4 | 0.82 | 1.13 |
+
+- **P-b3, frequency of the fast oscillation inside the echo** (cycles/μs). This is the sharpest test of the
+  tilt picture, with no free parameter:
+
+  | seed | ω = 3.0 | ω = 4.0 | ω = 5.0 |
+  |---|---|---|---|
+  | 309 | 0.53 | 0.68 | 0.83 |
+  | 310 | 0.54 | 0.69 | 0.84 |
+  | 312 | 0.67 | 0.80 | 0.94 |
+  | 313 | 1.06 | 1.16 | 1.26 |
+  | 311 | 1.49 | 1.56 | 1.65 |
+
+  The bare values ω/2π are 0.48, 0.64, 0.80. The ω = 4.0 column can be checked today on existing data; the
+  arm's conclusions quote 0.7 to 0.9, "faster in some realizations".
+- **P-b4, broad part.** Survives at both, within a factor 0.7 to 1.5 of the ω = 4.0 value (−4.6 ± 1.1 at
+  m = 100). Not resolvable with 5 seeds.
+
+Wrong if:
+- the sharp or the broad echo at 3.0 or 5.0 is below 25 % of its ω = 4.0 value in the seed mean. Then 4.0 MHz
+  is special, a resonance with a bath feature, and the picture fails;
+- the echo moves away from t = T;
+- the fast oscillation sits at ω/2π in every seed instead of the table. Then the tilt picture is wrong;
+- seeds 309 and 310 do not grow at 3.0, or seeds 311 and 313 do not grow at 5.0 (weaker: the changes are
+  20 % and need the per-seed noise to be below that).
+
+A consistency check, **not** a prediction, because I had seen the D2 figure first: the tilt amplitudes at
+ω = 4.0 are 150, 198, 440, 1275, 1607 kHz for seeds 309, 310, 312, 313, 311. The sharp echo at m = 1000 read
+off the D2 figure is roughly a tenth of that in each seed (about −10, −10, −50, −70, −160 kHz at W = 10).
+So the ordering of the seeds is the ordering of their tilt.
 
 ## (c) Where the cold sits
 
-Pending: follows below in this file.
+**I predict that the cold does not sit near the NV.** The NV picks pairs by resonance and by how differently
+the two P1 couple to it, and after many resets even weakly coupled pairs are pumped (rate per reset
+∝ g²/Δ²).
+
+Exact statements, independent of any model. A violation means a bug:
+- Σᵢ ⟨σzᵢ⟩ = 0 over the P1 at all times and for every W. Total P1 S_z is conserved and starts at zero.
+- At W = 0, ⟨σzᵢ⟩ = 0 for each P1 separately, for every m and t. A π rotation of all spins about x leaves the
+  Hamiltonian, the initial state and the reset unchanged.
+
+Predictions from the pair rate model, after m = 1000 unless stated:
+
+- **P-c1, against distance.** No monotonic dependence. The rank correlation between |energy change per
+  site| (onsite plus half of each bond) and closeness to the NV is between −0.94 and +0.43 across seeds at
+  W = 10, mean −0.2; similar at W = 0 and 5.
+- **P-c2, per term at W = 10.** The onsite term carries more than half of the removed bath energy in 3 of 5
+  seeds (309, 311, 312), about 60 % on average. The Ising term takes over as W falls: onsite wins in 2 of 5
+  seeds at W = 5 and trivially in none at W = 0. At W = 0 the flip-flop term, which the model lacks, should
+  carry a large share.
+- **P-c3, single sites become polarized at W = 10.** At least one P1 with |⟨σzᵢ⟩| ≥ 0.3 in every seed (model:
+  0.68, 0.33, 0.30, 0.75, 0.47), with the sign that lowers its onsite energy. Named case: seed 309, P1 number
+  2 (the one closest to the NV, w = −8.8 MHz) goes to ⟨σz⟩ ≥ +0.5, and its partner P1 number 5 to ≤ −0.3
+  (1-based order of the realization file).
+- **P-c4, spreading with m.** The number of sites that share the change (participation of |Δ⟨σzᵢ⟩|) grows from
+  2.6 to 4.8 at m = 10 to 2.8 to 5.7 at m = 1000 (W = 10). Few resets pick the resonant pair; many resets
+  reach the rest.
+- **P-c5, size.** Bath energy removed (onsite + Ising) of order one NV quantum: 2 to 6 MHz per seed at
+  W = 10, about the same at W = 5, growing roughly as log m with no saturation by m = 1000 (in line with D5).
+  The model probably overestimates this; I would accept 0.5 to 6 MHz.
+
+Wrong if:
+- the per-site change tracks closeness to the NV: rank correlation above +0.6 in at least 4 of 5 seeds at
+  W = 10. Then the cold sits next to the NV and "selection by resonance" is wrong;
+- the onsite term carries less than 30 % of the removed bath energy at W = 10 in the seed mean;
+- no P1 is polarized beyond 0.1 in most seeds at W = 10, m = 1000;
+- the removed energy at m = 1000, W = 10 is below 0.3 MHz or above 10 MHz in the seed mean.
+
+## Caveats
+
+- Five seeds, six P1. Per-seed statements are the testable ones; seed means carry errors of 40 %.
+- The pair rate model is crude at W = 0, where configurations hybridize. Use its W = 0 numbers only for the
+  two exact statements and for "everything sits in the bond terms".
+- The working picture is a hypothesis. (b) P-b3 tests it most directly and costs nothing extra once the scan
+  at 3.0 and 5.0 exists.
+
+## Next
+
+- Tier A, existing data: check the ω = 4.0 column of P-b3 and the "one tenth of the tilt amplitude" reading
+  per seed on the L = 7 fine scan.
+- If the tail of E003 shows r(W = 0) < r(W = 10), the same tail at L = 10 is the tier B run worth planning.
