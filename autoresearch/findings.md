@@ -904,6 +904,45 @@ Blue: after 100 resets. Grey: m = 0 control. Band: background.*
 - **For the owner, next time this is plotted:** the width of the locked packet (how far from T the
   oscillation stays above the control), which the ± 3 μs window does not show.
 
+**Update, E019 (density matrix, 2026-12-16; analysis of the same scans, `discard`: not decisive at its own
+resolution). Does the echo fall as the reset period grows?** Prediction on file first (E018, Theorist): no,
+pooled change x̄ = (14 longest − 14 shortest periods)/mean within ± 0.25; a diffusing continuum would give
+−0.55 or lower.
+
+| Statistic | W = 10 | W = 0 | Planned? |
+|---|---|---|---|
+| Recorded echo, pooled over 13 seeds | −0.14 ± 0.19 | −0.06 ± 0.25 | yes, primary |
+| Seeds with x < 0 | 7 of 13 | 7 of 13 | yes |
+| Control subtracted | **−0.28 ± 0.12, 13 of 13 negative** | +0.02 ± 0.20 | yes, secondary |
+| Difference between the two outcomes, ΔE₊ − ΔE₋ (m = 100) | **−0.00 ± 0.03** | −0.06 ± 0.04 | no, added after seeing the data |
+
+The prediction is not contradicted, but the rival value is only 2.2 and 2.0 errors away for the recorded
+echo, and the secondary statistic at W = 10 points the other way (flat to 240 μs, then 0.78 of the mean in
+the last block). The outcome difference excludes a fall by half, but it was not the planned statistic. A fall
+of 20 to 30 % at W = 10 is not excluded. Periods beyond 280 μs are being run (E021) with the statistic fixed
+beforehand.
+
+![K5 echo against period, per seed](figures/E019_trend_per_seed.png)
+
+*x per seed with the predicted band (grey) and the continuum value (dotted); right: pooled values.*
+
+![K5 echo against period, raw](figures/E019_echo_vs_period.png)
+
+*Raw single-period echo s(T) against the reset period, every seed, both W; thick bars: means of the 14
+shortest and 14 longest periods.*
+
+**Dispatcher's reading.**
+- First figure: no seed shows a trend on its own, as the Theorist said beforehand; every per-seed bar crosses
+  zero or nearly. The pooled echo points are inside the band. The control-subtracted W = 10 point sits at the
+  lower edge of the band with the smallest error of the planned ones. The outcome-difference points are on
+  zero with bars smaller than the symbol. I read this as: no fall by half; a small fall at W = 10 open.
+- Second figure, which matters beyond this test: at a single period the "echo" is not even fixed in sign. In
+  seed 311 single periods run from −500 to +200 kHz around a mean of −140; in 319 from −250 to +190 around
+  −33. The scatter from period to period is 2 to 5 times the mean. So "negative in 15 of 15 seeds" (K5) is a
+  statement about the average over periods. At one fixed period and one seed the sample at t = T can have
+  either sign. An experiment at one period would need the average over many NV centres to do what the
+  average over periods does here; whether those two averages agree has not been tested.
+
 ### K6 · At L = 7 the two outcomes of a reset carry echoes of opposite sign at t = T; the recorded echo is what is left after they cancel
 
 **Claim (E017, density matrix, 2026-12-16; exact, last reset resolved by outcome, earlier resets
