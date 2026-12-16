@@ -606,6 +606,9 @@ there in E002 (+0.48 to +0.56) came largely from the fit model.
 
 ### K2 · The fast drop of the NV energy is static-field dephasing, fixed by the couplings with no free parameter
 
+*Prior work (E016): the plateau formula is known (Çakır and Takagahara 2008, Eq. 44). What this finding adds
+is the test on a dipolar bath at L = 17 with no free parameter. See "Prior work" at the end.*
+
 **Claim.** After a reset to ±X the NV energy falls within the first 2 μs to a plateau. Across 150 realizations
 the height of the plateau follows c_pred = ⟨(Ω_d²/2)/(Ω_d²/2 + b²)⟩, the average over all 2¹⁶ P1
 z-configurations with b = Σᵢ (J₀ᵢ/4)·sᵢ, computed from the couplings alone. The measured plateau sits about
@@ -900,3 +903,30 @@ Blue: after 100 resets. Grey: m = 0 control. Band: background.*
   is meaningful.
 - **For the owner, next time this is plotted:** the width of the locked packet (how far from T the
   oscillation stays above the control), which the ± 3 μs window does not show.
+
+---
+
+## Prior work: what is already known (Theorist, E015 and E016, 2026-12-16)
+
+Reading, not a test. Four papers read in full by the Theorist from the arXiv versions; eleven more references
+known from abstracts only. All 15 references were checked by the Theorist to resolve as cited; nobody else has
+checked the reading. Equation and section numbers are the Theorist's.
+
+| Our item | Status | Where |
+|---|---|---|
+| K2, plateau formula of a driven spin in a static transverse field | **Known as a formula.** Ours: the check on a dipolar bath at L = 17 with no free parameter | Çakır and Takagahara, PRB 77, 115304 (2008), arXiv:0801.1723, Eq. (44), and earlier work it cites |
+| E014, combs of opposite sign in the two reset outcomes and the revival they give | **Known**, including re-initialization after each measurement, for a non-interacting nuclear bath | same paper, Eq. (54), (60), (66) to (68) |
+| E014, cancellation of the two outcomes in the unconditional average | follows in one line from their Eq. (60); not stated there | same |
+| D1, K4, K5: an echo at the reset period with the **non-selective** reset, and its train | **Not found.** Zero in their static model; needs bath dynamics | — |
+| Q2 as an idea: a hole against a thermal-like spectrum tells localized from ergodic | **Known**, for a steady state under a continuous drive on all spins with a lattice, N = 12 | De Luca and Rosso, PRL 115, 080401 (2015), arXiv:1503.08181; Caracciolo et al., PCCP 18, 25655 (2016), arXiv:1603.08620 |
+| The inference "hole, therefore localized" | **Contested**: a hole with ergodic eigenstates | Maimbourg et al., arXiv:2009.11784 |
+| N1, hole at the drive frequency in a correlation spectrum of secular dipolar spins | known in kind (N = 12, same Hamiltonian form). Ours: burnt by one reset probe, closed bath, 16 bath spins | Caracciolo et al. |
+| Q2 as a measurement: how long the hole lives after the burning stops, against disorder | **Not in any of the four.** All are steady states | — |
+
+**Dispatcher's reading.** What this leaves as possibly new is narrower than the findings above suggest: (i) the
+echo with the non-selective reset in an interacting bath, with its common sign, its coupling-set size and its
+one-period train (D1, K4, K5); (ii) the lifetime and refill of the hole after the burning stops (Q2 as a
+measurement, not yet measured at a size where it can refill); (iii) one probe spin that burns and cools a
+closed bath, with the energy bookkeeping (K3). K2 and E014 are confirmations of known physics in a new
+setting. "Not found" rests on four papers and seventeen searches, so it is weak evidence; the two papers
+worth the human's own reading are Çakır and Takagahara 2008 and De Luca and Rosso 2015.

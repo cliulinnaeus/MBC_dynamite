@@ -57,7 +57,7 @@ once F7 is on the cluster and the human has decided on F8, or earlier if the hum
 | id | Agent | Sent | Task | State |
 |---|---|---|---|---|
 | E017 | density matrix | 2026-12-16 | Echo at t = T resolved by the outcome of the last reset, L = 7, analysis script on saved states (no source change). Prediction on file: E014. At most 4 processes | sent |
-| E016 | Theorist | 2026-12-16 | Read in full the three papers the literature pass leans on, check that every reference of E015 exists as cited, and say exactly what is pre-empted | sent |
+| E018 | Theorist | 2026-12-16 | Answer to E008 (size factor at W = 0, weak seeds above the prediction, locked wave packet) and a prediction for the echo against the reset period T, to be tested on the existing period scans | sent |
 | E005 | dynamite | 2026-12-16 | While the arrays run: depth of the dip at −4.0 MHz against its local baseline, per realization (Theorist predicts a dip in 5 seeds, the dispatcher reads 2); figures for N6, I5, N5 | **parked 2026-12-16** by the human's rule (submissions first). Part 1 (the dip) had already run once: numbers in `reports/E005_dip_numbers.json`, draft figure `figures/N1_dip_vs_local_baseline.png`, no report; result under N1 in `findings.md`, provisional. Report, clean figure and the N6, I5, N5 figures after F7 |
 
 Done so far:
@@ -70,6 +70,7 @@ Done so far:
 | E007 | dynamite | `keep` → K2: the fast drop of the NV energy is static-field dephasing, no free parameter. K1 extended to W = 5 |
 | E009 | dynamite | `keep` → K3: in one cycle 57 to 72 % of the NV's energy gain comes out of the bath; the bath share falls with the nearest NV–P1 coupling (ρ = −0.72 to −0.90). My prediction that the bath does not move at the plateau failed |
 | E012 | dynamite | `keep` → K2 extended: the plateau deficit is the same in the first cooling cycle (paired difference ≤ 0.002, n = 150), so it is not caused by the cooling; the field is not static over 2 to 10 μs |
+| E016 | Theorist | Four papers read in full, all 15 references verified (`baseline`). Known already: the K2 plateau formula and the outcome-resolved echo of E014 (Çakır and Takagahara 2008), and the hole as a sign of localization in driven steady states (De Luca and Rosso 2015; contested by Maimbourg et al.). Not found: the echo with the non-selective reset and its train (D1, K4, K5), and the lifetime of the hole after the burning stops. Table under "Prior work" in `findings.md` |
 | E008 | density matrix | `keep` → K5: with ten new seeds the echo at t = T is negative in 15 of 15 at both W, and its size follows the order predicted from the couplings before the run (ρ = +0.98 at W = 10, +0.92 at W = 0). The prediction's size factor fails at W = 0. The profiles show a wave packet locked to t = T, not a single-sample dip. D2 is no longer "two seeds" |
 | E015 | Theorist | Literature pass, from abstracts only (`baseline`, provisional). Echo train at the reset period: no precedent found. Hole burning as a sign of localization in a driven steady state: already published (De Luca and Rosso, PRL 115, 080401, 2015), which pre-empts the framing of Obsidian Q2. Conditional revival after successive measurements: known for non-interacting nuclear baths (Cakir and Takagahara, PRB 77, 115304, 2008), which partly pre-empts E014. No refill time found for a dipolar electron-spin bath. `reports/E015_theorist.md` |
 | E014 | Theorist | Prediction on file for the echo resolved by reset outcome at L = 7: the +X branch (minority, weight 0.04 to 0.40) carries a positive echo of 40 to 250 kHz at t = T, the −X branch a negative one, and they cancel down to the non-selective echo. The rival reading (both branches carry the same small negative echo) differs in the sign of the +X branch. The W dependence of r predicted in E001 a is withdrawn for L = 7. `reports/E014_theorist.md` |
@@ -92,8 +93,8 @@ Waiting to be sent, in this order per agent:
   with the E005 statistic, so the verdict on C3 does not rest on the Theorist's script alone.
 - density matrix: the outcome-resolved echo is sent as E017 (possible with an analysis script on the saved
   pre-reset state, no source change; the C++ code itself cannot follow a branch).
-- Theorist, after E016: its answer to E008 (the size factor at W = 0 failed; weak seeds lie above the
-  prediction; the echo is a locked wave packet), and whether the width of the packet is predicted.
+- density matrix, after E017, analysis of existing period scans only: the echo against the reset period T,
+  once the Theorist's prediction (E018) is on file.
 - dynamite, after the submissions, a few minutes, no run: is the t = T point of a chained cycle measured
   before anything is done to the state (I4, spread jump in the last point)?
 - Theorist: after E015, nothing queued that it can do alone. The figures for C2 and C5 wait for the dynamite
@@ -216,8 +217,10 @@ Raised by E002: every fitted T₋/T₊ (N2, N3, C2, C5) mixes a fast plateau wit
 - New 2026-12-16, from the literature pass (E015), no action required but worth a read by you: De Luca and
   Rosso, PRL 115, 080401 (2015), hole burning in a driven steady state as a sign of localization; Cakir and
   Takagahara, PRB 77, 115304 (2008), conditional bath squeezing by successive measurements. Both touch the
-  novelty of the hole (Q2) and of the outcome-resolved echo (E014). The Theorist is reading them in full
-  (E016).
+  novelty of the hole (Q2) and of the outcome-resolved echo (E014). Read in full by the Theorist (E016): the K2 formula and
+  the outcome-resolved echo are already in the second paper; the echo with the non-selective reset and the
+  lifetime of the hole were not found. This narrows what the paper can claim as new; see "Prior work" at
+  the end of `AR Findings`.
 0. Done 2026-12-16 17:30: the three agent sessions are back under their old names. Rule and status
    questions sent; replies pending. Open: whether each session kept its context.
 1. Done 2026-12-16: go given; tier A standing approval written into `MBC_dynamite/CLAUDE.md` (gitignored, on
