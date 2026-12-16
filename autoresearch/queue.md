@@ -58,7 +58,7 @@ once F7 is on the cluster and the human has decided on F8, or earlier if the hum
 |---|---|---|---|---|
 | E003 | density matrix | 2026-12-16 | Rank 1: free tail of 50 T after m = 0, 10, 100, 1000 resets, L = 7, W = 0, 5, 10 | two figures on disk since 17:03, no report; the arm's session is gone (`mbc-density-matrix-f3` answered that it is a fresh session with no history) |
 | E005 | dynamite | 2026-12-16 | While the arrays run: depth of the dip at −4.0 MHz against its local baseline, per realization (Theorist predicts a dip in 5 seeds, the dispatcher reads 2); figures for N6, I5, N5 | **parked 2026-12-16** by the human's rule (submissions first). Part 1 (the dip) had already run once: numbers in `reports/E005_dip_numbers.json`, draft figure `figures/N1_dip_vs_local_baseline.png`, no report; result under N1 in `findings.md`, provisional. Report, clean figure and the N6, I5, N5 figures after F7 |
-| E013 | Theorist | 2026-12-16 | Amendment to the sweep prediction after E010, on file before any block A result is opened; Obsidian note for C3; I4 figure if time | sent |
+| — | Theorist | 2026-12-16 | I4 figure from existing data, in the time left of E013 | started; short reply when done or dropped |
 
 Done so far:
 
@@ -71,6 +71,7 @@ Done so far:
 | E009 | dynamite | `keep` → K3: in one cycle 57 to 72 % of the NV's energy gain comes out of the bath; the bath share falls with the nearest NV–P1 coupling (ρ = −0.72 to −0.90). My prediction that the bath does not move at the plateau failed |
 | E012 | dynamite | `keep` → K2 extended: the plateau deficit is the same in the first cooling cycle (paired difference ≤ 0.002, n = 150), so it is not caused by the cooling; the field is not static over 2 to 10 μs |
 | E010 | Theorist | `keep`, as a failed prediction: no dip at the shifted position predicted by C3 in r311 or r318, by a rule committed first. C3 is contradicted as a rule for where the hole sits, beyond the weakly coupled seeds. Figure for C3 now exists |
+| E013 | Theorist | Amendment to the sweep prediction after E010, on file before any block A result is downloaded. E011 is unchanged; the amendment says what is withdrawn, kept and replaced, and names one separating observation. Contents only in `reports/E013_theorist.md` (blind comparison). Obsidian Q1 updated by the Theorist |
 | E011 | Theorist | Predictions for the frequency sweep on file before block A. Contents only in `reports/E011_theorist.md`; they are kept out of this file until F9 so the dynamite arm compares blind (see "Blindness of the sweep comparison" below) |
 | E006 | Theorist | Part 1: sharp echo of seeds 314–323 predicted from the couplings, committed before the run (order and frequency derived, sizes calibrated on 309–313). Part 2: K2 formula confirmed; cooled z-distribution ruled out as the cause of the deficit and the asymmetry. `reports/E006_theorist.md` |
 
