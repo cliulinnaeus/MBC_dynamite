@@ -1,0 +1,6 @@
+sim_configs/freq_sweep/nv_field_autocorr_L17_W0_Oc2.121_s1.yaml
+sim_configs/freq_sweep/nv_field_autocorr_L17_W5_Oc2.121_s1.yaml
+sim_configs/freq_sweep/nv_field_autocorr_L17_W10_Oc2.121_s1.yaml
+sim_configs/freq_sweep/nv_field_autocorr_L17_W0_Oc3.536_s1.yaml
+sim_configs/freq_sweep/nv_field_autocorr_L17_W5_Oc3.536_s1.yaml
+sim_configs/freq_sweep/nv_field_autocorr_L17_W10_Oc3.536_s1.yaml

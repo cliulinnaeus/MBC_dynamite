@@ -1,0 +1,2 @@
+sim_configs/freq_sweep/cool1_pairwise_L17_W5_Oc2.828.yaml
+sim_configs/freq_sweep/cool1_pairwise_L17_W10_Oc2.828.yaml

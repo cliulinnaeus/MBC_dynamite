@@ -1,0 +1,11 @@
+sim_configs/freq_sweep/local_cool1_L9_W10_Oc2.121.yaml
+sim_configs/freq_sweep/local_detect_W10_Oc2.121_Od2.121_resetpX.yaml
+sim_configs/freq_sweep/local_detect_W10_Oc2.121_Od2.121_resetmX.yaml
+sim_configs/freq_sweep/local_nv_field_autocorr_L9_W10_Oc2.121_s1.yaml
+sim_configs/freq_sweep/local_nv_field_autocorr_L9_W10_Oc2.121_ref.yaml
+sim_configs/freq_sweep/local_cool1_L9_W0_Oc2.121.yaml
+sim_configs/freq_sweep/local_detect_W0_Oc2.121_Od2.121_resetpX.yaml
+sim_configs/freq_sweep/local_detect_W0_Oc2.121_Od2.121_resetmX.yaml
+sim_configs/freq_sweep/local_nv_field_autocorr_L9_W0_Oc2.121_s1.yaml
+sim_configs/freq_sweep/local_nv_field_autocorr_L9_W0_Oc2.121_ref.yaml
+sim_configs/freq_sweep/local_cool1_pairwise_L9_W10_Oc2.828.yaml
