@@ -3,8 +3,8 @@
 Ranked experiments. The dispatcher re-ranks after every result; the human may reorder or delete anything.
 Status of this file: **2026-12-16 17:35, loop running at reduced load.** A window crashed at about 17:21 (too
 many tasks at once). The cluster jobs were not affected. The dynamite arm now does the cluster submissions
-only; its tier A work is parked. None of the three agent sessions is reachable from the dispatcher since the
-crash (see "Needs the human now", item 0).
+only; its tier A work is parked. All three agent sessions are back since 17:30; the new rule was sent to the
+dynamite arm, and the other two were told to finish their one task at low load.
 
 Target question (Obsidian, proposed 2026-12-07, not confirmed): does resetting one resonant spin cool the bath,
 or only the narrow slice of it that is resonant with that spin?
@@ -184,17 +184,8 @@ Raised by E002: every fitted T₋/T₊ (N2, N3, C2, C5) mixes a fast plateau wit
 
 ## Needs the human now
 
-0. **Since the crash (2026-12-16, about 17:21) the dispatcher cannot reach any of the three agents.** The
-   peer list shows only `mbc-density-matrix-f3`, `notes-ee` and `notes-9a`; no session is named "Numerics
-   (dynamite)", "Numerics (density matrix)" or "Theorist". `mbc-density-matrix-f3` answered that it is a
-   fresh session with no history. The cluster is fine (F5 and the F6 controller are running). What is needed:
-   resume the old sessions (so they keep their context) and give them their old names, the dynamite arm
-   first, or tell the dispatcher the new names. A fresh session can also take over an arm: it reads
-   `autoresearch/program.md`, `queue.md` and `findings.md`, and for dynamite `plan.md`. Until then the dynamite arm has not received the new rule; in its window say: "E005 is parked. Do
-   the sweep submissions only (F5 check, F6 verification and state download, F7, F8 decision), one step at a
-   time, no tier A work and no parallel local jobs until they are through." The F6 states (25 GB) must be
-   downloaded as soon as they exist (netscratch purge); that is the dynamite arm's step and nobody is
-   watching it while its session is closed.
+0. Done 2026-12-16 17:30: the three agent sessions are back under their old names. Rule and status
+   questions sent; replies pending. Open: whether each session kept its context.
 1. Done 2026-12-16: go given; tier A standing approval written into `MBC_dynamite/CLAUDE.md` (gitignored, on
    disk only) and `MBC_density_matrix/CLAUDE.md` §8a (committed). If an agent's window shows a held message
    from the dispatcher, approve it there.
