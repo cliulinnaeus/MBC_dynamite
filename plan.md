@@ -179,6 +179,16 @@ By-product of E: the W = 10 cycle-1 states at ω_c = 4.0 for r314–318, which a
 - [ ] **F9 Download, verify (md5, never overwrite), process** with `process_results.py`. BENCHMARKS rows.
 - [ ] **F10 Analysis.** New notebook: hole and fine-scan line shape at 3.0 / 4.0 / 5.0 per W; diagonal versus
   off-diagonal T₋/T₊ against frequency; T₋/T₊ against S₁(+)/S₁(−); bond energies against W.
+  - **Hole statistic, fixed 2026-12-16 17:35, before any block A or D1 result was opened.** Same as
+    `scripts/ar_E005_dip_vs_local_baseline.py`, with the centre moved to the cooling frequency
+    c = −√2 Ω_c (−3.0, −4.0, −5.0 MHz): dip c ± 0.10, flanks c ± [0.30, 0.60], depth = 1 − R(dip) /
+    mean R(flanks), R = band sum of S₁ / band sum of S₀, paired bootstrap over the 50 initial states, a dip
+    counts above 3 errors. Mirror at +c; each cooled spectrum is also evaluated at the two frequencies at
+    which it was not cooled, as controls. No window is tuned per realization.
+  - **Disclosure.** At 17:30 I read a one-line summary of the Theorist's blind predictions (E011) in
+    `autoresearch/queue.md`: the r314 positions, the three seeds without a hole, and the diagonal to
+    off-diagonal ratio. The windows above are those of E005, written before that. Any analysis choice made
+    later than this note is not blind to those predictions.
 
 **Resource estimate:** about 28 000 core-h without D2 (range 20 000–45 000), 49 000 with it; 25 GB of states;
 3–4 days of wall time without D2, about a week with it, queue permitting.
