@@ -1,6 +1,6 @@
 # Plan: cooling-frequency sweep — hole burning at other frequencies, diagonal cooling ratio, pairwise at W = 5 / 10
 
-Status: **approved 2026-12-16.** F1–F3 done (configs generated, local L = 9 tests pass, dry runs clean). Next: F4, waiting for go-ahead.
+Status: **approved 2026-12-16 (user approved F4–F10 at once).** F1–F4 done. F5 (array 2979575) and F6 (controller 2979810) running since 2026-12-16 17:20.
 
 (Previous plans — NV-field autocorrelation production and the fine Ω_d probe scan P1–P9 — are complete; see the
 git history of this file, last at 720ef1f.)
@@ -161,12 +161,18 @@ By-product of E: the W = 10 cycle-1 states at ω_c = 4.0 for r314–318, which a
 
     Totals: 2 650 tasks for F6 (A + E), 14 400 for F7 probes, 3 000 for D1, 9 000 for D2. Every job file
     ends with `exit $rc` and carries `--requeue`, `--account=yao_lab`, no per-array email.
-- [ ] **F4 Push, pull on the cluster.** Check `dynamite.sif`, `find python_libs -type f | wc -l`, `squeue`, no old
+- [x] **F4 Push, pull on the cluster.** Check `dynamite.sif`, `find python_libs -type f | wc -l`, `squeue`, no old
   directories with these names, `sbatch --test-only` per partition.
-- [ ] **F5 Cluster validation of the new path.** Autocorrelation from the existing W = 10, ω_c = 4.0 states
+  - Done 2026-12-16: pushed 5537c85, pulled on the cluster. `dynamite.sif` present (Nov 30), `python_libs` 1689
+    files, queue empty, no results/log/state directory with any of the new names. Cluster `final_state/` still
+    holds the December cycle-1 states (W = 10: 250). `--test-only` start estimates: `serial_requeue` now,
+    `shared` ~5 h, `sapphire` 2026-12-30 (packed; a `kuang` reservation takes 3 sapphire nodes 12-16 to 12-20).
+- [ ] **F5 Cluster validation of the new path.** (running: array 2979575, 5 pairs, `serial_requeue,shared`,
+  config `val_nv_field_autocorr_L17_W10_Oc2.828_s1`, submitted 2026-12-16 17:18) Autocorrelation from the existing W = 10, ω_c = 4.0 states
   (r309 × 5 inits): C must match December's production C₁ to about 1e-8. It also gives the per-call time that
   sets `time_minutes` for D.
-- [ ] **F6 Blocks A + E** (26 configs, one multi-sweep controller). Verify 12 000 + 1 000 states; start the
+- [ ] **F6 Blocks A + E** (running: controller 2979810 on `cool_and_pairwise.txt`, K = 13, submitted 2026-12-16
+  17:20; started in parallel with F5 because A and E do not use the new autocorrelation path) (26 configs, one multi-sweep controller). Verify 12 000 + 1 000 states; start the
   state download at once (purge).
 - [ ] **F7 Blocks B + C** (144 probe configs, multi-sweep controller, K = 13) **and D1** (6 arrays), in parallel.
 - [ ] **F8 Block D2** (18 arrays), if still wanted after a first look at D1.
