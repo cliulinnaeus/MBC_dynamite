@@ -424,11 +424,10 @@ discriminate (η adds nothing after controlling for |J|). Notebooks
 - Why the golden rule fails at W = 10 (C2): the neglected NV–P1 term (C3) or probe backaction on a finite bath.
 - Whether the hole and the probe resonance follow ω_c: no cooling run exists at any ω_c other than 4.0 MHz.
 - What the on-resonance probe ratio ranks with: η by the fitted T₋/T₊, |J₀ᵢ|max by the fit-free ratio (E002).
-- Why the plateau sits 0.07 below the static-field value, and why it carries a 2 % ±X asymmetry that grows
-  with the nearest NV–P1 coupling (K2). The Theorist (E006) rules out the cooled z-distribution and says the
-  deficit means the field is not static over the first 2 to 10 μs (flip-flops of the strongly coupled P1), and
-  the asymmetry needs energy exchange. Its test, on file: the plateau of the first cooling cycle itself (Haar
-  state, exactly uniform weights) should show the same −0.07 within 0.02. Not yet run.
+- Why the plateau carries a 2 % ±X asymmetry that grows with the nearest NV–P1 coupling (K2). The Theorist
+  names two mechanisms (early loss into the cooled bath; the NV-state-dependent bath Hamiltonian) and the
+  analyses S3 and S4 that separate them. Not yet run. (The deficit itself is settled by E012: non-static field,
+  not the cooled distribution.)
 - Which bath term moves within the first 2 μs (ZZ, flip-flop or onsite), and whether it is set by the
   strongest P1–P1 flip-flop coupling. Proposed by the dynamite arm after E009; waits behind the sweep.
 - The energy budget over many cycles. K3 is one cycle.
@@ -538,6 +537,28 @@ Solid: the two-point tail rate from 4 to 200 μs.*
   weakly coupled panels, and already at the first samples in r331 (9.9 MHz), which is the 2 % plateau
   asymmetry. The solid two-point lines do not follow the data: the tail falls faster during the first 50 μs
   and then slows, so κ is a crude rate, not a description of the tail.
+**Update from E012 (2026-12-16): the deficit is not caused by the cooling.** Prediction on file first
+(Theorist, E006): the first cooling cycle, which starts from −X on the Haar state with exactly uniform
+weights, shows the same deficit within 0.02; a cooled-distribution cause would give none. Measured, 150
+realizations per W, median deficit of the 2–10 μs mean: −0.100 ± 0.012 (W = 0), −0.108 ± 0.012 (W = 5),
+−0.072 ± 0.007 (W = 10). Paired with the probe cycle of the same realization the difference is −0.001 (W = 5)
+and −0.002 (W = 10). `keep`. With the time-resolved prediction ⟨cos²θ + sin²θ·cos(ω_b t)⟩ the deficit at the
+first sample shrinks to −0.02 to −0.035 (the precession has not finished dephasing at 2 μs), but over 2–10 μs
+it stays at −0.065 to −0.10. So the field is not static over 2 to 10 μs, which agrees with K3 (the bath terms
+move within the first samples). Report `reports/E012_dynamite.md`.
+
+![K2 plateau of the first cooling cycle](figures/E012_plateau_first_cycle.png)
+
+*The 2–10 μs mean against c_pred for the first cooling cycle (red) and the probe cycle of the same realization
+(light blue, almost hidden under the red), r309–458.*
+
+**Dispatcher's reading of the E012 figure.** Supported. The light blue points are invisible because they sit
+under the red ones, which is the result: cooling the bath first changes nothing. All three panels show the same
+band below y = x. It is tightest at W = 10 and widest at W = 0, where points fall up to 0.3 below the line: the
+less disorder, the less static the field. This also means the size criterion of K2 (median error below 0.1) is
+met at W = 10 only; at W = 0 and 5 the median deficit is 0.10 to 0.11. The same single realization sits far
+above the line in every panel (c_pred ≈ 0.3, measured 0.5).
+
 - **A suggestion of mine that E009 refuted.** I read this figure as saying that the energy of the fast drop goes
   into the NV–P1 term and not out of the bath. E009 measured it: at the plateau the NV–P1 term takes only 0.5
   to 0.7 of the NV change, and the bath already gives 0.3 to 0.5. See K3.

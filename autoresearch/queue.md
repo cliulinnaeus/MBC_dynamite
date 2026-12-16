@@ -14,8 +14,7 @@ take longer, so they need to be run first."
 
 | Order | What | Who | State |
 |---|---|---|---|
-| 1 | **Frequency sweep, step F4** (push to GitHub, `git pull` on the cluster, purge and environment checks, `sbatch --test-only`; about 15 min, no compute, no jobs submitted) | dynamite | **Waits for the human's go-ahead in the dynamite window.** F3 is done: 194 dry runs clean. |
-| 2 | Then F5 (cluster validation of the autocorrelation-from-state path, 5 pairs, about 25 core-h), F6 (blocks A + E, about 3 300 core-h, 13 000 states to download at once), F7 (blocks B + C + D1) | dynamite, human | each needs the human's go-ahead in the dynamite window |
+| 1 | **Frequency sweep, steps F4 to F10** | dynamite | **Running: the human approved F4 to F10 in the dynamite session.** F3 done (194 dry runs clean). Now F4 (push, pull, checks), then F5 (cluster validation, about 25 core-h), then F6 (blocks A + E). The arm reports each launch in one line and takes no tier A until a step waits on the cluster. |
 | 3 | Prediction file for the sweep (rank 3), on file before block A is submitted in F6 | Theorist | **in flight as E011** |
 | 4 | Tier A, in the time left | all | see below |
 
@@ -24,7 +23,6 @@ take longer, so they need to be run first."
 | id | Agent | Sent | Task | State |
 |---|---|---|---|---|
 | E003 | density matrix | 2026-12-16 | Rank 1: free tail of 50 T after m = 0, 10, 100, 1000 resets, L = 7, W = 0, 5, 10 | sent, no reply yet |
-| E012 | dynamite | 2026-12-16 | While F4 waits: plateau of the first cooling cycle against the static-field value (the Theorist's test S1; predicted the same −0.07 deficit) | sent, no reply yet |
 | E011 | Theorist | 2026-12-16 | Prediction file for the frequency sweep, before block A is submitted (F6): hole position and visibility per seed, probe resonance, diagonal against off-diagonal, bond energies | sent, no reply yet |
 
 Done so far:
@@ -36,6 +34,7 @@ Done so far:
 | E004 | density matrix | Figures for D2 to D5 and X1; D1 to D3 and X1 reworded by the owner. `discard`, pending the cross-code check |
 | E007 | dynamite | `keep` → K2: the fast drop of the NV energy is static-field dephasing, no free parameter. K1 extended to W = 5 |
 | E009 | dynamite | `keep` → K3: in one cycle 57 to 72 % of the NV's energy gain comes out of the bath; the bath share falls with the nearest NV–P1 coupling (ρ = −0.72 to −0.90). My prediction that the bath does not move at the plateau failed |
+| E012 | dynamite | `keep` → K2 extended: the plateau deficit is the same in the first cooling cycle (paired difference ≤ 0.002, n = 150), so it is not caused by the cooling; the field is not static over 2 to 10 μs |
 | E006 | Theorist | Part 1: sharp echo of seeds 314–323 predicted from the couplings, committed before the run (order and frequency derived, sizes calibrated on 309–313). Part 2: K2 formula confirmed; cooled z-distribution ruled out as the cause of the deficit and the asymmetry. `reports/E006_theorist.md` |
 
 Waiting to be sent, in this order per agent:
@@ -44,14 +43,13 @@ Waiting to be sent, in this order per agent:
   tilt picture; prediction on file: seed 320 largest at about −150 kHz, 322 and 323 near zero, rank correlation
   with the tilt amplitude at least 0.6), then rank 6 (echo off resonance) and rank 7 (where the cold sits), whose
   predictions are on file (E001 b, c).
-- dynamite, only while no sweep step is open: **E005** (figures for N5, N6, I5; the N1 dip
+- dynamite, only while sweep arrays are running or waiting: **E005** (figures for N5, N6, I5; the N1 dip
   against its local baseline), then the redo of C2 and N3 with the fit-free tail ratio on the fine scans.
 - Theorist: **E010** (figures for C3, C5, I4, C2), after E011.
 - dynamite, about 20 min, its own proposal after E009: split the bath share at the plateau into ZZ, flip-flop
   and onsite, and rank it against the largest P1–P1 flip-flop coupling.
-- dynamite, a few minutes each, from the Theorist's E006: S1, the plateau of the first cooling cycle against
-  c_pred (predicted: the same −0.07 deficit within 0.02; a cooled-distribution cause would give none); S2 to
-  S4 as listed in `reports/E006_theorist.md`.
+- dynamite, a few minutes each, from the Theorist's E006: S2 to S4 as listed in `reports/E006_theorist.md`
+  (S1 is done, E012).
 
 **Predictions on file, written before the runs** (Theorist, `reports/E001_theorist.md`):
 
@@ -163,9 +161,6 @@ Raised by E002: every fitted T₋/T₊ (N2, N3, C2, C5) mixes a fast plateau wit
 
 ## Needs the human now
 
-0. **Frequency sweep, F4: go-ahead needed in the dynamite window.** Push to GitHub, `git pull` on the cluster,
-   purge and environment checks, `sbatch --test-only`. About 15 min, no compute, nothing submitted. After it
-   comes F5: cluster validation, 5 pairs, about 25 core-h.
 1. Done 2026-12-16: go given; tier A standing approval written into `MBC_dynamite/CLAUDE.md` (gitignored, on
    disk only) and `MBC_density_matrix/CLAUDE.md` §8a (committed). If an agent's window shows a held message
    from the dispatcher, approve it there.
