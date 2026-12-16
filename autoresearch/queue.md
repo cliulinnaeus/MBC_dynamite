@@ -15,7 +15,7 @@ take longer, so they need to be run first."
 | Order | What | Who | State |
 |---|---|---|---|
 | 1 | **Frequency sweep, steps F4 to F10** | dynamite | **Running: the human approved F4 to F10 in the dynamite session.** F3 done (194 dry runs clean). Now F4 (push, pull, checks), then F5 (cluster validation, about 25 core-h), then F6 (blocks A + E). The arm reports each launch in one line and takes no tier A until a step waits on the cluster. |
-| 3 | Prediction file for the sweep (rank 3), on file before block A is submitted in F6 | Theorist | **in flight as E011** |
+| 3 | Prediction file for the sweep (rank 3), on file before block A is submitted in F6 | Theorist | **Done, E011, committed before block A.** `reports/E011_theorist.md` |
 | 4 | Tier A, in the time left | all | see below |
 
 ## In flight
@@ -23,7 +23,7 @@ take longer, so they need to be run first."
 | id | Agent | Sent | Task | State |
 |---|---|---|---|---|
 | E003 | density matrix | 2026-12-16 | Rank 1: free tail of 50 T after m = 0, 10, 100, 1000 resets, L = 7, W = 0, 5, 10 | sent, no reply yet |
-| E011 | Theorist | 2026-12-16 | Prediction file for the frequency sweep, before block A is submitted (F6): hole position and visibility per seed, probe resonance, diagonal against off-diagonal, bond energies | sent, no reply yet |
+| E010 | Theorist | 2026-12-16 | Test of C3 on the existing 4.0 MHz spectra: is there a dip in S₁/S₀ at the predicted positions for r311 (4.63 MHz) and r318 (7.35 MHz), which lie outside the window the Theorist calibrated on? Plus the figures for C3 and I4 | sent, no reply yet |
 
 Done so far:
 
@@ -35,6 +35,7 @@ Done so far:
 | E007 | dynamite | `keep` → K2: the fast drop of the NV energy is static-field dephasing, no free parameter. K1 extended to W = 5 |
 | E009 | dynamite | `keep` → K3: in one cycle 57 to 72 % of the NV's energy gain comes out of the bath; the bath share falls with the nearest NV–P1 coupling (ρ = −0.72 to −0.90). My prediction that the bath does not move at the plateau failed |
 | E012 | dynamite | `keep` → K2 extended: the plateau deficit is the same in the first cooling cycle (paired difference ≤ 0.002, n = 150), so it is not caused by the cooling; the field is not static over 2 to 10 μs |
+| E011 | Theorist | Predictions for the frequency sweep on file before block A: hole position per seed (r314 displaced to 3.71 and 5.47 MHz; none near ω_c in r313, r316, r318), probe line at Ω_d = Ω_c with a fixed sinc² shape, diagonal over off-diagonal ratio 1.3, named bond per seed. `reports/E011_theorist.md` |
 | E006 | Theorist | Part 1: sharp echo of seeds 314–323 predicted from the couplings, committed before the run (order and frequency derived, sizes calibrated on 309–313). Part 2: K2 formula confirmed; cooled z-distribution ruled out as the cause of the deficit and the asymmetry. `reports/E006_theorist.md` |
 
 Waiting to be sent, in this order per agent:
@@ -45,7 +46,8 @@ Waiting to be sent, in this order per agent:
   predictions are on file (E001 b, c).
 - dynamite, only while sweep arrays are running or waiting: **E005** (figures for N5, N6, I5; the N1 dip
   against its local baseline), then the redo of C2 and N3 with the fit-free tail ratio on the fine scans.
-- Theorist: **E010** (figures for C3, C5, I4, C2), after E011.
+- Theorist: after E010, nothing queued that it can do alone. The figures for C2 and C5 wait for the dynamite
+  arm's redo with the fit-free tail ratio, since K2 shows the fitted T₋/T₊ they rest on mixes plateau and tail.
 - dynamite, about 20 min, its own proposal after E009: split the bath share at the plateau into ZZ, flip-flop
   and onsite, and rank it against the largest P1–P1 flip-flop coupling.
 - dynamite, a few minutes each, from the Theorist's E006: S2 to S4 as listed in `reports/E006_theorist.md`
