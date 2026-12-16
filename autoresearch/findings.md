@@ -489,7 +489,11 @@ energy against cycle, per seed and mean.*
 **Dispatcher's reading.** The histogram is visibly shifted to the right of the unit normal; this is not a clean
 pass. In the right panel 4 of 5 seeds sit near +1 from cycle 3 on and the fifth (311) climbs from −1.1 to +0.75,
 so the offset grows after the first reset and is not one seed. Two bookkeeping mismatches for the owner: the
-figure says 6 observables where the claim said 7, and 5 × 5 × 6 × 21 = 3150, not 3125.
+figure says 6 observables where the claim said 7, and 5 × 5 × 6 × 21 = 3150, not 3125. **Answered by the owner (E003):** the P1–P1 energy is the sum of ZZ and flip-flop,
+so 7 observables are compared and 6 are independent; the NV–P1 energy at t = 0 of each cycle is zero in every
+trajectory, so 25 points have sem = 0 and are checked separately (they match to 4.7e-16 MHz). Wording: "7
+energy observables, 6 of them independent; 3125 z-scores plus 25 exact zeros." The bookkeeping is closed; the
+one-sided offset is not.
 
 This matters beyond X1: it is the only cross-code test of the multi-cycle dynamite estimator, and every
 multi-cycle dynamite number rests on that estimator. Resolving it is queue rank 2a.
@@ -731,3 +735,85 @@ realizations, every term recorded). Small: the ±X probe cycles at 4.0 MHz (onsi
 - **What it means for the project question.** For one cycle the answer is "mostly the bath": 57 to 72 % of the
   NV's energy gain is taken out of the bath, less with disorder and much less when one P1 sits close to the
   NV. Whether this stays true over many cycles is open.
+
+### K4 · At L = 7 the cooled state does not refill over 50 periods, and the echo train dies in about one period
+
+**Claim (E003, density matrix, 2026-12-16; exact reset, 5 seeds 309–313, drive left on, 0.2 μs sampling).**
+After m resets the resetting stops and the system evolves freely for 50 T.
+
+- **No refill.** The NV energy stays below the m = 0 control by the same amount for 50 periods, in every seed,
+  at every W and m.
+- **The sharp echo repeats at 2T and is lost by 3T to 4T.** Ratio per period r ≈ 0.2 to 0.4.
+- **No dependence of r on W is resolved**, and the point estimates go against the prediction.
+
+**Numbers.**
+
+| W | m | NV energy minus control, late window [40T, 50T], kHz (mean; median) | late minus early [2T, 5T] |
+|---|---|---|---|
+| 10 | 10 | −103.5; −83.3 | +0.26 ± 0.17 |
+| 10 | 100 | −159.9; −104.0 | +0.19 ± 0.19 |
+| 10 | 1000 | −172.2; −108.0 | −0.16 ± 0.24 |
+| 5 | 1000 | −218.4; −199.7 | +0.29 ± 0.48 |
+| 0 | 1000 | −150.8; −162.3 | −0.24 ± 0.45 |
+
+Sharp echo at t = kT, W = 10, m = 1000, mean over 21 periods (kHz): k = 1: −64.1 ± 30.6 (per seed −8.2, −11.0,
+−175.1, −48.3, −77.7; median −48.3). k = 2: −21.5 ± 15.5 (median −5.2). k = 3: −9.8 ± 5.1, inside the
+background of 11. With the m = 0 control subtracted chain by chain: −59.1 ± 24.6, −18.2 ± 7.2, −5.9 ± 6.0.
+Ratio r at m = 100, control subtracted, 68 % bootstrap over seeds: 0.43 [0.30, 0.50] (W = 0), 0.23 [0.19, 0.27]
+(W = 5), 0.30 [0.23, 0.49] (W = 10).
+
+**Against the prediction on file first (E001 a, Theorist).**
+
+| Item | Predicted | Outcome |
+|---|---|---|
+| Echo train | same sign, r = 0.45 ± 0.10 at m ≥ 100, about −11 kHz at 3T | sign yes at k = 1, 2; r = 0.30 to 0.33, low side, intervals overlap; 3T agrees in size but is not resolved |
+| Nothing above 3 kHz from 6T | | not testable, background 4 to 15 kHz |
+| r smaller at W = 0 | r(0) ≤ 0.7 r(10) | **not supported**: r(0) − r(10) = +0.13 [−0.06, +0.19]; the inequality holds in 7 to 9 % of bootstrap samples |
+| No refill | difference to control stays negative, keeps ≥ 0.8 of its maximum | **holds**: negative in every window of all 45 chains; late/max median 0.96 to 0.99, lowest seed 0.80 |
+| Energy terms after the stop | no common sign, change below 2 sem | size holds (largest 1.7 sem) |
+
+**Status.** `keep`: exact numerics, prediction on file before the run, figures below. Limits, from the owner:
+the control subtraction was added after seeing the data (raw values are given next to it); r is carried by
+seeds 311 and 313 (without 311, r at W = 10 moves from 0.30 to 0.47–0.49); the run went over the tier A
+budget (42 min); the Theorist's extra reset at 50T was not done (needs a source change, tier B). **A closed
+bath of six spins cannot refill, as the Theorist wrote beforehand, so this says nothing about L = 17.**
+
+**A warning for every window mean in this project** (owner): at 1 μs sampling the NV oscillation aliases and
+single window means are off by up to 22 kHz; a slow drift of 3 to 5 kHz in seed 311 vanished at 0.2 μs. The
+same can affect window means of dynamite runs with dt ≥ 1 μs.
+
+Report `reports/E003_density_matrix.md`; script `MBC_density_matrix/tools/autoresearch_E003.py` (that repo,
+commit 0d268cf); data `MBC_density_matrix/data/echo_Tscan_L7_tail10` and `echo_Tscan_L7_tail50_dt02`.
+
+![K4 refill](figures/E003_refill.png)
+
+*NV energy minus the m = 0 control, mean over each period with ± 5 μs around kT left out, against time after
+the last reset. Every seed and the mean.*
+
+![K4 echo train](figures/E003_echo_train.png)
+
+*Sharp echo S_k against k: every seed, mean ± sem, median, mean with the control subtracted, the predicted
+envelope (pink) and the background (grey). Bottom row: the profile around kT for k = 1, 2, 3 at W = 10,
+m = 1000.*
+
+![K4 raw tail](figures/E003_tail_raw.png)
+
+*Raw NV energy over the 50 T tail at 0.2 μs, every seed and the mean.*
+
+**Dispatcher's reading.**
+- Refill figure: supported without reservation. Every line is flat from the first period to the fiftieth; the
+  mean does not move on the scale of the plot. Seeds 309 and 312 beat by up to ± 20 kHz with no trend. The
+  level differs between seeds by a factor of ten (−30 to −430 kHz), so the mean level is a property of five
+  seeds, but its constancy is seen in each one.
+- Echo-train figure: the k = 1 point is clearly outside the grey band in every panel (−50 to −70 kHz); k = 2
+  is outside it only in the mean, at −15 to −25; from k = 3 on the points are inside the band. So "repeats
+  once, then gone" is what is shown, and r is a two-point statement. The steepest lines are one seed per row:
+  313 at W = 0 and 5, 311 at W = 10.
+- Bottom row: in seed 311 the fast part swings by ± 60 to ± 100 kHz at every sample around kT. Its −175 at
+  k = 1 stands out of that; its −82 at k = 2 does not stand out by much, and at k = 3 the swings are larger
+  than the point. The train beyond k = 1 therefore rests on the average over 21 periods and five seeds.
+- Raw figure: the per-seed oscillation (several hundred kHz in 311 and 313) is 10 to 100 times the echo; no
+  drift of any band over 50 T is visible. The figure shows the stationarity, not the echo.
+- **What it means for the project question.** At this size the cold stays where it is once the resets stop,
+  and the only memory of the reset period lasts one more period. The hole-lifetime question (Q2) cannot be
+  answered at L = 7; it needs a bath that can refill (L = 13 to 17, tier B, no plan yet).

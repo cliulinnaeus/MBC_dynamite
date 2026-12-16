@@ -56,7 +56,8 @@ once F7 is on the cluster and the human has decided on F8, or earlier if the hum
 
 | id | Agent | Sent | Task | State |
 |---|---|---|---|---|
-| E003 | density matrix | 2026-12-16 | Rank 1: free tail of 50 T after m = 0, 10, 100, 1000 resets, L = 7, W = 0, 5, 10 | two figures on disk since 17:03, no report. Session back at 17:30; status question sent then, no reply by 17:46 (the session shows idle; the message may be waiting for the human's approval in that window) |
+| E008 | density matrix | 2026-12-16 | Ten new seeds 314–323 at L = 7, W = 10 and W = 0, m = 100: per-seed sharp echo against the Theorist's prediction on file (E006 part 1). At most 4 processes | sent |
+| E014 | Theorist | 2026-12-16 | Prediction for the outcome-resolved echo at L = 7 (each reset outcome followed separately); response to the failed W dependence of r in E003 | sent |
 | E005 | dynamite | 2026-12-16 | While the arrays run: depth of the dip at −4.0 MHz against its local baseline, per realization (Theorist predicts a dip in 5 seeds, the dispatcher reads 2); figures for N6, I5, N5 | **parked 2026-12-16** by the human's rule (submissions first). Part 1 (the dip) had already run once: numbers in `reports/E005_dip_numbers.json`, draft figure `figures/N1_dip_vs_local_baseline.png`, no report; result under N1 in `findings.md`, provisional. Report, clean figure and the N6, I5, N5 figures after F7 |
 
 Done so far:
@@ -69,6 +70,7 @@ Done so far:
 | E007 | dynamite | `keep` → K2: the fast drop of the NV energy is static-field dephasing, no free parameter. K1 extended to W = 5 |
 | E009 | dynamite | `keep` → K3: in one cycle 57 to 72 % of the NV's energy gain comes out of the bath; the bath share falls with the nearest NV–P1 coupling (ρ = −0.72 to −0.90). My prediction that the bath does not move at the plateau failed |
 | E012 | dynamite | `keep` → K2 extended: the plateau deficit is the same in the first cooling cycle (paired difference ≤ 0.002, n = 150), so it is not caused by the cooling; the field is not static over 2 to 10 μs |
+| E003 | density matrix | `keep` → K4: at L = 7 no refill over 50 periods (late minus early below 0.3 kHz on a level of 100 to 220 kHz); the sharp echo repeats at 2T and is gone by 3T to 4T (r ≈ 0.2 to 0.4). The predicted W dependence of r is not supported. X1 bookkeeping answered. Says nothing about L = 17 |
 | E010 | Theorist | `keep`, as a failed prediction: no dip at the shifted position predicted by C3 in r311 or r318, by a rule committed first. C3 is contradicted as a rule for where the hole sits, beyond the weakly coupled seeds. Figure for C3 now exists |
 | E013 | Theorist | Amendment to the sweep prediction after E010, on file before any block A result is downloaded. E011 is unchanged; the amendment says what is withdrawn, kept and replaced, and names one separating observation. Contents only in `reports/E013_theorist.md` (blind comparison). Obsidian Q1 updated by the Theorist |
 | E013b | Theorist | I4: `discard`. The mean revival at t = T at L = 17 does not replicate in a second block of 500 trajectories (cycle 2 net −0.4 ± 0.6 kHz). New and unchecked: the spread over trajectories jumps at t = T after a reset. Figure for I4 now exists |
@@ -77,7 +79,7 @@ Done so far:
 
 Waiting to be sent, in this order per agent:
 
-- density matrix: **E008** (after E003: the ten new seeds 314–323, as an out-of-sample test of the Theorist's
+- density matrix: **E008, sent** (the ten new seeds 314–323, as an out-of-sample test of the Theorist's
   tilt picture; prediction on file: seed 320 largest at about −150 kHz, 322 and 323 near zero, rank correlation
   with the tilt amplitude at least 0.6), then rank 6 (echo off resonance) and rank 7 (where the cold sits), whose
   predictions are on file (E001 b, c).
