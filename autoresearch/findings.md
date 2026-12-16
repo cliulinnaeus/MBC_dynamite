@@ -42,6 +42,12 @@ study.
 | C4 | There are two widths. The hole in S₁/S₀ is about 0.2 MHz wide. The probe resonance is Fourier-limited. | Probe FWHM 0.025–0.036 MHz against 0.886·2π/T = 0.028 MHz at T = 200 μs. "Width ∝ 1/T" is untested. |
 | C5 | The sharp probe resonance appears only where the bath field is frozen. Confounded with W and with the nearest-P1 coupling. | T₋/T₊ ≥ 7.3 only when C₀(200 μs)/⟨b_z²⟩ ≥ 0.7 (4 cases, all W = 10); ≤ 3.5 in every case below 0.6. Spearman 0.79 within W = 10 (n = 8). |
 
+Weak, not among the Theorist's claims (it rests on dt = 2 μs data, so the standing caution applies):
+
+| id | Observation | Numbers |
+|---|---|---|
+| I4 | A small ensemble revival of the NV energy at the end of cycles 2 and 3 at L = 17. Theorist's analysis of 2026-12-07 on dynamite's traj_conv data, r312, 500 trajectories. Statistic: s = E(T) − [2E(T−2) − E(T−4)]. Per trajectory it is several times larger, with both signs. r313 was too noisy to use. | Raw: −3.2 (cycle 2), −5.3 (cycle 3, fresh reset draw; −5.4 ± 1.3 with the reused draw). The same statistic at the end of cycle 1, where no reset precedes, is −2.2 ± 0.2. **Net: −1.0 ± 0.8 (cycle 2), −3.1 ± 1.0 (cycle 3).** |
+
 C1 and I1 do not conflict: C1 is the 0.2 MHz hole in the bare spectrum (no W dependence), I1 is the 0.03 MHz
 probe resonance (grows with W). Explaining why they differ is the Theorist's open question O1.
 
@@ -52,7 +58,8 @@ probe resonance (grows with W). Explaining why they differ is the Theorist's ope
 | X1 | Density matrix and dynamite (Haar-state mean) agree on all 7 energy observables at L = 12, with bit-identical couplings. | 2026-09-16: 5 seeds × 5 cycles × 7 observables × 21 points, max \|z\| = 3.74 over 3125 points, 4 above 3σ against 8.4 expected. Flagged, not failed: the block-mean z of the total energy drifts from +0.03 to +0.63 by cycle 5. |
 
 Gaps: no cross-check at L = 10 or 14. **The echo itself has no cross-code check** (dynamite would need dt ≤ 0.2 μs
-and unbiased reset seeds). The only contact is qualitative, with I4 below.
+and unbiased reset seeds). The only contact is I4 above: same sign, but weak (net −1.0 ± 0.8 and −3.1 ± 1.0 kHz)
+and from dt = 2 μs data.
 
 ## Imported, owner has not replied yet
 
@@ -62,9 +69,8 @@ corrected or dropped when its owner's baseline arrives.
 | id | Claim | Owner | Source |
 |---|---|---|---|
 | I1 | After one cooling cycle at ω_c = 4.0 MHz the ±X probe ratio T₋/T₊ has a sharp resonance at 4.0 MHz that grows with disorder: absent at W = 0, weak at W = 5, sharp at W = 10. | dynamite | fine probe scan, 2026-12-09 |
-| I4 | In bias-free trajectory data at L = 17 the ensemble revival at the end of cycles 2 and 3 is small: −3.2 and −5.3 kHz for r312, noise floor 1.7. Per trajectory it is several times larger, with both signs. (Same sign and size as the broad part of D1.) | dynamite | traj_conv data, 2026-12-07 |
 | I5 | Clusters with isolation η ≳ 2 to 3 block thermalization, with or without the NV. | dynamite | thermalization analysis |
-| I6 | Chained cycles with a reused reset draw are biased from cycle 3 on. A toy model shows the reused draw alone can create revivals at T and 2T. | dynamite | seed-bias study |
+| I6 | Chained cycles with a reused reset draw are biased from cycle 3 on. | dynamite | seed-bias study |
 
 (I3, the imported echo claim, is replaced by D1 and D2. I2, "T₋/T₊ ≫ S₁(+)/S₁(−) at large W", is replaced by
 C2, which puts numbers on it.)
@@ -74,7 +80,11 @@ C2, which puts numbers on it.)
 - Saturation of the cooling (gain per cycle 0.104 → 0.004 MHz over 15 cycles): seen only on the biased chain.
 - Growth of the revival with cycle count at L = 17, and "weak first, strong second": same chain. (D2 shows
   growth then saturation at L = 7 with the exact reset; that is a different size and a different quantity.)
-- Hole width = Fourier limit (0.886·2π/T = 0.028 MHz at T = 200 μs): an inference, never tested by changing T.
+- Probe-resonance width ∝ 1/T. It sits at the Fourier limit at T = 200 μs (C4), but T has never been changed.
+  (The hole in S₁/S₀ is about 0.2 MHz wide and is not Fourier-limited.)
+- That a reused reset draw alone creates revivals. This comes from the Theorist's numpy toy, which is an
+  illustration, not a result. In the toy the reused draw gave revivals at T and 2T only with a static field;
+  without one, a weak revival at T appeared for reused and fresh draws alike.
 - Whether the hole refills after the resets stop (Q2): no data.
 - Whether the echo needs the NV to be on resonance with the bath: not tested.
 - Why the golden rule fails at W = 10 (C2): the neglected NV–P1 term (C3) or probe backaction on a finite bath.
