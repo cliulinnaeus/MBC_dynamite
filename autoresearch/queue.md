@@ -57,7 +57,7 @@ once F7 is on the cluster and the human has decided on F8, or earlier if the hum
 | id | Agent | Sent | Task | State |
 |---|---|---|---|---|
 | E008 | density matrix | 2026-12-16 | Ten new seeds 314–323 at L = 7, W = 10 and W = 0, m = 100: per-seed sharp echo against the Theorist's prediction on file (E006 part 1). At most 4 processes | sent |
-| E015 | Theorist | 2026-12-16 | Second literature pass (rank 13): echo at the reset period, hole burning and refill in disordered spin baths, outcome-dependent dynamics after a reset. Reading only | sent |
+| E016 | Theorist | 2026-12-16 | Read in full the three papers the literature pass leans on, check that every reference of E015 exists as cited, and say exactly what is pre-empted | sent |
 | E005 | dynamite | 2026-12-16 | While the arrays run: depth of the dip at −4.0 MHz against its local baseline, per realization (Theorist predicts a dip in 5 seeds, the dispatcher reads 2); figures for N6, I5, N5 | **parked 2026-12-16** by the human's rule (submissions first). Part 1 (the dip) had already run once: numbers in `reports/E005_dip_numbers.json`, draft figure `figures/N1_dip_vs_local_baseline.png`, no report; result under N1 in `findings.md`, provisional. Report, clean figure and the N6, I5, N5 figures after F7 |
 
 Done so far:
@@ -70,6 +70,7 @@ Done so far:
 | E007 | dynamite | `keep` → K2: the fast drop of the NV energy is static-field dephasing, no free parameter. K1 extended to W = 5 |
 | E009 | dynamite | `keep` → K3: in one cycle 57 to 72 % of the NV's energy gain comes out of the bath; the bath share falls with the nearest NV–P1 coupling (ρ = −0.72 to −0.90). My prediction that the bath does not move at the plateau failed |
 | E012 | dynamite | `keep` → K2 extended: the plateau deficit is the same in the first cooling cycle (paired difference ≤ 0.002, n = 150), so it is not caused by the cooling; the field is not static over 2 to 10 μs |
+| E015 | Theorist | Literature pass, from abstracts only (`baseline`, provisional). Echo train at the reset period: no precedent found. Hole burning as a sign of localization in a driven steady state: already published (De Luca and Rosso, PRL 115, 080401, 2015), which pre-empts the framing of Obsidian Q2. Conditional revival after successive measurements: known for non-interacting nuclear baths (Cakir and Takagahara, PRB 77, 115304, 2008), which partly pre-empts E014. No refill time found for a dipolar electron-spin bath. `reports/E015_theorist.md` |
 | E014 | Theorist | Prediction on file for the echo resolved by reset outcome at L = 7: the +X branch (minority, weight 0.04 to 0.40) carries a positive echo of 40 to 250 kHz at t = T, the −X branch a negative one, and they cancel down to the non-selective echo. The rival reading (both branches carry the same small negative echo) differs in the sign of the +X branch. The W dependence of r predicted in E001 a is withdrawn for L = 7. `reports/E014_theorist.md` |
 | E003 | density matrix | `keep` → K4: at L = 7 no refill over 50 periods (late minus early below 0.3 kHz on a level of 100 to 220 kHz); the sharp echo repeats at 2T and is gone by 3T to 4T (r ≈ 0.2 to 0.4). The predicted W dependence of r is not supported. X1 bookkeeping answered. Says nothing about L = 17 |
 | E010 | Theorist | `keep`, as a failed prediction: no dip at the shifted position predicted by C3 in r311 or r318, by a rule committed first. C3 is contradicted as a rule for where the hole sits, beyond the weakly coupled seeds. Figure for C3 now exists |
@@ -210,6 +211,11 @@ Raised by E002: every fitted T₋/T₊ (N2, N3, C2, C5) mixes a fast plateau wit
 
 ## Needs the human now
 
+- New 2026-12-16, from the literature pass (E015), no action required but worth a read by you: De Luca and
+  Rosso, PRL 115, 080401 (2015), hole burning in a driven steady state as a sign of localization; Cakir and
+  Takagahara, PRB 77, 115304 (2008), conditional bath squeezing by successive measurements. Both touch the
+  novelty of the hole (Q2) and of the outcome-resolved echo (E014). The Theorist is reading them in full
+  (E016).
 0. Done 2026-12-16 17:30: the three agent sessions are back under their old names. Rule and status
    questions sent; replies pending. Open: whether each session kept its context.
 1. Done 2026-12-16: go given; tier A standing approval written into `MBC_dynamite/CLAUDE.md` (gitignored, on
