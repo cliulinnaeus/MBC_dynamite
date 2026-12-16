@@ -56,7 +56,7 @@ once F7 is on the cluster and the human has decided on F8, or earlier if the hum
 
 | id | Agent | Sent | Task | State |
 |---|---|---|---|---|
-| E008 | density matrix | 2026-12-16 | Ten new seeds 314–323 at L = 7, W = 10 and W = 0, m = 100: per-seed sharp echo against the Theorist's prediction on file (E006 part 1). At most 4 processes | sent |
+| E017 | density matrix | 2026-12-16 | Echo at t = T resolved by the outcome of the last reset, L = 7, analysis script on saved states (no source change). Prediction on file: E014. At most 4 processes | sent |
 | E016 | Theorist | 2026-12-16 | Read in full the three papers the literature pass leans on, check that every reference of E015 exists as cited, and say exactly what is pre-empted | sent |
 | E005 | dynamite | 2026-12-16 | While the arrays run: depth of the dip at −4.0 MHz against its local baseline, per realization (Theorist predicts a dip in 5 seeds, the dispatcher reads 2); figures for N6, I5, N5 | **parked 2026-12-16** by the human's rule (submissions first). Part 1 (the dip) had already run once: numbers in `reports/E005_dip_numbers.json`, draft figure `figures/N1_dip_vs_local_baseline.png`, no report; result under N1 in `findings.md`, provisional. Report, clean figure and the N6, I5, N5 figures after F7 |
 
@@ -70,6 +70,7 @@ Done so far:
 | E007 | dynamite | `keep` → K2: the fast drop of the NV energy is static-field dephasing, no free parameter. K1 extended to W = 5 |
 | E009 | dynamite | `keep` → K3: in one cycle 57 to 72 % of the NV's energy gain comes out of the bath; the bath share falls with the nearest NV–P1 coupling (ρ = −0.72 to −0.90). My prediction that the bath does not move at the plateau failed |
 | E012 | dynamite | `keep` → K2 extended: the plateau deficit is the same in the first cooling cycle (paired difference ≤ 0.002, n = 150), so it is not caused by the cooling; the field is not static over 2 to 10 μs |
+| E008 | density matrix | `keep` → K5: with ten new seeds the echo at t = T is negative in 15 of 15 at both W, and its size follows the order predicted from the couplings before the run (ρ = +0.98 at W = 10, +0.92 at W = 0). The prediction's size factor fails at W = 0. The profiles show a wave packet locked to t = T, not a single-sample dip. D2 is no longer "two seeds" |
 | E015 | Theorist | Literature pass, from abstracts only (`baseline`, provisional). Echo train at the reset period: no precedent found. Hole burning as a sign of localization in a driven steady state: already published (De Luca and Rosso, PRL 115, 080401, 2015), which pre-empts the framing of Obsidian Q2. Conditional revival after successive measurements: known for non-interacting nuclear baths (Cakir and Takagahara, PRB 77, 115304, 2008), which partly pre-empts E014. No refill time found for a dipolar electron-spin bath. `reports/E015_theorist.md` |
 | E014 | Theorist | Prediction on file for the echo resolved by reset outcome at L = 7: the +X branch (minority, weight 0.04 to 0.40) carries a positive echo of 40 to 250 kHz at t = T, the −X branch a negative one, and they cancel down to the non-selective echo. The rival reading (both branches carry the same small negative echo) differs in the sign of the +X branch. The W dependence of r predicted in E001 a is withdrawn for L = 7. `reports/E014_theorist.md` |
 | E003 | density matrix | `keep` → K4: at L = 7 no refill over 50 periods (late minus early below 0.3 kHz on a level of 100 to 220 kHz); the sharp echo repeats at 2T and is gone by 3T to 4T (r ≈ 0.2 to 0.4). The predicted W dependence of r is not supported. X1 bookkeeping answered. Says nothing about L = 17 |
@@ -81,7 +82,7 @@ Done so far:
 
 Waiting to be sent, in this order per agent:
 
-- density matrix: **E008, sent** (the ten new seeds 314–323, as an out-of-sample test of the Theorist's
+- density matrix: E008 is done (K5); what follows in this entry is kept for the record (the ten new seeds 314–323, as an out-of-sample test of the Theorist's
   tilt picture; prediction on file: seed 320 largest at about −150 kHz, 322 and 323 near zero, rank correlation
   with the tilt amplitude at least 0.6), then rank 6 (echo off resonance) and rank 7 (where the cold sits), whose
   predictions are on file (E001 b, c).
@@ -89,9 +90,10 @@ Waiting to be sent, in this order per agent:
   a time: E005 again, then the redo of N2, N3 and C2 with the fit-free tail ratio on the fine scans.
 - dynamite, after the submissions, a few minutes: repeat the E010 test (r311 at 4.63 MHz, r318 at 7.35 MHz)
   with the E005 statistic, so the verdict on C3 does not rest on the Theorist's script alone.
-- density matrix, after E008: follow each reset outcome separately at L = 7 (X measurement of the NV at
-  t = T, both branches with their weights; the weighted sum must equal the non-selective run). Prediction on
-  file, E014. Whether it needs a source change (then tier B) is asked inside E008.
+- density matrix: the outcome-resolved echo is sent as E017 (possible with an analysis script on the saved
+  pre-reset state, no source change; the C++ code itself cannot follow a branch).
+- Theorist, after E016: its answer to E008 (the size factor at W = 0 failed; weak seeds lie above the
+  prediction; the echo is a locked wave packet), and whether the width of the packet is predicted.
 - dynamite, after the submissions, a few minutes, no run: is the t = T point of a chained cycle measured
   before anything is done to the state (I4, spread jump in the last point)?
 - Theorist: after E015, nothing queued that it can do alone. The figures for C2 and C5 wait for the dynamite

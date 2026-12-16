@@ -403,6 +403,11 @@ and describes neither. The W = 0 panel looks like the W = 10 panel. In the botto
 with positive lobes on both sides, so at 0.2 μs sampling its shape is not resolved; only the L = 7 fine scan
 (figure under D1) resolves it. Open: what distinguishes seeds 311 and 313 (E008).
 
+**Update, E008 (2026-12-16).** With ten more seeds the sharp echo is negative in 15 of 15 at both W, and its
+size is ordered by the couplings as predicted beforehand. "Carried by two of five seeds" was a sample of a
+broad distribution: the three largest of 15 hold 54 % (W = 10) and 48 % (W = 0) of the summed size. Quote mean
+and median together: −43.6 ± 11.7 and −17.8 kHz at W = 10, m = 100. See K5.
+
 ### D3 · The broad part peaks after a few resets and then fades
 
 **Claim (reworded by the owner in E004).** The broad part is largest near m = 3 to 10 and fades under many
@@ -817,3 +822,81 @@ m = 1000.*
 - **What it means for the project question.** At this size the cold stays where it is once the resets stop,
   and the only memory of the reset period lasts one more period. The hole-lifetime question (Q2) cannot be
   answered at L = 7; it needs a bath that can refill (L = 13 to 17, tier B, no plan yet).
+
+### K5 · At L = 7 the echo at t = T has the same sign in every seed, and its size is fixed by the NV–P1 couplings
+
+**Claim (E008, density matrix, 2026-12-16; exact reset, m = 100, 41 periods T = 120 to 280 μs, 0.2 μs).** Ten
+new seeds (314–323), with the order and size of their sharp echo predicted from the couplings alone and
+committed before the run (E006 part 1, commit 71e08b6 at 17:08; chains started 18:01).
+
+**Numbers.**
+
+| | W = 10 | W = 0 |
+|---|---|---|
+| Sign, new 10 seeds | negative in 10 of 10 | 10 of 10 |
+| Sign, all 15 (m = 0 control for comparison) | 15 of 15 (control 8 of 15) | 15 of 15 (control 6 of 15) |
+| Mean ± sem; median, all 15, kHz | −43.6 ± 11.7; −17.8 | −57.7 ± 13.4; −30.9 |
+| Range of sizes, kHz | 3.8 to 140 | 6.0 to 149 |
+| Spearman, measured size against predicted order, new 10 | +0.98 | +0.92 |
+| Same against \|J₀ᵢ\|max | +0.95 | +0.90 |
+| Echo above twice the seed's own background | 14 of 15 | 14 of 15 |
+
+**Against the prediction on file first (E006 part 1, Theorist).**
+
+| Item | W = 10 | W = 0 |
+|---|---|---|
+| Rank correlation ≥ 0.8, wrong below 0.6 | 0.98, holds | 0.92, holds |
+| Seed 320 largest, wrong if not in the top two | first (−127) | second (−142; 321 is −149) |
+| Strongly tilted seeds above weakly tilted, at most 2 of 25 pairs reversed | 0 | 1 |
+| Negative in at least 9 of 10 | 10 | 10 |
+| Size within the stated range for at least 5 of 7 seeds | 7 of 7 | **2 of 7, fails** |
+| 314, 322, 323 below 10 kHz | **323 fails** (−12.5, mostly the broad part) | holds |
+| Fast frequency within 10 % | 7 of 9 | 7 of 9 |
+
+The dispatcher's weaker prediction (negative in at least 8 of 10, median between −5 and −65 kHz) holds at
+both W (medians −16.3 and −28.1).
+
+**Status.** `keep`: exact numerics, prediction on file before the run, figures below. This also lifts D2 from
+"two seeds" to a property of the ensemble at L = 7. Limits, from the owner:
+- The predicted tilt amplitude and |J₀ᵢ|max correlate at +0.99 across these seeds, so the run does not
+  separate the Theorist's tilt picture from "the nearest P1 sets the size".
+- The background also grows with the coupling (ρ = +0.92, +0.99), and the m = 0 control alone gives +0.50 and
+  +0.71, so the rank correlation of the size is weak evidence by itself. The strong part is the common sign.
+  Relative to its own background the echo does not grow with the coupling (ρ = −0.27, −0.43).
+- The size factor of the prediction at W = 0 failed; by the Theorist's own rule the factor goes and the
+  picture stays.
+- Seen afterwards, not a planned test: the echo is larger at W = 0 than at W = 10 by 14.1 ± 6.2 kHz (paired,
+  15 seeds, larger in 11 of 15).
+- L = 7, one disorder draw per seed. No cross-code check with dynamite yet (queue rank 2).
+
+Report `reports/E008_density_matrix.md`; script `MBC_density_matrix/tools/autoresearch_E008.py` (that repo,
+commit b32ee3a); data `MBC_density_matrix/data/echo_Tscan_L7_newseeds`.
+
+![K5 measured against predicted](figures/E008_measured_vs_predicted.png)
+
+*Measured against predicted size of the sharp echo, one point per seed, bars = the seed's background. Red: new
+seeds, predicted before the run. Blue: seeds 309–313, used for calibration.*
+
+![K5 profiles](figures/E008_profiles_new_seeds.png)
+
+*NV energy within ± 3 μs of t = T for the ten new seeds, mean over 41 periods, 20 μs running mean removed.
+Blue: after 100 resets. Grey: m = 0 control. Band: background.*
+
+**Dispatcher's reading.**
+- First figure: supported. The red points follow the diagonal over two decades at both W. Two things the
+  rank correlation hides: at W = 10 every seed predicted below 10 kHz lies above the line, by a factor of 2
+  to 18 (323: predicted 0.7, measured 12.5), so the prediction is too small for weakly coupled seeds; and the
+  background bars of 318 (W = 10) and 319 (W = 0) reach half the value.
+- Second figure: this changes how "sharp echo" should be read. In most seeds the point at t = T is not an
+  isolated dip. It is the central trough of an oscillation that fills the whole ± 3 μs window and is several
+  times larger than the control (315 at W = 0: ± 20 kHz against ± 2). In 315 (W = 10), 317 and 318 the
+  neighbouring troughs are as deep as the one at T, or deeper (318, W = 10: −85 next to −69). Because the
+  curves are means over 41 different periods in the coordinate t − T, anything that survives is locked to the
+  reset period. So what is established is a wave packet locked in phase to t = T with a trough at T, at least
+  6 μs wide, and not a single-sample feature. Only 321 (W = 10), 314 and 316 show one dominant dip.
+- 322 and 323 show no oscillation, only a smooth dip several μs wide: for weakly coupled seeds "sharp" and
+  "broad" are the same thing, as the owner says.
+- 320: the curve alternates sign from sample to sample, so 0.2 μs does not resolve it; only the point at T
+  is meaningful.
+- **For the owner, next time this is plotted:** the width of the locked packet (how far from T the
+  oscillation stays above the control), which the ± 3 μs window does not show.
