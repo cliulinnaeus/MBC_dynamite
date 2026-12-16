@@ -943,6 +943,41 @@ shortest and 14 longest periods.*
   either sign. An experiment at one period would need the average over many NV centres to do what the
   average over periods does here; whether those two averages agree has not been tested.
 
+**Update, E021 (density matrix, 2026-12-16, `keep`): at L = 7 the echo does not decay with the reset period
+from 120 to 440 μs.** 1200 new chains at periods 284 to 440 μs; statistics and the prediction (the
+dispatcher's: flat; E018 says the same) were fixed in the task before the run. R = mean over 284–440 divided
+by mean over 120–240, pooled over 13 seeds.
+
+| Statistic | W = 10 | W = 0 | Predicted | A decay fitted to E019's low block would give |
+|---|---|---|---|---|
+| (a) control-subtracted echo | 0.901 ± 0.067 | 1.026 ± 0.116 | ≥ 0.9, wrong if ≤ 0.8 | 0.51 |
+| (b) difference between the two outcomes | **1.003 ± 0.025** | **1.000 ± 0.034** | 0.9 to 1.1 | 0.51 |
+| (c) echo as recorded (no verdict) | 0.919 ± 0.107 | 1.088 ± 0.141 | — | 0.51 |
+
+- (b) holds clearly. (a) at W = 10 passes its mark by 0.001; pooled the other way (also fixed beforehand) it
+  is 0.884 ± 0.065, in the undecided zone. Neither is near "wrong". **An echo lower by 10 to 20 % at long
+  periods at W = 10 is not excluded; a decay with a time of a few hundred μs is.**
+- The trend in E019 (13 of 13 seeds) came from one low block, 244 to 280 μs (0.73), at the end of the old
+  range. The blocks after it are 0.95, 0.85, 0.93, 0.87. Why that block is low is not known; the outcome
+  difference shows nothing there.
+- One seed (315, W = 10, 2 % of the weight) has an outcome difference that grows by 47 ± 10 % at long periods.
+- The owner confirms the reading under E019: a single period is negative in 78 % (W = 10) and 83 % (W = 0) of
+  cases; "15 of 15" is about the average over periods.
+- Sum check on all 1200 new cases: 4 × 10⁻¹⁰ MHz. L = 7 only: a bath of six spins has no continuum, so this
+  says nothing about a decay at L = 17, as E018 states.
+
+![K5 echo against long periods](figures/E021_echo_vs_long_period.png)
+
+*Echo in blocks of the reset period, divided by its mean over 120–240 μs. Faint: each seed. Bold: pooled.
+Grey: predicted. Dotted: exp(−T/265 μs). Columns: control subtracted, outcome difference, as recorded.*
+
+**Dispatcher's reading.** Supported. In the middle column the pooled points lie on 1 from 120 to 440 μs at
+both W, with errors smaller than the symbols, while the decay curve has fallen to 0.4. In the left column at
+W = 10 one point (260 μs) dips to 0.73 and the next four come back to 0.85–0.95: a dip, not a slope, though
+all four sit slightly below 1. In the right column the single seeds scatter between −0.5 and 2.5, which is
+why only the pooled value means anything there. The one rising faint line in the top middle panel is
+seed 315.
+
 ### K6 · At L = 7 the two outcomes of a reset carry echoes of opposite sign at t = T; the recorded echo is what is left after they cancel
 
 **Claim (E017, density matrix, 2026-12-16; exact, last reset resolved by outcome, earlier resets
