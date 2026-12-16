@@ -1,6 +1,6 @@
 # Plan: cooling-frequency sweep — hole burning at other frequencies, diagonal cooling ratio, pairwise at W = 5 / 10
 
-Status: **approved 2026-12-16.** F1, F2 done (configs generated, local L = 9 tests pass). Next: F3, waiting for go-ahead.
+Status: **approved 2026-12-16.** F1–F3 done (configs generated, local L = 9 tests pass, dry runs clean). Next: F4, waiting for go-ahead.
 
 (Previous plans — NV-field autocorrelation production and the fine Ω_d probe scan P1–P9 — are complete; see the
 git history of this file, last at 720ef1f.)
@@ -148,7 +148,19 @@ By-product of E: the W = 10 cycle-1 states at ω_c = 4.0 for r314–318, which a
       differs from the Haar-state C₀ by 0.084, so the cooled state is what was loaded.
     - Pairwise + disorder on CPU noshell + prune: bond sums equal the collective energies to 1e-15; the saved
       state equals December's state of the same seeds (no pairwise) to 1e-13.
-- [ ] **F3 Dry runs** of every config: task counts, percent of the time limit, partitions.
+- [x] **F3 Dry runs** of every config: task counts, percent of the time limit, partitions.
+  - Done 2026-12-16: all 194 production configs exit 0, no warning. Job files (local paths; the cluster
+    regenerates its own):
+
+    | Block | Arrays | Tasks per array | `--time` | `--mem` | Partition | Est. use of limit |
+    |---|---|---|---|---|---|---|
+    | A cool | 24 | 100 (5 pairs) | 6 h | 2048 MB | `serial_requeue,sapphire,shared` | 76 % |
+    | B + C probes | 144 | 100 (5 pairs) | 6 h | 2048 MB | `serial_requeue,sapphire,shared` | 76 % |
+    | D1 / D2 autocorr | 6 / 18 | 500 (1 pair) | 8 h | 3072 MB | `sapphire,shared` | 56 % |
+    | E pairwise | 2 | 125 (4 pairs) | 6 h | 4096 MB | `serial_requeue,sapphire,shared` | 63 % |
+
+    Totals: 2 650 tasks for F6 (A + E), 14 400 for F7 probes, 3 000 for D1, 9 000 for D2. Every job file
+    ends with `exit $rc` and carries `--requeue`, `--account=yao_lab`, no per-array email.
 - [ ] **F4 Push, pull on the cluster.** Check `dynamite.sif`, `find python_libs -type f | wc -l`, `squeue`, no old
   directories with these names, `sbatch --test-only` per partition.
 - [ ] **F5 Cluster validation of the new path.** Autocorrelation from the existing W = 10, ω_c = 4.0 states
