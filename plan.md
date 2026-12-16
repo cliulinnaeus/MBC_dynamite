@@ -1,6 +1,6 @@
 # Plan: cooling-frequency sweep — hole burning at other frequencies, diagonal cooling ratio, pairwise at W = 5 / 10
 
-Status: **DRAFT 2026-12-14 — waiting for approval.** Nothing has been run or generated.
+Status: **approved 2026-12-16.** F1 done (configs generated, nothing run). Next: F2, waiting for go-ahead.
 
 (Previous plans — NV-field autocorrelation production and the fine Ω_d probe scan P1–P9 — are complete; see the
 git history of this file, last at 720ef1f.)
@@ -124,10 +124,17 @@ By-product of E: the W = 10 cycle-1 states at ω_c = 4.0 for r314–318, which a
 
 ## Steps (each needs your go-ahead)
 
-- [ ] **F1 Configs.** New `scripts/make_freq_sweep_configs.py` → `sim_configs/freq_sweep/` with the lists
+- [x] **F1 Configs.** New `scripts/make_freq_sweep_configs.py` → `sim_configs/freq_sweep/` with the lists
   `cool.txt`, `probes.txt`, `autocorr_d1.txt`, `autocorr_d2.txt`, `pairwise.txt`, plus L = 9 local configs.
   Job names carry both frequencies: `cool1_L17_W{W}_Oc{Ω_c}`, `detect_W{W}_Oc{Ω_c}_Od{Ω_d}_reset{p,m}X`,
   `nv_field_autocorr_L17_W{W}_Oc{Ω_c}_s1`, `cool1_pairwise_L17_W{W}_Oc2.828`. No code change is expected.
+  - Done 2026-12-16: 194 production configs (A 24, B 48, C 96, D1 6, D2 18, E 2) + 11 local L = 9 configs.
+    All parse; every loaded state directory is written by a config of the set; estimated use of the time
+    limit: A/B/C 76 % of 360 min, D 56 % of 480 min, E 63 % of 360 min.
+  - Extra lists: `cool_and_pairwise.txt` (A + E, for F6) and `local.txt` (F2, in run order).
+  - The autocorrelation-from-state configs take one dt = 2 step after the snapshot (`total_time` must be
+    positive); about 15 s per pair.
+  - `--yao-every N` exists as in December but defaults to 0 (no config uses `yao`).
 - [ ] **F2 Local tests (L = 9, Docker).**
   - COOL → probe ±X chain at a new Ω_c; NV E(0) = ±Ω_d/√2.
   - Autocorrelation from a saved state equals the in-run snapshot at t = 200 of a fresh run (expect ≤ 1e-8).
