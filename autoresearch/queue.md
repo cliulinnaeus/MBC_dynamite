@@ -11,9 +11,8 @@ or only the narrow slice of it that is resonant with that spin?
 
 Nothing. E000 is done for all three agents (rows in `results.tsv`).
 
-Outside the loop, already approved by the human: the density-matrix agent downloads the finished L = 10
-reset-period scan to 1000 resets (105 chains, `data/echo_Tscan_L10_m1000/` on the cluster) and rebuilds the
-notebook.
+Outside the loop: the density-matrix agent has downloaded the L = 10 reset-period scan to 1000 resets
+(`data/echo_Tscan_L10_m1000/`); its numbers are in D2 to D4.
 
 ## First wave, sent when the human says go
 

@@ -14,14 +14,15 @@ These are stood behind by the agent that produced them. They are not `keep`: no 
 
 Exact non-selective reset, 5 Hamiltonians (seeds 309–313), Ω = 2√2 (ω = 4.0 MHz). Notebook
 `notebooks/analysis/MBC_reset/echo_vs_resets.ipynb`; data `MBC_density_matrix/data/echo_Tscan_L7`, `_L10`,
-`_L7_fine`, `grid_echo_L7`, `grid_echo_L10`. m = number of resets.
+`_L7_fine`, `grid_echo_L7`, `grid_echo_L10`, `echo_Tscan_L10_m1000` (added 2026-12-16); conclusions in
+`MBC_density_matrix/analysis/echo_vs_resets_conclusions.md`. m = number of resets.
 
 | id | Claim | Numbers |
 |---|---|---|
 | D1 | The NV energy dips at t = T after **one** exact reset. No dip at m = 0. The dip moves with T (41 periods scanned). | Broad part (±1 μs mean), W = 10. L = 7: −5.0 ± 2.2 (m = 1), −7.0 ± 2.2 (m = 10). L = 10: −4.7 ± 1.6, −7.5 ± 1.9. |
-| D2 | The sharp part (single sample at t = T, lobe ≈ ±0.2 μs) grows with m, then saturates. Sign is the same in 5 of 5 seeds. | L = 7, W = 10: −12.7 ± 8.1 (m = 1), −35.6 ± 15.7 (10), −54.3 ± 24.6 (100), −59.9 ± 27.5 (1000). |
-| D3 | The broad part fades under many resets, and is already gone at W = 0. | L = 7, W = 10: −4.6 ± 1.1 (m = 100), −2.8 ± 1.1 (300), −1.4 ± 1.4 (1000). W = 0: −0.3 ± 1.9 at m = 100. |
-| D4 | At the echo the energy goes back into the bath; the total is flat to rounding. | L = 10, W = 10, m = 10, sharp part: NV −24.0 ± 10.7, NV–P1 +12.0 ± 5.8, P1–P1 +4.5 ± 2.8, onsite +7.5 ± 5.8. |
+| D2 | The sharp part (single sample at t = T, lobe ≈ ±0.2 μs) grows with m. At L = 7 it saturates; at L = 10 it is still growing at m = 1000 (+12 % from m = 300, by the owner's reading; the seed spread is larger than that step). Sign is the same in 5 of 5 seeds. | W = 10. L = 7: −12.7 ± 8.1 (m = 1), −35.6 ± 15.7 (10), −54.3 ± 24.6 (100), −59.9 ± 27.5 (1000). L = 10: −7.0 ± 3.0 (m = 1), −48.5 ± 18.0 (100), −56.2 ± 21.2 (300), −63.1 ± 23.4 (1000). |
+| D3 | The broad part fades under many resets, at both sizes, and is already gone at W = 0. | W = 10. L = 7: −4.6 ± 1.1 (m = 100), −2.8 ± 1.1 (300), −1.4 ± 1.4 (1000). L = 10: −7.5 ± 1.9 (10), −3.5 ± 1.2 (100), −1.1 ± 2.2 (1000). W = 0, L = 7: −0.3 ± 1.9 at m = 100. |
+| D4 | At the echo the energy leaves the NV term and the total is flat to rounding. After few resets it is shared between the NV–P1 term and the bath; after many resets it goes almost entirely into the NV–P1 term, not the bath. | L = 10, W = 10, sharp part. m = 10: NV −24.0 ± 10.7, NV–P1 +12.0 ± 5.8, P1–P1 +4.5 ± 2.8, onsite +7.5 ± 5.8. m = 1000: NV −62.1 ± 24.5, NV–P1 +57.2 ± 22.2, P1–P1 +1.4 ± 4.7, onsite +3.5 ± 5.9. |
 | D5 | No steady state within 1000 resets. | Step norm ‖ρ(n+1) − ρ(n)‖_F ends at 2e-7 to 1e-4, power law with median slope −1.2; below 1e-6 in 4 of 30 chains. |
 
 Weaker, same source: an echo at 2T needs two resets; plateau −23 to −28 kHz (L = 7, single sample).
