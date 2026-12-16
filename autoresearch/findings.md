@@ -26,6 +26,21 @@ Exact non-selective reset, 5 Hamiltonians (seeds 309–313), Ω = 2√2 (ω = 4.
 
 Weaker, same source: an echo at 2T needs two resets; plateau −23 to −28 kHz (L = 7, single sample).
 
+### Numerics (dynamite) (E000, 2026-12-16)
+
+L = 17, r309–318 × i14–63, one cooling cycle at ω_c = 4.0 MHz. Evidence:
+`notebooks/analysis/autocorr/nv_field_autocorr_L17_W0_W5_W10.ipynb` and its `_report.md`, sections 3.3 to 3.7.
+Caveats from the owner: 10 realizations whose spread is physical, so the means are not ensemble means; fits
+fail for r313 and r316; r318 shows an inverted dip.
+
+| id | Claim | Numbers |
+|---|---|---|
+| N1 | One cycle burns a hole in the bare-bath spectrum at every W, with no systematic W dependence. (Same data and same numbers as C1 below: one result, not two.) | S₁/S₀ over [−4.1, −3.9] MHz = 0.68–0.97 in 30 of 30 cases. Mirror band 1.03–1.35 in 29 of 30 (exception r314, W = 0: 0.985 ± 0.004). Disorder average about 0.8 at −4.0 MHz for every W. |
+| N2 | The ±X probe ratio on resonance is large only at W = 10. | T₋/T₊ at ω_d = 4.0 MHz, mean over realizations: 2.94 ± 0.57 (W = 0), 2.62 ± 0.46 (W = 5), 8.18 ± 4.7 (W = 10). Wings at 3.5 / 4.5 MHz: 2.05 / 2.78, 1.64 / 1.93, 1.59 / 1.67. |
+| N3 | The sharp probe resonance grows with W. (Replaces the imported I1.) | Contrast ≤ 1.7 at W = 0 (no peak). 2.5–2.6 with FWHM 0.04 MHz in 2 of 8 fittable realizations at W = 5. 4.5–10 with FWHM 0.025–0.036 MHz (upper bounds, grid-limited) in 5 of 8 at W = 10. |
+| N4 | The spectrum at the probe frequency does not explain the probe resonance. | S₁(+)/S₁(−) at 4.0 MHz, disorder average: 1.30, 1.30, 1.31 for W = 0, 5, 10 (no error bar in the report). |
+| N5 | Method: the autocorrelation computed from a saved state equals the in-run snapshot; CPU reproduces the July GPU run. | max \|ΔC\| = 0 at L = 9 (`tests/freq_sweep_local_check.py`, 2026-12-16); 1e-8 at L = 17 (W = 10, r309). |
+
 ### Theorist (E000, 2026-12-16)
 
 L = 17, r309–318 × 50 inits, one cooling cycle at ω_c = 4.0 MHz. Evidence:
@@ -48,7 +63,7 @@ Weak, not among the Theorist's claims (it rests on dt = 2 μs data, so the stand
 |---|---|---|
 | I4 | A small ensemble revival of the NV energy at the end of cycles 2 and 3 at L = 17. Theorist's analysis of 2026-12-07 on dynamite's traj_conv data, r312, 500 trajectories. Statistic: s = E(T) − [2E(T−2) − E(T−4)]. Per trajectory it is several times larger, with both signs. r313 was too noisy to use. | Raw: −3.2 (cycle 2), −5.3 (cycle 3, fresh reset draw; −5.4 ± 1.3 with the reused draw). The same statistic at the end of cycle 1, where no reset precedes, is −2.2 ± 0.2. **Net: −1.0 ± 0.8 (cycle 2), −3.1 ± 1.0 (cycle 3).** |
 
-C1 and I1 do not conflict: C1 is the 0.2 MHz hole in the bare spectrum (no W dependence), I1 is the 0.03 MHz
+C1 and N3 do not conflict: C1 is the 0.2 MHz hole in the bare spectrum (no W dependence), N3 is the 0.03 MHz
 probe resonance (grows with W). Explaining why they differ is the Theorist's open question O1.
 
 ### Cross-code agreement
@@ -61,18 +76,17 @@ Gaps: no cross-check at L = 10 or 14. **The echo itself has no cross-code check*
 and unbiased reset seeds). The only contact is I4 above: same sign, but weak (net −1.0 ± 0.8 and −3.1 ± 1.0 kHz)
 and from dt = 2 μs data.
 
-## Imported, owner has not replied yet
+## Imported, not addressed in the owner's baseline
 
-Copied by the dispatcher on 2026-12-16 from the Obsidian hub and from earlier session notes. Each is confirmed,
-corrected or dropped when its owner's baseline arrives.
+Copied by the dispatcher on 2026-12-16 from the Obsidian hub and from earlier session notes. The dynamite
+baseline did not mention them, so they stay unconfirmed.
 
 | id | Claim | Owner | Source |
 |---|---|---|---|
-| I1 | After one cooling cycle at ω_c = 4.0 MHz the ±X probe ratio T₋/T₊ has a sharp resonance at 4.0 MHz that grows with disorder: absent at W = 0, weak at W = 5, sharp at W = 10. | dynamite | fine probe scan, 2026-12-09 |
 | I5 | Clusters with isolation η ≳ 2 to 3 block thermalization, with or without the NV. | dynamite | thermalization analysis |
 | I6 | Chained cycles with a reused reset draw are biased from cycle 3 on. | dynamite | seed-bias study |
 
-(I3, the imported echo claim, is replaced by D1 and D2. I2, "T₋/T₊ ≫ S₁(+)/S₁(−) at large W", is replaced by
+(I1 is replaced by N3. I3, the imported echo claim, is replaced by D1 and D2. I2, "T₋/T₊ ≫ S₁(+)/S₁(−) at large W", is replaced by
 C2, which puts numbers on it.)
 
 ## Not established (do not cite as results)

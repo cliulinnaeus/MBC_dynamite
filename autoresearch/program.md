@@ -82,6 +82,10 @@ One question, one prediction, one decisive number.
 | Other | | `git push`, anything that deletes, new packages |
 | Approval | standing, once the human has said go to this file | a plan in the owning repo's `plan.md`, approved by the human step by step, as that repo's `CLAUDE.md` says |
 
+The standing approval counts for an agent only when the human has said it in that agent's own session, or has
+written it in that repo's `CLAUDE.md`. Until then the agent does analysis of existing data and asks its human
+before any simulation run.
+
 A tier A experiment that runs past 60 minutes is stopped and logged as `crash`.
 
 A tier B idea is not a reason to stop. The agent writes the plan, the dispatcher lists it under "Needs the
@@ -156,7 +160,8 @@ LOOP:
 3. For each idle agent, pick the highest-ranked queue entry it can do in tier A. If the entry has no
    prediction, ask the Theorist for one first.
 4. Send the task. One experiment in flight per agent.
-5. Commit `autoresearch/` (explicit paths, never `-a`).
+5. Commit `autoresearch/` (explicit paths with `git commit --only`, never `-a`: two sessions commit in this
+   tree). First check `git status --short autoresearch | grep ' 2\.'` for iCloud conflict copies.
 6. Go to 1 when the next reply arrives.
 
 **Do not stop to ask whether to continue.** While there is tier A work and an idle agent, dispatch. If the
