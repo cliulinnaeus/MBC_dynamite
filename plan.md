@@ -1,6 +1,6 @@
 # Plan: cooling-frequency sweep — hole burning at other frequencies, diagonal cooling ratio, pairwise at W = 5 / 10
 
-Status: **approved 2026-12-16.** F1 done (configs generated, nothing run). Next: F2, waiting for go-ahead.
+Status: **approved 2026-12-16.** F1, F2 done (configs generated, local L = 9 tests pass). Next: F3, waiting for go-ahead.
 
 (Previous plans — NV-field autocorrelation production and the fine Ω_d probe scan P1–P9 — are complete; see the
 git history of this file, last at 720ef1f.)
@@ -135,11 +135,19 @@ By-product of E: the W = 10 cycle-1 states at ω_c = 4.0 for r314–318, which a
   - The autocorrelation-from-state configs take one dt = 2 step after the snapshot (`total_time` must be
     positive); about 15 s per pair.
   - `--yao-every N` exists as in December but defaults to 0 (no config uses `yao`).
-- [ ] **F2 Local tests (L = 9, Docker).**
+- [x] **F2 Local tests (L = 9, Docker).**
   - COOL → probe ±X chain at a new Ω_c; NV E(0) = ±Ω_d/√2.
   - Autocorrelation from a saved state equals the in-run snapshot at t = 200 of a fresh run (expect ≤ 1e-8).
   - Pairwise with disorder on CPU noshell + prune (new combination): bond sums equal the collective energies.
   - Grep for `PAIR FAILED` / `Traceback`; check the files exist.
+  - Done 2026-12-16: all 11 configs of `local.txt` ran (44 pairs, 0 failed, no traceback). Checks in
+    `tests/freq_sweep_local_check.py`, all pass, at W = 10 and W = 0 (ω_c = 3.0 MHz, 2 r × 2 i):
+    - E_NV(0) = −Ω/√2 (cooling run) and ±Ω/√2 (probes) to 4e-15; total energy conserved to 6e-13.
+    - State loading with `NV_state: same`: all observables at t = 0 equal the end of the cooling run, bit for bit.
+    - **Autocorrelation from the saved state = in-run snapshot at t = 200: max |ΔC| = 0 (bit-identical).** It
+      differs from the Haar-state C₀ by 0.084, so the cooled state is what was loaded.
+    - Pairwise + disorder on CPU noshell + prune: bond sums equal the collective energies to 1e-15; the saved
+      state equals December's state of the same seeds (no pairwise) to 1e-13.
 - [ ] **F3 Dry runs** of every config: task counts, percent of the time limit, partitions.
 - [ ] **F4 Push, pull on the cluster.** Check `dynamite.sif`, `find python_libs -type f | wc -l`, `squeue`, no old
   directories with these names, `sbatch --test-only` per partition.
