@@ -6,7 +6,7 @@ experiment is logged as `keep` in `results.tsv`, or when an owner corrects its o
 How to read an entry:
 
 - **Status** says who stands behind the claim and whether a second arm has checked it. Only the entries under
-  "Established by this loop" at the end are `keep` (so far: K1, K2).
+  "Established by this loop" at the end are `keep` (so far: K1, K2, K3).
 - **Figure** is made by the owning arm from its data. A claim with "Figure: missing" has no visible evidence
   yet and cannot become `keep`.
 - **Dispatcher's reading** is what the dispatcher sees when it looks at the figure with the claim next to it.
@@ -429,8 +429,9 @@ discriminate (η adds nothing after controlling for |J|). Notebooks
   deficit means the field is not static over the first 2 to 10 μs (flip-flops of the strongly coupled P1), and
   the asymmetry needs energy exchange. Its test, on file: the plateau of the first cooling cycle itself (Haar
   state, exactly uniform weights) should show the same −0.07 within 0.02. Not yet run.
-- How much of the NV energy change in a cycle is energy removed from the bath (P1–P1 and onsite terms) and
-  how much is exchange with the NV–P1 term (E009).
+- Which bath term moves within the first 2 μs (ZZ, flip-flop or onsite), and whether it is set by the
+  strongest P1–P1 flip-flop coupling. Proposed by the dynamite arm after E009; waits behind the sweep.
+- The energy budget over many cycles. K3 is one cycle.
 
 History of the imported claims: I1 is replaced by N3; I2 by C2; I3 by D1 and D2; I6 is now N6.
 
@@ -537,7 +538,68 @@ Solid: the two-point tail rate from 4 to 200 μs.*
   weakly coupled panels, and already at the first samples in r331 (9.9 MHz), which is the 2 % plateau
   asymmetry. The solid two-point lines do not follow the data: the tail falls faster during the first 50 μs
   and then slows, so κ is a crude rate, not a description of the tail.
-- **What this suggests, not a result.** Most of the change of the NV energy in a cycle is the NV aligning with
-  the static field of its neighbours. In that picture the energy goes into the NV–P1 term, as D4 shows for the
-  echo, and not out of the bath. How much of the NV energy change is energy really removed from the bath is
-  the question of E009.
+- **A suggestion of mine that E009 refuted.** I read this figure as saying that the energy of the fast drop goes
+  into the NV–P1 term and not out of the bath. E009 measured it: at the plateau the NV–P1 term takes only 0.5
+  to 0.7 of the NV change, and the bath already gives 0.3 to 0.5. See K3.
+
+### K3 · In one cycle most of the NV's energy change comes out of the bath, and the bath's share falls with the nearest NV–P1 coupling
+
+**Claim.** Energy is conserved within a cycle, so the change of the NV energy is shared between the NV–P1 term
+and the bath (P1–P1 ZZ, P1–P1 flip-flop, onsite). Over one cycle at 4.0 MHz, L = 17, the bath gives the larger
+part. Its share f = −ΔE_bath/ΔE_NV at 200 μs falls with the largest NV–P1 coupling: weakly coupled NVs take 90
+to 100 % of their energy change from the bath, NVs with |J₀ᵢ|max ≳ 20 MHz only 10 to 30 %, the rest staying in
+the NV–P1 bond. The share is lower at W = 10 than at W = 0 and 5.
+
+**Numbers.** Cooling cycle (fresh −X on the Haar state, r309–318, all terms recorded, sum constant to 5e-13):
+
+| W | f at 200 μs, median (quartiles) | bath share of the disorder-summed energy | ρ(f, \|J₀ᵢ\|max) |
+|---|---|---|---|
+| 0 | 0.90 (0.65–0.94) | **0.72** | −0.90 ± 0.11 |
+| 5 | 0.90 (0.66–0.93) | **0.69** | −0.88 ± 0.13 |
+| 10 | 0.78 (0.59–0.84) | **0.57** | −0.78 ± 0.24 |
+
+±X probe cycles (r309–458, 3.5 / 4.0 / 4.5 MHz): median f 0.82–0.92 at W = 5 and 0.66–0.79 at W = 10;
+ρ(f, |J₀ᵢ|max) = −0.72 to −0.89 (± 0.03–0.05). The median is higher than the summed share because the strongly
+coupled realizations have the largest energy changes and the smallest f.
+
+**Status.** `keep` (E009, dynamite, 2026-12-16) for the ranking with the coupling: predicted before the run
+(ρ < −0.4), found −0.72 to −0.90. The 57 to 72 % are measured numbers for 10 realizations, not ensemble means.
+Limits:
+- **A prediction on file failed.** I predicted that at the plateau (2–10 μs) the NV–P1 term absorbs the whole
+  NV change (within 20 %) and the bath has not moved. Measured: the NV–P1 term takes 0.5–0.7, the bath already
+  gives 0.3–0.5, and only 16 to 32 % of realizations pass. The bath terms move within the first 2 μs.
+- A third prediction, that f follows the tail fraction of K2 (ρ > 0.8), holds for −X and for cooling at
+  W ≤ 5 (+0.81 to +0.90) and is marginal for +X (+0.72 to +0.77) and for cooling at W = 10 (+0.71 ± 0.29).
+- **In the probe files the onsite term is not recorded.** The owner inferred it from conservation of the full
+  Hamiltonian. The cooling-cycle numbers do not depend on this.
+- One cycle only. Not checked by the density-matrix arm.
+
+Report `reports/E009_dynamite.md`; script `scripts/ar_E009_energy_budget.py`; data
+`results/nv_field_autocorr_L17_W{0,5,10}_Omega2.828_n1` and the July coarse probes.
+
+![K3 bath share against the nearest NV-P1 coupling](figures/E009_bath_share_vs_coupling.png)
+
+*Bath share f at 200 μs against |J₀ᵢ|max, one point per realization. Large red: the cooling cycle (10
+realizations, every term recorded). Small: the ±X probe cycles at 4.0 MHz (onsite term inferred).*
+
+![K3 every energy term against time](figures/E009_energy_terms_raw.png)
+
+*Change of each energy term from t = 0 for six realizations from weak to strong coupling; +X probe at W = 10,
+4.0 MHz. Dashed: the sum.*
+
+**Dispatcher's reading.**
+- First figure: supported. At W = 5 and 10 the cloud falls from near 1 below 1 MHz to 0.1–0.3 above 20 MHz, and
+  the ten red cooling points lie inside it, so the result does not rest on the inferred onsite term. At equal
+  coupling the W = 10 cloud is lower and wider than the W = 5 cloud.
+- Second figure: the sum is flat, as it must be. In the weakly coupled panels (r453, r415) the NV change is
+  slow and is mirrored mostly by the onsite term; in the strongly coupled ones (r331, r428) the NV term jumps
+  in the first sample and the NV–P1 term takes most of it. This is the +X probe, where the NV loses energy, so
+  the signs are opposite to cooling.
+- **A caution of mine.** In this figure the largest bath term is the one that was not recorded: the grey
+  "onsite (inferred)" line, which in r428 jumps by 0.6 MHz within the first sample. The owner checked that the
+  recorded onsite term in the cooling data also moves within 2 μs (r318, W = 10: −0.27 MHz), so it is not an
+  artefact, but the per-term picture of the probes should be confirmed on runs that record every term. The
+  sweep's block E (bond-resolved energies at W = 5 and 10) will give that.
+- **What it means for the project question.** For one cycle the answer is "mostly the bath": 57 to 72 % of the
+  NV's energy gain is taken out of the bath, less with disorder and much less when one P1 sits close to the
+  NV. Whether this stays true over many cycles is open.
