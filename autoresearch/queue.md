@@ -1,8 +1,10 @@
 # Queue
 
 Ranked experiments. The dispatcher re-ranks after every result; the human may reorder or delete anything.
-Status of this file: **2026-12-16, loop running.** The human said go and had the tier A standing approval
-written into both `CLAUDE.md` files. First wave sent.
+Status of this file: **2026-12-16 17:35, loop running at reduced load.** A window crashed at about 17:21 (too
+many tasks at once). The cluster jobs were not affected. The dynamite arm now does the cluster submissions
+only; its tier A work is parked. None of the three agent sessions is reachable from the dispatcher since the
+crash (see "Needs the human now", item 0).
 
 Target question (Obsidian, proposed 2026-12-07, not confirmed): does resetting one resonant spin cool the bath,
 or only the narrow slice of it that is resonant with that spin?
@@ -11,6 +13,24 @@ or only the narrow slice of it that is resonant with that spin?
 
 Set by the human on 2026-12-16: "F3 of dynamite moves up the priority queue. Tier B tasks of dynamite always
 take longer, so they need to be run first."
+
+Added by the human on 2026-12-16 after a window crashed: "the window crashed because too much tasks running.
+let numerics dynamite go through all cluster submissions first." So the dynamite arm gets no tier A task until
+every submission step of the sweep is on the cluster (rule in `program.md`, "Submissions before anything
+else").
+
+Submission steps of the sweep (`plan.md`), in order:
+
+| Step | What | State on 2026-12-16 17:30 (the dispatcher's own `squeue`, read only) |
+|---|---|---|
+| F5 | Validation of the autocorrelation-from-state path, array 2979575 | 5 of 5 tasks running |
+| F6 | Blocks A + E, 26 configs, controller 2979810 (`multisweep_ctl`) | controller running; 13 arrays of block A in, 1296 tasks running, 0 pending; 13 more configs to come from the controller |
+| F6 | Verify 12 000 + 1 000 states, start the state download at once (purge) | not yet |
+| F7 | Blocks B + C (144 probe configs, controller) and D1 (6 arrays) | not submitted; needs the block A states and a passed F5 |
+| F8 | Block D2 (18 arrays), if still wanted after a first look at D1 | not submitted; the human decides |
+
+F9 (download, process) and F10 (analysis) are not submissions; tier A for the dynamite arm may start again
+once F7 is on the cluster and the human has decided on F8, or earlier if the human says so.
 
 | Order | What | Who | State |
 |---|---|---|---|
@@ -22,9 +42,9 @@ take longer, so they need to be run first."
 
 | id | Agent | Sent | Task | State |
 |---|---|---|---|---|
-| E003 | density matrix | 2026-12-16 | Rank 1: free tail of 50 T after m = 0, 10, 100, 1000 resets, L = 7, W = 0, 5, 10 | sent, no reply yet |
-| E005 | dynamite | 2026-12-16 | While the arrays run: depth of the dip at −4.0 MHz against its local baseline, per realization (Theorist predicts a dip in 5 seeds, the dispatcher reads 2); figures for N6, I5, N5 | sent, no reply yet |
-| E010 | Theorist | 2026-12-16 | Test of C3 on the existing 4.0 MHz spectra: is there a dip in S₁/S₀ at the predicted positions for r311 (4.63 MHz) and r318 (7.35 MHz), which lie outside the window the Theorist calibrated on? Plus the figures for C3 and I4 | sent, no reply yet |
+| E003 | density matrix | 2026-12-16 | Rank 1: free tail of 50 T after m = 0, 10, 100, 1000 resets, L = 7, W = 0, 5, 10 | two figures on disk since 17:03, no report; the arm's session is gone (`mbc-density-matrix-f3` answered that it is a fresh session with no history) |
+| E005 | dynamite | 2026-12-16 | While the arrays run: depth of the dip at −4.0 MHz against its local baseline, per realization (Theorist predicts a dip in 5 seeds, the dispatcher reads 2); figures for N6, I5, N5 | **parked 2026-12-16** by the human's rule (submissions first). The script `scripts/ar_E005_dip_vs_local_baseline.py` exists (17:21), no report, no figure. To be sent again after F7 |
+| E010 | Theorist | 2026-12-16 | Test of C3 on the existing 4.0 MHz spectra: is there a dip in S₁/S₀ at the predicted positions for r311 (4.63 MHz) and r318 (7.35 MHz), which lie outside the window the Theorist calibrated on? Plus the figures for C3 and I4 | criteria committed (`942021a`); analysis script on disk (17:21), no result; the Theorist session is not reachable since the crash |
 
 Done so far:
 
@@ -45,13 +65,13 @@ Waiting to be sent, in this order per agent:
   tilt picture; prediction on file: seed 320 largest at about −150 kHz, 322 and 323 near zero, rank correlation
   with the tilt amplitude at least 0.6), then rank 6 (echo off resonance) and rank 7 (where the cold sits), whose
   predictions are on file (E001 b, c).
-- dynamite, only while sweep arrays are running or waiting: after E005, the redo of N2, N3 and C2 with the
-  fit-free tail ratio on the fine scans.
+- dynamite: **nothing until the sweep submissions are through** (F7 on the cluster, F8 decided). Then, one at
+  a time: E005 again, then the redo of N2, N3 and C2 with the fit-free tail ratio on the fine scans.
 - Theorist: after E010, nothing queued that it can do alone. The figures for C2 and C5 wait for the dynamite
   arm's redo with the fit-free tail ratio, since K2 shows the fitted T₋/T₊ they rest on mixes plateau and tail.
-- dynamite, about 20 min, its own proposal after E009: split the bath share at the plateau into ZZ, flip-flop
+- dynamite, after the submissions, about 20 min, its own proposal after E009: split the bath share at the plateau into ZZ, flip-flop
   and onsite, and rank it against the largest P1–P1 flip-flop coupling.
-- dynamite, a few minutes each, from the Theorist's E006: S2 to S4 as listed in `reports/E006_theorist.md`
+- dynamite, after the submissions, a few minutes each, from the Theorist's E006: S2 to S4 as listed in `reports/E006_theorist.md`
   (S1 is done, E012).
 
 **Predictions on file, written before the runs** (Theorist, `reports/E001_theorist.md`):
@@ -164,6 +184,17 @@ Raised by E002: every fitted T₋/T₊ (N2, N3, C2, C5) mixes a fast plateau wit
 
 ## Needs the human now
 
+0. **Since the crash (2026-12-16, about 17:21) the dispatcher cannot reach any of the three agents.** The
+   peer list shows only `mbc-density-matrix-f3`, `notes-ee` and `notes-9a`; no session is named "Numerics
+   (dynamite)", "Numerics (density matrix)" or "Theorist". `mbc-density-matrix-f3` answered that it is a
+   fresh session with no history. The cluster is fine (F5 and the F6 controller are running). What is needed:
+   resume the old sessions (so they keep their context) and give them their old names, the dynamite arm
+   first, or tell the dispatcher the new names. A fresh session can also take over an arm: it reads
+   `autoresearch/program.md`, `queue.md` and `findings.md`, and for dynamite `plan.md`. Until then the dynamite arm has not received the new rule; in its window say: "E005 is parked. Do
+   the sweep submissions only (F5 check, F6 verification and state download, F7, F8 decision), one step at a
+   time, no tier A work and no parallel local jobs until they are through." The F6 states (25 GB) must be
+   downloaded as soon as they exist (netscratch purge); that is the dynamite arm's step and nobody is
+   watching it while its session is closed.
 1. Done 2026-12-16: go given; tier A standing approval written into `MBC_dynamite/CLAUDE.md` (gitignored, on
    disk only) and `MBC_density_matrix/CLAUDE.md` §8a (committed). If an agent's window shows a held message
    from the dispatcher, approve it there.

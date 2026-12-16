@@ -94,12 +94,26 @@ run first"). Cluster work takes days, tier A takes minutes, so:
 
 - An approved tier B step always comes before any tier A task. The agent does it and tells the dispatcher the
   tier A task is parked.
-- Tier A fills the time while cluster jobs run and while a tier B step waits for the human.
+- Tier A fills the time while cluster jobs run and while a tier B step waits for the human, but only once
+  every submission step of the plan is on the cluster (see "Submissions before anything else" below).
 - When a tier B step finishes and the next one needs the human, the agent tells the dispatcher at once (step
   done, next step, its cost), and the dispatcher puts it at the top of "Needs the human now". A tier B step
   must never sit waiting because nobody told the human.
 - A prediction that a tier B run is meant to test goes to the top of the Theorist's queue, so it is on file
   before the jobs are submitted.
+
+**Submissions before anything else** (the human, 2026-12-16: "the window crashed because too much tasks
+running. let numerics dynamite go through all cluster submissions first"). An agent's window that holds a
+cluster controller, a download and a tier A analysis at once can crash, and a crashed window stops the sweep.
+So:
+
+- While an approved tier B plan still has a submission step that is not on the cluster, its owner gets **no
+  tier A task**. The dispatcher sends none and parks any that is in flight. The owner does the submission
+  steps in order, one at a time, and the state downloads they require.
+- Tier A for that agent starts again when the last submission step is on the cluster, or when the human says
+  so. Then one task at a time, with no parallel local jobs.
+- The other agents keep one task in flight each, as before. The dispatcher does not add load to make up for
+  the parked work.
 
 A tier B idea is not a reason to stop. The agent writes the plan, the dispatcher lists it under "Needs the
 human" in `queue.md`, and the loop goes on with tier A work.
