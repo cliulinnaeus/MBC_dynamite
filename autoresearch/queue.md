@@ -1,13 +1,13 @@
 # Queue
 
 Ranked experiments. The dispatcher re-ranks after every result; the human may reorder or delete anything.
-Status of this file: **2026-12-16 22:55, machine awake, sweep submissions moving; the tier A loop is still
-paused.** The dynamite arm is working through the submission steps (table below). The density-matrix arm
-stopped E025 at the human's request before any result was written and asked for no new task until the human
-is back; the dispatcher sends nothing to it until the human says so. `caffeinate` runs from the dispatcher
-session (pid 28018) at the human's request; the machine is on battery (75 % at 22:51), so a closed lid still
-puts it to sleep. The SSH master to the cluster is up again (22:51). Netscratch purge: the block A and E
-states (25 GB) have to come down as soon as F6 is verified.
+Status of this file: **2026-12-17 00:20, F7 is fully on the cluster; the tier A loop is still paused.** One
+submission step is left, F8 (block D2), and it waits for a first look at D1 (about 3 h of run once the D1
+tasks start). The 26 GB state download of blocks A + E runs on this machine; nothing else should run locally
+beside it. The density-matrix arm stopped E025 at the human's request before any result was written and
+asked for no new task until the human is back; the dispatcher sends nothing to it until the human says so.
+`caffeinate` runs from the dispatcher session (pid 28018) at the human's request; a closed lid on battery
+still puts the machine to sleep and would stop the download.
 
 Target question (Obsidian, proposed 2026-12-07, not confirmed): does resetting one resonant spin cool the bath,
 or only the narrow slice of it that is resonant with that spin?
@@ -24,14 +24,14 @@ else").
 
 Submission steps of the sweep (`plan.md`), in order:
 
-| Step | What | State on 2026-12-16 22:50 (reported by the dynamite arm; `plan.md`, commit e4ffcae) |
+| Step | What | State on 2026-12-17 00:15 (reported by the dynamite arm) |
 |---|---|---|
 | F5 | Validation of the autocorrelation-from-state path, array 2979575 | **passed**: 5 of 5 pairs, max \|dC\| = 7.4e-11 against the December C1 run |
-| F6 | Blocks A + E, 26 configs, controller 2979810 (`multisweep_ctl`) | 20 of 26 configs done, 0 failed pairs; 6 tasks were lost to container read errors and rerun |
-| F6 | Verify 12 000 + 1 000 states, start the state download at once (purge) | next |
-| F7 | D1 (6 arrays) | **submitted 22:50**: arrays 3056790, 3056792, 3056799, 3056826, 3056834, 3056838, 3000 tasks, pending. Sent before the end of F6 because it reads only the states at Ω_c = 2.121 and 3.536, which the arm reports as verified |
-| F7 | Blocks B + C (144 probe configs, controller) | not submitted; waits for the end of F6 |
-| F8 | Block D2 (18 arrays), if still wanted after a first look at D1 | not submitted; the human decides |
+| F6 | Blocks A + E, 26 configs, controller 2979810 (`multisweep_ctl`) | **done 00:05**: 26 of 26 configs, 0 failed pairs (6 tasks lost to container read errors on the way, rerun) |
+| F6 | Verify 12 000 + 1 000 states, start the state download at once (purge) | 13 000 states verified; download of 26 GB **running** |
+| F7 | D1 (6 arrays) | **on the cluster since 22:50**: arrays 3056790, 3056792, 3056799, 3056826, 3056834, 3056838, 3000 tasks, running |
+| F7 | Blocks B + C (144 probe configs, K = 13) | **submitted 00:15**, controller 3073535 |
+| F8 | Block D2 (18 arrays), if still wanted after a first look at D1 | not submitted. Approved by the human with F4 to F10; the plan says to look at D1 first, so the arm reports that look before it submits |
 
 State from the dynamite arm, 17:35: context survived the crash (summary plus files); order accepted; one
 watcher polls every 5 min for the end of F5, the end of the controller, or a failed pair; the state download
@@ -52,7 +52,7 @@ once F7 is on the cluster and the human has decided on F8, or earlier if the hum
 
 | Order | What | Who | State |
 |---|---|---|---|
-| 1 | **Frequency sweep, steps F4 to F10** | dynamite | **On the cluster since 2026-12-16.** F4 done. F5 passed (max \|dC\| = 7.4e-11). F6 running (blocks A + E, controller 2979810, 20 of 26 configs done at 22:50). F7: D1 submitted at 22:50 (3000 tasks), the 144 probe configs follow the end of F6. All approved by the human in the dynamite session. The arm will not open a block A result before F9. |
+| 1 | **Frequency sweep, steps F4 to F10** | dynamite | **On the cluster since 2026-12-16.** F4 and F5 done (F5: max \|dC\| = 7.4e-11). F6 done 2026-12-17 00:05 (13 000 states verified, 26 GB download running). F7 on the cluster: D1 running (3000 tasks), probes controller 3073535 (144 configs) submitted 00:15. F8 (D2) after the first look at D1. All approved by the human in the dynamite session. The arm will not open a block A result before F9. |
 | 3 | Prediction file for the sweep (rank 3), on file before block A is submitted in F6 | Theorist | **Done, E011, committed before block A.** `reports/E011_theorist.md` |
 | 4 | Tier A, in the time left | all | see below |
 
