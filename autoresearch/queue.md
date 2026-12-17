@@ -58,7 +58,6 @@ once F7 is on the cluster and the human has decided on F8, or earlier if the hum
 | id | Agent | Sent | Task | State |
 |---|---|---|---|---|
 | E025 | density matrix | 2026-12-16 | Echo off resonance: period scans at ω = 3.0, 5.0 and 8.0 MHz, L = 7, m = 100. Predictions on file: E001 b (echo survives at 3.0 and 5.0) and E018 (ω = 8 separates the tilt picture from "nearest P1"). At most 4 processes | **paused** at the human's request before any result existed; runner and evaluation with thresholds fixed beforehand are committed in that repo (f60eafc); a few minutes to redo. Resumes when the human is back |
-| E024 | Theorist | 2026-12-16 | Prediction for how far the earlier period may differ from the last one before the echo is lost (scan of T′ − T), per seed, and its relation to the width of the locked packet; answer to the misses of E020 | sent |
 | E005 | dynamite | 2026-12-16 | While the arrays run: depth of the dip at −4.0 MHz against its local baseline, per realization (Theorist predicts a dip in 5 seeds, the dispatcher reads 2); figures for N6, I5, N5 | **parked 2026-12-16** by the human's rule (submissions first). Part 1 (the dip) had already run once: numbers in `reports/E005_dip_numbers.json`, draft figure `figures/N1_dip_vs_local_baseline.png`, no report; result under N1 in `findings.md`, provisional. Report, clean figure and the N6, I5, N5 figures after F7 |
 
 Done so far:
@@ -71,6 +70,7 @@ Done so far:
 | E007 | dynamite | `keep` → K2: the fast drop of the NV energy is static-field dephasing, no free parameter. K1 extended to W = 5 |
 | E009 | dynamite | `keep` → K3: in one cycle 57 to 72 % of the NV's energy gain comes out of the bath; the bath share falls with the nearest NV–P1 coupling (ρ = −0.72 to −0.90). My prediction that the bath does not move at the plateau failed |
 | E012 | dynamite | `keep` → K2 extended: the plateau deficit is the same in the first cooling cycle (paired difference ≤ 0.002, n = 150), so it is not caused by the cooling; the field is not static over 2 to 10 μs |
+| E024 | Theorist | Prediction on file for the scan of T′ − T: read at t = T the stored echo is not lost monotonically. It oscillates at the seed's tilt frequency and changes sign after 0.13 to 0.39 μs of mismatch, inside an envelope that is the locked packet of E018 (half-width 0.5 μs for seed 320 up to 17 μs for 314); the loss curve is the time profile of the echo, mirrored. The scan needs steps of 0.05 μs up to 3 μs. The Theorist's formula has no skill at 40 μs (its own check). From E020 it withdraws the P1-only eigenbasis and the z basis at W = 0, and says "populations of the full Hamiltonian" is a tautology at L = 7 unless tested by which populations gain. **Estimate for L = 17, not a result:** the store decays, lifetime about 400 μs at W = 10 (230 to 1100) and 220 μs at W = 5, saturating after 2 to 6 resets; no existing L = 17 run can show it (2 μs steps). `reports/E024_theorist.md` |
 | E023 | density matrix | `keep` → K7: the bath stores the period of the earlier resets. With resets 1 to 99 at T ± 40 μs and the last period T, the echo at t = T falls to the one-reset level (−2.2 against −43.6 kHz at W = 10); read at the earlier period it is back (−35.2, negative in 15 of 15), and it survives ten periods of waiting. "Cold bath only" is excluded. The Theorist's mechanism holds in kind; its statements on the basis of the store are partly wrong (P1-only eigenbasis keeps 44 to 47 % of the growth, z basis fails at W = 0) |
 | E021 | density matrix | `keep`, under K5: at L = 7 the echo does not decay with the reset period from 120 to 440 μs. Outcome difference 1.003 ± 0.025 (W = 10), 1.000 ± 0.034 (W = 0); control-subtracted echo 0.90 ± 0.07 and 1.03 ± 0.12; a decay with a time of a few hundred μs would give 0.51. The trend seen in E019 was one low block. A 10 to 20 % lower echo at long periods at W = 10 is not excluded |
 | E020 | Theorist | Prediction on file for why the echo grows with resets: earlier resets store a comb in conserved populations of the bath, and the last reset hands it to the −X branch. Test 1: restart from the m = 100 branch states with coherences removed in the eigenbasis of the P1-only Hamiltonian; the −X part keeps at least 70 % (wrong if it falls back to its m = 1 value). Test 2, which separates it from "cold bath only": earlier resets at T ± 40 μs, last period at T; the growth is lost. One reset alone cannot write the observed size (derived bound exceeded in 7 of 13 seeds). The size of the stored comb is not derived. `reports/E020_theorist.md` |
@@ -111,9 +111,12 @@ Waiting to be sent, in this order per agent:
 - density matrix, later: a fine scan of the profile around t = T for seeds 309–313, to test the predicted
   width of the locked packet (the dispatcher's "at least 6 μs" is predicted to fail for 320, 311, 313, 317,
   321).
-- density matrix, after E025 and once E024 is on file, about 5 min: the scan of T′ − T from 0 to 40 μs (the
-  arm's proposal), together with the fine profile scan for the packet width.
-- Theorist: after E024, nothing queued that it can do alone.
+- density matrix, after E025 (paused), prediction on file (E024), about 5 min: the scan of T′ − T, in steps
+  of 0.05 μs from 0 to 3 μs and coarser to 40 μs, read at T and at T′; the time profile of the echo around
+  T at the same step; and the three-curve comparison E024 asks for. This also tests the packet width of E018.
+- density matrix, later, analysis of a state it already has: which eigenstate populations gain under the
+  reset train, against the Theorist's formula in E024 part 1 (iii).
+- Theorist: idle after E024. Nothing queued that it can do alone.
 - dynamite, after the submissions, a few minutes, no run: is the t = T point of a chained cycle measured
   before anything is done to the state (I4, spread jump in the last point)?
 - Theorist: after E015, nothing queued that it can do alone. The figures for C2 and C5 wait for the dynamite
