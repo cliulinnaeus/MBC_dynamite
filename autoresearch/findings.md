@@ -1066,6 +1066,94 @@ commit 163c21a); data `MBC_density_matrix/data/echo_branches_L7`, `echo_Tscan_L7
   the red ones look the same. This is the owner's "the −X part grows" seen directly.
 - Seed 320: sample-to-sample sign changes, 0.2 μs does not resolve it; only the point at T counts.
 
+### K7 · At L = 7 the bath stores the period of the earlier resets: the echo appears at that period, not at the last one
+
+**Claim (E023, density matrix, 2026-12-16; exact, numpy chain checked against the C++ code to 4 × 10⁻¹¹ MHz,
+15 seeds, 41 periods, both W).** The growth of the echo with the number of resets (D2, K6) is a pattern
+locked to the period of the earlier resets and kept in the bath. A colder bath alone does not give it.
+
+**The test that separates the readings (prediction E020 on file first, commit bd1a4ff).** Resets 1 to 99 at
+period T′ = T ± 40 μs, the last period equal to T.
+
+| Recorded echo, mean over 15 seeds, kHz | W = 10 | W = 0 |
+|---|---|---|
+| all 100 resets at T, read at t = T | −43.6 | −57.7 |
+| one reset, read at T | −7.8 | −16.0 |
+| earlier resets at T′, **read at t = T** | **−2.2** | **−12.7** |
+| earlier resets at T′, **read at t = T′** | **−35.2** (negative in 15 of 15) | **−38.9** (15 of 15) |
+| 100 resets at T, then 10 periods of waiting, one more reset | −36.5 (0.84 ± 0.03 of m = 100) | −35.4 (0.61 ± 0.08) |
+
+- The −X part at t = T falls to 0.86 ± 0.09 (W = 10) and 0.88 ± 0.11 (W = 0) of its one-reset value: predicted,
+  holds. "Cold bath only" required it to stay at its m = 100 value; it is at 0.55 ± 0.07 and 0.42 ± 0.06 of
+  that: excluded. The bath is equally cold in both protocols.
+- Where it is stored. Keeping only the populations of the eigenstates of the P1-only Hamiltonian keeps 79 %
+  and 72 % of the −X part (predicted ≥ 70 %, holds) but only 44 % and 47 % of the grown part (predicted
+  ≥ 60 %, **missed**; "wrong" was below 30 %). At W = 10 the −X part is then 1.250 times its one-reset value,
+  exactly on the "wrong" mark. In the z basis the growth is lost at W = 0 (gap to the eigenbasis test
+  0.41 ± 0.07 against a predicted < 0.2: **fails**).
+- After the fact (owner): the populations of the eigenstates of the full Hamiltonian, NV included, which are
+  exactly conserved, give −36.0 (0.83 ± 0.04 of m = 100) at W = 10 and −35.9 (0.62 ± 0.07) at W = 0, against
+  +0.6 and +3.4 at m = 1. At W = 10 that plus the one-reset echo is −43.8 against −43.6 recorded.
+- Dependence on m at W = 10: all of E020's items hold (branch weight inside its range in 8 of 8 seeds, +X part
+  not growing, m = 1000 within 15 % of m = 100). At W = 0 the +X part grows by more than 10 % in 6 of 8
+  seeds, which the prediction does not give.
+
+**Status.** `keep` for the cross-period result: exact numerics, prediction on file before the run, identity
+checks, figures below. The Theorist's mechanism (a comb in conserved populations) is supported in kind; its
+statements on the basis are partly wrong, as listed.
+- Prior work: a revival conditioned on post-selected outcomes is known for a non-interacting bath (Çakır and
+  Takagahara 2008). An unconditional echo that follows the period of earlier resets was not found in the
+  literature pass; that pass was four papers and seventeen searches.
+- **L = 7.** Exact conservation and the absence of refill are properties of a six-spin bath. Nothing here
+  says how long the stored pattern lives at L = 17. Only T′ − T = ± 40 μs was tried. The means are dominated
+  by a few strongly coupled seeds; 320 and 321 at W = 0 keep 45 % and 32 % of the echo at T. The direction of
+  the pumping (why −X grows) is not derived.
+
+Report `reports/E023_density_matrix.md`; scripts `MBC_density_matrix/tools/autoresearch_E023*.py`; data
+`MBC_density_matrix/data/echo_restart_L7`.
+
+![K7 echo follows the earlier period](figures/E023_echo_follows_earlier_period.png)
+
+*Recorded echo per seed divided by its value after 100 resets at T. Grey: one reset. Green: earlier resets at
+T′ = T ± 40 μs, read at T. Red: the same chains read at T′.*
+
+![K7 parts per seed](figures/E023_parts_per_seed.png)
+
+*−X part and +X part of the echo per seed for every case; right: means over seeds with the predicted bands.*
+
+![K7 branch profiles W = 10](figures/E023_branch_profiles_W10.png)
+
+*Raw NV energy around t = T by outcome, seeds 309–313, W = 10. Rows: one reset, 100 resets, restart without
+coherences in the bath eigenbasis, in the z basis, and earlier resets at T ± 40 μs.*
+
+![K7 branch profiles W = 0](figures/E023_branch_profiles_W0.png)
+
+*The same at W = 0.*
+
+**Dispatcher's reading.**
+- First figure: the claim is there seed by seed. At W = 10 the green points sit on the grey ones near 0 to
+  0.2 in all 15 seeds, and the red ones at 0.8 to 1.0 in 13 of 15 (321 at 0.5, 311 at 0.7). At W = 0 it is
+  less clean: the green points of 316, 317, 320, 321 are at 0.3 to 0.55, no lower than their one-reset
+  points, so in those seeds one reset already gives a third to a half of the echo, and for 320 the red point
+  (0.35) is below the green one. The statement "the echo follows the earlier period" holds for the ensemble
+  and for most seeds, not for every seed at W = 0.
+- Second figure, right panels: the mean for the cross-period case lies inside its predicted band at both W;
+  the eigenbasis restart lies just above its band, the z-basis restart misses it at both W and by a factor
+  of three at W = 0. The bars are the spread over seeds, so the bands and the misses are about means carried
+  by three or four seeds. In the left panels the cross-period points (green) fall on the one-reset points
+  (grey) across two decades of size.
+- Raw profiles, W = 10: in the bottom row (earlier resets at T ± 40 μs) the grey and blue curves of 309, 310
+  and 312 are flat through t = T, where the m = 100 row shows a dip; the red +X curve is unchanged in every
+  row. So what the earlier resets add sits in the −X branch and is gone when their period differs, which is
+  K6's "the −X part grows" taken away again. In 311 the sharp feature at T remains in every row, as expected
+  for a seed where one reset alone gives a large echo.
+- Raw profiles, W = 0: the z-basis row is visibly flatter in blue and grey than the eigenbasis row (309, 310,
+  312), in line with the failed z-basis prediction: at W = 0 the store is not in z-configurations.
+- **What it means.** The reset train writes its own period into the bath, and the bath gives it back after
+  the last reset at that period, even ten periods later. At this size it is a property of conserved
+  populations of the whole system, so it cannot decay. Whether a bath that can relax (L = 17) keeps it, and
+  for how long, is the same open question as the lifetime of the hole (Q2), seen in the time domain.
+
 ---
 
 ## Prior work: what is already known (Theorist, E015 and E016, 2026-12-16)
