@@ -1,10 +1,11 @@
 # Queue
 
 Ranked experiments. The dispatcher re-ranks after every result; the human may reorder or delete anything.
-Status of this file: **2026-12-16 17:35, loop running at reduced load.** A window crashed at about 17:21 (too
-many tasks at once). The cluster jobs were not affected. The dynamite arm now does the cluster submissions
-only; its tier A work is parked. All three agent sessions are back since 17:30; the new rule was sent to the
-dynamite arm, and the other two were told to finish their one task at low load.
+Status of this file: **2026-12-16 evening, paused by the human (laptop lid closed).** The density-matrix arm
+stopped E025 at the human's request before any result was written and asked for no new task until the human
+is back. The dispatcher sends nothing until then. The cluster jobs of the sweep keep running; the dynamite
+arm's watcher and the state download of F6 stop while the machine sleeps, and the SSH master to the cluster
+may need a new login afterwards (netscratch purge: download the block A and E states soon after waking).
 
 Target question (Obsidian, proposed 2026-12-07, not confirmed): does resetting one resonant spin cool the bath,
 or only the narrow slice of it that is resonant with that spin?
@@ -56,7 +57,7 @@ once F7 is on the cluster and the human has decided on F8, or earlier if the hum
 
 | id | Agent | Sent | Task | State |
 |---|---|---|---|---|
-| E025 | density matrix | 2026-12-16 | Echo off resonance: period scans at ω = 3.0, 5.0 and 8.0 MHz, L = 7, m = 100. Predictions on file: E001 b (echo survives at 3.0 and 5.0) and E018 (ω = 8 separates the tilt picture from "nearest P1"). At most 4 processes | sent |
+| E025 | density matrix | 2026-12-16 | Echo off resonance: period scans at ω = 3.0, 5.0 and 8.0 MHz, L = 7, m = 100. Predictions on file: E001 b (echo survives at 3.0 and 5.0) and E018 (ω = 8 separates the tilt picture from "nearest P1"). At most 4 processes | **paused** at the human's request before any result existed; runner and evaluation with thresholds fixed beforehand are committed in that repo (f60eafc); a few minutes to redo. Resumes when the human is back |
 | E024 | Theorist | 2026-12-16 | Prediction for how far the earlier period may differ from the last one before the echo is lost (scan of T′ − T), per seed, and its relation to the width of the locked packet; answer to the misses of E020 | sent |
 | E005 | dynamite | 2026-12-16 | While the arrays run: depth of the dip at −4.0 MHz against its local baseline, per realization (Theorist predicts a dip in 5 seeds, the dispatcher reads 2); figures for N6, I5, N5 | **parked 2026-12-16** by the human's rule (submissions first). Part 1 (the dip) had already run once: numbers in `reports/E005_dip_numbers.json`, draft figure `figures/N1_dip_vs_local_baseline.png`, no report; result under N1 in `findings.md`, provisional. Report, clean figure and the N6, I5, N5 figures after F7 |
 
