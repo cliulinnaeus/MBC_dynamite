@@ -1,7 +1,7 @@
 # Queue
 
 Ranked experiments. The dispatcher re-ranks after every result; the human may reorder or delete anything.
-Status of this file: **2026-12-17 00:20, F7 is fully on the cluster; the tier A loop is still paused.** One
+Status of this file: **2026-12-17 00:15, F7 is fully on the cluster; the tier A loop is still paused.** One
 submission step is left, F8 (block D2), and it waits for a first look at D1 (about 3 h of run once the D1
 tasks start). The 26 GB state download of blocks A + E runs on this machine; nothing else should run locally
 beside it. The density-matrix arm stopped E025 at the human's request before any result was written and
