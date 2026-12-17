@@ -1,6 +1,6 @@
 # Plan: cooling-frequency sweep — hole burning at other frequencies, diagonal cooling ratio, pairwise at W = 5 / 10
 
-Status: **approved 2026-12-16 (user approved F4–F10 at once).** F1–F4 done. F5 (array 2979575) and F6 (controller 2979810) running since 2026-12-16 17:20.
+Status: **approved 2026-12-16 (user approved F4–F10 at once).** F1–F5 done. F6 (controller 2979810) running since 2026-12-16 17:20. F7: D1 submitted 2026-12-16 22:50, probes wait for F6.
 
 (Previous plans — NV-field autocorrelation production and the fine Ω_d probe scan P1–P9 — are complete; see the
 git history of this file, last at 720ef1f.)
@@ -167,14 +167,20 @@ By-product of E: the W = 10 cycle-1 states at ω_c = 4.0 for r314–318, which a
     files, queue empty, no results/log/state directory with any of the new names. Cluster `final_state/` still
     holds the December cycle-1 states (W = 10: 250). `--test-only` start estimates: `serial_requeue` now,
     `shared` ~5 h, `sapphire` 2026-12-30 (packed; a `kuang` reservation takes 3 sapphire nodes 12-16 to 12-20).
-- [ ] **F5 Cluster validation of the new path.** (running: array 2979575, 5 pairs, `serial_requeue,shared`,
+- [x] **F5 Cluster validation of the new path.** (array 2979575, 5 pairs, `serial_requeue,shared`,
   config `val_nv_field_autocorr_L17_W10_Oc2.828_s1`, submitted 2026-12-16 17:18) Autocorrelation from the existing W = 10, ω_c = 4.0 states
   (r309 × 5 inits): C must match December's production C₁ to about 1e-8. It also gives the per-call time that
   sets `time_minutes` for D.
+  - **Passed 2026-12-16.** Max |ΔC| = 7.4e-11 over the 5 pairs (2001 t′ points each), md5 equal after download.
+    Runtime 2 h 21 to 2 h 47 per pair (about 4.2 to 5.0 s per t′ call), 1.5 GB. The D limits (480 min, 3072 MB)
+    stay. Three pairs were preempted once on `serial_requeue` and finished on `shared`.
 - [ ] **F6 Blocks A + E** (running: controller 2979810 on `cool_and_pairwise.txt`, K = 13, submitted 2026-12-16
   17:20; started in parallel with F5 because A and E do not use the new autocorrelation path) (26 configs, one multi-sweep controller). Verify 12 000 + 1 000 states; start the
   state download at once (purge).
 - [ ] **F7 Blocks B + C** (144 probe configs, multi-sweep controller, K = 13) **and D1** (6 arrays), in parallel.
+  - D1 submitted 2026-12-16 22:50, before the end of F6: it reads only the states at Ω_c = 2.121 and 3.536, whose
+    six configs were done and checked (500 pairs, 3 files each, uniform sizes). Arrays 3056790, 3056792, 3056799
+    (W = 0, 5, 10 at 2.121), 3056826, 3056834, 3056838 (W = 0, 5, 10 at 3.536).
 - [ ] **F8 Block D2** (18 arrays), if still wanted after a first look at D1.
 - [ ] **F9 Download, verify (md5, never overwrite), process** with `process_results.py`. BENCHMARKS rows.
 - [ ] **F10 Analysis.** New notebook: hole and fine-scan line shape at 3.0 / 4.0 / 5.0 per W; diagonal versus
