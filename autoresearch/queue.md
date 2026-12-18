@@ -5,7 +5,7 @@ Status of this file: **2026-12-17 20:30, the dynamite arm has stopped local work
 runs on the cluster.** Since the afternoon: F8 decided by the human, D2 first half submitted, probes at 78 of
 144 at the last report. Tier A this evening: E005, E026, E029, E030 `keep` (a localized hole in 2 of 10
 seeds, at ω_c; the echo at L = 17 follows the reset outcome and cancels when unread: K8), E027 and E028
-recorded as claims and observations, E033 a prediction on file. Nothing in flight; E032 (Theorist) came back as a prediction on file. Waiting for
+recorded as claims and observations, E033 a prediction on file. In flight: E035 (Theorist, notes only); E032 came back as a prediction on file. Waiting for
 power: E031, E034 and the N6, I5 figures (dynamite). Waiting for the human: "continue E025" typed in the
 density-matrix window; the second half of D2 is submitted by a local watcher, so it needs the machine awake.
 For reading: `AR Home` and one page per agent under `Agents/`.
@@ -66,6 +66,7 @@ once F7 is on the cluster and the human has decided on F8, or earlier if the hum
 | id | Agent | Sent | Task | State |
 |---|---|---|---|---|
 | E025 | density matrix | 2026-12-16 | Echo off resonance: period scans at ω = 3.0, 5.0 and 8.0 MHz, L = 7, m = 100. Predictions on file: E001 b (echo survives at 3.0 and 5.0) and E018 (ω = 8 separates the tilt picture from "nearest P1"). At most 4 processes | **paused** at the human's request before any result existed; runner and evaluation with thresholds fixed beforehand are committed in that repo (f60eafc); a few minutes to redo (4 processes). **Resumes only when the human types "continue E025" in the density-matrix session** (the arm's own promise to the human; confirmed 2026-12-17) |
+| E035 | Theorist | 2026-12-17 | Bring Obsidian `Questions.md` up to date with K8, E030, C6, E005, E026 and the r318 edge, and say whether its headline proposal of 2026-12-16 still stands. Notes only, no computation | sent 21:00 |
 
 Done so far:
 
