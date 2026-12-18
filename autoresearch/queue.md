@@ -6,7 +6,8 @@ drive at 4.0 MHz and follows the NV tilt) and E042 `keep` (K11: the echo follows
 of the resets, the later outcome counts more, and W = 0 forgets more than W = 10). The arm is running the
 scan of T′ − T (E024); next for it is E055 (is the forgetting per reset or per time), which tests the
 Theorist's E054.** The sweep data are local, verified and processed (F9 done 2026-12-18 14:53); the dynamite arm is at
-F10 (analysis in a notebook), where six predictions on file are counted, each against a table the arm commits
+F10 (analysis in a notebook; E038 counted: `keep`, K12, the same five seeds at W = 10 at every cooling
+frequency, and the tilt explanation of the split falsified), where six predictions on file are counted, each against a table the arm commits
 first: E038 (D2 on/off count), E049 (probe blocks B and C), E053b (bond energies at W = 10), E033 (r318
 edge in D1), E011 and E013. Queued for the density-matrix arm after E055: E037. The Theorist's headline
 note is in `reports/E051_theorist.md` and at the top of Obsidian `Questions.md`. Waiting for the human:
@@ -74,6 +75,8 @@ once F7 is on the cluster and the human has decided on F8, or earlier if the hum
 |---|---|---|---|---|
 | E024-scan | density matrix | 2026-12-18 14:42 (started by the arm after E042, as instructed) | Scan of T′ − T: steps of 0.05 μs from 0 to 3 μs and coarser to 40 μs, read at T and at T′; the time profile of the echo around T at the same step; the three-curve comparison E024 asks for. Blind against `reports/E024_theorist.*`: table committed before the file is opened. At most 4 processes | running |
 | E055 | density matrix | 2026-12-18 14:51 (to start after the scan of T′ − T) | Idle periods between two resolved resets at L = 7: does the weight of the older outcome in the echo and in the probability of + drop with the idle time, or only with the number of resets in between? Against the Theorist's prediction in `reports/E054_theorist.md` section 1 (not closed: the arm may read it; thresholds fixed in the runner before the run). At most 4 processes | sent |
+| E056 | Theorist | 2026-12-18 15:03 | K12: the same five of ten seeds carry the narrow change at every cooling frequency from 1 to 8 MHz, the other five none, and sin²θ(ω_c) does not sort them. What does, from the couplings and the bare spectrum, without ω_c in it? Post hoc on ten seeds, so name a test on data not yet used for it | sent |
+| F10 | dynamite | 2026-12-18 15:03 | E038 counted (step b); next comparison E053b (bond energies at W = 10, block E), then E049, E033, E011, E013, each with its own table committed first | running |
 
 Done so far:
 
@@ -111,6 +114,7 @@ Done so far:
 | E025 | density matrix | `keep` → K10: at L = 7 the echo at t = T is there at every drive (3, 4, 5, 8 MHz), negative in 15 of 15 seeds, at T, oscillating at the tilt frequency and not at the drive; from 4 to 8 MHz it grows in the strongly coupled seeds and halves in the weak ones, Q = 3.26 (95 % 1.94 to 5.69), which is the tilt picture and excludes "nearest P1 alone". Both predictions (E001 b, E018) were on file since 12-16. The size per seed at 8 MHz is not given by the tilt model |
 | E042 | density matrix | `keep` → K11 (E042a): at L = 7 the echo at t = T follows the whole outcome history, from −780 kHz after four − to +789 kHz after four + in seed 311; the recorded echo is the Born mean of these to rounding; the probability of + at the next reset rises with every +. `discard` (E042b) for the Theorist's "the order does not matter": 121 of 170 same-class pairs differ by more than 3 errors and the later outcome counts more. Seven of the eight wrong-if lines of E040 hold |
 | E054 | Theorist | `discard` (E054a) for its rule that gives the weight kept per reset from the couplings: the wrong-if lines hold for 314 to 321 but it is no better than one number for all seeds (rms 0.13 against 0.12). Kept from it, under K11: W = 0 forgets more than W = 10 in 12 of 13 seeds, predicted blind for 8. `prediction` (E054b) on file: the loss is per reset, not per time; idle periods between two resolved resets leave the older weight unchanged. Test sent as E055 |
+| E038 | dynamite | `keep` → K12 (E038a): on D2 the pre-registered count gives the same five seeds at W = 10 (309, 310, 312, 315, 317) at all six new cooling frequencies and nothing in the other five; four at W = 5, one at W = 0. `discard` (E038b): the five were predicted to lose the feature at 1.0 and 2.0 MHz where the NV is tilted; all five keep it, so E027's tilt explanation of the two groups is wrong by the note's own line |
 | E004 | density matrix | Figures for D2 to D5 and X1; D1 to D3 and X1 reworded by the owner. `discard`, pending the cross-code check |
 | E007 | dynamite | `keep` → K2: the fast drop of the NV energy is static-field dephasing, no free parameter. K1 extended to W = 5 |
 | E009 | dynamite | `keep` → K3: in one cycle 57 to 72 % of the NV's energy gain comes out of the bath; the bath share falls with the nearest NV–P1 coupling (ρ = −0.72 to −0.90). My prediction that the bath does not move at the plateau failed |

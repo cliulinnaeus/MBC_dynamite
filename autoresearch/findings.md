@@ -6,7 +6,7 @@ experiment is logged as `keep` in `results.tsv`, or when an owner corrects its o
 How to read an entry:
 
 - **Status** says who stands behind the claim and whether a second arm has checked it. Only the entries under
-  "Established by this loop" at the end are `keep` (so far: K1 to K11), together with the E005 block under N1.
+  "Established by this loop" at the end are `keep` (so far: K1 to K12), together with the E005 block under N1.
 - **Owner** names the arm that produced the numbers, the experiments behind the entry, and the prediction
   that was on file first. Entries without this line belong to the arm named in their section heading. The
   Obsidian page of each agent is built from these lines.
@@ -785,6 +785,11 @@ without spectral weight excluded. It predicts, at W = 10, that 309, 310, 312, 31
 frequencies and none of the other five does; fewer than 4 of the five, or 2 or more of the others, makes the
 two groups wrong. At 1.0 MHz, where the NV is tilted in every seed, at most 1 of the five should pass.
 Report `reports/E038_dynamite.md`. The report's header gives 22:45 as its time; the commit is at 22:35.
+
+**E038 counted on D2 (2026-12-18, `keep` → K12, and `discard` for the tilt explanation).** The two groups
+hold at all six new cooling frequencies: at W = 10 the five follow ω_c and none of the other five passes
+anywhere. The prediction that the five lose the feature at 1.0 and 2.0 MHz, where the NV is tilted, failed:
+all five pass at both. C6 stands as a list of seeds; E027's tilt mechanism for the split does not. See K12.
 
 Report `reports/E031_dynamite.md`, numbers `reports/E031_numbers.json`, `reports/E031_posthoc.json`, scripts
 `scripts/ar_E031_on_off_calibrated.py`, `scripts/ar_E031_posthoc.py`.
@@ -2341,6 +2346,76 @@ after-the-fact fit for all 13 seeds with an echo, weight of the oldest of four o
 
 Report `reports/E054_theorist.md`, scripts `reports/E054_theorist_predict.py`, `reports/E054_theorist_score.py`,
 numbers `reports/E054_theorist_numbers.json`.
+
+---
+
+### K12 · At W = 10 five of ten seeds carry a narrow spectral change that follows the cooling frequency from 1 to 8 MHz, and the other five carry none; the NV tilt at the cooling frequency does not sort them
+
+**Owner.** Numerics (dynamite). Experiments: E038 (on sweep block D2), after E031 and E027. Prediction: the
+arm's own pre-registration (commit b3b8182, 2026-12-17 22:35, when no D2 result existed locally: the
+dispatcher counted 0 files in the 18 folders).
+
+**Claim.** L = 17, one cooling cycle, 10 seeds × 50 initial states, bare-bath spectra after cooling at
+√2Ω_c = 1.0, 2.0, 3.5, 4.5, 6.0 and 8.0 MHz (block D2). The statistic is the on − off difference D of
+β = ln[R(+w)/R(−w)]/w in a ±0.10 MHz window at the cooling frequency, against the two neighbouring cooled
+runs; cut D/√(err² + σ_W²) > 3 with σ_W fixed from E031; a seed "follows" if at least half of its
+measurable windows pass. Rule, windows and null windows were fixed before the data came down, the script
+was committed (a6ac63a) before its first run.
+
+**Numbers.**
+
+| W | follows ω_c | predicted | passes of the other seeds | false passes on 240 null values (+ / −) |
+|---|---|---|---|---|
+| 10 | 309, 310, 312, 315, 317 | the same five, none of the others | 0 of 28 measurable windows, largest z 2.7 | 3 / 6 |
+| 5 | 309, 310, 312, 315 | the same four, not 317 | 317: 2 of 6 (needs 3); the rest 0 | 1 / 2 |
+| 0 | 309 | 309, at most one of 310 and 315 | 310 and 317: 1 each | 0 / 4 |
+
+At W = 10 the five pass in 26 of their 28 measurable windows (misses: 315 at 4.5 MHz, z 2.5; 309 at 8.0 MHz,
+z 2.1). D for the five at 1.0 / 2.0 / 3.5 / 4.5 / 6.0 MHz: 309 0.35, 0.30, 0.17, 0.10, 0.09; 310 0.18, 0.18,
+0.11, 0.13, 0.13; 312 0.17, 0.16, 0.11, 0.09, 0.10; 315 0.18, 0.13, 0.08, 0.04, 0.11; 317 0.21, 0.16, 0.09,
+0.09, 0.05 MHz⁻¹. No wrong-if line of the pre-registration for the two groups is triggered. With E031 (3, 4
+and 5 MHz, the same five post hoc) the list now stands at nine cooling frequencies.
+
+**What failed in the same pre-registration (`discard`, E038b).** It predicted that at 1.0 MHz, where the NV
+is strongly tilted in every seed (single-field estimate sin²θ ≥ 0.40), at most one of the five would pass,
+and at 2.0 MHz at most two. All five pass at both (z 8 to 12 and 7 to 18). By its own line ("if 3 or more
+pass at 1.0 MHz the tilt explanation of the two groups is wrong") the explanation of E027 falls: the
+feature is there where the NV is most tilted, and absent in the other five where it is least tilted
+(8.0 MHz, 311: z 2.5). Whatever sorts the seeds does not change with ω_c between 1 and 8 MHz.
+
+![C6_D2_on_off](figures/C6_D2_on_off.png)
+*On − off difference D per seed at the six D2 cooling frequencies (dark to light: 1 to 8 MHz), W = 0, 5, 10
+from top to bottom. Filled: passes the cut. Open: below. Cross: no spectral weight there. Grey box: range
+of that seed's own null windows. Dashed: largest null of that W.*
+
+**Dispatcher's reading.**
+- *Bottom panel: two kinds of seed, no in-between.* 309, 310, 312, 315, 317 have every point well above
+  zero; 311, 313, 314, 316, 318 have every point on zero inside their grey boxes. The counts above were
+  recomputed by the dispatcher from `reports/E038_numbers.json` and agree.
+- *The grey boxes matter for 309.* Its own null windows reach −0.14 and +0.10, wider than σ_W. Against each
+  seed's own largest null instead of the fixed cut (dispatcher's check, after the fact): 309 3 of 6, 310 5
+  of 5, 312 5 of 5, 315 4 of 6, 317 6 of 6 windows above; the other five 0 or 1. The W = 10 list survives
+  this. The W = 5 list does not survive it cleanly: 315 drops to 1 of 6 and 317 rises to 5 of 6. So at
+  W = 5 "four seeds" is right as a count and soft as a list.
+- *Is the 1.0 MHz feature narrow, or the broad tilt that the off runs do not cancel there?* At 1.0 MHz both
+  off runs lie on one side (2.0 and 3.0), so a broad change ordered with ω_c would not cancel. The null
+  window at 1.5 MHz of the same run answers it: 310 +0.02, 312 +0.02, 317 0.00 against 0.17 to 0.21 on the
+  window; 309 −0.14 and 315 −0.07, opposite in sign to the on value. So the change at 1.0 MHz is confined
+  to less than 0.5 MHz in all five. In 309 and 315 the neighbouring window moves the other way (and by
+  +0.10 and +0.06 when the run at 2.0 is the on run), so in these two the feature has wings of about
+  0.5 MHz at low frequency.
+- *Size against frequency.* D falls with ω_c in 309, 315, 317 and stays near 0.10 to 0.18 in 310 and 312.
+  The arm notes that D·ω is roughly flat for 309 (0.35 to 0.60); it is not for 310 and 312 (0.18 at 1.0 MHz
+  to 0.58 to 0.75 at 6.0 MHz). No single scaling yet.
+- *Top panel:* at W = 0 only 309 follows, and its D falls smoothly from 0.11 to 0.04 with ω_c.
+- *What this settles and what it does not.* It settles the count of N1's question ("2 seeds or 5?"): 5 of
+  10 at W = 10, 4 at W = 5, 1 at W = 0, by a rule fixed beforehand. It does not say why these five. The
+  sin²θ values of the failed prediction are a single-field estimate from E027's 4.0 MHz numbers, not the
+  full mean over configurations; a seed-sorting quantity that is independent of ω_c is now needed (sent to
+  the Theorist as E056). Ten seeds only.
+
+Report `reports/E038_dynamite.md` (pre-registration and results in one file), numbers
+`reports/E038_numbers.json`, script `scripts/ar_E038_d2_on_off.py`.
 
 ---
 
