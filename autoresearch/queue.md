@@ -1,7 +1,7 @@
 # Queue
 
 Ranked experiments. The dispatcher re-ranks after every result; the human may reorder or delete anything.
-Status of this file: **2026-12-17 22:30, every submission of the sweep is on the cluster; the machine is on
+Status of this file: **2026-12-17 22:25, every submission of the sweep is on the cluster; the machine is on
 power again (50 %, charging).** D2 second half submitted at 22:24 (9 arrays 3374980 to 3374988, seen in the
 dispatcher's `squeue`: 8332 jobs, limit 10 100); probes at 90 of 144. With that the rule "submissions
 first" no longer holds the dynamite arm back: E031 is sent (one task at a time). Tier A earlier this
@@ -34,7 +34,7 @@ Submission steps of the sweep (`plan.md`), in order:
 | F6 | Verify 12 000 + 1 000 states, download (purge) | **done**: 13 000 files, 26 GB, local copy checksum-verified, 0 differ |
 | F7 | D1 (6 arrays, 3000 tasks) | **done**: 3000 of 3000, downloaded, 0 differ |
 | F7 | Blocks B + C (144 probe configs, K = 13), controller 3073535 | running: 90 of 144 configs at 22:24; one transient pair failure, rerun; none new |
-| F8 | Block D2 (18 arrays, 9000 tasks, about 21 000 core-h, about 3 days) | **all 18 arrays on the cluster.** Decided by the human in the dynamite session. First half: 9 arrays 3345977 to 3346033 (4500 tasks), submitted in the evening, all running or done at 22:27. Second half: 9 arrays 3374980 to 3374988 (4500 tasks; √2·Ω_c = 4.5, 6.0, 8.0 MHz at W = 0, 5, 10), submitted by the arm's watcher at 22:24; seen in the dispatcher's `squeue` at 22:27 (10 running, 4490 pending; 8332 jobs in all). A new watcher polls every 20 min and reports when the probes end, the queue empties, a pair fails or ssh drops |
+| F8 | Block D2 (18 arrays, 9000 tasks, about 21 000 core-h, about 3 days) | **all 18 arrays on the cluster.** Decided by the human in the dynamite session. First half: 9 arrays 3345977 to 3346033 (4500 tasks), submitted in the evening, all running or done at 22:25. Second half: 9 arrays 3374980 to 3374988 (4500 tasks; √2·Ω_c = 4.5, 6.0, 8.0 MHz at W = 0, 5, 10), submitted by the arm's watcher at 22:24; seen in the dispatcher's `squeue` at 22:25 (10 running, 4490 pending; 8332 jobs in all). A new watcher polls every 20 min and reports when the probes end, the queue empties, a pair fails or ssh drops |
 
 State from the dynamite arm, 17:35: context survived the crash (summary plus files); order accepted; one
 watcher polls every 5 min for the end of F5, the end of the controller, or a failed pair; the state download
@@ -68,7 +68,7 @@ once F7 is on the cluster and the human has decided on F8, or earlier if the hum
 | id | Agent | Sent | Task | State |
 |---|---|---|---|---|
 | E025 | density matrix | 2026-12-16 | Echo off resonance: period scans at ω = 3.0, 5.0 and 8.0 MHz, L = 7, m = 100. Predictions on file: E001 b (echo survives at 3.0 and 5.0) and E018 (ω = 8 separates the tilt picture from "nearest P1"). At most 4 processes | **paused** at the human's request before any result existed; runner and evaluation with thresholds fixed beforehand are committed in that repo (f60eafc); a few minutes to redo (4 processes). **Resumes only when the human types "continue E025" in the density-matrix session** (the arm's own promise to the human; confirmed 2026-12-17) |
-| E031 | dynamite | 2026-12-17 22:30 | Calibrated two-sided on/off test: odd part of S₁/S₀ at ±ω_c divided by ω, cooled window against the same window of the same seed under the two other cooling frequencies; calibration fixed before the run on windows never cooled (±2.0, ±6.0, ±7.0 MHz). How many seeds carry a feature that follows ω_c: 2 (E005) or 5 (E027)? Tier A, existing data, one process | sent |
+| E031 | dynamite | 2026-12-17 22:25 | Calibrated two-sided on/off test: odd part of S₁/S₀ at ±ω_c divided by ω, cooled window against the same window of the same seed under the two other cooling frequencies; calibration fixed before the run on windows never cooled (±2.0, ±6.0, ±7.0 MHz). How many seeds carry a feature that follows ω_c: 2 (E005) or 5 (E027)? Tier A, existing data, one process | sent |
 
 Done so far:
 
@@ -118,7 +118,7 @@ Waiting to be sent, in this order per agent:
   the end of cycles 4 and 5 sorted by the full outcome history, outcomes rebuilt as in E029, and the
   Born-weighted mean with the joint history probabilities. Blind against `reports/E032_theorist.md`, which
   stays closed to the arm until its table is on file.
-- dynamite, **sent 2026-12-17 22:30, see "In flight"** (E031, tier A, D1 and December data already opened): the
+- dynamite, **sent 2026-12-17 22:25, see "In flight"** (E031, tier A, D1 and December data already opened): the
   calibrated two-sided test that E027 asks for. Statistic: odd part of S₁/S₀ at ±ω_c divided by ω, in the
   cooled window ("on") against the same window of the same seed under the two other cooling frequencies
   ("off"). Calibration fixed before the run: the same on/off difference in windows that were never cooled
