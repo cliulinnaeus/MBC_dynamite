@@ -1,6 +1,6 @@
 # Plan: cooling-frequency sweep — hole burning at other frequencies, diagonal cooling ratio, pairwise at W = 5 / 10
 
-Status: **approved 2026-12-16 (user approved F4–F10 at once).** F1–F6 done, states downloaded and verified. F7: D1 done, probes running (controller 3073535). F8: D2 first half submitted 2026-12-17 20:04 (3345977–3346033), second half 22:24 (3374980–3374988); all 18 arrays in.
+Status: **approved 2026-12-16 (user approved F4–F10 at once).** F1–F9 done: every block ran (A, B, C, D1, D2, E), downloaded 2026-12-18, checksums match, 194 folders processed. Next: F10 analysis in a notebook.
 
 (Previous plans — NV-field autocorrelation production and the fine Ω_d probe scan P1–P9 — are complete; see the
 git history of this file, last at 720ef1f.)
@@ -213,7 +213,16 @@ By-product of E: the W = 10 cycle-1 states at ω_c = 4.0 for r314–318, which a
     jobfile (pattern of `chunk_sweep.sh`); the jobfile is not edited and existing outputs are skipped.
     User approved 2026-12-18; resubmitted 10:16 as 3480242_271 and 3480243_379 with `--exclude=holy7c12103,holy7c06507`.
     Both COMPLETED (exit 0, 1 h 07 and 2 h 12); all 18 D2 folders now 500/500, uniform file size. F8 done.
-- [ ] **F9 Download, verify (md5, never overwrite), process** with `process_results.py`. BENCHMARKS rows.
+- [x] **F9 Download, verify (md5, never overwrite), process** with `process_results.py`. BENCHMARKS rows.
+  - 2026-12-18: 188 folders (2.4 GB) downloaded with `rsync --ignore-existing` into empty local folders of the same
+    name (made 12-16 17:15, no files); the 7 already-local folders (D1, F5 validation) were complete and skipped.
+    `rsync -c -n` over all 195 folders: 0 file differences (11 lines, folder timestamps only); counts match.
+  - `process_results.py` on the 194 sweep folders (not the F5 validation): 194 `processed_results/<job>_averaged.h5`,
+    all 10 realizations × 50 init states, 0 errors. Output prints metadata only; no result was looked at.
+  - BENCHMARKS: four rows (blocks A, E, probes B + C, autocorr D1 + D2). The 4 FAILED probe tasks were 1 empty
+    version-check cache and 3 I/O errors loading shared libraries; two died before any pair, without a
+    `PAIR FAILED` line, which the watcher does not see (it greps for that line). All were rerun by `chunk_sweep.sh`.
+    Total ≈ 51 500 core-h.
 - [ ] **F10 Analysis.** New notebook: hole and fine-scan line shape at 3.0 / 4.0 / 5.0 per W; diagonal versus
   off-diagonal T₋/T₊ against frequency; T₋/T₊ against S₁(+)/S₁(−); bond energies against W.
   - **Hole statistic, fixed 2026-12-16 17:35, before any block A or D1 result was opened.** Same as
