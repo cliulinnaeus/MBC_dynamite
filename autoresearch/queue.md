@@ -1,20 +1,18 @@
 # Queue
 
 Ranked experiments. The dispatcher re-ranks after every result; the human may reorder or delete anything.
-Status of this file: **2026-12-18 00:52, nothing in flight; the sweep runs on the cluster (probes 103 of 144
-on 12-18 at 00:55, queue 4312 jobs, all 18 D2 arrays in; a second transient pair failure, rerun pending) and the dynamite arm keeps its watcher.** Every tier A analysis that
-existing, open data allow has been done tonight. The Theorist's headline note is in
-`reports/E051_theorist.md` and at the top of Obsidian `Questions.md`. Results of the evening: K9 (`keep`,
-E044, E048, E052: after one cycle the probe asymmetry is broad at W = 0 and confined to the cooling
-frequency at W = 10; background 1.3 to 1.5, 1.12 to 1.20, 1.03 to 1.10 in the weakly tilted realizations,
-with a peak at 4.0 MHz at every W; it is there when the probe starts; three predictions on file first);
-K1 extended fit-free (E045); N3 revised (contrast 1.5, not 4.5 to 10); C2 withdrawn, C5 weakened, C6
-reworded, N4 restricted (E043, E048); at W = 0 the bath's energy change is spread over the bonds and does
-not pay for the broad change (E053); E031 `discard` as a test; E034 `crash`, E039 `baseline`; N5 (ii), N6
-and I5 have their figures. Six predictions wait for data at F10: E038 (D2 count), E049 (probe blocks B
-and C), E053b (bond energies at W = 10, block E), E033 (r318 edge in D1), E011/E013 (sweep); and E040 for
-the density-matrix arm. Waiting for the human: "continue E025" typed in the density-matrix window; the
-order of the next tier B run (chain of 10 cycles or lifetime run first); the per-trajectory chain.
+Status of this file: **2026-12-18 09:57, the sweep is finished on the cluster except for two D2 tasks that failed on
+node faults; their rerun waits for the human's word in the dynamite session, and F9 (download, process)
+starts after it.** Probes (blocks B and C): 144 of 144, 0 failed. D2: 8998 of 9000. Nothing else is in
+flight. At F10 six predictions on file are counted: E038 (D2 on/off count), E049 (probe blocks B and C),
+E053b (bond energies at W = 10, block E), E033 (r318 edge in D1), E011 and E013 (sweep); E040 waits for
+the density-matrix arm. Results of the night of 12-17: K9 (`keep`: after one cycle the probe asymmetry is
+broad at W = 0 and confined to the cooling frequency at W = 10; it is there when the probe starts), K1
+extended fit-free, N3 revised (contrast 1.5), C2 withdrawn, C5 weakened, C6 reworded, N4 restricted; the
+Theorist's headline note is in `reports/E051_theorist.md` and at the top of Obsidian `Questions.md`.
+Waiting for the human: the rerun of the two D2 tasks; "continue E025" typed in the density-matrix
+window; the order of the next tier B run (chain of 10 cycles or lifetime run first); the per-trajectory
+chain.
 For reading: `AR Home` and one page per agent under `Agents/`.
 
 Target question (Obsidian, proposed 2026-12-07, not confirmed): does resetting one resonant spin cool the bath,
@@ -32,14 +30,14 @@ else").
 
 Submission steps of the sweep (`plan.md`), in order:
 
-| Step | What | State on 2026-12-18 00:52 (reported by the dynamite arm) |
+| Step | What | State on 2026-12-18 09:57 (reported by the dynamite arm) |
 |---|---|---|
 | F5 | Validation of the autocorrelation-from-state path, array 2979575 | **passed**: 5 of 5 pairs, max \|dC\| = 7.4e-11 against the December C1 run |
 | F6 | Blocks A + E, 26 configs, controller 2979810 (`multisweep_ctl`) | **done 2026-12-17 00:05**: 26 of 26 configs, 0 failed pairs |
 | F6 | Verify 12 000 + 1 000 states, download (purge) | **done**: 13 000 files, 26 GB, local copy checksum-verified, 0 differ |
 | F7 | D1 (6 arrays, 3000 tasks) | **done**: 3000 of 3000, downloaded, 0 differ |
-| F7 | Blocks B + C (144 probe configs, K = 13), controller 3073535 | running: 103 of 144 configs on 12-18 at about 00:55. Two transient pair failures: r313_i24 (rerun, complete) and r313_i34 of `detect_W5_Oc3.536_Od3.359_resetmX` (12-18 00:51, node file-system error on import, 0.0 min; rerun by the chunk script after the array ends, checked at F9) |
-| F8 | Block D2 (18 arrays, 9000 tasks, about 21 000 core-h, about 3 days) | **all 18 arrays on the cluster.** Decided by the human in the dynamite session. First half: 9 arrays 3345977 to 3346033 (4500 tasks), submitted in the evening, all running or done at 22:25. Second half: 9 arrays 3374980 to 3374988 (4500 tasks; √2·Ω_c = 4.5, 6.0, 8.0 MHz at W = 0, 5, 10), submitted by the arm's watcher at 22:24; seen in the dispatcher's `squeue` at 22:25 (10 running, 4490 pending; 8332 jobs in all). A new watcher polls every 20 min and reports when the probes end, the queue empties, a pair fails or ssh drops |
+| F7 | Blocks B + C (144 probe configs, K = 13), controller 3073535 | **done 2026-12-18 09:55**: 144 of 144 configs, 0 failed; the two transient pair failures (r313_i24, r313_i34) were rerun, folders 500 of 500 |
+| F8 | Block D2 (18 arrays, 9000 tasks) | **8998 of 9000 tasks completed (reported 2026-12-18).** Two tasks failed in 2 to 4 s on node faults: W = 10, Oc4.243, r314_i35 (libhwloc I/O error) and W = 5, Oc5.657, r316_i43 (OpenMPI init). **Rerunning the two array indices is a cluster action and waits for the human's word in the dynamite session.** F9 (download, process) starts after |
 
 State from the dynamite arm, 17:35: context survived the crash (summary plus files); order accepted; one
 watcher polls every 5 min for the end of F5, the end of the controller, or a failed pair; the state download
@@ -64,7 +62,7 @@ once F7 is on the cluster and the human has decided on F8, or earlier if the hum
 
 | Order | What | Who | State |
 |---|---|---|---|
-| 1 | **Frequency sweep, steps F4 to F10** | dynamite | **On the cluster since 2026-12-16.** F4 to F6 done; states of blocks A + E and the D1 results are local and verified. F7 probes at 103 of 144 configs (12-18 00:55) (controller 3073535). F8: all 18 D2 arrays submitted 2026-12-17 (second half at 22:24). Next, after block C and all of D2 finish: F9 (download, process), F10 (analysis, with the checks added after the D1 first look, `plan.md` commit d2e3817). The arm will not open a block A result before F9. |
+| 1 | **Frequency sweep, steps F4 to F10** | dynamite | **On the cluster since 2026-12-16.** F4 to F6 done; states of blocks A + E and the D1 results are local and verified. F7 probes done (144 of 144, 2026-12-18 09:55). F8: D2 at 8998 of 9000, two node-fault tasks wait for the human's word to be rerun. Next: F9 (download, process), F10 (analysis, with the checks added after the D1 first look, `plan.md` commit d2e3817). |
 | 3 | Prediction file for the sweep (rank 3), on file before block A is submitted in F6 | Theorist | **Done, E011, committed before block A.** `reports/E011_theorist.md` |
 | 4 | Tier A, in the time left | all | see below |
 
@@ -303,6 +301,11 @@ Raised by E002: every fitted T₋/T₊ (N2, N3, C2, C5) mixes a fast plateau wit
 
 ## Needs the human now
 
+- **2026-12-18 09:57: two D2 tasks need a rerun on the cluster, and that needs your word in the dynamite session.**
+  8998 of 9000 D2 tasks completed; W = 10, Oc4.243, r314_i35 and W = 5, Oc5.657, r316_i43 died in 2 to 4 s
+  on node faults (I/O error loading a library, MPI start-up), not on anything in the run. The probes are
+  complete (144 of 144). F9 (download, process) and with it F10 and the six predictions wait for this. The
+  dispatcher cannot approve it.
 - **2026-12-17 23:20, the Theorist's headline note after tonight (E051): `reports/E051_theorist.md`, also the
   third boxed paragraph at the top of Obsidian `Questions.md`.** Eight sentences, each tied to a finding and
   marked keep, claim or post hoc. Two decisions in it are yours. (1) **Order of the next tier B run.** The
