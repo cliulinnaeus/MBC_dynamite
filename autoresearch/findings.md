@@ -3009,6 +3009,40 @@ has been asked.
   falls with size": the other two burn lengths show no trend and the share rises from L ≤ 10 to 11. The
   dispatcher agrees.
 
+**Added by E063 (density matrix, 2026-12-18 16:55; `reports/E063_density_matrix.md`; the Theorist's test of E062, its
+wrong-if lines on file in a4dd63e before the runner 1ed8995 and the table aefc372): the far coherences need
+the strong NV–P1 coupling.** All J₀ᵢ multiplied by λ in the cycle only; L = 12, seeds 309 to 318, 240 points.
+
+| cell | far share at λ = 1 | 1/2 | 1/4 | 1/8 | 1/16 | 1/32 | r = c(1/32)/c(1) | X(0) ratio 1/32 to 1/16 (must be 0.25) | status |
+|---|---|---|---|---|---|---|---|---|---|
+| W = 0, T = 20 μs | 0.519 | 0.286 | 0.161 | 0.054 | 0.010 | 0.001 | 0.002 | 0.441 | void |
+| W = 0, T = 200 μs | 0.545 | 0.476 | 0.351 | 0.052 | −0.013 | −0.040 | −0.073 | 0.510 | void |
+| W = 10, T = 20 μs | 0.577 | 0.498 | 0.270 | 0.055 | −0.028 | −0.046 | −0.079 | 0.251 | valid |
+| W = 10, T = 200 μs | 0.625 | 0.563 | 0.349 | 0.108 | 0.031 | −0.030 | −0.048 | 0.499 | void |
+
+In the one cell that passes the validity checks fixed in advance, r = −0.08: "a second-order effect of a
+finite burn" is wrong there (line: wrong if r ≤ 0.5), and "strong coupling" stands. The other three cells are
+void by the rule, because X(0) falls as λ and not as λ² down to 1/32. They show the same fall. The population
+share rises in step, from 0.35 to 0.57 at λ = 1 to 0.94 to 1.03 at λ = 1/32; the in-window share stays at
+0.01 to 0.17. The Theorist's guess "r above 0.5 at T = 20 μs, W = 10" is wrong (`discard`); its guess for
+T = 200 μs has the right trend and is not scored.
+
+![E063 far share against the coupling scale](figures/E063_far_share_vs_lambda.png)
+
+*Share of X(0) against the factor λ on the NV–P1 couplings, one panel per W (rows) and burn length
+(columns). Red: coherences more than ten windows apart. Blue: population. Green: coherences inside the window.
+Thick: pooled over seeds with X(0) > 0. Thin: far share per seed.*
+
+**Dispatcher's reading.** Supported as a trend in all four panels: red falls to zero and blue rises to one
+between λ = 1 and 1/8, the same way at both W and both burn lengths. As a decision by the rule it rests on one
+cell of four, and I record it that way. Two limits. The thin lines scatter between −0.5 and 1.3 and the list
+of usable seeds changes with λ by up to three per cell; on the seeds usable at every λ the pooled far share
+falls alike (0.36 to −0.01, 0.55 to −0.03, 0.54 to −0.18, 0.62 to −0.04), with a negative end in the valid
+cell that is not explained. And X(0) ∝ λ in three cells is itself not explained: it says the burn is not
+perturbative even at a coupling 32 times weaker. What follows: at the real coupling the state the cycle
+leaves is not near-diagonal in the bare bath's eigenbasis, and the weak-coupling picture of E036 (a hole in
+populations) holds only for λ ≤ 1/8 at this size.
+
 **Cost and scope.** 53 minutes (36 for the split, 17 for the wait run), over the 30 minute limit of tier A.
 The task as sent named L = 7 to 12; the arm ran to L = 14, and L = 14 alone took 7343 cpu-seconds. Reported
 to the human.
