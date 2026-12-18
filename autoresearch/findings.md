@@ -2434,6 +2434,48 @@ after-the-fact fit for all 13 seeds with an echo, weight of the oldest of four o
 Report `reports/E054_theorist.md`, scripts `reports/E054_theorist_predict.py`, `reports/E054_theorist_score.py`,
 numbers `reports/E054_theorist_numbers.json`.
 
+**E055 (2026-12-18, `discard` as a test; the answer it points to is after the fact).** Two resolved resets
+with n idle periods between them (n = 0, 1, 2, 3, 5, 9), seeds 309 to 321, W = 10 and 0, exact; n = 0
+equals E042. The rule fixed beforehand compared the ratio of the older to the newer weight, idle against
+with resets. It was the dispatcher's rule and it was ill-posed: with idle periods the second reset closes
+a cycle of (n + 1)T, its echo sits at (n + 1)T (E024 scan, K7), and read at t = T the newer weight falls
+from a median of 93 kHz to 2 to 3 kHz. The ratio runs to ±10 to ±1000 with errors as large, and the rule
+returns "per reset" in 10 of 13 seeds at W = 10 only because nothing can differ from anything within such
+errors (undecided at W = 0, 2 of 13). The arm reported this itself. The task message had named the longer
+cycle as a subtlety and still set the rule on the ratio.
+
+After the fact, the older weight alone, which is read at t = T in both protocols, as a fraction of its
+value at n = 0:
+
+| W | idle, median at n = 1, 2, 9 | a reset each period, median at n = 1, 2 | idle above resets by more than 3 errors at n = 2 | below |
+|---|---|---|---|---|
+| 10 | 0.96, 1.18, 1.20 | 0.96, 0.94 | 11 of 13 | 0 |
+| 0 | 0.97, 1.03, 1.02 | 0.90, 0.93 | 7 of 13 | 0 |
+
+![E055_old_weight](figures/E055_old_weight.png)
+*After the fact. Weight of the older outcome in the echo read at t = T, relative to n = 0, against the
+number n of periods between the two resets. Blue: idle periods. Red: a reset in each period. W = 10.*
+
+**Dispatcher's reading.**
+- *Blue does not fall.* In 11 of 13 panels the blue curve is at or above 1 from n = 2 to n = 9 and flat
+  there; nine idle periods cost the older outcome nothing. Red falls in 311, 312, 313, 318, 320, 321 (to
+  0.81 to 0.94 at n = 2) and stays near 1 in 310, 314, 316. So time alone does not erase the label; resets
+  do, where anything is erased. This is the direction of the Theorist's E054.
+- *Blue rises above 1, by 15 to 25 %, in 10 of 13 seeds at W = 10* and not at W = 0 (second figure of the
+  report). "The reset overwrites" does not predict a rise. The arm's reading: a second reset that closes a
+  cycle of (n + 1)T writes no comb of its own at T, so it overwrites less there than one closing a cycle
+  of T. Not derived.
+- *The dip at n = 1* (309, 314, 315: 0.73 to 0.86, back at n = 2) is unexplained.
+- *Status:* the statistic was chosen after the pre-set one had failed, on the same data. Not a result yet.
+  A repeat on seeds never run, with the rule fixed on the older weight alone, is sent as E057.
+
+![E055_idle_vs_resets](figures/E055_idle_vs_resets.png)
+*The pre-set ratio, older over newer weight, W = 10. The blue points leave the scale because the newer
+weight read at t = T goes to zero with idle periods.*
+
+Report `reports/E055_density_matrix.md`, printed output `reports/E055_density_matrix_output.txt` and
+`reports/E055_density_matrix_after_output.txt`.
+
 ---
 
 ### K12 · At W = 10 five of ten seeds carry a narrow spectral change that follows the cooling frequency from 1 to 8 MHz, and the other five carry none; the NV tilt at the cooling frequency does not sort them
