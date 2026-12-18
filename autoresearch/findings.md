@@ -3346,6 +3346,39 @@ alone that orders the seeds.**
   more), a reading. For 314 the stopped chain is two flows that cancel (+0.117 MHz after +, −0.053 after −),
   which contradicts the Theorist's own "nothing left to give" of E064.
 
+**Added by E071 (density matrix, 2026-12-18 17:33; `reports/E071_density_matrix.md`): the persistence falls with size at
+both W and the difference between them stays near 0.25.** E065 code, seeds 309 to 318 at L = 8, 10, 12 and
+seeds 309 to 314 at L = 13 (cut before the run to fit the time). P = C(4; 10)/C(1; 10). The dispatcher's
+prediction was on file first (row E071p, commit 713d684; runner 5dac6d6; table 97b04cf before the comparison
+a2b5b6c). All three lines hold by the letter, the second by 0.006.
+
+| L | seeds | median P, W = 0 | median P, W = 10 | gap | seeds with P larger at W = 10 | median C(1; 10), W = 0 / 10 |
+|---|---|---|---|---|---|---|
+| 8 | 10 | 0.640 | 0.859 | 0.219 | 10 of 10 | 0.072 / 0.116 |
+| 10 | 10 | 0.575 | 0.841 | 0.266 | 10 of 10 | 0.058 / 0.105 |
+| 12 | 10 | 0.447 | 0.765 | 0.318 | 10 of 10 | 0.042 / 0.087 |
+| 13 | 6 | 0.445 | 0.690 | 0.246 | 5 of 6 (not 314) | 0.043 / 0.076 |
+
+On the six seeds present at every size: W = 0: 0.633, 0.586, 0.494, 0.445; W = 10: 0.839, 0.843, 0.749, 0.690;
+gap 0.21, 0.26, 0.26, 0.25. Predicted, L = 8 against L = 12 on ten seeds: (a) a fall of at least 0.05 at
+W = 0, found 0.193; (b) a change below 0.10 at W = 10, found 0.094; (c) the gap larger by at least 0.05,
+found +0.099.
+
+![E071 persistence against size](figures/E071_persistence_vs_L.png)
+
+*Left: P against L, thin lines per seed, thick lines the median; navy W = 0, crimson W = 10; the L = 13
+medians are over six seeds. Right: median C(1; 10) against L.*
+
+**Dispatcher's reading.** The lines hold, but what I meant by the second one does not. I expected the
+persistence at W = 10 to stay put while the one at W = 0 falls. The left panel shows both thick lines
+falling, the crimson one from L = 10 on, and L = 13 continues it (0.69). On the six seeds present throughout,
+the gap is flat at 0.25 from L = 10. The right panel shows the correlation itself falling with size at both
+W, with W = 10 above W = 0 by a factor of about two throughout. So up to L = 13: the two W stay apart by a
+constant amount, and neither is size-independent. Nothing here says whether the difference survives to
+L = 17; the first reset at L = 17 (E070) says the correlation itself still separates W there. One point of
+care: part of any persistence is the conservation of the P1's total S_z (E069), and that part shrinks in
+relative terms as the number of sectors grows; E072 separates it.
+
 **Does not fit, not explained.** Why the sign is positive in the seeds without a strongly coupled neighbour;
 why the bath gives more after a + outcome; why 313 and 318 are largest; why 314 is the exception.
 
