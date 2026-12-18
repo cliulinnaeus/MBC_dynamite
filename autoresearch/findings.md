@@ -15,7 +15,7 @@ How to read an entry:
 Energies are NV energies in kHz unless a unit is given. Errors are the spread over Hamiltonians (sem over
 seeds), not over initial states. m = number of resets. ω = √2·Ω in MHz.
 
-Figures still missing: N5, N6, C5, I5.
+Figures still missing: N6, C5, I5.
 
 ---
 
@@ -92,6 +92,40 @@ at 0.72 and 0.023 is a slope. So a localized hole at the cooling frequency is es
 realizations, and "hole in 30 of 30" should not be used. For the owner, when E005 resumes: an error bar that
 includes the choice of flank, and a figure without the overlap.
 
+**E005, final (dynamite, 2026-12-17, `keep`): a localized hole at −4.0 MHz is established in 2 of 10
+realizations, r309 and r310.** Report `reports/E005_dynamite.md`, numbers `reports/E005_dip_numbers.json` and
+`reports/E005_flank_numbers.json`, script `scripts/ar_E005_flank_spread.py`. Same windows as above; the error
+now includes the choice of flank (9 flank choices), which adds little (median err_flank/err_boot = 0.24).
+
+| Seed | W = 0 | W = 5 | W = 10 | verdict |
+|---|---|---|---|---|
+| r309 | 0.150 ± 0.033 (4.5) | 0.241 ± 0.026 (9.3) | 0.238 ± 0.030 (7.8) | established |
+| r310 | 0.130 ± 0.050 (2.6) | 0.198 ± 0.037 (5.4) | 0.251 ± 0.041 (6.1) | established |
+| r312 | −0.017 ± 0.046 (−0.4) | 0.115 ± 0.035 (3.2) | 0.168 ± 0.052 (3.2) | marginal |
+| r315 | 0.049 ± 0.044 (1.1) | 0.126 ± 0.020 (6.5) | 0.074 ± 0.061 (1.2) | broad structure, not a hole |
+| r317 | 0.027 ± 0.039 (0.7) | 0.047 ± 0.041 (1.2) | 0.123 ± 0.054 (2.3) | no dip |
+
+Depth ± total error, z in brackets. Controls, where every pass is false: 0 of 30 at −2.0 MHz (z spread 1.07),
+2 of 30 at −6.0 MHz (r317 at W = 0, z = 4.6; r315 at W = 5, z = 16; z spread 3.1). Over both, the z spread is
+2.4 instead of 1, so the error bar misses per-seed spectral structure by that factor. With the threshold
+calibrated on the controls (z > 7.1) only r309 at W = 5 and 10 passes. Two-sided mirror test at +4.0 MHz: a
+peak (z < −3) in r309 and r310 at W = 5 and in r309, r312, r317 at W = 10. No dip in r313, r316, r318; r311 at
+W = 10 has a negative depth (z = −3.8).
+
+![N1_dip_vs_local_baseline_v2](figures/N1_dip_vs_local_baseline_v2.png)
+*Top two rows: S₁/S₀ per seed for the three W, dip window dark, flanks light. Bottom: depth ± total error per
+seed and W, filled above 3 errors.*
+
+**Dispatcher's reading.** Supported, and the figure is now readable. r309 and r310 are the only panels where
+all three curves fall together inside the dark band and come back on both sides (to about 0.6 to 0.7). r312
+is noise of ±0.2 with a raised left flank and nothing one would call a dip by eye. r315 at W = 5 is one
+smooth trough across the whole panel, lowest near −4.05; its tiny error bar is what gives z = 6.5. r311 and
+r314 at W = 0 are smooth lines with no feature. So the count is 2, the Theorist's 5 on file is not supported
+(its three negatives are), and "hole in 30 of 30" stays withdrawn. Two limits. The dispatcher's "2" was read
+off the draft figure, so it was not a blind prediction; what makes this a `keep` is the control-calibrated
+test, not that agreement. And r310 does not pass the calibrated threshold either (z = 6.1 against 7.1): it
+is counted because the same dip is visible at all three W, which is a judgement by eye.
+
 **Update 2026-12-17, first look at block D1 of the frequency sweep (dynamite, tier B step F8; provisional, not
 a `keep`).** One cooling cycle at √2·Ω_c = 3.0 and 5.0 MHz (new, block D1) and 4.0 MHz (December), 10
 realizations × 50 initial states, the hole statistic fixed in `plan.md` before the data were opened (the E005
@@ -133,6 +167,12 @@ lines at ±ω_c.*
   −4.0, −6.3, −10.1 errors (W = 0, 5, 10, cooled at 3.0), r310 at −3.0 to −6.3 errors. So the feature is
   antisymmetric, a dip at −ω_c and a bump at +ω_c, and "mirror: 0 to 1 of 10" hides it. A two-sided test
   belongs in F10.
+
+**Added after E005 (2026-12-17).** The same statistic gives a z spread of 2.4 at control frequencies, so the
+counts above are too generous. With z > 7.1 the passes at the cooled frequency are 6 of 90 (r309 at 3.0 for
+W = 5 and 10 and at 4.0 for W = 5 and 10; r310 at 5.0 for W = 10; r315 at 4.0 for W = 5, which E005 reads as
+broad structure) against 0 of 180 at the other frequencies. The hole still follows the cooling frequency,
+but on this cut it is shown by r309 at 3.0 and 4.0 and by r310 at 5.0, not by five seeds.
 
 A figure with one panel per seed (the five seeds, three cooling frequencies) is what would show the moving
 hole; requested for F10. The comparison with the predictions on file (`reports/E011_theorist.md`,
@@ -201,14 +241,24 @@ r310 the spectral ratio does have a bump of 2 to 3.5 near 4.0–4.1 MHz, at ever
 
 ### N5 · Method checks
 
-**Claim.** Two separate checks. (i) The autocorrelation computed from a saved state equals the in-run snapshot;
-checked at L = 9 only, the L = 17 check is plan step F5 and is not done. (ii) CPU reproduces the July GPU probe
-run.
+**Claim.** Two separate checks. (i) The autocorrelation computed from a saved state equals the in-run snapshot,
+at L = 9 and, since plan step F5 (2026-12-16), at L = 17. (ii) CPU reproduces the July GPU probe run.
 
-**Numbers.** (i) max |ΔC| = 0 at L = 9 (`tests/freq_sweep_local_check.py`, 2026-12-16). (ii) Init-averaged NV
-energy of the probe run, W = 10, r309, L = 17: relative agreement 1e-8.
+**Numbers.** (i) max |ΔC| = 0 at L = 9 (`tests/freq_sweep_local_check.py`, 2026-12-16); at L = 17, W = 10,
+r309, 5 initial states, 200 μs: max |ΔC| = 7.4e-11 against |C| of about 0.15 (array 2979575). (ii)
+Init-averaged NV energy of the probe run, W = 10, r309, L = 17: relative agreement 1e-8.
 
-**Status.** Owner-confirmed (dynamite). **Figure: missing.**
+![N5_method_checks](figures/N5_method_checks.png)
+*Left: C(t′) from the in-run snapshot and from the saved state, real and imaginary part, r309, i14. Right:
+|ΔC| between the two paths for 5 initial states, with |C| and the difference between the Haar and the cooled
+correlator for scale. Script `scripts/ar_N5_method_check_figure.py`.*
+
+**Dispatcher's reading.** Check (i) is supported: the two paths differ by 1e-12 to 1e-10 over the full 200 μs,
+flat in time, seven orders below the change that cooling makes to the correlator (dotted, about 1e-3). One
+realization and one W. Check (ii) has no figure: the owner has not located the July GPU data, so the 1e-8 is
+still a number without evidence here.
+
+**Status.** Owner-confirmed (dynamite). Figure for (i) only.
 
 ### N6 · A reused reset draw biases chained cycles from cycle 3 on
 

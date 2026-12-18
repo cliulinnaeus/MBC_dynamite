@@ -4,8 +4,8 @@ Ranked experiments. The dispatcher re-ranks after every result; the human may re
 Status of this file: **2026-12-17 20:10, every submission step of the sweep is on the cluster or scheduled;
 tier A is open again for the dynamite arm.** The human decided F8 in the dynamite session ("Submit D2 now",
 as reported by the arm; `plan.md` F8 checked, commit fc81311). The dispatcher's own `squeue` at 20:05: 9 D2
-arrays with 4500 tasks in the queue, the probe controller running, 5384 jobs in all. E005 is sent back to the
-dynamite arm, one local process at a time. The density-matrix arm stopped E025 at the human's request on
+arrays with 4500 tasks in the queue, the probe controller running, 5384 jobs in all. E005 came back the same evening (`keep`: hole in 2 of 10 seeds; N5 figure); the
+N6 and I5 figures are left for when the machine is on power. The density-matrix arm stopped E025 at the human's request on
 2026-12-16 and asked for no new task until the human is back; the human has since acted at the machine, so
 the dispatcher told that arm so. Its answer: it promised the human to restart only on the words "continue E025" typed in its own session, and it keeps to that. So **E025 waits for the human, in the density-matrix window.** The machine is
 on battery (38 % at 20:05, about 2 h left).
@@ -62,7 +62,8 @@ once F7 is on the cluster and the human has decided on F8, or earlier if the hum
 | id | Agent | Sent | Task | State |
 |---|---|---|---|---|
 | E025 | density matrix | 2026-12-16 | Echo off resonance: period scans at ω = 3.0, 5.0 and 8.0 MHz, L = 7, m = 100. Predictions on file: E001 b (echo survives at 3.0 and 5.0) and E018 (ω = 8 separates the tilt picture from "nearest P1"). At most 4 processes | **paused** at the human's request before any result existed; runner and evaluation with thresholds fixed beforehand are committed in that repo (f60eafc); a few minutes to redo (4 processes). **Resumes only when the human types "continue E025" in the density-matrix session** (the arm's own promise to the human; confirmed 2026-12-17) |
-| E005 | dynamite | 2026-12-16 | While the arrays run: depth of the dip at −4.0 MHz against its local baseline, per realization (Theorist predicts a dip in 5 seeds, the dispatcher reads 2); figures for N6, I5, N5 | **sent again 2026-12-17 20:10** (was parked 2026-12-16 by the human's rule, submissions first). Part 1 (the dip) had already run once: numbers in `reports/E005_dip_numbers.json`, draft figure `figures/N1_dip_vs_local_baseline.png`, no report; result under N1 in `findings.md`, provisional. Now due: report, clean figure, error bar that includes the choice of flank, and the N6, I5, N5 figures; one process at a time |
+| E026 | dynamite | 2026-12-17 | The E010 test again with the arm's own statistic: the E005 depth, centred per seed at the hole position the Theorist predicted from the couplings (`reports/E010_theorist.md`), against the same statistic centred at −4.0. Verdict on C3 so far rests on the Theorist's script alone. December data at 4.0 MHz only, one process, short | sent 20:30 |
+| E027 | Theorist | 2026-12-17 | The broad tilt of ⟨S₁⟩/⟨S₀⟩ in the D1 first look is the same for the three cooling frequencies. Is it what uniform cooling gives? Slope from the bath energy removed in one cycle and the second moment of the bath Hamiltonian, no free parameter, per W; compare with `reports/F8_D1_numbers.json`. Not blind: the numbers are in `findings.md` | sent 20:30 |
 
 Done so far:
 
@@ -70,6 +71,7 @@ Done so far:
 |---|---|---|
 | E001 | Theorist | Predictions on file for E003 (a), the off-resonance echo (b) and where the cold sits (c). `reports/E001_theorist.md` |
 | E002 | dynamite | `keep` → K1: at W = 10 the wing ratio ranks with the nearest NV–P1 coupling, not with η |
+| E005 | dynamite | Dip at −4.0 MHz against its local baseline with a flank-aware error: a localized hole in 2 of 10 seeds (r309, r310), `keep`; N1 in `findings.md`. N5 figure done. **Left over:** figures for N6 and I5 (old data to be found through notebooks, put off while on battery); N5 part (ii), the July GPU data not located |
 | E004 | density matrix | Figures for D2 to D5 and X1; D1 to D3 and X1 reworded by the owner. `discard`, pending the cross-code check |
 | E007 | dynamite | `keep` → K2: the fast drop of the NV energy is static-field dephasing, no free parameter. K1 extended to W = 5 |
 | E009 | dynamite | `keep` → K3: in one cycle 57 to 72 % of the NV's energy gain comes out of the bath; the bath share falls with the nearest NV–P1 coupling (ρ = −0.72 to −0.90). My prediction that the bath does not move at the plateau failed |
