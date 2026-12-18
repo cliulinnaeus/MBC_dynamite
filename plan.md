@@ -223,6 +223,10 @@ By-product of E: the W = 10 cycle-1 states at ω_c = 4.0 for r314–318, which a
     4. One panel per hole seed (r309, r310, r312, r315, r317), three cooling frequencies overlaid.
     5. The r318 edge (E028): the edge statistic at the predicted splitting, read in the D1 spectra at 3.0 and
        5.0 MHz, with the same controls as E028 (c ± 1, ± 2 MHz; the same centre in the nine other seeds).
+  - **Added 2026-12-17 23:30 (dispatcher, E053b):** run `scripts/ar_E053_bond_energy_vs_weight.py` unchanged on
+    block E (`results/cool1_pairwise_L17_W{5,10}_Oc2.828`, only the job list changes) and report against the
+    prediction in `autoresearch/queue.md` at 50bb151 (W = 10: bonds of the two strongest P1 carry ≥ ½ of the
+    P1–P1 change; ρ(−ΔE, w) ≥ +0.5).
 
 **Resource estimate:** about 28 000 core-h without D2 (range 20 000–45 000), 49 000 with it; 25 GB of states;
 3–4 days of wall time without D2, about a week with it, queue permitting.
