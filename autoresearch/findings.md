@@ -6,7 +6,10 @@ experiment is logged as `keep` in `results.tsv`, or when an owner corrects its o
 How to read an entry:
 
 - **Status** says who stands behind the claim and whether a second arm has checked it. Only the entries under
-  "Established by this loop" at the end are `keep` (so far: K1, K2, K3).
+  "Established by this loop" at the end are `keep` (so far: K1 to K7), together with the E005 block under N1.
+- **Owner** names the arm that produced the numbers, the experiments behind the entry, and the prediction
+  that was on file first. Entries without this line belong to the arm named in their section heading. The
+  Obsidian page of each agent is built from these lines.
 - **Figure** is made by the owning arm from its data. A claim with "Figure: missing" has no visible evidence
   yet and cannot become `keep`.
 - **Dispatcher's reading** is what the dispatcher sees when it looks at the figure with the claim next to it.
@@ -27,6 +30,8 @@ figures from `report_figs/` there (made 2026-12-08 and 12-09). Owner's caveats: 
 physical, so the means are not ensemble means; fits fail for r313 and r316; r318 shows an inverted dip.
 
 ### N1 = C1 · One cycle lowers the bare-bath spectrum near −4 MHz at every W
+
+**Owner.** Numerics (dynamite); Theorist. Experiments: E005.
 
 **Claim.** One cycle burns a hole in the bare-bath spectrum at every W, with no systematic W dependence. So the
 existence of the hole is not evidence of localization. (N1 from dynamite and C1 from the Theorist are the same
@@ -571,6 +576,8 @@ of its own yet.
 
 ### X1 · Density matrix and dynamite agree on the energies at L = 12 to about 0.2–0.4 sem, with a one-sided offset in the reset cycles
 
+**Owner.** Numerics (density matrix); Numerics (dynamite). Experiments: E004.
+
 **Claim (reworded by the owner in E004).** At L = 12, with bit-identical couplings, dynamite's Haar-state mean
 and the exact density matrix agree within about 0.2 to 0.4 standard errors. There is a one-sided offset of that
 size in the cycles after a reset, in the bath observables as well as in the total energy. It is unresolved:
@@ -607,6 +614,8 @@ dt ≤ 0.2 μs and unbiased reset seeds). The only contact is I4: same sign, but
 ## Working hypotheses (owner does not claim them)
 
 ### I5 · Isolated clusters block thermalization
+
+**Owner.** Numerics (dynamite).
 
 **Hypothesis.** Clusters with isolation η ≳ 2 to 3 block thermalization, with or without the NV.
 η_ij = |Jzz_ij| / √(Σ_k (Jzz_ik² + Jzz_jk²)). (dynamite, notes of 2026-11-04, not re-derived.)
@@ -649,6 +658,8 @@ History of the imported claims: I1 is replaced by N3; I2 by C2; I3 by D1 and D2;
 ## Established by this loop
 
 ### K1 · At W = 10 the off-resonance probe ratio ranks with the nearest NV–P1 coupling, not with η
+
+**Owner.** Numerics (dynamite). Experiments: E002.
 
 **Claim.** After one cycle at 4.0 MHz, the ±X probe ratio in the wings (ω_d = 3.5 and 4.5 MHz) at W = 10 ranks
 across realizations with the largest NV–P1 coupling |J₀ᵢ|max and not with the isolation η. This is a ranking
@@ -701,6 +712,8 @@ So K1 survives, and extends to W = 5. On resonance the tail ranks only weakly wi
 there in E002 (+0.48 to +0.56) came largely from the fit model.
 
 ### K2 · The fast drop of the NV energy is static-field dephasing, fixed by the couplings with no free parameter
+
+**Owner.** Numerics (dynamite). Experiments: E007, E012. Prediction: Theorist (E006).
 
 *Prior work (E016): the plateau formula is known (Çakır and Takagahara 2008, Eq. 44). What this finding adds
 is the test on a dipolar bath at L = 17 with no free parameter. See "Prior work" at the end.*
@@ -780,6 +793,8 @@ above the line in every panel (c_pred ≈ 0.3, measured 0.5).
 
 ### K3 · In one cycle most of the NV's energy change comes out of the bath, and the bath's share falls with the nearest NV–P1 coupling
 
+**Owner.** Numerics (dynamite). Experiments: E009.
+
 **Claim.** Energy is conserved within a cycle, so the change of the NV energy is shared between the NV–P1 term
 and the bath (P1–P1 ZZ, P1–P1 flip-flop, onsite). Over one cycle at 4.0 MHz, L = 17, the bath gives the larger
 part. Its share f = −ΔE_bath/ΔE_NV at 200 μs falls with the largest NV–P1 coupling: weakly coupled NVs take 90
@@ -841,6 +856,8 @@ realizations, every term recorded). Small: the ±X probe cycles at 4.0 MHz (onsi
   NV. Whether this stays true over many cycles is open.
 
 ### K4 · At L = 7 the cooled state does not refill over 50 periods, and the echo train dies in about one period
+
+**Owner.** Numerics (density matrix). Experiments: E003. Prediction: Theorist (E001).
 
 **Claim (E003, density matrix, 2026-12-16; exact reset, 5 seeds 309–313, drive left on, 0.2 μs sampling).**
 After m resets the resetting stops and the system evolves freely for 50 T.
@@ -923,6 +940,8 @@ m = 1000.*
   answered at L = 7; it needs a bath that can refill (L = 13 to 17, tier B, no plan yet).
 
 ### K5 · At L = 7 the echo at t = T has the same sign in every seed, and its size is fixed by the NV–P1 couplings
+
+**Owner.** Numerics (density matrix). Experiments: E008, E019, E021. Prediction: Theorist (E006, E018).
 
 **Claim (E008, density matrix, 2026-12-16; exact reset, m = 100, 41 periods T = 120 to 280 μs, 0.2 μs).** Ten
 new seeds (314–323), with the order and size of their sharp echo predicted from the couplings alone and
@@ -1076,6 +1095,8 @@ seed 315.
 
 ### K6 · At L = 7 the two outcomes of a reset carry echoes of opposite sign at t = T; the recorded echo is what is left after they cancel
 
+**Owner.** Numerics (density matrix). Experiments: E017. Prediction: Theorist (E014).
+
 **Claim (E017, density matrix, 2026-12-16; exact, last reset resolved by outcome, earlier resets
 non-selective, 41 periods, 0.2 μs).** After the NV is found in +X the NV energy has a maximum at t = T; after
 −X it has a minimum. The non-selective echo of D1, D2 and K5 is their weighted sum.
@@ -1163,6 +1184,8 @@ commit 163c21a); data `MBC_density_matrix/data/echo_branches_L7`, `echo_Tscan_L7
 - Seed 320: sample-to-sample sign changes, 0.2 μs does not resolve it; only the point at T counts.
 
 ### K7 · At L = 7 the bath stores the period of the earlier resets: the echo appears at that period, not at the last one
+
+**Owner.** Numerics (density matrix). Experiments: E023. Prediction: Theorist (E020).
 
 **Claim (E023, density matrix, 2026-12-16; exact, numpy chain checked against the C++ code to 4 × 10⁻¹¹ MHz,
 15 seeds, 41 periods, both W).** The growth of the echo with the number of resets (D2, K6) is a pattern

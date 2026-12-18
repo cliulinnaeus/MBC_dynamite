@@ -159,12 +159,22 @@ with `python autoresearch/sync_obsidian.py`, into the vault folder `MBC theory p
 
 | Note | Mirrors |
 |---|---|
+| `AR Home` | built: status, one row per agent, every finding by standing. **The page to open first** |
+| `Agents/<agent>` | built: one page per agent. What it does now, its findings in full with figures and the dispatcher's readings, the predictions it had on file, its experiments with links to the reports |
+| `reports/` | the `.md` reports, so the links from the agent pages open in the vault |
 | `AR Findings` | `findings.md`, with the figures embedded |
 | `AR Queue` | `queue.md` |
 | `AR Results` | `results.tsv` as a table |
 | `AR Program` | this file |
 | `figures/` | `figures/` |
 | `AR Notes for the dispatcher` | nothing: it belongs to the human. The dispatcher reads it at every loop step and never writes to it. |
+
+Set by the human on 2026-12-17: "we need a page for each agent in obsidian to document their plots and
+findings. keep things heirchical and organized so i can read". So the reading order is `AR Home`, then the
+agent page, then the report. A finding goes to the page of the agent named in its `**Owner.**` line in
+`findings.md` (owner; experiments; prediction on file), or else to the agent of its section; every new
+finding gets that line. A figure that an experiment names in `results.tsv` and no finding embeds is shown at
+the end of its agent's page, so no plot is left out.
 
 The mirrored notes are overwritten at every sync, so the human writes comments, doubts and requests in
 `AR Notes for the dispatcher`, not in the mirrors. Each note the human leaves there is answered in the queue
