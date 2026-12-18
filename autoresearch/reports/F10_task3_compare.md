@@ -29,7 +29,7 @@ Setup:
 
 | W | Term that carries the bath change | Share of the bath change (seed median) |
 |---|---|---|
-| 0 | P1–P1 Ising (ZZ) | 0.6–0.9 by seed (r313, r316, r318 lower) |
+| 0 | P1–P1 Ising (ZZ) | 0.61–1.09 by seed (above 1 in r316, r318, where the flip-flop part gains) |
 | 5 | split between onsite and ZZ | onsite 0.39 |
 | 10 | onsite | 0.70 |
 
