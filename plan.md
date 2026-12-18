@@ -288,12 +288,15 @@ By-product of E: the W = 10 cycle-1 states at ω_c = 4.0 for r314–318, which a
       controls, plus a scan of the step over c ∈ [−10, −1] MHz for those seeds. Then open C3_band_theorist.*.
       - Done: dc288b3 own scan, 0106c33 comparison. W = 10 edge moves with √(ω_c² + J₀max²/4) in r318, r314;
         r311 fails; r318 at W = 5 keeps a step near 7.35 with 3.0 MHz cooling.
-    - [ ] f. E011/E013: hole statistic at 3/4/5 with review items 1–4. **Null, fixed now (2026-12-18, before any
+    - [x] f. E011/E013: hole statistic at 3/4/5 with review items 1–4. **Null, fixed now (2026-12-18, before any
       null value is computed):** the same depth statistic and error (bootstrap ⊕ flank spread, item 1) at the
       never-cooled centres ±1.5, ±2.5, ±5.5, ±7.0 MHz (E038's nulls) in each of the three cooled spectra; z at the
       nulls gives the false-positive rate and k_W = std of null z; a hole counts at z > 3 (as fixed) and is also
       reported at z/k_W > 3. Disclosure: the cooled windows at 3.0/5.0 were seen in the D1 first look (F8).
       Then open E011/E013.
+      Done: own table f084a5e; comparison 1b486a6 (E013 A1, A2, A5, A6 hold; A4: r314 follows Shift by E013's
+      own rule; W5/W10 depth line fails; E011 P2a holds, P2b and P2e fail). Dispatcher's E058 after it: script
+      e667044 before the run, report 061f020 (holds by sign 8/8, 2/8 pass the cut).
     - [ ] g. Task 2: on-resonance TR, PR (block B) against ω_c per W, beside July's off-diagonal (cooled at 4.0,
       probed at ω_d) at the same ω; and TR against S₁(+ω_c)/S₁(−ω_c) from D (all 9 ω_c).
     - [ ] h. Task 3: bond energies at W = 0, 5, 10 (E and the existing W = 0): bath change by bond, against W.
