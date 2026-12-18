@@ -39,3 +39,24 @@ Per seed at W = 10 (share near-2, ρ):
 At W = 10 the C6 "narrow" seeds (309, 310, 312, 317) have near-2 shares of about zero. The large shares are in
 311, 313, 314 and 316, the seeds with a strongly tilted NV. That split was not part of the question and is
 reported as seen.
+
+## Against the prediction (opened after 5027b1f)
+
+The prediction is in `autoresearch/queue.md` at 50bb151, row E053, and was unopened before 5027b1f. At W = 10:
+
+- the bonds containing one of the two P1 most strongly coupled to the NV carry **at least half** of the P1–P1
+  change (median over realizations);
+- ρ(ΔE, w) ≥ **+0.5**.
+
+| Quantity, W = 10 | Predicted | Measured (median, 95 %) | Verdict |
+|---|---|---|---|
+| Share, bonds of the 2 strongest P1 | ≥ 0.5 | 0.129 [−0.055, 0.426] | **fails**; the upper bound is below 0.5 |
+| ρ(−ΔE, w) | ≥ +0.5 | +0.099 [−0.013, 0.329] | **fails**; the upper bound is below 0.5 |
+
+Both parts fail. At W = 5 they fail as well: 0.12 [0.06, 0.39] and +0.23 [0.16, 0.42].
+
+**The broad bath change is not local cooling of the bonds next to the NV at either W.** Disorder makes it less
+concentrated by weight, not more: ρ is +0.32 at W = 0 and +0.10 at W = 10. Only 2 of the 10 seeds reach a
+near-2 share ≥ 0.5 (314: 0.54; 316: 0.78). Both are strongly tilted seeds outside the C6 group.
+
+Caveat: 10 realizations against E053's 150. The W = 0 interval was ±0.05 there; here it is about ±0.25.
