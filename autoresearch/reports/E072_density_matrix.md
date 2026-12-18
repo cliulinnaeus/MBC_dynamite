@@ -71,11 +71,11 @@ stays flat over the four lags. The persistence gap is carried by the within-sect
 
 | W | median S(2) | median S(10) | median S(10)/S(2) | S(10)/S(2) larger at W = 10 |
 |---|---|---|---|---|
-| 0 | 0.0062 | 0.0177 | 2.58 | **2 of 10** (310, 316) |
-| 10 | 0.0199 | 0.0443 | 2.06 | |
+| 0 | 0.0062 | 0.0205 | 2.58 | **2 of 10** (310, 316) |
+| 10 | 0.0199 | 0.0438 | 2.06 | |
 
-The spread of P(+) over the records grows with m at both W. It is 2–3× larger at W = 10 at every m (in absolute
-terms, 9 of 10 seeds at m = 10). It grows by a *smaller* factor from m = 2 to 10 at W = 10, because it starts
+The spread of P(+) over the records grows with m at both W. In absolute terms it is larger at W = 10 in 10 of 10
+seeds at m = 10 (1.2–5.1×) and in 9 of 10 at m = 2. It grows by a *smaller* factor from m = 2 to 10 at W = 10, because it starts
 higher. Every S(m) rises monotonically in m in every seed.
 
 ## Figure
