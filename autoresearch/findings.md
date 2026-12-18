@@ -3448,6 +3448,37 @@ dynamics inside the sectors, not of the conserved S_z. By the Theorist's own rul
 fails, S is not the statistic") the growth of S(m) is dropped as a statistic for the chain; the persistence
 C(4)/C(1) stays.
 
+**Added by E076 (density matrix, 2026-12-18 18:16; `reports/E076_density_matrix.md`): with all ten seeds at L = 13 the gap
+between W = 10 and W = 0 grows with size; this corrects the reading under E071.** The four seeds missing at
+L = 13 (315 to 318) were run with the E071 code. The dispatcher's prediction was on file first (row E076p,
+commit b6ecaf9; runner bf9e848; table d6513df before the comparison 9b401fc). All three lines hold: median P
+at W = 10 is 0.679 (predicted 0.62 to 0.74), the gap is 0.340 (predicted at least 0.18), P is larger at W = 10
+in 9 of 10 seeds (predicted at least 8; the exception is 314).
+
+| L | median P, W = 0 | median P, W = 10 | gap | seeds with P larger at W = 10 | median C(1; 10), W = 0 / 10 |
+|---|---|---|---|---|---|
+| 8 | 0.640 | 0.859 | 0.219 | 10 of 10 | 0.072 / 0.116 |
+| 10 | 0.575 | 0.841 | 0.266 | 10 of 10 | 0.058 / 0.105 |
+| 12 | 0.447 | 0.765 | 0.318 | 10 of 10 | 0.042 / 0.087 |
+| 13 | 0.339 | 0.679 | 0.340 | 9 of 10 | 0.046 / 0.076 |
+
+Ten seeds at every size. The six seeds of E071 alone give a gap of 0.21, 0.26, 0.26, 0.25; the four new
+ones 0.23, 0.36, 0.38, 0.36. At L = 13 the spread over seeds is wide: P from 0.49 to 0.81 at W = 10 and from
+0.18 to 0.76 at W = 0. L = 14 was timed (about 25 minutes per job with four at once) and not run, because
+it did not fit the limit.
+
+![E076 persistence against size, ten seeds](figures/E076_persistence_L13_L14.png)
+
+*P against L, thin lines per seed, thick lines the median of ten; navy W = 0, crimson W = 10. No L = 14
+points.*
+
+**Dispatcher's reading.** Supported. Both thick lines fall, and from L = 12 to 13 they fall faster than
+before: by 0.09 at W = 10 and by 0.11 at W = 0. The two stay apart and move apart, 0.22 to 0.34. So "the gap
+is flat near 0.25", which I wrote under E071, was a property of the six seeds that happened to be run; with
+ten it grows. What separates the two W up to L = 13 is that the clean bath loses the record faster; neither
+has a plateau. Carried on at the last pace, the persistence at W = 10 would be 0.3 to 0.5 at L = 17 and the
+one at W = 0 near zero; that is my arithmetic on four sizes and not a prediction anyone has filed.
+
 **Does not fit, not explained.** Why the sign is positive in the seeds without a strongly coupled neighbour;
 why the bath gives more after a + outcome; why 313 and 318 are largest; why 314 is the exception.
 
