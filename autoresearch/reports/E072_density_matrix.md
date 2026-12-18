@@ -86,4 +86,26 @@ overlaps the W = 10 curve at lags 3–4; I left it as it is because of the time 
 
 ## Comparison with E069 sections 2 and 8 (Theorist)
 
-(After this table is committed.)
+Written after the table was committed (`7aa6523`, 17:54:38; three typed S numbers corrected in `6381a15`).
+Lines: E069 section 2 ("A split the arm can make exactly"), and section 8 ("Before it, free", which refers to
+the line of 4.3).
+
+**Definition of S.** E069 defines S(m) as the variance over records of P(+ at m) divided by p̄(1 − p̄). The task
+asked for the standard deviation, and that is what the runner reports. For the comparison I also computed the
+Theorist's version from the same records (after the fact, same data). The count is the same under both.
+
+| line | predicted | found | verdict |
+|---|---|---|---|
+| §2: W = 10, within-sector part > half of C(4; 10) in ≥ 7 of 10 | ≥ 7 | n1 = 10 of 10 (share 0.95–1.00) | holds |
+| §2: W = 0, within part falls by more than half from lag 1 to 4 in ≥ 7 of 10 | ≥ 7 | n2 = 6 of 10 | **fails** by one (the other four keep 0.51, 0.70, 0.72, 0.54) |
+| §2 (derived): the between part cannot decay | — | C_btw flat over four lags, but only 0.0002–0.0024 | holds; it is a negligible floor |
+| §8/4.3: S(10)/S(2) larger at W = 10 in ≥ 8 of 10; wrong if < 6 | ≥ 8 | 2 of 10 (std, as run); 2 of 10 (E069's normalised variance) | **wrong** |
+| §8/4.3: median S(10)/S(2) at W = 10 above 3.5; wrong if < 2.5 | > 3.5 | 2.06 (std); 5.09 (E069's normalised variance) | depends on the definition: wrong as run, holds in E069's own |
+
+**What does not fit:**
+- The S_z conservation is not the memory. The between-sector part is at most 4 % of C(1), and P_in equals P to
+  0.01 in median. The longer persistence at W = 10 (P_in 0.76 against 0.44, 10 of 10 seeds) sits within sectors.
+- S(m) grows more at W = 0, not at W = 10. The record's spread starts much smaller at W = 0 (median S(2) 0.006
+  against 0.020) and grows by a larger factor; it stays smaller in absolute terms in 10 of 10 seeds at m = 10. As a
+  growth factor, S(10)/S(2) does not separate W the way C(4)/C(1) does. "If that fails, S is not the statistic"
+  (E069 §8) applies.
