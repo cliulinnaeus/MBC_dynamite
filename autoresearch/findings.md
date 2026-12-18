@@ -2312,6 +2312,36 @@ number of resets. Bottom: probability of + at the next reset. Dotted: level with
 Report `reports/E042_density_matrix.md`, printed output `reports/E042_density_matrix_output.txt`, line-by-line
 scoring `reports/E042_vs_E040_output.txt`.
 
+**Added by E054 (Theorist; numbers from the E042 printed output, recomputed by the dispatcher).** The same
+after-the-fact fit for all 13 seeds with an echo, weight of the oldest of four outcomes over the newest:
+
+| seed | 309 | 310 | 311 | 312 | 313 | 314 | 315 | 316 | 317 | 318 | 319 | 320 | 321 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| W = 10 | 0.79 | 0.87 | 0.51 | 0.37 | 0.81 | 0.74 | 0.74 | 0.71 | 0.86 | 0.48 | 0.82 | 0.59 | 0.59 |
+| W = 0 | 0.50 | 0.69 | 0.42 | 0.42 | 0.68 | 0.66 | 0.39 | 0.65 | 0.71 | 0.42 | 0.68 | 0.39 | 0.55 |
+
+- *W = 0 forgets more than W = 10 in 12 of 13 seeds* (medians 0.55 and 0.74; 312 is the exception, equal
+  within error). The Theorist predicted this direction before opening the output for 314 to 321 (8 of 8;
+  wrong-if was 3 or fewer of 8). For 309 to 313 it had seen the raw W = 0 table, so those five are not blind.
+  Blindness for 314 to 321 rests on the Theorist's word: it states it opened only lines 2676 to 2711 of the
+  output, after writing sections 1 to 4.
+- *The Theorist's mechanism (hypothesis, not established):* the reset writes over the label. After a reset
+  the NV sits on both of its dressed branches, the bath evolves under a different Hamiltonian on each, and
+  the X read-out at T recombines the two; weight moves to other labels. Loss per reset, not per unit of
+  time. Its rule from the couplings (overlap of the bath eigenstates on the two branches, one offset fitted
+  on 309 to 313) passes its four wrong-if lines for 314 to 321 at W = 10 but has no skill seed by seed:
+  rank correlation +0.31 on 8 seeds, rms error 0.13 against 0.12 for one number for all seeds. At W = 0 the
+  rank correlation is +0.71 but the values are 0.12 too low. The Theorist says so itself and lists what
+  failed (317, 319, 318; the constant factor per step; 312).
+- *What decides it:* idle periods between two resolved resets. Prediction on file (`reports/E054_theorist.md`
+  section 1): the weight of the older outcome does not drop further. Sent to the density-matrix arm as E055.
+- *Consequence the Theorist draws for L = 17:* the 0.65 to 0.90 per cycle quoted there need not be a
+  lifetime of the cooled slice; six P1 with nothing to refill them lose as much per reset. Loss per reset
+  and loss per time have to be measured separately.
+
+Report `reports/E054_theorist.md`, scripts `reports/E054_theorist_predict.py`, `reports/E054_theorist_score.py`,
+numbers `reports/E054_theorist_numbers.json`.
+
 ---
 
 ## Prior work: what is already known (Theorist, E015 and E016, 2026-12-16)

@@ -1,18 +1,17 @@
 # Queue
 
 Ranked experiments. The dispatcher re-ranks after every result; the human may reorder or delete anything.
-Status of this file: **2026-12-18 14:42, density-matrix arm: E025 `keep` (K10: at L = 7 the echo does not need the
+Status of this file: **2026-12-18 14:51, density-matrix arm: E025 `keep` (K10: at L = 7 the echo does not need the
 drive at 4.0 MHz and follows the NV tilt) and E042 `keep` (K11: the echo follows the whole outcome history
-of the resets, and the later outcome counts more; the Theorist's "order does not matter" is a `discard`).
-The arm is running the scan of T′ − T (E024); the Theorist has E054 (why L = 7 forgets).** The sweep is
-complete on the cluster; the dynamite arm is at F9 (download, checksums, processing), then F10, where six
-predictions on file are counted, each against a table the arm commits first: E038 (D2 on/off count), E049
-(probe blocks B and C), E053b (bond energies at W = 10), E033 (r318 edge in D1), E011 and E013. Queued for
-the density-matrix arm after the scan: E037. Results of the night of 12-17: K9 (`keep`: after one cycle
-the probe asymmetry is broad at W = 0 and confined to the cooling frequency at W = 10), K1 extended
-fit-free, N3 revised, C2 withdrawn, C5 weakened, C6 reworded, N4 restricted; the Theorist's headline note
-is in `reports/E051_theorist.md` and at the top of Obsidian `Questions.md`. Waiting for the human: the
-order of the next tier B run (chain of 10 cycles or lifetime run first); the per-trajectory chain at
+of the resets, the later outcome counts more, and W = 0 forgets more than W = 10). The arm is running the
+scan of T′ − T (E024); next for it is E055 (is the forgetting per reset or per time), which tests the
+Theorist's E054.** The sweep is complete on the cluster; the dynamite arm is at F9 (download, checksums,
+processing), then F10, where six predictions on file are counted, each against a table the arm commits
+first: E038 (D2 on/off count), E049 (probe blocks B and C), E053b (bond energies at W = 10), E033 (r318
+edge in D1), E011 and E013. Queued for the density-matrix arm after E055: E037. The Theorist's headline
+note is in `reports/E051_theorist.md` and at the top of Obsidian `Questions.md`. Waiting for the human:
+the order of the next tier B run (chain of 10 cycles or lifetime run first), now with one more
+requirement from E054 (the outcome bit of every reset per trajectory); the per-trajectory chain at
 L = 17.
 For reading: `AR Home` and one page per agent under `Agents/`.
 
@@ -73,7 +72,7 @@ once F7 is on the cluster and the human has decided on F8, or earlier if the hum
 | id | Agent | Sent | Task | State |
 |---|---|---|---|---|
 | E024-scan | density matrix | 2026-12-18 14:42 (started by the arm after E042, as instructed) | Scan of T′ − T: steps of 0.05 μs from 0 to 3 μs and coarser to 40 μs, read at T and at T′; the time profile of the echo around T at the same step; the three-curve comparison E024 asks for. Blind against `reports/E024_theorist.*`: table committed before the file is opened. At most 4 processes | running |
-| E054 | Theorist | 2026-12-18 14:42 | E042 broke the assumption of E040 that nothing is forgotten between cycles at L = 7. What sets the factor kept per reset (0.37 to 0.87 over four resets in seeds 309 to 313), and why are the probability step and P(+,+) below the prediction in every seed? Predict the factor for seeds 314 to 323 at W = 10 and W = 0 from the couplings before opening the part of `reports/E042_density_matrix_output.txt` that holds them | sent |
+| E055 | density matrix | 2026-12-18 14:51 (to start after the scan of T′ − T) | Idle periods between two resolved resets at L = 7: does the weight of the older outcome in the echo and in the probability of + drop with the idle time, or only with the number of resets in between? Against the Theorist's prediction in `reports/E054_theorist.md` section 1 (not closed: the arm may read it; thresholds fixed in the runner before the run). At most 4 processes | sent |
 
 Done so far:
 
@@ -110,6 +109,7 @@ Done so far:
 | E053 | dynamite | `baseline` at W ≤ 1, and the dispatcher's prediction for W = 10 stays on file for F10: the pairwise data at W = 5 and 10 are block E of the sweep, blind until F10, and the arm did not open them. At W = 0 the bath's energy change is spread over the bonds (the two nearest P1s carry 20 %, rank correlation with the weight +0.32); read as a local temperature the near bonds give 1.18 against 1.3 to 1.5 in the probe, so the broad change at W = 0 is not paid for by energy even locally |
 | E025 | density matrix | `keep` → K10: at L = 7 the echo at t = T is there at every drive (3, 4, 5, 8 MHz), negative in 15 of 15 seeds, at T, oscillating at the tilt frequency and not at the drive; from 4 to 8 MHz it grows in the strongly coupled seeds and halves in the weak ones, Q = 3.26 (95 % 1.94 to 5.69), which is the tilt picture and excludes "nearest P1 alone". Both predictions (E001 b, E018) were on file since 12-16. The size per seed at 8 MHz is not given by the tilt model |
 | E042 | density matrix | `keep` → K11 (E042a): at L = 7 the echo at t = T follows the whole outcome history, from −780 kHz after four − to +789 kHz after four + in seed 311; the recorded echo is the Born mean of these to rounding; the probability of + at the next reset rises with every +. `discard` (E042b) for the Theorist's "the order does not matter": 121 of 170 same-class pairs differ by more than 3 errors and the later outcome counts more. Seven of the eight wrong-if lines of E040 hold |
+| E054 | Theorist | `discard` (E054a) for its rule that gives the weight kept per reset from the couplings: the wrong-if lines hold for 314 to 321 but it is no better than one number for all seeds (rms 0.13 against 0.12). Kept from it, under K11: W = 0 forgets more than W = 10 in 12 of 13 seeds, predicted blind for 8. `prediction` (E054b) on file: the loss is per reset, not per time; idle periods between two resolved resets leave the older weight unchanged. Test sent as E055 |
 | E004 | density matrix | Figures for D2 to D5 and X1; D1 to D3 and X1 reworded by the owner. `discard`, pending the cross-code check |
 | E007 | dynamite | `keep` → K2: the fast drop of the NV energy is static-field dephasing, no free parameter. K1 extended to W = 5 |
 | E009 | dynamite | `keep` → K3: in one cycle 57 to 72 % of the NV's energy gain comes out of the bath; the bath share falls with the nearest NV–P1 coupling (ρ = −0.72 to −0.90). My prediction that the bath does not move at the plateau failed |
@@ -185,7 +185,7 @@ Waiting to be sent, in this order per agent:
   T at the same step; and the three-curve comparison E024 asks for. This also tests the packet width of E018.
 - density matrix, later, analysis of a state it already has: which eigenstate populations gain under the
   reset train, against the Theorist's formula in E024 part 1 (iii).
-- Theorist: E054 sent 2026-12-18 14:42 (why L = 7 forgets the older outcomes; prediction for seeds 314 to 323).
+- Theorist: E054 done 2026-12-18 14:51; idle. Was: E054 sent 2026-12-18 14:42 (why L = 7 forgets the older outcomes; prediction for seeds 314 to 323).
 - dynamite, after the submissions, a few minutes, no run: is the t = T point of a chained cycle measured
   before anything is done to the state (I4, spread jump in the last point)?
 - Theorist: after E015, nothing queued that it can do alone. The figures for C2 and C5 wait for the dynamite
@@ -318,6 +318,12 @@ Raised by E002: every fitted T₋/T₊ (N2, N3, C2, C5) mixes a fast plateau wit
   question becomes whether the broad change relaxes to the 1.02 that the removed energy pays for; weakly
   tilted realizations only; waiting times below the 200 μs of the probe are not resolved. Neither run has
   a plan; the dispatcher starts neither.
+- **2026-12-18 14:51, one more requirement for that chain, from E042 and E054 (K11).** The recorded mean echo is
+  exactly the Born average over outcome histories, and the order of the outcomes is lost in it. To see at
+  L = 17 whether older outcomes are forgotten per reset, the chain has to store the outcome bit of every
+  reset for every trajectory, with independent reset draws (N6), and the Theorist asks for one arm with a
+  reset every second period to split loss per reset from loss per time (`reports/E054_theorist.md`
+  section 7). Storing per-trajectory records is a change to the simulation code: tier B, your decision.
 - **2026-12-17, echo against the outcome history at L = 17 (E032's prediction) needs a new run, tier B.**
   The existing `cool_cycle` chains cannot test it: they store only init-averaged curves, and their reset
   draws are reused, which leaves only the histories (+, +, …) and (−, −, …) (E034, under N6). Needed: cycles
