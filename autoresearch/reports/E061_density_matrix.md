@@ -59,4 +59,21 @@ navy curves.
 
 ## Comparison with the dispatcher's prediction (E061p)
 
-(After this table is committed.)
+Written after the table was committed (`335c4e7`; two typed statements corrected in `7a5da06`, no number
+changed). Prediction: `results.tsv` row E061p.
+
+| line | predicted | found | verdict |
+|---|---|---|---|
+| r10(W0) > r10(W10), T = 20 µs | ≥ 7 of 10 | 4 of 10 (5 at T = 50, 3 at T = 200) | **fails** |
+| median r10 W0 / W10, T = 20 µs | ≥ 1.5 | 0.399 / 0.364 = 1.10 (0.93 at T = 50, 0.85 at T = 200) | **fails** |
+| wrong if < 7 of 10 or medians within a factor 1.5 | — | both met | **wrong**: r10 does not separate W at L = 12 |
+
+**What does not fit the picture behind the prediction (W = 0 refills, so it keeps giving energy longer):**
+- At m = 100 the order is reversed. W = 0 gives up less, not more: r100(W0) < r100(W10) in 9 of 10 seeds at each
+  T, and the pooled ratio is 2.5–3.5× lower. This is after the fact, not a fixed statistic.
+- The reversal is carried by three W = 0 seeds (311, 314, 316), whose bath stops giving energy within about 30
+  cycles while the NV keeps losing polarisation (p₊ ≈ 0.3 in 311 and 314). Their bath is still not near the
+  ground state. A trapped (dark) bath state at W = 0 would explain it, plausibly from the spin-flip symmetry of
+  H_P1 at W = 0, but I have not tested this.
+- The cumulative energy after 100 cycles is the same at both W, within 0.1–0.3 MHz of −6 MHz.
+- The T = 200 µs control does not stand apart from T = 20 and 50 µs.
