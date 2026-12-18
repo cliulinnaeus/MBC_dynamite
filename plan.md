@@ -1,6 +1,6 @@
 # Plan: cooling-frequency sweep — hole burning at other frequencies, diagonal cooling ratio, pairwise at W = 5 / 10
 
-Status: **approved 2026-12-16 (user approved F4–F10 at once).** F1–F6 done (state download running). F7 submitted: D1 2026-12-16 22:50, probes (controller 3073535) 2026-12-17 00:15.
+Status: **approved 2026-12-16 (user approved F4–F10 at once).** F1–F6 done, states downloaded and verified. F7: D1 done, probes running (controller 3073535). F8: D2 first half submitted 2026-12-17 20:20, second half automatic.
 
 (Previous plans — NV-field autocorrelation production and the fine Ω_d probe scan P1–P9 — are complete; see the
 git history of this file, last at 720ef1f.)
@@ -180,7 +180,8 @@ By-product of E: the W = 10 cycle-1 states at ω_c = 4.0 for r314–318, which a
   - **Done 2026-12-17 00:05**, 26 of 26 configs, 0 failed pairs. Six tasks died at container start with
     `Input/output error` reading the image (node file system) and were rerun by `chunk_sweep.sh`. Checked: 13 000
     states (24 × 500 + 2 × 500), 3 files each, all `.vec` 2 097 160 B; 500 result files per config, sizes uniform
-    per W; no `Traceback` or `PAIR FAILED` in any `.out`. 26 GB, downloading to `final_state/<job>` (new folders).
+    per W; no `Traceback` or `PAIR FAILED` in any `.out`. 26 GB, downloaded to `final_state/<job>` (new folders) and checked by rsync checksum on 2026-12-17: 0 files
+    differ in all 26 folders.
 - [x] **F7 Blocks B + C** (144 probe configs, multi-sweep controller, K = 13) **and D1** (6 arrays), in parallel.
   - D1 submitted 2026-12-16 22:50, before the end of F6: it reads only the states at Ω_c = 2.121 and 3.536, whose
     six configs were done and checked (500 pairs, 3 files each, uniform sizes). Arrays 3056790, 3056792, 3056799
@@ -192,7 +193,13 @@ By-product of E: the W = 10 cycle-1 states at ω_c = 4.0 for r314–318, which a
   - Probes at 2026-12-17 19:51: 78 of 144 configs done. One pair failed (task 3293584_42, r313_i24) in
     dynamite's `check_version` (`could not convert string to float: ''`, an empty version-check cache file, likely
     two tasks touching it at once); `chunk_sweep.sh` reran the chunk and the config is complete, 500/500.
-- [ ] **F8 Block D2** (18 arrays), if still wanted after a first look at D1.
+- [x] **F8 Block D2** (18 arrays), if still wanted after a first look at D1.
+  - First look at D1 (`scripts/sweep_D1_first_look.py`, statistic as fixed under F10): significant holes at −ω_c in
+    2/2/1 (W = 0), 5/4/3 (W = 5), 5/3/2 (W = 10) of 10 realizations at 3.0/4.0/5.0 MHz; controls 0–1 of 10; the
+    same seeds carry the hole at all three frequencies (r309, r310, r312, r315). The hole follows ω_c.
+  - **User chose 2026-12-17: submit D2 now**, in two halves because of the 10 100-job queue limit. First half
+    (ω_c = 1.0, 2.0, 3.5 MHz × 3 W) submitted 20:20: arrays 3345977, 3345980, 3345982, 3345997, 3346015, 3346017,
+    3346018, 3346019, 3346033. Second half (4.5, 6.0, 8.0 MHz) goes in when our queue is ≤ 4 200 jobs.
 - [ ] **F9 Download, verify (md5, never overwrite), process** with `process_results.py`. BENCHMARKS rows.
 - [ ] **F10 Analysis.** New notebook: hole and fine-scan line shape at 3.0 / 4.0 / 5.0 per W; diagonal versus
   off-diagonal T₋/T₊ against frequency; T₋/T₊ against S₁(+)/S₁(−); bond energies against W.
