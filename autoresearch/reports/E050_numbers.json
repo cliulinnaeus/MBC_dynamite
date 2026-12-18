@@ -1,0 +1,162 @@
+{
+ "cpu_reset_outcome_attr": {
+  "p": [
+   "+X",
+   "-X"
+  ],
+  "m": [
+   "+X",
+   "-X"
+  ]
+ },
+ "CPU +X vs GPU fine +X (CPU-GPU)": {
+  "NV energy": {
+   "max_rel_pointwise": 5.367958354290248e-11,
+   "rms_rel_pointwise": 2.0555232060445482e-11,
+   "max_rel_to_t0": 4.326505820273497e-11,
+   "rms_rel_to_t0": 1.6775664217896363e-11,
+   "max_abs": 8.653011640546993e-11
+  },
+  "NV-P1 energy": {
+   "max_rel_pointwise": NaN,
+   "rms_rel_pointwise": NaN,
+   "max_rel_to_t0": NaN,
+   "rms_rel_to_t0": NaN,
+   "max_abs": 5.096061073128766e-11
+  },
+  "P1-P1 energy": {
+   "max_rel_pointwise": 6.953025240620527e-06,
+   "rms_rel_pointwise": 6.926212540601297e-07,
+   "max_rel_to_t0": 1.0261453530933374e-08,
+   "rms_rel_to_t0": 7.867237244723753e-09,
+   "max_abs": 9.55869369767548e-10
+  },
+  "total energy": {
+   "max_rel_pointwise": 0.0870317963608468,
+   "rms_rel_pointwise": 0.039607373755722305,
+   "max_rel_to_t0": 0.0870317963608468,
+   "rms_rel_to_t0": 0.03605616822595041,
+   "max_abs": 0.16595645389517166
+  }
+ },
+ "CPU +X vs GPU coarse +X (CPU-GPU)": {
+  "NV energy": {
+   "max_rel_pointwise": 5.367958354290248e-11,
+   "rms_rel_pointwise": 2.0555232060445482e-11,
+   "max_rel_to_t0": 4.326505820273497e-11,
+   "rms_rel_to_t0": 1.6775664217896363e-11,
+   "max_abs": 8.653011640546993e-11
+  },
+  "NV-P1 energy": {
+   "max_rel_pointwise": NaN,
+   "rms_rel_pointwise": NaN,
+   "max_rel_to_t0": NaN,
+   "rms_rel_to_t0": NaN,
+   "max_abs": 5.096061073128766e-11
+  },
+  "P1-P1 energy": {
+   "max_rel_pointwise": 6.953025240620527e-06,
+   "rms_rel_pointwise": 6.926212540601297e-07,
+   "max_rel_to_t0": 1.0261453530933374e-08,
+   "rms_rel_to_t0": 7.867237244723753e-09,
+   "max_abs": 9.55869369767548e-10
+  },
+  "total energy": {
+   "max_rel_pointwise": 0.0870317963608468,
+   "rms_rel_pointwise": 0.039607373755722305,
+   "max_rel_to_t0": 0.0870317963608468,
+   "rms_rel_to_t0": 0.03605616822595041,
+   "max_abs": 0.16595645389517166
+  }
+ },
+ "CPU -X vs GPU coarse -X (CPU-GPU)": {
+  "NV energy": {
+   "max_rel_pointwise": 3.566322599001554e-11,
+   "rms_rel_pointwise": 1.5838828852760972e-11,
+   "max_rel_to_t0": 2.9534374945683346e-11,
+   "rms_rel_to_t0": 1.337273030556335e-11,
+   "max_abs": 5.906874989136668e-11
+  },
+  "NV-P1 energy": {
+   "max_rel_pointwise": NaN,
+   "rms_rel_pointwise": NaN,
+   "max_rel_to_t0": NaN,
+   "rms_rel_to_t0": NaN,
+   "max_abs": 5.165909366944277e-11
+  },
+  "P1-P1 energy": {
+   "max_rel_pointwise": 7.3483558486477044e-09,
+   "rms_rel_pointwise": 3.501722195037517e-09,
+   "max_rel_to_t0": 8.088410144002853e-09,
+   "rms_rel_to_t0": 6.204292440264002e-09,
+   "max_abs": 7.534472074022247e-10
+  },
+  "total energy": {
+   "max_rel_pointwise": 0.1849893827757354,
+   "rms_rel_pointwise": 0.16024615865640915,
+   "max_rel_to_t0": 0.16848788015065208,
+   "rms_rel_to_t0": 0.14849147333201082,
+   "max_abs": 0.35267065219235816
+  }
+ },
+ "GPU fine +X vs GPU coarse +X (GPU-GPU)": {
+  "NV energy": {
+   "max_rel_pointwise": 0.0,
+   "rms_rel_pointwise": 0.0,
+   "max_rel_to_t0": 0.0,
+   "rms_rel_to_t0": 0.0,
+   "max_abs": 0.0
+  },
+  "NV-P1 energy": {
+   "max_rel_pointwise": NaN,
+   "rms_rel_pointwise": NaN,
+   "max_rel_to_t0": NaN,
+   "rms_rel_to_t0": NaN,
+   "max_abs": 0.0
+  },
+  "P1-P1 energy": {
+   "max_rel_pointwise": 0.0,
+   "rms_rel_pointwise": 0.0,
+   "max_rel_to_t0": 0.0,
+   "rms_rel_to_t0": 0.0,
+   "max_abs": 0.0
+  },
+  "total energy": {
+   "max_rel_pointwise": 0.0,
+   "rms_rel_pointwise": 0.0,
+   "max_rel_to_t0": 0.0,
+   "rms_rel_to_t0": 0.0,
+   "max_abs": 0.0
+  }
+ },
+ "control: CPU +X vs GPU coarse -X (wrong pair)": {
+  "NV energy": {
+   "max_rel_pointwise": 2.0000000000000036,
+   "rms_rel_pointwise": 1.9454819322425456,
+   "max_rel_to_t0": 2.0000000000000036,
+   "rms_rel_to_t0": 1.668184606025802,
+   "max_abs": 4.000000000000006
+  },
+  "NV-P1 energy": {
+   "max_rel_pointwise": NaN,
+   "rms_rel_pointwise": NaN,
+   "max_rel_to_t0": NaN,
+   "rms_rel_to_t0": NaN,
+   "max_abs": 0.2234074435587894
+  },
+  "P1-P1 energy": {
+   "max_rel_pointwise": 1.4038772438156957,
+   "rms_rel_pointwise": 1.2117967228644577,
+   "max_rel_to_t0": 2.8546944572631316,
+   "rms_rel_to_t0": 2.341940586478175,
+   "max_abs": 0.2659189542219581
+  },
+  "total energy": {
+   "max_rel_pointwise": 1.9131651602890858,
+   "rms_rel_pointwise": 1.8926775797688509,
+   "max_rel_to_t0": 1.8317086082233662,
+   "rms_rel_to_t0": 1.7640835986086891,
+   "max_abs": 3.8340435461048274
+  }
+ }
+}
