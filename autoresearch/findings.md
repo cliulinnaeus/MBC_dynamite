@@ -3105,6 +3105,48 @@ T = 20 μs). Three remarks.
    separate W by the energy; the difference shows near m = 30 to 100 and with the opposite sign. This is
    L = 12 and says nothing firm about L = 17. Sent to the Theorist as E064.
 
+**Added by E064 (Theorist, 2026-12-18 16:56; `reports/E064_theorist.md`, script `reports/E064_theorist_law.py`; theory,
+all of it after seeing the numbers).**
+
+- *A law with no parameter.* Independent two-level lines of the bath, each driven to saturation within a
+  cycle (coupling times T above 1), detunings spread evenly: each cycle takes the fraction
+  ε = g²/[2(g² + δ²)] of what a line still holds, and r_m = dE(m)/dE(1) = 0.750, 0.423, 0.272, 0.149, 0.080
+  at m = 2, 5, 10, 30, 100, with the tail √(2/(πm)). Pooled W = 10 at L = 12: 0.70 to 0.73, 0.47 to 0.50,
+  0.35 to 0.38, 0.20 to 0.22, 0.09 to 0.10. W = 0 follows it to m = 10 and then falls below. The dispatcher
+  ran the script and gets the same numbers. The law is right at m = 2 and 100 and 20 to 30 % low in between.
+  Its reading: over ten cycles the energy record at L = 12 measures the tail of a Lorentzian, at both W, and
+  says nothing about the bath. The dispatcher's m^−0.45 is this law.
+- *The contrast.* A bath that refills and cools as a whole would give r₂ = 0.98 and r₁₀ = 0.78 to 0.88 with
+  the L = 17 numbers at W = 0.
+- *Withdrawn by the Theorist:* the energy lines of E060 for the ten-cycle chain ("W = 10 below a half, W = 0
+  above a third": a third is the independent-line value itself), and "the probability of + at a reset" as a
+  second measure of the energy per cycle.
+- *New lines for L = 17:* W = 10, weak five, r₁₀ between 0.25 and 0.42, wrong if above 0.5. W = 0: r₁₀ ≥ 0.5
+  means the clean bath refills at L = 17; below 0.45 means it behaves as L = 12 and the energy record of ten
+  cycles decides nothing. The Theorist holds this at even odds.
+- *A check on existing data first (E066, dynamite, tier A):* r₂ at L = 17 from chains that are valid up to
+  cycle 2 (N6). r₂(W = 0) above 0.85 with r₂(W = 10) below 0.8: run the ten-cycle chain as specified. Both
+  near 0.7: do not run it for the energy record. Both above 0.85: it rests on its probes.
+- *The click record alone does not carry the ten-cycle chain.* In the weak five only 0.1 to 0.55 of the
+  clicks at L = 12 are quanta taken from the bath; the rest is tilt. Expected difference of the conditional
+  probabilities about 0.02 against an error of 0.02 per seed with 200 trajectories. Being computed exactly
+  at L = 12 as E065.
+- *Where the NV's energy goes in the stopped seeds (derived).* Right after a reset the NV–P1 term is zero
+  for any bath state. If the bath gives nothing, the NV's gain ω·p₊ (1.1 to 1.2 MHz per cycle in 311, 314)
+  is the NV–P1 term's loss, and the reset puts it back: no net energy leaves.
+- *The arm's guess of a state trapped by spin-flip symmetry is ruled out by the Theorist for L = 12
+  (derived):* with 11 P1 there is no sector with S_z = 0, and the flip only maps sector m onto −m.
+- *Hypothesis for the stopped state:* no transition of the bath at the NV's splitting, raised by the tilt,
+  has anything left; at W = 0 the bath's transitions end at a few MHz, at W = 10 they spread to 20 MHz. Not
+  explained by it: 313 at W = 0 is as tilted and does not stop. Test on file (E067, density matrix, after
+  E065): continue the stopped chains for ten cycles at 2, 3, 6, 8 MHz and at 4 MHz as the null;
+  g = dE(first cycle)/dE(1). Used-up slice: g ≥ 0.05 at one frequency or more in each seed and null below
+  0.003. Wrong if g < 0.01 at all four frequencies in two or more of the three seeds.
+- *Why the cycle length does not matter (derived for two levels):* for g·T above 1 the transfer averaged
+  over T does not contain T, and the width of a line is its coupling g, not 2π/T. dE(1) at 20 μs is already
+  65 % (W = 0) and 80 % (W = 10) of that at 200 μs. Consequence drawn by the Theorist: "levels per burn
+  window", the count E037 was organised by, is the wrong count, and T = 200 μs was never a control.
+
 **Does not fit, not explained.** Why three W = 0 seeds stop; why the cycle length does not matter (T = 200 μs
 was meant as the control where nothing refills); why the total after 100 cycles is the same at both W.
 

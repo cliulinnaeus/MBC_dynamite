@@ -13,7 +13,7 @@ logged as `discard`, the dispatcher's among them (bond energies at W = 10; the r
 E057). **The frequency sweep is finished: F10 complete 2026-12-18 15:37**, notebook
 `notebooks/analysis/MBC_reset/freq_sweep.ipynb` (not committed). The dynamite arm is idle. **2026-12-18 16:30: E037 done, `keep` K15** (L = 7 to 14: the burned slice is not
 population of the bath; about half is coherence between far-apart levels, gone within 20 μs with the NV decoupled, same at W = 0 and 10; the lifetime
-spec E036 has to be rewritten). **2026-12-18 16:48: E061 done, `keep` K16** (L = 12 chain: ten cycles do not tell W = 0 from W = 10 by the energy per cycle). E062 done (lifetime run withdrawn as a waiting run; a snapshot run proposed in its place). **2026-12-18 16:55: E063 done** (the far coherences of K15 need the strong NV–P1 coupling; one valid cell of four). Running: density matrix E065 (exact click record at L = 12); Theorist E064 (the chain's energy lines after K16). Waiting for the human: the order and content of the next tier B run (chain of 10
+spec E036 has to be rewritten). **2026-12-18 16:48: E061 done, `keep` K16** (L = 12 chain: ten cycles do not tell W = 0 from W = 10 by the energy per cycle). E062 done (lifetime run withdrawn as a waiting run; a snapshot run proposed in its place). **2026-12-18 16:55: E063 done** (the far coherences of K15 need the strong NV–P1 coupling; one valid cell of four). Running: density matrix E065 (exact click record at L = 12); Theorist idle after E064 (2026-12-18 16:56: energy lines of the ten-cycle chain withdrawn; a check on existing L = 17 data named first). Dynamite E066 (that check: cycle 2 over cycle 1 at L = 17). Waiting for the human: the order and content of the next tier B run (chain of 10
 cycles with per-trajectory outcome bits, lifetime run, four-seed test of E056); the per-trajectory chain
 at L = 17.
 For reading: `AR Home` and one page per agent under `Agents/`.
@@ -76,7 +76,7 @@ once F7 is on the cluster and the human has decided on F8, or earlier if the hum
 | id | Agent | Sent | Task | State |
 |---|---|---|---|---|
 | E065 | density matrix | 2026-12-18 16:55 | Exact click record at L = 12, a preview of the second statistic of the ten-cycle chain (E060): C(ℓ) = P(+ at m+ℓ \| + at m) − P(+ at m+ℓ \| − at m), lags 1 to 4, m = 1, 10, 30, T = 200 μs, seeds 309 to 318, W = 0 and 10; and the number of click pairs needed to see it at 3 errors. **Dispatcher's prediction, on file before sending:** at W = 10 and m = 10, \|C(1)\| < 0.02 in at least 4 of the five seeds 309, 310, 312, 315, 317, and C(1) > +0.05 in both 311 and 314. Wrong if two or more of the five reach 0.02, or 311 or 314 is at or below 0.05 | sent |
-| E064 | Theorist | 2026-12-18 16:48 | Read E061 (K16). Do the energy lines of the ten-cycle chain (E060, first choice) still decide anything, and how many cycles does the chain need? What stops seeds 311, 314, 316 at W = 0: one tier A test | sent |
+| E066 | dynamite | 2026-12-18 16:56 | The Theorist's check on existing data (E064): at L = 17, from chains valid up to cycle 2 (N6), the bath energy given up in cycle 2 over cycle 1, r₂, per seed and W. Independent lines give 0.70 to 0.75, a bath that refills 0.95 or more. **Dispatcher's prediction, on file before sending:** r₂(W = 0) ≥ 0.85 and r₂(W = 0) − r₂(W = 10) ≥ 0.10 in the median over seeds. Wrong if r₂(W = 0) < 0.85 or the difference is below 0.10. Tier A: analysis of data on disk only | sent |
 
 Done so far:
 
@@ -130,6 +130,7 @@ Done so far:
 | E062 | Theorist | `prediction` on file, `reports/E062_theorist.md`: all three readings of E036 fail as written; the lifetime run is withdrawn as a waiting run (with the NV decoupled only dephasing can happen, and what is left after 20 μs is below the error at 50 states). In its place a snapshot at L = 17 with four wrong-if lines (tier B, about 1 500 core-hours by its estimate). A test with wrong-if lines for the cause of the far coherences (E063). Two sentences of the headline note changed |
 | E061 | density matrix | `keep` K16, the dispatcher's prediction `discard`: in the exact chain at L = 12 the energy given up per cycle falls the same way at W = 0 and W = 10 over ten cycles (r10 0.27 to 0.40 at both; W = 0 larger in 4, 5, 3 of 10 seeds). At 100 cycles W = 0 gives less, carried by three seeds that stop while their NV still depolarises. The 200 μs control does not stand apart. 17 min |
 | E063 | density matrix | `keep`, added under K15; one guess of the Theorist `discard`: scaled down, the far coherences vanish and the burned slice becomes population (far share 0.52 to 0.62 at the real coupling, below 0.05 at 1/32; population share 0.94 to 1.03 there). So the far coherences need the strong NV–P1 coupling. By the rule fixed in advance only one cell of four is valid (W = 10, T = 20 μs); the other three show the same fall. 5 min |
+| E064 | Theorist | `prediction` on file, `reports/E064_theorist.md`: a law with no parameter (independent saturated lines) reproduces the L = 12 chain at W = 10; the energy lines of E060 for the ten-cycle chain are withdrawn and replaced; the Theorist no longer asks for the ten-cycle chain unconditionally and names a check on existing L = 17 data first (E066). The click record alone does not carry the run. A test for the stopped W = 0 seeds (E067). All after seeing the numbers |
 | E004 | density matrix | Figures for D2 to D5 and X1; D1 to D3 and X1 reworded by the owner. `discard`, pending the cross-code check |
 | E007 | dynamite | `keep` → K2: the fast drop of the NV energy is static-field dephasing, no free parameter. K1 extended to W = 5 |
 | E009 | dynamite | `keep` → K3: in one cycle 57 to 72 % of the NV's energy gain comes out of the bath; the bath share falls with the nearest NV–P1 coupling (ρ = −0.72 to −0.90). My prediction that the bath does not move at the plateau failed |
@@ -205,6 +206,7 @@ Waiting to be sent, in this order per agent:
   T at the same step; and the three-curve comparison E024 asks for. This also tests the packet width of E018.
 - density matrix, later, analysis of a state it already has: which eigenstate populations gain under the
   reset train, against the Theorist's formula in E024 part 1 (iii).
+- density matrix, after E065 (E067, tier A; the prediction is the Theorist's, `reports/E064_theorist.md` section 3): take the bath state after 100 cycles of the stopped chains (311, 314, 316; W = 0; T = 50 μs) and continue for ten cycles with the drive at 2, 3, 6, 8 MHz and at 4 MHz as the null; g = dE(first cycle)/dE(1). Is the slice at the NV's splitting used up (the bath gives again elsewhere), or is the state dark at every drive?
 - Theorist: E054 done 2026-12-18 14:51; idle. Was: E054 sent 2026-12-18 14:42 (why L = 7 forgets the older outcomes; prediction for seeds 314 to 323).
 - dynamite, after the submissions, a few minutes, no run: is the t = T point of a chained cycle measured
   before anything is done to the state (I4, spread jump in the last point)?
@@ -325,6 +327,14 @@ Still open, with the dynamite arm in E005:
 Raised by E002: every fitted T₋/T₊ (N2, N3, C2, C5) mixes a fast plateau with the slow tail. In flight as E007.
 
 ## Needs the human now
+
+- **2026-12-18 16:56, the Theorist has changed its own recommendation for the next cluster run (E064).** It no longer
+  asks for the chain of ten cycles unconditionally. Order it now proposes: (1) a check on existing L = 17
+  data, running now as E066 (tier A, dynamite): the bath energy given up in cycle 2 over cycle 1; (2) the
+  ten-cycle chain only if that ratio separates W = 0 from W = 10 or is high at both; (3) otherwise the
+  snapshot run of E062 first, and the many-cycle question followed exactly at L ≤ 14. A hundred cycles at
+  L = 17 would be 100 to 200 thousand core-hours by its estimate and it does not ask for that. Nothing for
+  you to decide until E066 is in.
 
 - **2026-12-18 16:48, bears on the first choice below (the chain of ten cycles).** E061 (K16), exact at L = 12: the
   energy given up in cycle 10 is 0.27 to 0.40 of cycle 1 at both W, so both of the Theorist's energy lines
