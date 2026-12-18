@@ -67,4 +67,22 @@ single seeds; thick lines are the medians of ten. There are no L = 14 points.
 
 ## Comparison with E076p (dispatcher)
 
-(After this table is committed.)
+Written after the table was committed (`d6513df`, 18:15:26; one typed time corrected in `9f4e467`). Prediction:
+`results.tsv` row E076p and `queue.md` row E076 (commit `b6ecaf9`), for the ten seeds at L = 13.
+
+| line | predicted | found | verdict |
+|---|---|---|---|
+| (a) median P at W = 10 | 0.62–0.74 | 0.679 | holds |
+| (b) gap | ≥ 0.18 | 0.340 | holds |
+| (c) seeds with P larger at W = 10 | ≥ 8 of 10 | 9 of 10 (314 is the exception) | holds |
+
+All three hold, so the prediction stands.
+
+**What the prediction did not cover:**
+- **The gap is near twice the bound and still growing with ten seeds** (0.22 → 0.34 from L = 8 to 13). E071's
+  "flat near 0.25" was a property of its six seeds. The four new seeds carry a gap of 0.36–0.38.
+- **W = 0 falls faster than W = 10 at L = 13.** The W = 10 persistence also falls, by 0.09 from L = 12 to 13; this
+  is the Theorist's weak point, and it does not stop at L = 13. What separates W does not look like a W = 10
+  plateau but a faster loss at W = 0.
+- **L = 14 is out of reach at 30 min** (about 25 min per job, four at once). Two more exact sizes need either a
+  longer task or a cheaper statistic (for example m = 10 only instead of m = 1, 10, 30: about 40 % fewer products).
