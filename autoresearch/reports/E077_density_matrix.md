@@ -57,4 +57,24 @@ W = 0 is navy and W = 10 crimson. The ten-seed medians to L = 13 are drawn in gr
 
 ## Comparison with E077p (dispatcher)
 
-(After this table is committed.)
+Written after the table was committed (`6c3bec5`, 18:30:41). Prediction: `results.tsv` row E077p and `queue.md`
+row E077 (commit `9c0a9ba`).
+
+| line | predicted | found | verdict |
+|---|---|---|---|
+| (a) P larger at W = 10, both seeds | 2 of 2 | 312: 0.622 > 0.192; 313: 0.743 > 0.569 | holds |
+| (b) P at W = 10: 312 in 0.60–0.75 | 0.60–0.75 | 0.622 | holds, 0.022 above the lower edge |
+| (b) P at W = 10: 313 in 0.70–0.85 | 0.70–0.85 | 0.743 | holds |
+| (c) gap ≥ 0.15 in each | ≥ 0.15 | 312 0.430, 313 0.175 | holds, 313 by 0.025 |
+
+All four lines hold, so the prediction stands. Two of them hold by a small margin:
+- 312's P at W = 10 fell by 0.097 from L = 13 and sits near the lower edge of its window.
+- 313's gap is only just above 0.15. It has been 0.09–0.21 at every size, because its W = 0 value is high: this is
+  the strongly coupled seed, and its W = 0 persistence stays near 0.6.
+
+**What does not fit, or is not settled:**
+- **The W = 10 persistence keeps falling at L = 14, in both seeds, faster than at W = 0.** In E076's ten-seed medians
+  W = 0 fell faster from 12 to 13. With two seeds from 13 to 14 it is the other way round, and the per-seed gaps
+  shrink slightly (by 0.027 and 0.010). Two seeds cannot tell whether the median gap still grows at L = 14.
+- **No sign of a plateau at W = 10 up to L = 14.** P at W = 10 falls by 0.05–0.10 per added spin from L = 12 in
+  both seeds.
