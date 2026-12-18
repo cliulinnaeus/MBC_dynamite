@@ -267,6 +267,29 @@ By-product of E: the W = 10 cycle-1 states at ω_c = 4.0 for r314–318, which a
     - E032_*, E040_* stay closed and are not part of F10.
     - Null calibration: bootstrap over initial states alone is too small. Use never-cooled windows or
       pseudo-resonances, fixed before the cooled windows are looked at.
+  - **F10 sub-steps (user said go 2026-12-18).** Scripts in `scripts/sweep_F10_*.py` write tables (json/md) and
+    figures to `autoresearch/reports|figures/F10_*`; the notebook loads and shows them. Each comparison: commit my
+    table and figure, then open the prediction file, then report.
+    - [ ] a. Notebook raw section: every recorded observable, blocks A (cooling traces), B + C (probe traces),
+      D1 + D2 (S₁/S₀ per ω_c), E (collective energies and the bond sums).
+    - [ ] b. E038 on D2: `scripts/ar_E038_d2_on_off.py`, exactly the note at b3b8182, committed before its first run.
+    - [ ] c. E053b: `scripts/ar_E053b_bond_energy_blockE.py`, a copy of the E053 script in which only the data
+      source and job list change (block E is per-init: inits are averaged first, which is linear, as July's
+      batched files; 10 realizations, 50 inits). Diff against E053 committed with it. Then open queue.md at 50bb151.
+    - [ ] d. E049: tail ratio at 3.0 and 5.0 (blocks B + C), E041 definitions. Block C has 4 off points
+      (δ = ±0.25, ±0.5), not 8; K uses their median, null = each as pseudo-resonance. Then open E049_theorist.*.
+    - [ ] e. E033: E028 edge statistic in D1 (3.0, 5.0) at the E028 centres for r318, r311, r314 with E028's
+      controls, plus a scan of the step over c ∈ [−10, −1] MHz for those seeds. Then open C3_band_theorist.*.
+    - [ ] f. E011/E013: hole statistic at 3/4/5 with review items 1–4. **Null, fixed now (2026-12-18, before any
+      null value is computed):** the same depth statistic and error (bootstrap ⊕ flank spread, item 1) at the
+      never-cooled centres ±1.5, ±2.5, ±5.5, ±7.0 MHz (E038's nulls) in each of the three cooled spectra; z at the
+      nulls gives the false-positive rate and k_W = std of null z; a hole counts at z > 3 (as fixed) and is also
+      reported at z/k_W > 3. Disclosure: the cooled windows at 3.0/5.0 were seen in the D1 first look (F8).
+      Then open E011/E013.
+    - [ ] g. Task 2: on-resonance TR, PR (block B) against ω_c per W, beside July's off-diagonal (cooled at 4.0,
+      probed at ω_d) at the same ω; and TR against S₁(+ω_c)/S₁(−ω_c) from D (all 9 ω_c).
+    - [ ] h. Task 3: bond energies at W = 0, 5, 10 (E and the existing W = 0): bath change by bond, against W.
+    - [ ] i. Report to the user and the dispatcher; Obsidian.
 
 **Resource estimate:** about 28 000 core-h without D2 (range 20 000–45 000), 49 000 with it; 25 GB of states;
 3–4 days of wall time without D2, about a week with it, queue permitting.
