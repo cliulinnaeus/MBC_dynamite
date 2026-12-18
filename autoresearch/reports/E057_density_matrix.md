@@ -93,4 +93,31 @@ Counts over the 13 usable seeds, idle against resets at n = 2:
 
 ## Comparison with the prediction on file (E057, dispatcher)
 
-(After this table is committed.)
+Written after the table was committed (`b6b842c`; four typed numbers corrected in `45c73e1`, none of them a count
+below). Prediction: `queue.md` row E057, `results.tsv` row E057p. Scoring code frozen in `885b35b` before the run.
+
+| line | predicted | W = 10 | W = 0 |
+|---|---|---|---|
+| (a) idle above resets at n = 2 by > 3 errors | ≥ 8 (W = 10), ≥ 6 (W = 0) | 8 of 13 — holds (exactly at the bar) | 5 of 13 — **fails** |
+| (b) below by > 3 errors | ≤ 1 | 0 — holds | 2 (325, 328) — **fails** |
+| (c) median idle r(2) | 1.08–1.30 / 0.95–1.12 | 1.120 — holds | 0.992 — holds |
+| (d) median idle r(9) | ≥ 0.95 | 1.039 — holds | 1.085 — holds |
+| wrong if median idle r(2) < 0.9 or idle not above resets in a majority at W = 10 | — | 1.120; above in 10 of 13 — not met | (not part of the wrong-if) |
+
+- **W = 10: all four lines hold; the wrong-if is not met.** Idle periods do not lower the older weight; a reset in each
+  period does. Count (a) is exactly at the bar (8): one seed fewer would have failed it.
+- **W = 0: (c) and (d) hold, (a) and (b) fail.** Idle is above resets in 10 of 13 by point value, but only 5 by more
+  than 3 errors; 325 and 328 go the other way (d2 = −0.22 ± 0.07 and −0.14 ± 0.04). In both seeds the idle
+  r(n) has a deep n = 1 dip (0.89, 0.61) and recovers only partly; the resets curve stays near 1 for n ≤ 3.
+  E055 at W = 0 (7 of 13 above, none below) was already the weaker case.
+- **What does not fit the "per reset, not per time" picture in its plain form**: the n = 1 dip. One idle period lowers
+  the older weight by more than 3 errors in 7 of 13 seeds at W = 10 and 4 at W = 0, more than a reset does in most of
+  them, and the weight then comes back at n = 2. A plain count of resets cannot give a dip that recovers. Seed 328
+  (W = 10 and 0) stays low (0.75–0.85) at all n ≥ 1.
+- **Newer weight, read at its own cycle length (n + 1)T**: kept at W = 10 (median 1.02–1.04 of b_new(0) for n = 1–9),
+  about 0.8 at W = 0, flat in n beyond n = 1. This confirms that E055's ratio rule failed because b_new was read at
+  t = T.
+
+Verdict: W = 10 `keep` (prediction holds on new seeds, all lines). W = 0 partly: medians hold, the count lines fail
+(5 vs ≥ 6, 2 vs ≤ 1). The n = 1 dip is a new, unpredicted feature, seen in E055 too (314, 315, 309) and now in 7 of
+13 new seeds at W = 10.
