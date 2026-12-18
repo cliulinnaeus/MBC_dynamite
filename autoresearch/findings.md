@@ -3147,6 +3147,39 @@ all of it after seeing the numbers).**
   65 % (W = 0) and 80 % (W = 10) of that at 200 μs. Consequence drawn by the Theorist: "levels per burn
   window", the count E037 was organised by, is the wrong count, and T = 200 μs was never a control.
 
+**Added by E067 (density matrix, 2026-12-18 18:03; `reports/E067_density_matrix.md`): the three stopped chains do not
+have one explanation.** The Theorist's test (E064 section 3, on file in 377a41c; runner eba72c4; table
+72c6916 before the comparison 60ffe38): take the bath after 100 cycles at 4.0 MHz and continue with the
+drive at another frequency; g = energy given in the first continued cycle over dE(1).
+
+| chain | 2 MHz | 3 MHz | 4 MHz (null) | 6 MHz | 8 MHz |
+|---|---|---|---|---|---|
+| 311, W = 0 (stopped) | −0.249 | −0.114 | 2e-4 | 0.094 | 0.097 |
+| 314, W = 0 (stopped) | −0.137 | −0.045 | 6e-5 | 0.040 | 0.044 |
+| 316, W = 0 (stopped) | −0.023 | 0.015 | 8e-4 | −0.014 | −0.010 |
+| 313, W = 0 (control) | −0.124 | 0.034 | 0.083 | 0.372 | 0.590 |
+| 311, 314, 316 at W = 10 (controls) | −0.107, −0.040, 0.237 | −0.009, 0.082, 0.367 | 0.044, 0.072, 0.111 | 0.333, 0.336, 0.644 | 0.473, 0.429, 0.637 |
+
+The null holds (below 0.003 in all three). The Theorist's line "the slice at the NV's splitting is used up:
+g of 0.05 or more at some other frequency in each of the three" holds in 311 only (`discard`). Its wrong-if
+line "dark at every drive in two or more" is not met either: 316 is dark except for 0.015 at 3 MHz, and 314
+gives 0.04 in the first cycle at 6 to 8 MHz but takes energy over ten cycles. The controls give 3.5 to 7
+times more than 311 at 6 to 8 MHz. Moved down to 2 MHz, six of the seven chains heat the bath. At cycle
+100 the read-out splits every chain into a branch in which the bath gave and one in which it took (314:
+−0.404 MHz with weight 0.30 against +0.174 with weight 0.70, summing to −5e-5); in the stopped chains the
+two cancel, in the controls they do not.
+
+![E067 stopped chains at other drives](figures/E067_stopped_chains.png)
+
+*g against the drive of the continuation, symmetric log axis. Crimson: the three stopped W = 0 chains. Grey
+dashed: 313 at W = 0. Grey: the same three seeds at W = 10.*
+
+**Dispatcher's reading.** Supported as a negative: the three crimson lines go three ways above 4 MHz (311
+and 314 up to 0.1 and 0.04, 316 below zero), and all of them stay an order of magnitude under the grey
+ones. So "nothing left at the NV's splitting, plenty elsewhere" is not what a stopped chain is; after 100
+cycles at 4 MHz these baths have little to give at any drive tried. Whether that is a cold bath or a state
+the NV cannot reach is not separated. The heating at 2 MHz in controls as well was not predicted by anyone.
+
 **Does not fit, not explained.** Why three W = 0 seeds stop; why the cycle length does not matter (T = 200 μs
 was meant as the control where nothing refills); why the total after 100 cycles is the same at both W.
 
