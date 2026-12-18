@@ -107,8 +107,9 @@ below). Prediction: `queue.md` row E057, `results.tsv` row E057p. Scoring code f
 - **W = 10: all four lines hold; the wrong-if is not met.** Idle periods do not lower the older weight; a reset in each
   period does. Count (a) is exactly at the bar (8): one seed fewer would have failed it.
 - **W = 0: (c) and (d) hold, (a) and (b) fail.** Idle is above resets in 10 of 13 by point value, but only 5 by more
-  than 3 errors; 325 and 328 go the other way (d2 = −0.22 ± 0.07 and −0.14 ± 0.04). In both seeds the idle
-  r(n) has a deep n = 1 dip (0.89, 0.61) and recovers only partly; the resets curve stays near 1 for n ≤ 3.
+  than 3 errors; 325 and 328 go the other way (d2 = −0.22 ± 0.07 and −0.14 ± 0.04). In 325 the idle
+  r(n) falls to 0.81–0.89 for n = 1–5; in 328 it dips to 0.61 at n = 1 and recovers only to 0.82. In both, the
+  resets curve stays at 0.96–1.05 for n ≤ 2.
   E055 at W = 0 (7 of 13 above, none below) was already the weaker case.
 - **What does not fit the "per reset, not per time" picture in its plain form**: the n = 1 dip. One idle period lowers
   the older weight by more than 3 errors in 7 of 13 seeds at W = 10 and 4 at W = 0, more than a reset does in most of
