@@ -1,6 +1,6 @@
 # Plan: cooling-frequency sweep — hole burning at other frequencies, diagonal cooling ratio, pairwise at W = 5 / 10
 
-Status: **approved 2026-12-16 (user approved F4–F10 at once).** F1–F9 done: every block ran (A, B, C, D1, D2, E), downloaded 2026-12-18, checksums match, 194 folders processed. Next: F10 analysis in a notebook.
+Status: **approved 2026-12-16 (user approved F4–F10 at once).** F1–F10 done (2026-12-18): every block ran, downloaded, processed and analysed; notebook `notebooks/analysis/MBC_reset/freq_sweep.ipynb`.
 
 (Previous plans — NV-field autocorrelation production and the fine Ω_d probe scan P1–P9 — are complete; see the
 git history of this file, last at 720ef1f.)
@@ -223,7 +223,7 @@ By-product of E: the W = 10 cycle-1 states at ω_c = 4.0 for r314–318, which a
     version-check cache and 3 I/O errors loading shared libraries; two died before any pair, without a
     `PAIR FAILED` line, which the watcher does not see (it greps for that line). All were rerun by `chunk_sweep.sh`.
     Total ≈ 51 500 core-h.
-- [ ] **F10 Analysis.** New notebook: hole and fine-scan line shape at 3.0 / 4.0 / 5.0 per W; diagonal versus
+- [x] **F10 Analysis.** New notebook: hole and fine-scan line shape at 3.0 / 4.0 / 5.0 per W; diagonal versus
   off-diagonal T₋/T₊ against frequency; T₋/T₊ against S₁(+)/S₁(−); bond energies against W.
   - **Hole statistic, fixed 2026-12-16 17:35, before any block A or D1 result was opened.** Same as
     `scripts/ar_E005_dip_vs_local_baseline.py`, with the centre moved to the cooling frequency
@@ -270,7 +270,7 @@ By-product of E: the W = 10 cycle-1 states at ω_c = 4.0 for r314–318, which a
   - **F10 sub-steps (user said go 2026-12-18).** Scripts in `scripts/sweep_F10_*.py` write tables (json/md) and
     figures to `autoresearch/reports|figures/F10_*`; the notebook loads and shows them. Each comparison: commit my
     table and figure, then open the prediction file, then report.
-    - [ ] a. Notebook raw section: every recorded observable, blocks A (cooling traces), B + C (probe traces),
+    - [x] a. Notebook raw section: every recorded observable, blocks A (cooling traces), B + C (probe traces),
       D1 + D2 (S₁/S₀ per ω_c), E (collective energies and the bond sums).
     - [x] b. E038 on D2: `scripts/ar_E038_d2_on_off.py`, exactly the note at b3b8182, committed before its first run.
     - [x] c. E053b: `scripts/ar_E053b_bond_energy_blockE.py`, a copy of the E053 script in which only the data
@@ -297,10 +297,13 @@ By-product of E: the W = 10 cycle-1 states at ω_c = 4.0 for r314–318, which a
       Done: own table f084a5e; comparison 1b486a6 (E013 A1, A2, A5, A6 hold; A4: r314 follows Shift by E013's
       own rule; W5/W10 depth line fails; E011 P2a holds, P2b and P2e fail). Dispatcher's E058 after it: script
       e667044 before the run, report 061f020 (holds by sign 8/8, 2/8 pass the cut).
-    - [ ] g. Task 2: on-resonance TR, PR (block B) against ω_c per W, beside July's off-diagonal (cooled at 4.0,
+    - [x] g. Task 2: on-resonance TR, PR (block B) against ω_c per W, beside July's off-diagonal (cooled at 4.0,
       probed at ω_d) at the same ω; and TR against S₁(+ω_c)/S₁(−ω_c) from D (all 9 ω_c).
-    - [ ] h. Task 3: bond energies at W = 0, 5, 10 (E and the existing W = 0): bath change by bond, against W.
-    - [ ] i. Report to the user and the dispatcher; Obsidian.
+    - [x] h. Task 3: bond energies at W = 0, 5, 10 (E and the existing W = 0): bath change by bond, against W.
+    - [x] i. Report to the user and the dispatcher; Obsidian.
+    Done 2026-12-18: g 14c7dd3 (diagonal blocking flat in ω_c 1–8 MHz; D/O 1.4–1.7 at W = 10, 1.2–1.4 at W = 5,
+    1.1–1.5 at W = 0; E011 item 3 scored), h 49b7be4 + 93b224e (bath change by term and bond; E011 item 4 scored),
+    a: `notebooks/analysis/MBC_reset/freq_sweep.ipynb` (not committed), raw blocks A–E, then all processed figures.
 
 **Resource estimate:** about 28 000 core-h without D2 (range 20 000–45 000), 49 000 with it; 25 GB of states;
 3–4 days of wall time without D2, about a week with it, queue permitting.
