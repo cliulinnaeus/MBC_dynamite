@@ -115,10 +115,12 @@ state.
 - **The last point of cycle k and the first point of cycle k + 1 are not the same state.** They differ by the
   projective X measurement of the NV and its back-action on the bath. They coincide only with `NV_state: "same"`.
   That case was checked: bit-identical in F2 (L = 9), and C(t′) equal to 7e-11 at L = 17 in F5.
-- **The trajectory spread is expected to jump at t = T.** Each trajectory takes a random branch with probability
-  p(±X), and this changes NV and P1 expectation values discontinuously, trajectory by trajectory. This is the
-  physics of a measurement-based reset, not an artefact of measurement order.
-- **Two ways it could still be an artefact:**
+- **Correction (2026-12-17, from the dispatcher).** An earlier version said the spread jump at t = T comes from
+  the back-action of the next reset. That is wrong: the jump I4 saw is at the last point of cycles 2 and 3, on the
+  pre-reset state, which the next reset cannot touch. What can displace it is the outcome of the reset that
+  started the cycle. E029 shows that this is the case: s(T) splits by that outcome, at ±40 kHz in r312 and
+  ±290 kHz in r313.
+- **Ways it could still be an artefact, in any analysis that stitches cycles:**
   - **Reused reset draws (N6).** Under the `legacy` seed policy, a chain with reused draws gives correlated
     branches from cycle 3 on. That shows up as a jump in the mean and a biased spread. The 1 → 2 boundary is
     clean.

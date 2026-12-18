@@ -6,7 +6,7 @@ experiment is logged as `keep` in `results.tsv`, or when an owner corrects its o
 How to read an entry:
 
 - **Status** says who stands behind the claim and whether a second arm has checked it. Only the entries under
-  "Established by this loop" at the end are `keep` (so far: K1 to K7), together with the E005 block under N1.
+  "Established by this loop" at the end are `keep` (so far: K1 to K8), together with the E005 block under N1.
 - **Owner** names the arm that produced the numbers, the experiments behind the entry, and the prediction
   that was on file first. Entries without this line belong to the arm named in their section heading. The
   Obsidian page of each agent is built from these lines.
@@ -501,6 +501,9 @@ range of the same statistic at 50 other times.*
   points. It is also large in the first 10 μs of cycles 2 and 3, right after the reset, where it is expected.
   A jump confined to the last point of a run is also what a bookkeeping artifact would look like, so this
   needs the owner's check of the code path before it is used for anything.
+- **Settled by E029 (K8).** Sorted by the outcome of the preceding reset, s(T) is +40 and −10 kHz in r312 and
+  +290 and −260 kHz in r313, in both blocks. The mean revival above was the sampled outcome fraction times
+  that echo; the spread jump is the echo. I4 as a claim about the mean is closed; see K8.
 - **After E028 and K6.** The code path is clean. And K6 has since shown at L = 7, with the exact code, what
   the Theorist proposed here: after a reset the two outcomes carry echoes of opposite sign at t = T. A
   trajectory carries one outcome, so its value at t = T is displaced up or down, the spread over
@@ -1360,6 +1363,89 @@ coherences in the bath eigenbasis, in the z basis, and earlier resets at T ± 40
   the last reset at that period, even ten periods later. At this size it is a property of conserved
   populations of the whole system, so it cannot decay. Whether a bath that can relax (L = 17) keeps it, and
   for how long, is the same open question as the lifetime of the hole (Q2), seen in the time domain.
+
+---
+
+### K8 · At L = 17 a trajectory shows the echo at t = T with the sign of its preceding reset outcome; the mean over outcomes is zero within 1 kHz
+
+**Owner.** Numerics (dynamite). Experiments: E029, E028. Prediction: Theorist (E013b, E014).
+
+**Claim (E029, dynamite, 2026-12-17; sampled trajectories, L = 17, W = 10, 4.0 MHz, chained cycles of the
+traj_conv run, two blocks of 500 initial states, dt = 2 μs).** In every cycle that follows a reset, the NV
+energy at the last point t = T is displaced upwards in the trajectories whose reset gave +X and downwards in
+those whose reset gave −X. Cycle 1, which follows no reset, shows nothing. Weighted with the Born
+probabilities of the two outcomes, the displacement cancels to the level of cycle 1.
+
+**Numbers.** s(T) = E(T) − 2E(T − 2 μs) + E(T − 4 μs), NV energy, kHz, mean ± sem over trajectories.
+
+| Seed, block | Cycle | fraction +X | after +X | after −X | difference |
+|---|---|---|---|---|---|
+| r312, 1 | 2 | 0.126 | +40.9 ± 0.6 | −9.6 ± 0.2 | +50.5 ± 0.7 |
+| r312, 2 | 2 | 0.150 | +39.2 ± 0.6 | −9.6 ± 0.2 | +48.7 ± 0.6 |
+| r312, 1 | 3, fresh draw | 0.094 | +49.0 ± 1.5 | −10.9 ± 0.7 | +59.9 ± 1.6 |
+| r312, 2 | 3, fresh draw | 0.114 | +48.6 ± 1.4 | −9.4 ± 0.7 | +58.0 ± 1.6 |
+| r313, 1 | 2 | 0.422 | +291.1 ± 0.9 | −259.8 ± 0.9 | +550.9 ± 1.2 |
+| r313, 2 | 2 | 0.500 | +291.9 ± 0.9 | −261.1 ± 0.9 | +553.0 ± 1.2 |
+| r313, 1 | 3, fresh draw | 0.456 | +280.0 ± 14.3 | −293.5 ± 13.3 | +573.6 ± 19.5 |
+| r313, 2 | 3, fresh draw | 0.478 | +306.9 ± 13.8 | −253.8 ± 14.2 | +560.6 ± 19.8 |
+
+- **Controls.** Cycle 1: mean s(T) = −2.2 ± 0.2 and −2.5 ± 0.2 (r312), +1.5 ± 0.6 and +1.0 ± 0.6 (r313). The
+  same split at 160, 170, 180, 190 μs of cycles 2 and 3: at most 12 kHz, against 50 and 550 at T. At 198 μs it
+  has the opposite sign, as a second difference must for a single displaced point at T.
+- **Mean over outcomes, cycle 2, Born weights (the dispatcher's arithmetic on the owner's numbers).** r312:
+  −2.03 and −2.23 against the cycle 1 level −2.18 and −2.46, so a net of +0.15 ± 0.25 and +0.23 ± 0.25 kHz.
+  r313: +1.2 against +1.5 ± 0.6. The echo of the non-selective reset after one reset is zero within 0.3 kHz
+  in r312 and within 1 kHz in r313, while the echo per outcome is 10 to 50 kHz and 260 to 290 kHz.
+- **Outcomes were rebuilt, not read.** The August files do not store them. The owner recomputed each draw
+  from the sampler of that code version (`default_rng(init_state_seed + offset).random() < prob_X`, with
+  prob_X from the NV energy at the end of the previous cycle). Checks: no draw within 1e-9 of its threshold,
+  the +X fraction agrees with the mean prob_X within binomial error, and the unsorted means reproduce the
+  Theorist's I4 numbers exactly.
+
+**Status.** `keep`. The prediction was on file before the run (`queue.md`, commit 4f78ca5, four minutes
+before the analysis commit 4334b87): positive after +X, negative after −X, in both seeds and both cycles,
+wrong if the signs agree or the difference is within errors. It holds at 29 to 750 errors, in two
+independent blocks that agree within errors. Independent check: the exact density-matrix code found the same
+sign rule at L = 7 (K6), and the code path of the t = T point was read (E028). Limits:
+- dt = 2 μs: the value in kHz is a second difference on a coarse grid, not the depth of the echo. Width and
+  shape are unknown at L = 17.
+- Two seeds, one W, one cooling frequency.
+- This is not the same-system cross-code check (the same L = 7 chain in both codes, queue rank 2). It is the
+  same rule seen in two codes at two sizes.
+- Prior work (E016): the conditional revival is known for a non-interacting bath (Çakır and Takagahara 2008).
+
+**What it settles elsewhere.** I4: the "mean revival" that did not replicate is the echo of ±290 kHz weighted
+by the sampled outcome fraction; a fraction of 0.42 in one block and 0.50 in the other gives the −27 and
++15 kHz that looked like a sign flip. The jump of the spread is the echo itself.
+
+**Post hoc, not part of the claim.** In cycle 3 with a fresh draw, s(T) also depends on the outcome of the
+reset before the last one, with similar weight:
+
+| Seed, blocks 1 / 2 | (+, +) | (+, −) | (−, +) | (−, −) |
+|---|---|---|---|---|
+| r312 | +68 / +69 | +27 / +27 | +45 / +44 | −16 / −16 |
+| r313 | +488 / +489 | +9 / +9 | +57 / +58 | −451 / −451 |
+
+(first sign: reset at the start of cycle 2; second: at the start of cycle 3.) The two blocks agree to 1 kHz.
+A reset two periods back still shows at the echo, which is the L = 17 counterpart of K7 in kind, and it
+explains why cycle 3 with reused draws (N6) is larger: there the two outcomes are forced to be equal. Found
+after looking, so it needs its own prediction before it counts.
+
+![I4_echo_by_reset_outcome](figures/I4_echo_by_reset_outcome.png)
+*s(t) over the last 50 μs of the cycle, mean ± sem, sorted by the outcome of the reset that started the cycle
+(+X red, −X blue). Rows: r312, r313. Columns: cycle 1, cycle 2, cycle 3 with a fresh draw, cycle 3 with the
+reused draw. Blocks pooled.*
+
+**Dispatcher's reading.** Supported, and it needs no statistics to see. Cycle 1: a flat grey line with a
+±3 kHz ripple (r312). Cycles 2 and 3: the red and blue lines run together for 45 μs and part at the last
+point only, red up and blue down; in r313 by ±270 on a line that is otherwise flat at zero. The two groups
+do not overlap, so the outcome alone fixes the sign for each trajectory. In r312 the red line (63 to 138
+trajectories) starts to swing from 190 μs on, by ±10 to ±25 kHz with alternating sign: that is the second
+difference ringing around one displaced point, plus possibly a width of a few μs that this grid cannot show.
+The reused-draw column is visibly larger than the fresh one in both seeds, as the post hoc table says. What
+the figure cannot show is the size of the mean over outcomes: that rests on the arithmetic above, with an
+error of 0.25 kHz, and it is the number that matters for whether a reset without read-out shows an echo at
+this size.
 
 ---
 
