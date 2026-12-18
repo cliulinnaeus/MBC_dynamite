@@ -66,7 +66,7 @@ once F7 is on the cluster and the human has decided on F8, or earlier if the hum
 | id | Agent | Sent | Task | State |
 |---|---|---|---|---|
 | E025 | density matrix | 2026-12-16 | Echo off resonance: period scans at ω = 3.0, 5.0 and 8.0 MHz, L = 7, m = 100. Predictions on file: E001 b (echo survives at 3.0 and 5.0) and E018 (ω = 8 separates the tilt picture from "nearest P1"). At most 4 processes | **paused** at the human's request before any result existed; runner and evaluation with thresholds fixed beforehand are committed in that repo (f60eafc); a few minutes to redo (4 processes). **Resumes only when the human types "continue E025" in the density-matrix session** (the arm's own promise to the human; confirmed 2026-12-17) |
-| E036 | Theorist | 2026-12-17 | Measurement spec for the hole-lifetime (refill) run at L = 13 to 17, the run its headline proposal puts first: which part of the hole can refill in a closed system and which cannot (populations against coherences), what to measure so the run does not repeat K4, what each hypothesis predicts, with wrong-if lines. Pen and paper; a spec for the human and the dynamite arm, not a plan and not an approval | sent 21:10 |
+| E036 | Theorist | 2026-12-17 | Measurement spec for the hole-lifetime (refill) run at L = 13 to 17, the run its headline proposal puts first: which part of the hole can refill in a closed system and which cannot (populations against coherences), what to measure so the run does not repeat K4, what each hypothesis predicts, with wrong-if lines. Pen and paper; a spec for the human and the dynamite arm, not a plan and not an approval | sent 20:36 |
 
 Done so far:
 
