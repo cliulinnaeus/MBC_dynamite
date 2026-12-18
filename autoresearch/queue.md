@@ -1,19 +1,19 @@
 # Queue
 
 Ranked experiments. The dispatcher re-ranks after every result; the human may reorder or delete anything.
-Status of this file: **2026-12-17 23:14, every submission of the sweep is on the cluster; the machine is on
-power; the dynamite arm works on tier A, one task at a time.** Tonight, from the probe side: K9 (`keep`:
-after one cycle the probe asymmetry is broad at W = 0 and confined to the cooling frequency at W = 10; in
-the 32 weakly tilted realizations the background is 1.3 to 1.5, 1.12 to 1.20, 1.03 to 1.10 at W = 0, 5,
-10, with a peak at 4.0 MHz at every W; two predictions on file first); K1 extended fit-free (E045); N3
-revised (contrast 1.5, not 4.5 to 10); C2 withdrawn, C5 weakened, C6 reworded by the Theorist (E043) and
-N4 restricted by its owner, all reproduced by the dynamite arm (E048): fit-free, the bare spectrum gives
-the on-resonance tail ratio at W = 5 and 10. From the spectrum side: E031 `discard` as a test, E038 on
-file for D2. Echo: E034 `crash`, E039 `baseline`, E040 on file. I5 has its figure (no threshold). N5 (ii)
-has its figure (E050). In flight: E049 (Theorist: blind golden-rule prediction for blocks B and C). The
-dynamite arm has no tier A queued and keeps the sweep watcher. Waiting
-for the human: "continue E025" typed in the density-matrix window; the headline; the lifetime-run spec;
-the per-trajectory chain.
+Status of this file: **2026-12-17 23:16, nothing in flight; the sweep runs on the cluster and the dynamite
+arm keeps its watcher.** Every tier A task that existing data allow is done for tonight. Results of the
+evening, from the probe side: K9 (`keep`: after one cycle the probe asymmetry is broad at W = 0 and
+confined to the cooling frequency at W = 10; in the 32 weakly tilted realizations the background is 1.3 to
+1.5, 1.12 to 1.20, 1.03 to 1.10 at W = 0, 5, 10, with a peak at 4.0 MHz at every W; two predictions on
+file first); K1 extended fit-free (E045); N3 revised (contrast 1.5, not 4.5 to 10); C2 withdrawn, C5
+weakened, C6 reworded by the Theorist and N4 restricted by its owner, reproduced by the dynamite arm
+(E048). From the spectrum side: E031 `discard` as a test. Echo: E034 `crash`, E039 `baseline`. Method:
+N5 (ii), N6 and I5 have their figures. Five predictions wait for data: E038 (D2 count), E049 (probe
+blocks B and C), E033 (r318 edge in D1), E011/E013 (sweep) at F10; E040 (echo against outcome history at
+L = 7) for the density-matrix arm. Next events: the dynamite arm's step reports (probes done, D2 done,
+F9). Waiting for the human: "continue E025" typed in the density-matrix window; the headline; the
+lifetime-run spec; the per-trajectory chain.
 For reading: `AR Home` and one page per agent under `Agents/`.
 
 Target question (Obsidian, proposed 2026-12-07, not confirmed): does resetting one resonant spin cool the bath,
@@ -72,7 +72,6 @@ once F7 is on the cluster and the human has decided on F8, or earlier if the hum
 | id | Agent | Sent | Task | State |
 |---|---|---|---|---|
 | E025 | density matrix | 2026-12-16 | Echo off resonance: period scans at ω = 3.0, 5.0 and 8.0 MHz, L = 7, m = 100. Predictions on file: E001 b (echo survives at 3.0 and 5.0) and E018 (ω = 8 separates the tilt picture from "nearest P1"). At most 4 processes | **paused** at the human's request before any result existed; runner and evaluation with thresholds fixed beforehand are committed in that repo (f60eafc); a few minutes to redo (4 processes). **Resumes only when the human types "continue E025" in the density-matrix session** (the arm's own promise to the human; confirmed 2026-12-17) |
-| E049 | Theorist | 2026-12-17 23:11 | Blind test of the fit-free golden rule: from the D1 spectra (cooled at 3.0 and 5.0 MHz, already local), predict per seed and W the tail ratio on resonance and across the block C probe frequencies, before any block C probe file is opened. On file before F9 | sent |
 
 Done so far:
 
@@ -103,6 +102,7 @@ Done so far:
 | E047 | dynamite | `discard` for the Theorist's call on its own checks S2 and S3 (on file since E006): the plateau ratio has no peak at the cooling frequency (median difference 0.0002 in 150 realizations), which rules out early exchange with a cooled bath as the main cause of c₋/c₊ ≠ 1; 3.5 MHz lies above 4.5 MHz as the other reading wants, but a static tilt gives that too. S2 undecided with 20 points. I5 reworded by its owner |
 | E048 | dynamite | `baseline`: the Theorist's E043 reproduced with the arm's own script. K9 in its cleanest form (32 weakly tilted realizations): background 1.30 to 1.50 at W = 0, 1.12 to 1.20 at W = 5, 1.03 to 1.10 at W = 10, each with a peak at 4.0 MHz (1.65, 1.45, 1.56). Golden rule fit-free: tail ratio over spectral ratio on resonance 1.34 / 1.06 / 1.04. N4 restricted by its owner to the tilted seeds. Post hoc; the blind version is E049 at F10 |
 | E050 | dynamite | `baseline`: N5 (ii) has its evidence. CPU and GPU agree on the init-averaged NV energy of the probe run to 5e-11 over the full 200 μs, for both probes. Nothing further is queued for the arm tonight; it keeps the sweep watcher |
+| E049 | Theorist | `prediction` on file for the probe blocks B and C of the sweep (cooling at 3.0 and 5.0 MHz): the fit-free tail ratio per seed, W and probe frequency from the D1 spectra, with wrong-if lines. Contents only in `reports/E049_theorist.md`, closed to the dynamite arm until its table is on file at F10. No probe file of those blocks exists locally (0 files in 144 folders, counted by the dispatcher) |
 | E004 | density matrix | Figures for D2 to D5 and X1; D1 to D3 and X1 reworded by the owner. `discard`, pending the cross-code check |
 | E007 | dynamite | `keep` → K2: the fast drop of the NV energy is static-field dephasing, no free parameter. K1 extended to W = 5 |
 | E009 | dynamite | `keep` → K3: in one cycle 57 to 72 % of the NV's energy gain comes out of the bath; the bath share falls with the nearest NV–P1 coupling (ρ = −0.72 to −0.90). My prediction that the bath does not move at the plateau failed |
@@ -148,6 +148,8 @@ Waiting to be sent, in this order per agent:
   numbers of E041 (contrast 1.35 to 1.57; plateau ratio flat but not 1 in the tilted seeds; r318 with the
   five; tail ratio 2.0 across the scan at W = 0) and say which of the three claims survive. Also: why is
   c₋/c₊ above 1 only in the tilted seeds?
+- At F9/F10, files closed to the dynamite arm until its own tables are on file: E011, E013,
+  `C3_band_theorist.*` (E033), `E032_*`, `E040_*`, `E049_*`. The arm's own pre-registration for D2 is E038.
 - E046 (Theorist: probe peak in every seed against spectral slice in five) is dropped: answered in E043,
   section 5 (b); the direct test is E033 at F10.
 - density matrix: E008 is done (K5); what follows in this entry is kept for the record (the ten new seeds 314–323, as an out-of-sample test of the Theorist's
