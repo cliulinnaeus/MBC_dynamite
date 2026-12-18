@@ -1,8 +1,8 @@
 # Queue
 
 Ranked experiments. The dispatcher re-ranks after every result; the human may reorder or delete anything.
-Status of this file: **2026-12-17 23:16, nothing in flight; the sweep runs on the cluster and the dynamite
-arm keeps its watcher.** Every tier A task that existing data allow is done for tonight. Results of the
+Status of this file: **2026-12-17 23:16, one task in flight (E051, Theorist: headline note for the human); the sweep
+runs on the cluster and the dynamite arm keeps its watcher.** Every tier A task that existing data allow is done for tonight. Results of the
 evening, from the probe side: K9 (`keep`: after one cycle the probe asymmetry is broad at W = 0 and
 confined to the cooling frequency at W = 10; in the 32 weakly tilted realizations the background is 1.3 to
 1.5, 1.12 to 1.20, 1.03 to 1.10 at W = 0, 5, 10, with a peak at 4.0 MHz at every W; two predictions on
@@ -72,6 +72,7 @@ once F7 is on the cluster and the human has decided on F8, or earlier if the hum
 | id | Agent | Sent | Task | State |
 |---|---|---|---|---|
 | E025 | density matrix | 2026-12-16 | Echo off resonance: period scans at ω = 3.0, 5.0 and 8.0 MHz, L = 7, m = 100. Predictions on file: E001 b (echo survives at 3.0 and 5.0) and E018 (ω = 8 separates the tilt picture from "nearest P1"). At most 4 processes | **paused** at the human's request before any result existed; runner and evaluation with thresholds fixed beforehand are committed in that repo (f60eafc); a few minutes to redo (4 processes). **Resumes only when the human types "continue E025" in the density-matrix session** (the arm's own promise to the human; confirmed 2026-12-17) |
+| E051 | Theorist | 2026-12-17 23:16 | Headline note for the human after tonight's probe results: the headline in at most 8 sentences tied to finding ids, what changed since E035, what the `keep` entries alone support for the target question, which run would most change the picture, open contradictions. Obsidian `Questions.md` and a short report | sent |
 
 Done so far:
 
