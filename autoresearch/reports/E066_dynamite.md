@@ -58,3 +58,17 @@ Errors on median and pooled: bootstrap over seeds; they do not include the share
 2. July files have no onsite term (no dataset, and the total energy excludes it), so at W = 5 and 10 July gives P1–P1 only. Onsite carries 43 % (W5) and 67 % (W10) of the sweep's dE(1). For the full bath at 4.0 MHz, only traj_conv has it (W = 10, two seeds).
 3. The sweep r2 per seed is pooled over 8 cooling frequencies, and none of them is 4.0 MHz. At W = 0, r2 depends on ω_c (0.68–0.90); at 4.0 MHz the W = 0 value from July is 0.805 (P1–P1 = full bath at W = 0).
 4. Only one ratio (cycle 2/1) is available. Whether dE(m) keeps falling geometrically past cycle 2 cannot be tested without bias on disk (cycles ≥ 3 carry N6). The traj_conv `cycle3_seedfix` (W = 10, seeds 312/313) is the only clean third cycle and was not asked for here.
+
+## Comparison with the predictions on file (377a41c), written after the table above was committed (ae6173b)
+
+**Dispatcher (E066p, queue row E066):** r2(W = 0) ≥ 0.85 and r2(W = 0) − r2(W = 10) ≥ 0.10, median over seeds; wrong if r2(W = 0) < 0.85 or the difference < 0.10.
+- Sweep, pooled over 8 ω_c: median r2(W0) = 0.781, median r2(W10) = 0.754, difference 0.027 (paired per seed: −0.010 ± 0.016). **Wrong on both counts.**
+- At 4.0 MHz (the chain's drive), July, 150 seeds: median 0.799 at W = 0 (P1–P1 is the full bath at W = 0), below 0.85. The full bath at W = 10 is not in the July files. The P1–P1 median at W = 10 is 0.785, a difference of 0.014. **Wrong.**
+- By ω_c, the prediction holds only at the lowest drives: 1 MHz (median 0.925 against 0.783, difference 0.14) and 2 MHz (0.876 against 0.762, difference 0.12). The difference is 0.06 at 3 MHz and 0.02–0.03 at 3.5–6 MHz. At 8 MHz it reverses (0.651 against 0.752, −0.10).
+
+**Theorist (E064, "the check that costs nothing"):** independent lines give 0.70–0.75, a refilling bath ≥ 0.95. Branches: (i) r2(W0) > 0.85 and r2(W10) < 0.8 → L = 17 separates already, run (a); (ii) both near 0.7 → L = 17 looks like L = 12, do not run (a) for the energy record; (iii) both above 0.85 → neither is an independent-line bath, ten cycles show a slow fall at both.
+- Result: both W sit at 0.78 (pooled 0.782 ± 0.024 at W0, 0.780 ± 0.025 at W10; 4.0 MHz July W0 0.805 ± 0.006; traj_conv W10 0.758 and 0.612). That is above the independent-line band by 0.03–0.05 and far below refilling. The two W do not differ.
+- **Branch (i) is not met** at the pooled level or at 4.0 MHz. It is met only at ω_c = 1 and 2 MHz (W0 0.90 / 0.87 pooled, W10 0.80 / 0.79), drives the planned chain does not use. **Branch (iii) is not met.** The data are closest to **branch (ii)**: no separation of W by the energy given up at cycle 2, with r2 a little above the 0.750 of the independent-line law.
+- Not in the Theorist's lines: (1) the spread across seeds (0.57–0.88) is about ten times the W effect. 313 and 316 fall faster than independent lines (0.57–0.65) at every W. (2) At W = 0, r2 depends on ω_c (0.90 → 0.68 from 1 to 8 MHz); at W = 10 it does not (0.80 → 0.76).
+
+The choice of the next tier B run belongs to the human; this report only places the numbers.
