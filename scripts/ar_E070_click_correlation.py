@@ -88,7 +88,7 @@ def main() -> None:
         res["cells"][W], res["pooled"][W], res["strat"][W] = {}, {}, {}
         data = {}
         for wc, o in OC.items():
-            hx = float(o) / np.sqrt(2)
+            hx = wc / 2.0  # Omega/sqrt2 = omega_c/2 exactly (the Oc labels are rounded)
             c1 = read_dir(os.path.join(RES, f"cool1_L17_W{W}_Oc{o}"), hx)
             c2 = read_dir(os.path.join(RES, f"detect_W{W}_Oc{o}_Od{o}_resetmX"), hx)
             data[wc] = (c1, c2)
@@ -187,7 +187,7 @@ def mark(s: int) -> str:
 
 
 def f3(c: dict | None, k: str = "C", e: str = "err") -> str:
-    return f"{c[k]:+.3f} ± {c[e]:.3f}" if c and c.get(k) is not None else "–"
+    return f"{c[k]:+.4f} ± {c[e]:.4f}" if c and c.get(k) is not None else "–"
 
 
 def write_table(res: dict) -> None:
@@ -241,7 +241,12 @@ def write_table(res: dict) -> None:
         L.append(f"| {w} | {np.median([c['C'] for c in u]):+.4f} | {np.median([c['C_adj'] for c in u]):+.4f} | "
                  f"{np.median([c['slope_p'] for c in u]):+.3f} | {np.median([res['cells'][w][s][wc]['sd_p_over_inits'] for s in S for wc in WC]):.4f} | "
                  f"{np.median([c['mean_p_plus'] - c['mean_p_minus'] for c in u]):+.4f} |")
-    L += ["", f"Mean draw over inits 14–63: {res['draws_inits_14_63']['mean_u']:.3f}.", "",
+    L += ["", f"Mean draw over inits 14–63: {res['draws_inits_14_63']['mean_u']:.3f}. Outcome counts against Σp (all cells of a W):", ""]
+    for w in W_:
+        n1 = sum(res["cells"][w][s][wc]["n_plus"] for s in S for wc in WC)
+        sp = sum(res["cells"][w][s][wc]["sum_p"] for s in S for wc in WC)
+        L.append(f"- W = {w}: n₊ = {n1}, Σp = {sp:.1f} (binomial sd ≤ {np.sqrt(sp):.1f}; the 50 draws are shared, so cells are not independent)")
+    L += ["",
           "## 4. traj_conv, W = 10, 4.0 MHz, 1000 trajectories per seed (independent draws)", "",
           "Reset 1: offset 0, p from cycle 1; reset 2: cycle3_seedfix, offset 30000, p from cycle 2 (clean, N6).", "",
           "| seed | C(reset 1 → P end c2) | C(reset 2 → P end c3) | C(2;1): reset 1 → P end c3 | C(2;1)/C(1;1) | n₊ reset 1, reset 2 |",
@@ -275,12 +280,16 @@ def plot(res: dict) -> None:
     use_style()
     cols = sequential(3)
     S = [str(s) for s in SEEDS]
-    fig, (ax, bx) = plt.subplots(1, 2, figsize=(9.5, 3.2), gridspec_kw={"width_ratios": [1.6, 1]})
+    fig, (ax, bx) = plt.subplots(1, 2, figsize=(9.5, 3.4), gridspec_kw={"width_ratios": [1.6, 1]})
     ax.axhline(0, **GUIDE); bx.axhline(0, **GUIDE)
     for k, w in enumerate(["0", "5", "10"]):
         x = np.arange(10) + (k - 1) * 0.25
         C = [res["pooled"][w][s]["C"] for s in S]; E = [res["pooled"][w][s]["err"] for s in S]
-        ax.errorbar(x, C, yerr=E, fmt="o", ms=5, color=cols[k], mec=edge(cols[k]), mew=0.6, elinewidth=0.8, label=f"$W$ = {w} MHz")
+        Cs = [res["strat"][w][s]["C"] for s in S]; Es = [res["strat"][w][s]["err"] for s in S]
+        ax.errorbar(x, C, yerr=E, fmt="o", ms=4, color=cols[k], mfc="white", mec=cols[k], mew=0.8, elinewidth=0.8,
+                    zorder=2)
+        ax.errorbar(x, Cs, yerr=Es, fmt="o", ms=5, color=cols[k], mec=edge(cols[k]), mew=0.6, elinewidth=0.8,
+                    zorder=3)
         wcs = list(OC)
         med = [np.median([res["cells"][w][s][str(wc)]["C"] for s in S if res["cells"][w][s][str(wc)]["usable"]]) for wc in wcs]
         bx.plot(wcs, med, "o-", ms=5, color=cols[k], mec=edge(cols[k]), mew=0.6, lw=1.0, label=f"$W$ = {w} MHz")
@@ -289,7 +298,12 @@ def plot(res: dict) -> None:
         t.set_color("#C8102E" if s in WEAK else ("#4A90C2" if s in MID else "black"))
     ax.set_xlabel("seed"); ax.set_ylabel(r"$C = \langle P_2\rangle_+ - \langle P_2\rangle_-$")
     ax.set_title("pooled over 8 cooling frequencies")
-    ax.legend(loc="upper left", fontsize=7)
+    from matplotlib.lines import Line2D
+    ax.legend(handles=[Line2D([], [], marker="o", ls="", color="gray", mec=edge("gray"), ms=5, label=r"mean of per-$\omega_c$ $C$ (inverse variance)"),
+                       Line2D([], [], marker="o", ls="", color="gray", mfc="white", ms=4, label="class means pooled over $\\omega_c$, then difference")],
+              loc="upper left", fontsize=7)
+    ax.set_ylim(-0.04, 0.27)
+    bx.legend(loc="upper right", fontsize=7)
     bx.set_xlabel(r"$\omega_c$ (MHz)"); bx.set_ylabel(r"median $C$ over seeds")
     bx.set_title("per cooling frequency")
     fig.suptitle(r"$L$ = 17, reset 1 → end of cycle 2; red seeds: 309, 310, 312, 315, 317; blue: 311, 314")
