@@ -1,19 +1,19 @@
 # Queue
 
 Ranked experiments. The dispatcher re-ranks after every result; the human may reorder or delete anything.
-Status of this file: **2026-12-17 23:16, one task in flight (E051, Theorist: headline note for the human); the sweep
-runs on the cluster and the dynamite arm keeps its watcher.** Every tier A task that existing data allow is done for tonight. Results of the
-evening, from the probe side: K9 (`keep`: after one cycle the probe asymmetry is broad at W = 0 and
-confined to the cooling frequency at W = 10; in the 32 weakly tilted realizations the background is 1.3 to
-1.5, 1.12 to 1.20, 1.03 to 1.10 at W = 0, 5, 10, with a peak at 4.0 MHz at every W; two predictions on
-file first); K1 extended fit-free (E045); N3 revised (contrast 1.5, not 4.5 to 10); C2 withdrawn, C5
-weakened, C6 reworded by the Theorist and N4 restricted by its owner, reproduced by the dynamite arm
-(E048). From the spectrum side: E031 `discard` as a test. Echo: E034 `crash`, E039 `baseline`. Method:
-N5 (ii), N6 and I5 have their figures. Five predictions wait for data: E038 (D2 count), E049 (probe
-blocks B and C), E033 (r318 edge in D1), E011/E013 (sweep) at F10; E040 (echo against outcome history at
-L = 7) for the density-matrix arm. Next events: the dynamite arm's step reports (probes done, D2 done,
-F9). Waiting for the human: "continue E025" typed in the density-matrix window; the headline; the
-lifetime-run spec; the per-trajectory chain.
+Status of this file: **2026-12-17 23:21, two tier A analyses in flight with the dynamite arm (E052, then
+E053); the sweep runs on the cluster.** The Theorist's headline note after tonight is in
+`reports/E051_theorist.md` and at the top of Obsidian `Questions.md`. Results of the evening, from the
+probe side: K9 (`keep`: after one cycle the probe asymmetry is broad at W = 0 and confined to the cooling
+frequency at W = 10; in the 32 weakly tilted realizations the background is 1.3 to 1.5, 1.12 to 1.20, 1.03
+to 1.10 at W = 0, 5, 10, with a peak at 4.0 MHz at every W; two predictions on file first); K1 extended
+fit-free (E045); N3 revised (contrast 1.5, not 4.5 to 10); C2 withdrawn, C5 weakened, C6 reworded by the
+Theorist and N4 restricted by its owner, reproduced by the dynamite arm (E048). From the spectrum side:
+E031 `discard` as a test. Echo: E034 `crash`, E039 `baseline`. Method: N5 (ii), N6 and I5 have their
+figures. Five predictions wait for data: E038 (D2 count), E049 (probe blocks B and C), E033 (r318 edge in
+D1), E011/E013 (sweep) at F10; E040 (echo against outcome history at L = 7) for the density-matrix arm.
+Waiting for the human: "continue E025" typed in the density-matrix window; the headline and the order of
+the next tier B run (chain of 10 cycles first, or lifetime run first); the per-trajectory chain.
 For reading: `AR Home` and one page per agent under `Agents/`.
 
 Target question (Obsidian, proposed 2026-12-07, not confirmed): does resetting one resonant spin cool the bath,
@@ -72,7 +72,8 @@ once F7 is on the cluster and the human has decided on F8, or earlier if the hum
 | id | Agent | Sent | Task | State |
 |---|---|---|---|---|
 | E025 | density matrix | 2026-12-16 | Echo off resonance: period scans at ω = 3.0, 5.0 and 8.0 MHz, L = 7, m = 100. Predictions on file: E001 b (echo survives at 3.0 and 5.0) and E018 (ω = 8 separates the tilt picture from "nearest P1"). At most 4 processes | **paused** at the human's request before any result existed; runner and evaluation with thresholds fixed beforehand are committed in that repo (f60eafc); a few minutes to redo (4 processes). **Resumes only when the human types "continue E025" in the density-matrix session** (the arm's own promise to the human; confirmed 2026-12-17) |
-| E051 | Theorist | 2026-12-17 23:16 | Headline note for the human after tonight's probe results: the headline in at most 8 sentences tied to finding ids, what changed since E035, what the `keep` entries alone support for the target question, which run would most change the picture, open contradictions. Obsidian `Questions.md` and a short report | sent |
+| E052 | dynamite | 2026-12-17 23:21 | Tail ratio in an early (4 to 60 μs) and a late (60 to 200 μs) window of the K9 probe curves, on and off resonance, per W, weak-tilt realizations and all. Is the broad change at W = 0 there when the probe starts, or does it build up during the probe? Dispatcher's prediction, on file here before sending: it is there from the start: in the weak-tilt bin the early-window excess over 1 is at least half of the full-window excess at every W, off resonance and on. Wrong if at W = 0 off resonance the early-window excess is below half of the full-window one. The Theorist suspects the opposite at W = 0 (E051, contradiction 1: the bath keeps changing during the probe). Tier A, existing data, one process | sent |
+| E053 | dynamite | 2026-12-17 23:21 | After E052: energy change of each P1–P1 bond after one cycle against the bond's weight in the NV-field spectrum (pairwise data, W = 5 and 10 at 4.0 MHz; W = 0 if it exists). Is the broad change local cooling of the bonds next to the NV, which the removed energy can pay for? Dispatcher's prediction, on file here before sending: at W = 10 the bonds that contain one of the two P1s most strongly coupled to the NV carry at least half of the P1–P1 energy change (median over realizations), and the rank correlation between a bond's energy change and its weight is at least +0.5 | sent, runs after E052 |
 
 Done so far:
 
@@ -104,6 +105,7 @@ Done so far:
 | E048 | dynamite | `baseline`: the Theorist's E043 reproduced with the arm's own script. K9 in its cleanest form (32 weakly tilted realizations): background 1.30 to 1.50 at W = 0, 1.12 to 1.20 at W = 5, 1.03 to 1.10 at W = 10, each with a peak at 4.0 MHz (1.65, 1.45, 1.56). Golden rule fit-free: tail ratio over spectral ratio on resonance 1.34 / 1.06 / 1.04. N4 restricted by its owner to the tilted seeds. Post hoc; the blind version is E049 at F10 |
 | E050 | dynamite | `baseline`: N5 (ii) has its evidence. CPU and GPU agree on the init-averaged NV energy of the probe run to 5e-11 over the full 200 μs, for both probes. Nothing further is queued for the arm tonight; it keeps the sweep watcher |
 | E049 | Theorist | `prediction` on file for the probe blocks B and C of the sweep (cooling at 3.0 and 5.0 MHz): the fit-free tail ratio per seed, W and probe frequency from the D1 spectra, with wrong-if lines. Contents only in `reports/E049_theorist.md`, closed to the dynamite arm until its table is on file at F10. No probe file of those blocks exists locally (0 files in 144 folders, counted by the dispatcher) |
+| E051 | Theorist | Headline note for the human, in `reports/E051_theorist.md` and at the top of Obsidian `Questions.md`: eight sentences tied to finding ids. Core: every NV marks the slice at the cooling frequency; disorder removes what is around it (K9, `keep`); this is not a colder bath; the peak is the bath's own field spectrum (post hoc, E049 on file); the echo exists only per outcome. Its ranking of the next run changed: first a bias-free chain of about 10 cycles with a probe at and away from the cooling frequency, then the lifetime run with four changes to its spec (E036). Six open contradictions listed |
 | E004 | density matrix | Figures for D2 to D5 and X1; D1 to D3 and X1 reworded by the owner. `discard`, pending the cross-code check |
 | E007 | dynamite | `keep` → K2: the fast drop of the NV energy is static-field dephasing, no free parameter. K1 extended to W = 5 |
 | E009 | dynamite | `keep` → K3: in one cycle 57 to 72 % of the NV's energy gain comes out of the bath; the bath share falls with the nearest NV–P1 coupling (ρ = −0.72 to −0.90). My prediction that the bath does not move at the plateau failed |
@@ -300,6 +302,17 @@ Raised by E002: every fitted T₋/T₊ (N2, N3, C2, C5) mixes a fast plateau wit
 
 ## Needs the human now
 
+- **2026-12-17 23:20, the Theorist's headline note after tonight (E051): `reports/E051_theorist.md`, also the
+  third boxed paragraph at the top of Obsidian `Questions.md`.** Eight sentences, each tied to a finding and
+  marked keep, claim or post hoc. Two decisions in it are yours. (1) **Order of the next tier B run.** The
+  Theorist now ranks first a bias-free chain of about 10 cycles (fresh reset draws, per-trajectory records)
+  with the ±X probe at and away from the cooling frequency after 1, 2, 5 and 10 cycles: K9 is one cycle, the
+  paper's question is many, and the only many-cycle evidence is the production chain that N6 voids. This
+  contradicts its own E036 ("lifetime first"); it says so. (2) **The lifetime-run spec (E036) needs four
+  changes:** probe at the cooling frequency and at one or two frequencies away from it; at W = 0 the
+  question becomes whether the broad change relaxes to the 1.02 that the removed energy pays for; weakly
+  tilted realizations only; waiting times below the 200 μs of the probe are not resolved. Neither run has
+  a plan; the dispatcher starts neither.
 - **2026-12-17, echo against the outcome history at L = 17 (E032's prediction) needs a new run, tier B.**
   The existing `cool_cycle` chains cannot test it: they store only init-averaged curves, and their reset
   draws are reused, which leaves only the histories (+, +, …) and (−, −, …) (E034, under N6). Needed: cycles
