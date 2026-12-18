@@ -66,6 +66,7 @@ once F7 is on the cluster and the human has decided on F8, or earlier if the hum
 |---|---|---|---|---|
 | E025 | density matrix | 2026-12-16 | Echo off resonance: period scans at ω = 3.0, 5.0 and 8.0 MHz, L = 7, m = 100. Predictions on file: E001 b (echo survives at 3.0 and 5.0) and E018 (ω = 8 separates the tilt picture from "nearest P1"). At most 4 processes | **paused** at the human's request before any result existed; runner and evaluation with thresholds fixed beforehand are committed in that repo (f60eafc); a few minutes to redo (4 processes). **Resumes only when the human types "continue E025" in the density-matrix session** (the arm's own promise to the human; confirmed 2026-12-17) |
 | E030 | dynamite | 2026-12-17 | The echo of the reset without read-out at L = 17: Born-weighted mean of s(T) over all outcome histories minus the cycle 1 level, cycles 2 and 3 (fresh draws), r312 and r313, both blocks, with errors. Prediction on file here, from K6 at L = 7 (the recorded echo is the uncancelled remainder, negative, growing with the number of resets): net s(T) ≤ 0 in both seeds, |net| below 2 % of the outcome split after one reset, and more negative after two resets than after one; wrong if the net is positive beyond 2 errors, or if it does not grow in size from one reset to two in either seed | sent 20:50 |
+| E032 | Theorist | 2026-12-17 | Numbers on file for the memory of earlier resets at L = 17 (K8, post hoc table): form of s(T) against the outcome history from the comb picture of K7, predictions per history group for chains of 4 or more cycles, and the Born-weighted mean after 2 and 3 resets, written before E030 is read. First its note on the r318 band (C3) | sent 20:55 |
 
 Done so far:
 
@@ -108,8 +109,6 @@ Waiting to be sent, in this order per agent:
   ("off"). Calibration fixed before the run: the same on/off difference in windows that were never cooled
   (±2.0, ±6.0, ±7.0 MHz). Question: how many seeds carry a feature that follows ω_c, 2 (E005) or 5 (E027)?
 - dynamite, when on power: figures for N6 and I5 (left over from E005); N5 part (ii).
-- Theorist, after its note on the r318 band: numbers on file for the memory of earlier resets at L = 17 (K8,
-  post hoc table), so that a chain with more cycles can test it.
 - density matrix: E008 is done (K5); what follows in this entry is kept for the record (the ten new seeds 314–323, as an out-of-sample test of the Theorist's
   tilt picture; prediction on file: seed 320 largest at about −150 kHz, 322 and 323 near zero, rank correlation
   with the tilt amplitude at least 0.6), then rank 6 (echo off resonance) and rank 7 (where the cold sits), whose
