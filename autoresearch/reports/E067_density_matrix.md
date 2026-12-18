@@ -91,7 +91,7 @@ Written after the table was committed (`72c6916`, 18:01:29; one typed ratio corr
 - **311** is used up at 4 MHz and gives again higher up: about a tenth of its first cycle at 6–8 MHz, and 0.4 of
   dE(1) over ten cycles. That is E064's picture.
 - **314** gives a little in the first cycle at 6–8 MHz (0.04) but takes energy over ten cycles. Close to dark.
-- **316** is dark at every drive, within ±0.015 of dE(1), and takes energy slightly at 6–8 MHz.
+- **316** is dark at every drive (|g| ≤ 0.023), and takes energy slightly at 2, 6 and 8 MHz.
 
 So "used up only at the NV's splitting" holds for one seed of three. The controls give 3.5–7× more at 6–8 MHz.
 
