@@ -10,8 +10,8 @@ from 1 to 8 MHz, the other five none at ω_c; the tilt does not sort them), K13 
 cooling frequency and equals the ratio of the bare spectra at W = 5 and 10), K14 (in tilted seeds the
 spectral mark sits at the NV's dressed splitting), and under K7 the scan of T′ − T. Failed predictions are
 logged as `discard`, the dispatcher's among them (bond energies at W = 10; the rule of E055; W = 0 of
-E057). Running: dynamite F10 steps g and h (E058 done: `baseline`, the shifted slice in 311 and 314 holds by
-sign only); density matrix E037 (exact part of the lifetime
+E057). **The frequency sweep is finished: F10 complete 2026-12-18 15:37**, notebook
+`notebooks/analysis/MBC_reset/freq_sweep.ipynb` (not committed). The dynamite arm is idle. Running: density matrix E037 (exact part of the lifetime
 spec); Theorist idle. Waiting for the human: the order and content of the next tier B run (chain of 10
 cycles with per-trajectory outcome bits, lifetime run, four-seed test of E056); the per-trajectory chain
 at L = 17.
@@ -41,7 +41,7 @@ Submission steps of the sweep (`plan.md`), in order:
 | F7 | Blocks B + C (144 probe configs, K = 13), controller 3073535 | **done 2026-12-18 09:55**: 144 of 144 configs, 0 failed; the two transient pair failures (r313_i24, r313_i34) were rerun, folders 500 of 500 |
 | F8 | Block D2 (18 arrays, 9000 tasks) | **done**: 9000 of 9000, all 18 folders 500 of 500 (reported 2026-12-18 14:20). The two node-fault tasks were rerun as 3480242_271 and 3480243_379, exit 0, clean error files. Approved by the human in the dynamite session on 2026-12-18 (the arm's statement, recorded in `plan.md` under F8); F9 and F10 are covered by the human's approval of F4 to F10 of 2026-12-16 in that session |
 | F9 | Download, checksums, processing | **done** (reported 2026-12-18 14:53; `plan.md` commit 7ec7f87): 195 folders local (2.4 GB new), `rsync -c` finds 0 differing files, counts match the cluster; 194 averaged files in `processed_results/`, 10 realizations × 50 initial states each, 0 errors; four rows added to BENCHMARKS.md, about 51 500 core-hours in all. The probes had 4 failed tasks, not 2 (two died at start-up without a `PAIR FAILED` line); all were rerun by `chunk_sweep.sh`, folders 500 of 500. No result opened yet |
-| F10 | Analysis, in a notebook (`notebooks/analysis/MBC_reset/freq_sweep.ipynb`, the human's request) | next; each of the six predictions against a table committed first |
+| F10 | Analysis, in a notebook (`notebooks/analysis/MBC_reset/freq_sweep.ipynb`, the human's request) | **done** 2026-12-18 15:37 (`plan.md` commit 1f80f10): six predictions counted, each against a table committed first; steps g and h done. The notebook is not committed |
 
 State from the dynamite arm, 17:35: context survived the crash (summary plus files); order accepted; one
 watcher polls every 5 min for the end of F5, the end of the controller, or a failed pair; the state download
@@ -75,7 +75,6 @@ once F7 is on the cluster and the human has decided on F8, or earlier if the hum
 | id | Agent | Sent | Task | State |
 |---|---|---|---|---|
 | E037 | density matrix | 2026-12-18 15:15 | The part of the lifetime spec E036 that needs no waiting run, exact, L = 7 to 12: the population part of the burned slice in the eigenbasis of the bath, F∞ = X_pop/X(0), against the number of levels per burn window, short burns (T = 20 to 50 μs) at W = 0 and 10; and the three wait protocols side by side (NV decoupled, drive off, drive on) at one size. Prediction on file in `reports/E036_theorist.md` (F∞ follows 2/N at W = 0, stays near 1 at W = 10); thresholds fixed in the runner before the run. At most 4 processes, 30 min | sent |
-| F10 | dynamite | 2026-12-18 15:03 | all six predictions counted (steps b to f): E038, E053b, E049, E033, E011, E013; E058 (band-summed on − off in the tilted seeds) is done, `baseline`; F10 steps g and h (E011 items 3 and 4) are next, each with its own table committed first | running |
 
 Done so far:
 
@@ -123,6 +122,7 @@ Done so far:
 | E057 | density matrix, against the dispatcher | `keep` at W = 10 (E057a), under K11: on 13 new seeds, with the rule fixed first, idle periods between two resolved resets leave the older outcome's weight at 1.12 (two periods) and 1.04 (nine), a reset in each period lowers it to 0.92 and 0.85; idle above resets in 8 of 13 by more than 3 errors, below in none. `discard` at W = 0 (E057b): the medians hold, the counts fail (5 above, 2 below). A dip after exactly one idle period in 7 of 13 seeds is not explained |
 | E011, E013 | dynamite, against the Theorist | `keep` for the lines that hold (E013a), under K12: by the hole statistic the five weak seeds carry a hole at ω_c when cooled at 3.0 and 5.0 MHz (6 and 5 dips of 10, 10 and 9 positive) and none at the frequency not cooled; the probe peak sits at zero offset in every weak seed. In r314 at W = 10 the hole is at the shifted positions (3.71 and 5.47), which the Theorist had bet against. `discard` (E013b): W = 5 depth is 0.42 to 0.45 of W = 10, not within 30 %; the peak is not Fourier-limited; the plateau table; contrast against ω_c |
 | E058 | dynamite, against the Theorist | `baseline`: the band-summed on − off difference in the tilted seeds 311 and 314 at W = 10 is positive in 8 of 8 bands, as E056 test A predicted, but only 2 of 8 stand above the null bands; 313 and 316 are zero as predicted. Holds by sign only, and the same signs appear at W = 0 and 5. The off runs at 3.0 and 5.0 bias two of the four bands |
+| F10 steps g, h | dynamite | `baseline`, not blind (E011 was open). g, under K9: cooled and probed at the same frequency the tail ratio is 1.4 to 2.3 at every frequency from 1 to 8 MHz; off the cooled frequency it is 1.03 to 1.14 at W = 10 and as large as on it at W = 0. h, under K3: with the onsite term the bath gives up −1.04, −1.04, −0.48 MHz at W = 0, 5, 10; the Ising term carries it at W = 0, the onsite term at W = 10; the same three bonds carry two thirds of the bond part at every W. This corrects the dispatcher's reading of E053b. Failed lines of E011 items 3 and 4 logged `discard` (E011c). **F10 is complete; the notebook is `notebooks/analysis/MBC_reset/freq_sweep.ipynb`, not committed** |
 | E004 | density matrix | Figures for D2 to D5 and X1; D1 to D3 and X1 reworded by the owner. `discard`, pending the cross-code check |
 | E007 | dynamite | `keep` → K2: the fast drop of the NV energy is static-field dephasing, no free parameter. K1 extended to W = 5 |
 | E009 | dynamite | `keep` → K3: in one cycle 57 to 72 % of the NV's energy gain comes out of the bath; the bath share falls with the nearest NV–P1 coupling (ρ = −0.72 to −0.90). My prediction that the bath does not move at the plateau failed |

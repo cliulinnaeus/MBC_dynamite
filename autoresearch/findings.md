@@ -1445,6 +1445,41 @@ Ten realizations: the intervals are five times wider than at W = 0.
 
 Report `reports/E053b_dynamite.md`, numbers `reports/E053b_numbers.json`.
 
+**F10 step h (2026-12-18, `baseline`; corrects the block above).** The "bath energy change" of E053b
+(−1.03 / −0.54 / −0.20 MHz) counted only the P1–P1 bonds. With the onsite term of the P1s included, the
+seed median of the bath's energy change in one cycle at 4.0 MHz is **−1.04, −1.04, −0.48 MHz at W = 0, 5,
+10**. So the bath gives up as much at W = 5 as at W = 0 and about half at W = 10; the dispatcher's "five
+times less" above is wrong.
+
+- *Which term carries it:* the P1–P1 Ising term at W = 0 (share 0.61 to 1.09 by seed), the onsite term at
+  W = 10 (median share 0.70), both at W = 5 (onsite 0.39). The flip-flop part is small at every W.
+- *Which bonds:* the top 3 bonds carry 0.66 to 0.68 of the summed |change| and the top 10 carry 0.88 to
+  0.91, at every W; mostly the same bonds at W = 0, 5, 10. Geometry picks the bonds, W the amount.
+- *Where:* in the five weak seeds the P1–P1 change sits on bonds 4 to 6 nm from the NV; in the other five
+  more than half within 3 nm. Per-site onsite energies are not stored, so "where" is the bond part only.
+- *The drop from W = 5 to 10 is the weak five* (−1.09 → −0.47); the other five go −0.99 → −0.84. In 313
+  and 316 most of what the NV gains comes from the NV–P1 term, not from the bath.
+- *Against the Theorist's E011 item 4 (not blind: the arm had opened E011 for step f before writing this
+  script):* holds: onsite share above 0.5 at W = 10 (0.70); more bath energy leaves at W = 5 than at
+  W = 10 in 9 of 10 seeds, ratio 1.41 (predicted about 1.5). Fails: sizes are about twice the predicted
+  ones; 316 and 318 are not Ising-dominated (onsite 0.33, 0.59 against below 0.3); the largest flip-flop
+  drop holds one of the three nearest P1 in 4 of 10 seeds (predicted 7); correlation of site with
+  closeness +0.06 (predicted +0.46).
+
+![F10_task3_bath_vs_W](figures/F10_task3_bath_vs_W.png)
+*Left: bath energy change per seed against W (red: weak five). Middle: energy change by term, seed median.
+Right: cumulative share of the bond changes, largest first.*
+
+**Dispatcher's reading.** Left panel: the red lines stay level from W = 0 to 5 and then rise together to
+−0.5 at W = 10; the blue lines barely move. Middle panel: the red points (Ising) go from −0.8 to −0.1
+while the dark blue (onsite) go from 0 to −0.45: disorder moves the energy change from the bonds to the
+sites. Right panel: the three curves coincide; three bonds carry two thirds at every W. This removes the
+puzzle the dispatcher's failed prediction had left ("where is the energy taken from at W = 10"): from the
+onsite term, which E053 did not look at. Not blind, ten seeds.
+
+Reports `reports/F10_task3_compare.md`, `reports/F10_task3_table.md`; further figures
+`figures/F10_task3_bond_vs_distance.png`, `figures/F10_task3_bond_maps.png`.
+
 ### K4 · At L = 7 the cooled state does not refill over 50 periods, and the echo train dies in about one period
 
 **Owner.** Numerics (density matrix). Experiments: E003. Prediction: Theorist (E001).
@@ -2261,6 +2296,44 @@ peak contrast K = tail ratio at 4.0 MHz over B. Dispatcher's prediction on file 
   tilted seeds and none in the tilted ones. Here the probe shows a peak at ω_c in both kinds. Either the
   spectral statistic loses the slice under the broad tilt, or the probe peak is not the same thing as the
   spectral slice. Put to the Theorist (E046).
+
+**F10 step g (2026-12-18, `baseline`): the same statement on ten seeds at nine cooling frequencies.**
+"Diagonal" = cooled and probed at the same ω (sweep blocks B, C, D2 probes); "off-diagonal" = cooled at
+4.0 MHz and probed at ω (the July sets). Seed medians of the tail ratio:
+
+| W | diagonal, 1 to 8 MHz | off-diagonal, 2 to 6 MHz | diagonal over off-diagonal |
+|---|---|---|---|
+| 0 | 1.6 to 2.3 | 1.4 to 1.9, falling with ω | 1.07 at 1 MHz, rising to 1.49 at 8 |
+| 5 | 1.4 to 1.7 | 1.17 to 1.27 | 1.21 to 1.42 |
+| 10 | 1.4 to 1.9 | 1.03 to 1.14 | 1.43 to 1.67 |
+
+- Cooling and probing at the same frequency gives a tail ratio of 1.4 to 2.3 at every frequency from 1 to
+  8 MHz and every W: the effect at 4.0 MHz is not special to 4.0.
+- Off the cooled frequency it depends on W: almost nothing at W = 10, about as much as on it at W = 0.
+  The frequency selectivity of one cycle grows with disorder, as K9 states.
+- The plateau ratio is 1.00 to 1.05 in both; the fraction of NV energy gone after the probe differs by at
+  most 2 %.
+- Over seeds and frequencies the diagonal tail ratio does not rank with S₁(+ω_c)/S₁(−ω_c) (rank
+  correlation −0.06, +0.08, +0.16 at W = 0, 5, 10; +0.23 to +0.58 in the weak five), although the medians
+  agree at W = 5 and 10 (K13).
+- *Against the Theorist's E011 item 3 (not blind):* the diagonal over off-diagonal ratio of 1.15 to 1.6
+  holds at W = 5 and is slightly above at W = 10. Its background fails: the off-diagonal ratio does not
+  rise as exp(0.047 ω); it is flat at W = 5 and 10 and falls at W = 0 (1.94 → 1.38), which triggers that
+  wrong-if line.
+
+![F10_task2_diag_offdiag](figures/F10_task2_diag_offdiag.png)
+*Top: tail ratio, seed median with quartiles; red: cooled and probed at ω; blue: cooled at 4.0, probed at
+ω; thin lines single seeds. Bottom: their ratio, all ten seeds and the weak five.*
+
+**Dispatcher's reading.** Top right (W = 10): the red line sits at 1.5 to 1.9 across the whole range and
+the blue squares lie on 1.03 to 1.14; top left (W = 0): red and blue overlap within their bars up to
+4 MHz. Bottom row: the ratio is on 1.1 to 1.2 at W = 0, 1.2 to 1.3 at W = 5, 1.5 to 1.7 at W = 10 (2.1 at
+2 MHz in the weak five). The two arms use different initial states and the off-diagonal arm stops at
+6 MHz. The thin lines of single seeds reach 3 to 4 at W = 0 and 5: the medians are steady, single seeds
+are not.
+
+Reports `reports/F10_task2_compare.md`, `reports/F10_task2_table.md`; second figure
+`figures/F10_task2_TR_vs_spectral.png`.
 
 ---
 
