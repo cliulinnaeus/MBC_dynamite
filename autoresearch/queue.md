@@ -5,8 +5,8 @@ Status of this file: **2026-12-18 14:51, density-matrix arm: E025 `keep` (K10: a
 drive at 4.0 MHz and follows the NV tilt) and E042 `keep` (K11: the echo follows the whole outcome history
 of the resets, the later outcome counts more, and W = 0 forgets more than W = 10). The arm is running the
 scan of T′ − T (E024); next for it is E055 (is the forgetting per reset or per time), which tests the
-Theorist's E054.** The sweep is complete on the cluster; the dynamite arm is at F9 (download, checksums,
-processing), then F10, where six predictions on file are counted, each against a table the arm commits
+Theorist's E054.** The sweep data are local, verified and processed (F9 done 2026-12-18 14:53); the dynamite arm is at
+F10 (analysis in a notebook), where six predictions on file are counted, each against a table the arm commits
 first: E038 (D2 on/off count), E049 (probe blocks B and C), E053b (bond energies at W = 10), E033 (r318
 edge in D1), E011 and E013. Queued for the density-matrix arm after E055: E037. The Theorist's headline
 note is in `reports/E051_theorist.md` and at the top of Obsidian `Questions.md`. Waiting for the human:
@@ -38,7 +38,8 @@ Submission steps of the sweep (`plan.md`), in order:
 | F7 | D1 (6 arrays, 3000 tasks) | **done**: 3000 of 3000, downloaded, 0 differ |
 | F7 | Blocks B + C (144 probe configs, K = 13), controller 3073535 | **done 2026-12-18 09:55**: 144 of 144 configs, 0 failed; the two transient pair failures (r313_i24, r313_i34) were rerun, folders 500 of 500 |
 | F8 | Block D2 (18 arrays, 9000 tasks) | **done**: 9000 of 9000, all 18 folders 500 of 500 (reported 2026-12-18 14:20). The two node-fault tasks were rerun as 3480242_271 and 3480243_379, exit 0, clean error files. Approved by the human in the dynamite session on 2026-12-18 (the arm's statement, recorded in `plan.md` under F8); F9 and F10 are covered by the human's approval of F4 to F10 of 2026-12-16 in that session |
-| F9 | Download, checksums, processing | next |
+| F9 | Download, checksums, processing | **done** (reported 2026-12-18 14:53; `plan.md` commit 7ec7f87): 195 folders local (2.4 GB new), `rsync -c` finds 0 differing files, counts match the cluster; 194 averaged files in `processed_results/`, 10 realizations × 50 initial states each, 0 errors; four rows added to BENCHMARKS.md, about 51 500 core-hours in all. The probes had 4 failed tasks, not 2 (two died at start-up without a `PAIR FAILED` line); all were rerun by `chunk_sweep.sh`, folders 500 of 500. No result opened yet |
+| F10 | Analysis, in a notebook (`notebooks/analysis/MBC_reset/freq_sweep.ipynb`, the human's request) | next; each of the six predictions against a table committed first |
 
 State from the dynamite arm, 17:35: context survived the crash (summary plus files); order accepted; one
 watcher polls every 5 min for the end of F5, the end of the controller, or a failed pair; the state download
