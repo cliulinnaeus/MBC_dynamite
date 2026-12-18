@@ -5,7 +5,7 @@ Status of this file: **2026-12-17 20:30, the dynamite arm has stopped local work
 runs on the cluster.** Since the afternoon: F8 decided by the human, D2 first half submitted, probes at 78 of
 144 at the last report. Tier A this evening: E005, E026, E029, E030 `keep` (a localized hole in 2 of 10
 seeds, at ω_c; the echo at L = 17 follows the reset outcome and cancels when unread: K8), E027 and E028
-recorded as claims and observations, E033 a prediction on file. In flight: E036 (Theorist, pen and paper). E032 came back as a prediction on file; E035 updated the Theorist's `Questions.md`. Waiting for
+recorded as claims and observations, E033 a prediction on file. Nothing in flight: every arm now waits for the human or for power. E032, E033 and E036 (Theorist) are predictions on file; E035 updated the Theorist's `Questions.md`. Waiting for
 power: E031, E034 and the N6, I5 figures (dynamite). Waiting for the human: "continue E025" typed in the
 density-matrix window; the second half of D2 is submitted by a local watcher, so it needs the machine awake.
 For reading: `AR Home` and one page per agent under `Agents/`.
@@ -66,7 +66,6 @@ once F7 is on the cluster and the human has decided on F8, or earlier if the hum
 | id | Agent | Sent | Task | State |
 |---|---|---|---|---|
 | E025 | density matrix | 2026-12-16 | Echo off resonance: period scans at ω = 3.0, 5.0 and 8.0 MHz, L = 7, m = 100. Predictions on file: E001 b (echo survives at 3.0 and 5.0) and E018 (ω = 8 separates the tilt picture from "nearest P1"). At most 4 processes | **paused** at the human's request before any result existed; runner and evaluation with thresholds fixed beforehand are committed in that repo (f60eafc); a few minutes to redo (4 processes). **Resumes only when the human types "continue E025" in the density-matrix session** (the arm's own promise to the human; confirmed 2026-12-17) |
-| E036 | Theorist | 2026-12-17 | Measurement spec for the hole-lifetime (refill) run at L = 13 to 17, the run its headline proposal puts first: which part of the hole can refill in a closed system and which cannot (populations against coherences), what to measure so the run does not repeat K4, what each hypothesis predicts, with wrong-if lines. Pen and paper; a spec for the human and the dynamite arm, not a plan and not an approval | sent 20:36 |
 
 Done so far:
 
@@ -83,6 +82,7 @@ Done so far:
 | E030 | dynamite | Unread, the L = 17 echo cancels to below 1 % of its split after one reset (`keep`, under K8); after two resets r313 keeps −2.1 ± 0.6 kHz, r312 nothing within ±0.17, so growth with the number of resets rests on one seed |
 | E032 | Theorist | Prediction on file for the echo per outcome history in chains of 4 and 5 cycles at L = 17 (`reports/E032_theorist.md`, contents withheld here). Its clause on the unread echo after two resets is already met by E030 |
 | E035 | Theorist | Obsidian `Questions.md` brought up to 2026-12-17 (16 dated entries). Its proposal of 2026-12-16 stands with two changes, listed under "Needs the human now" |
+| E036 | Theorist | Spec and prediction for the hole-lifetime run on file (`reports/E036_theorist.md`): NV decoupled during the wait, F = X(t_w)/X(0), W = 0 as the control, L = 17 (and 19 for the floor) because below about one level per burn window nothing can refill |
 | E004 | density matrix | Figures for D2 to D5 and X1; D1 to D3 and X1 reworded by the owner. `discard`, pending the cross-code check |
 | E007 | dynamite | `keep` → K2: the fast drop of the NV energy is static-field dephasing, no free parameter. K1 extended to W = 5 |
 | E009 | dynamite | `keep` → K3: in one cycle 57 to 72 % of the NV's energy gain comes out of the bath; the bath share falls with the nearest NV–P1 coupling (ρ = −0.72 to −0.90). My prediction that the bath does not move at the plateau failed |
@@ -107,6 +107,10 @@ Done so far:
 
 Waiting to be sent, in this order per agent:
 
+- density matrix, once the human has restarted it, after E025 and the scan of T′ − T (E037, tier A, L = 7 to
+  12, exact): the part of the E036 spec that needs no waiting run. The exact population part F_inf of the
+  hole in the bath eigenbasis, against the number of levels per burn window, with short burns (T = 20 μs)
+  at W = 0 and 10; and the three wait protocols side by side (NV decoupled, drive off, drive on).
 - dynamite, **when the machine is on power**, after E031 (E034, tier A, existing cool_cycle chains): s(T) at
   the end of cycles 4 and 5 sorted by the full outcome history, outcomes rebuilt as in E029, and the
   Born-weighted mean with the joint history probabilities. Blind against `reports/E032_theorist.md`, which
@@ -232,7 +236,7 @@ Each needs a plan in the owning repo's `plan.md`, approved step by step. A new p
 | Item | Owner | State |
 |---|---|---|
 | Cooling-frequency sweep (about 28 000 core-h without D2) | dynamite | F1 and F2 done and committed (774d621, c2f8c1e, 3aed2c1). **F3 (dry runs) waits for the human.** Nothing submitted. Rank 3 should be on file before F6. From F6 on, 13 000 states (25 GB) must be downloaded at once (purge). |
-| Hole refill at L = 13, then L = 17 (Q2) | dynamite | no plan yet; depends on rank 1 and on the Theorist's choice of wait Hamiltonian |
+| Hole refill at L = 17 (Q2); L = 13 is too small by the Theorist's size condition | dynamite | **no plan yet; a measurement spec exists since 2026-12-17 (E036, `reports/E036_theorist.md`).** From the saved D1 states, NV decoupled during the wait, seeds r309, r310, r318, r313 at least, W = 0, 5, 10, six waiting times to 2000 μs. The arm has to confirm that the code can evolve a saved full state under the P1-only Hamiltonian, and size it from `BENCHMARKS.md`. The human asks for the plan |
 | Refill against W and η (Q2) | dynamite | no plan yet |
 | Bias-free chain, 10+ cycles, no-reset tail, fine steps near T and 2T (Q4, Q5) | dynamite | no plan yet |
 | Size scaling of the hole, L = 13, 15, 17 | dynamite | no plan yet |
@@ -264,6 +268,12 @@ Raised by E002: every fitted T₋/T₊ (N2, N3, C2, C5) mixes a fast plateau wit
 
 ## Needs the human now
 
+- **2026-12-17, the hole-lifetime run (tier B, no plan): a spec is ready for you to read,
+  `reports/E036_theorist.md` (also in the vault under `reports/`).** Main points: wait with the NV decoupled;
+  with the drive left on nothing can change at any size, which is what K4 saw; L = 13 has less than one
+  level per burn window, so the run belongs at L = 17, from the D1 states that are already saved; W = 0 is
+  the control that lets the run fail. If you want it, ask the dynamite arm for a plan in `plan.md`; the
+  dispatcher does not start it.
 - **2026-12-17, headline, the Theorist's update after today's results (E035; full text at the top of Obsidian
   `Questions.md`).** Unchanged: Q5 is the question, the hole-lifetime run at L = 13 to 17 comes first, "a
   hole means localization" is not the headline, the echo stays the second thread. Changed: (1) Q5 has a
