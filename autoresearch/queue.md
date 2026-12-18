@@ -5,8 +5,8 @@ Status of this file: **2026-12-17 20:30, the dynamite arm has stopped local work
 runs on the cluster.** Since the afternoon: F8 decided by the human, D2 first half submitted, probes at 78 of
 144 at the last report. Tier A this evening: E005, E026, E029, E030 `keep` (a localized hole in 2 of 10
 seeds, at ω_c; the echo at L = 17 follows the reset outcome and cancels when unread: K8), E027 and E028
-recorded as claims and observations, E033 a prediction on file. In flight: E032 (Theorist). Waiting for
-power: E031 and the N6, I5 figures (dynamite). Waiting for the human: "continue E025" typed in the
+recorded as claims and observations, E033 a prediction on file. Nothing in flight; E032 (Theorist) came back as a prediction on file. Waiting for
+power: E031, E034 and the N6, I5 figures (dynamite). Waiting for the human: "continue E025" typed in the
 density-matrix window; the second half of D2 is submitted by a local watcher, so it needs the machine awake.
 For reading: `AR Home` and one page per agent under `Agents/`.
 
@@ -66,7 +66,6 @@ once F7 is on the cluster and the human has decided on F8, or earlier if the hum
 | id | Agent | Sent | Task | State |
 |---|---|---|---|---|
 | E025 | density matrix | 2026-12-16 | Echo off resonance: period scans at ω = 3.0, 5.0 and 8.0 MHz, L = 7, m = 100. Predictions on file: E001 b (echo survives at 3.0 and 5.0) and E018 (ω = 8 separates the tilt picture from "nearest P1"). At most 4 processes | **paused** at the human's request before any result existed; runner and evaluation with thresholds fixed beforehand are committed in that repo (f60eafc); a few minutes to redo (4 processes). **Resumes only when the human types "continue E025" in the density-matrix session** (the arm's own promise to the human; confirmed 2026-12-17) |
-| E032 | Theorist | 2026-12-17 | Numbers on file for the memory of earlier resets at L = 17 (K8, post hoc table): form of s(T) against the outcome history from the comb picture of K7, predictions per history group for chains of 4 or more cycles, and the Born-weighted mean after 2 and 3 resets, written before E030 is read. First its note on the r318 band (C3) | sent 20:55 |
 
 Done so far:
 
@@ -81,6 +80,7 @@ Done so far:
 | E027 | Theorist | Uniform cooling does not give the broad tilt (too small by 4 to 26 at W = 5, 10); per seed at W = 10 five seeds carry a feature that follows ω_c and four a broad tilt. Not blind, so not a `keep`; C6 in `findings.md`. Corrects the dispatcher's first-look reading |
 | E033 | Theorist | Prediction on file for the r318 edge at 3.0 and 5.0 MHz (`reports/C3_band_theorist.md`, contents withheld here); and: the coupling model does not give a depleted band below an edge, only the position |
 | E030 | dynamite | Unread, the L = 17 echo cancels to below 1 % of its split after one reset (`keep`, under K8); after two resets r313 keeps −2.1 ± 0.6 kHz, r312 nothing within ±0.17, so growth with the number of resets rests on one seed |
+| E032 | Theorist | Prediction on file for the echo per outcome history in chains of 4 and 5 cycles at L = 17 (`reports/E032_theorist.md`, contents withheld here). Its clause on the unread echo after two resets is already met by E030 |
 | E004 | density matrix | Figures for D2 to D5 and X1; D1 to D3 and X1 reworded by the owner. `discard`, pending the cross-code check |
 | E007 | dynamite | `keep` → K2: the fast drop of the NV energy is static-field dephasing, no free parameter. K1 extended to W = 5 |
 | E009 | dynamite | `keep` → K3: in one cycle 57 to 72 % of the NV's energy gain comes out of the bath; the bath share falls with the nearest NV–P1 coupling (ρ = −0.72 to −0.90). My prediction that the bath does not move at the plateau failed |
@@ -105,6 +105,10 @@ Done so far:
 
 Waiting to be sent, in this order per agent:
 
+- dynamite, **when the machine is on power**, after E031 (E034, tier A, existing cool_cycle chains): s(T) at
+  the end of cycles 4 and 5 sorted by the full outcome history, outcomes rebuilt as in E029, and the
+  Born-weighted mean with the joint history probabilities. Blind against `reports/E032_theorist.md`, which
+  stays closed to the arm until its table is on file.
 - dynamite, **when the machine is on power** (E031, tier A, D1 and December data already opened): the
   calibrated two-sided test that E027 asks for. Statistic: odd part of S₁/S₀ at ±ω_c divided by ω, in the
   cooled window ("on") against the same window of the same seed under the two other cooling frequencies

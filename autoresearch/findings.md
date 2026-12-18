@@ -1570,8 +1570,10 @@ agrees in sign with K6 and D2 and is not yet a result. Two limits on what "nothi
 difference on a 2 μs grid, so it sees a displacement confined to the last sample and is blind to an echo
 wider than a few μs (the broad echo of D1 would not show here); and the bound is for one W, one cooling
 frequency, two seeds. What would settle the growth: chains with more cycles, where K6 expects the remainder
-to keep growing. The cool_cycle chains exist; the Theorist is writing the prediction per outcome history
-(E032).
+to keep growing. The cool_cycle chains exist, and the Theorist's prediction per outcome history is
+on file (E032, `reports/E032_theorist.md`, not repeated here so that the arm sorts blind). One clause of it
+can be checked already, since its author wrote it without reading E030: the unread echo after two resets
+below 1.5 kHz in r312 and below 4 kHz in r313. Measured −0.10 ± 0.17 and −2.11 ± 0.60: it holds.
 
 ---
 
