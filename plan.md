@@ -213,6 +213,14 @@ By-product of E: the W = 10 cycle-1 states at ω_c = 4.0 for r314–318, which a
     `autoresearch/queue.md`: the r314 positions, the three seeds without a hole, and the diagonal to
     off-diagonal ratio. The windows above are those of E005, written before that. Any analysis choice made
     later than this note is not blind to those predictions.
+  - **Added 2026-12-17 after the D1 first look** (dispatcher's review, fixed before F10 starts):
+    1. Error bar: the bootstrap over initial states is too small for some seeds (5 of 180 control readings above
+       3 errors, 0.2 expected; r311 and r314 have err < 0.01). Add the spread over flank choices (inner edge 0.25 /
+       0.30 / 0.35, outer edge 0.50 / 0.60 / 0.70 MHz) in quadrature, and report the control false-positive rate.
+    2. Cross-window control for the disorder average: each spectrum read in the ±ω windows of the other two cooling
+       frequencies, so a moving hole is told apart from one broad tilt read at three places.
+    3. Mirror test two-sided: report the antisymmetric part (dip at −ω_c together with a peak at +ω_c).
+    4. One panel per hole seed (r309, r310, r312, r315, r317), three cooling frequencies overlaid.
 
 **Resource estimate:** about 28 000 core-h without D2 (range 20 000–45 000), 49 000 with it; 25 GB of states;
 3–4 days of wall time without D2, about a week with it, queue permitting.
