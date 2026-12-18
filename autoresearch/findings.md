@@ -185,6 +185,12 @@ removed. And the smooth average is a mixture: at W = 10 five seeds carry a featu
 the cooling frequency, and four carry a broad tilt that does not. The dip at −4 MHz at W = 0 is partly a
 seed-weighting effect.
 
+**After E031 (2026-12-17; see C6).** The calibrated on/off test did not decide between 2 and 5 seeds as
+pre-registered (its error model fails on a heavy-tailed null). Post hoc, at W = 10 the five seeds 309, 310,
+312, 315, 317 lie above every null value at all three cooling frequencies. The count of 2 above belongs to
+the dip-against-flanks test, which is less sensitive. The headline of N1 is left as it is until the rule,
+fixed beforehand, is counted on D2.
+
 A figure with one panel per seed (the five seeds, three cooling frequencies) is what would show the moving
 hole; requested for F10. The comparison with the predictions on file (`reports/E011_theorist.md`,
 `reports/E013_theorist.md`) is made at F10, not here.
@@ -501,7 +507,8 @@ almost nothing.
 **Status.** Claim of the Theorist, not a `keep`: it was written with the measured numbers in view, the
 grouping is post hoc, and the five "slice" seeds are the five the Theorist named before E005 found a
 localized dip in only two of them. The z values are not calibrated (E005: such errors are too small by 2.4).
-The dynamite arm's calibrated test of the on/off statistic is queued (E031); N1 is not revised before it.
+The dynamite arm's calibrated test of the on/off statistic (E031) is below: as pre-registered it does not
+decide; post hoc it gives the same five seeds. N1 is not revised before the blind count on D2.
 Report `reports/E027_theorist.md`, script `reports/E027_theorist_predict.py`.
 
 ![E027_uniform_cooling_vs_tilt](figures/E027_uniform_cooling_vs_tilt.png)
@@ -531,6 +538,60 @@ the same seed (grey).*
   say slice, and the other four show a broad change that is not cooling of the bath either, since the energy
   for it is missing by an order of magnitude. The sum rule says the same from the other side: this spectrum
   sees the bonds next to the NV only, so a tilt here cannot show that the whole bath got colder.
+
+**E031 (Numerics (dynamite), 2026-12-17): the calibrated test, `discard` as a test; the five seeds come back
+post hoc.** Statistic, null windows and cut were committed before the first run (2f842fb, 22:27; first results
+commit 19e8a25, 22:31). The arm had read E027's per-seed table and its own E005 numbers before writing the
+statistic, so the test was pre-registered but not blind.
+
+- *Statistic.* D(w; c) = β(w; c) minus the mean of β(w; c′) over the two other cooling runs, with
+  β = ln[R(+w)/R(−w)]/w in a band of ±0.10 MHz; "on" is w = c. Null: w = 2, 6, 7 MHz, 90 values per W. Cut:
+  z/k_W > 3 with k_W the standard deviation of the null z; a seed counts if it passes at 2 of 3 frequencies.
+- *As pre-registered:* 1, 0 and 1 seeds at W = 0, 5, 10 (r309, none, r315). Neither 2 nor 5.
+- *Why the cut fails.* The null z is heavy-tailed: k = 3.2 / 6.4 / 6.5, against 2.5 / 1.7 / 2.1 from the
+  median absolute deviation. A few null windows with a bootstrap error of 0.002 MHz⁻¹ reach z = 41 to 43 and
+  set k. In MHz⁻¹ the null has a floor that the bootstrap error does not see: rms 0.021 / 0.015 / 0.018,
+  largest |D| 0.054 / 0.048 / 0.057. The floor is the run-to-run difference of the broad tilt (E027: ordered
+  3.0 < 4.0 < 5.0).
+- *Post hoc, two rules chosen after the on values and the null were seen:* (b) D/√(err² + σ_W²) > 3 with
+  σ_W = 0.017 / 0.013 / 0.015 set so that the null z has unit spread; (c) D above the largest null |D| of
+  that W. Both give, at W = 10, exactly **309, 310, 312, 315, 317, each at all three cooling frequencies**
+  (D = 0.076 to 0.215 against 0.057), and no other seed at more than one frequency (r314 at 5.0 only,
+  D = 0.066). Off/on of β in these five is 0.04 to 0.10; in 311, 314, 316, 318 the off level is 0.03 to 0.07
+  with no on excess; 313 shows neither.
+- *W = 5:* 309, 310, 312, 315 under (b) and (c); 317 has D = 0.03 at all three frequencies, below the floor.
+  312 and 315 sit on a broad part (off/on 0.36 and 0.45). *W = 0:* 310 under (b); 309 at 3.0 only, 315 at
+  5.0 only; only 309 is narrow.
+- *E005's count of 2* was the dip-against-flanks test at z > 7.1, which only r309 passes on this data (3.0
+  and 4.0 MHz, W = 5 and 10); 310, 312 and 317 at W = 10 sit at z = 5 to 7. A less sensitive test, not a
+  contradiction.
+
+![C6_on_off_calibrated](figures/C6_on_off_calibrated.png)
+*On minus off of β_eff per seed and cooling frequency (colours), error bars k × bootstrap; filled: passes the
+pre-registered cut. Grey boxes: range of the seed's null windows. Dashed: largest null |D| of the row.*
+
+**Dispatcher's reading.**
+- *Bottom row (W = 10): the two groups are visible without any cut.* For 309, 310, 312, 315, 317 all three
+  points sit above the upper dashed line; for 311, 313, 316, 318 all three sit inside the grey box. r314 has
+  one point (5.0 MHz) just above the line. I checked `E031_posthoc.json`: largest null 0.0572, smallest on
+  value of the five 0.076.
+- *Why almost every marker is open:* the bars are the bootstrap error times 6.5, and that factor comes from
+  a handful of null windows with very small errors. The bars of the five seeds (±0.05) are several times the
+  grey boxes of the same seeds (±0.02). The pre-registered error model is wrong for this null; the arm says
+  so, and the figure shows it.
+- *How much the post hoc rule can be trusted.* Rule (c) has no tuned number: under the null, one value above
+  the largest of 90 has a chance of about 1 in 90, and here 15 of 15 values of the named seeds are above it
+  and 1 of 15 of the others. That is not produced by choosing the rule afterwards. What is post hoc is the
+  choice of rule and the fact that the five seeds were named from the same data (E027). So this is an
+  observation that agrees with C6, not a `keep`.
+- *W = 0 (top row) does not show five seeds.* Only 309 is above the line at more than one frequency; the
+  null boxes are as wide as the signal in half of the seeds. The slice picture at W = 0 rests on r309.
+- *What makes it a result:* the same rule, fixed now, counted on D2 (six cooling frequencies that nobody has
+  opened). Pre-registration requested from the arm (E038). The Theorist's E011 file already names seeds for
+  those frequencies; the two are compared at F10.
+
+Report `reports/E031_dynamite.md`, numbers `reports/E031_numbers.json`, `reports/E031_posthoc.json`, scripts
+`scripts/ar_E031_on_off_calibrated.py`, `scripts/ar_E031_posthoc.py`.
 
 ### I4 · Weak: a small revival at the end of cycles 2 and 3 at L = 17
 

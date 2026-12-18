@@ -1,15 +1,14 @@
 # Queue
 
 Ranked experiments. The dispatcher re-ranks after every result; the human may reorder or delete anything.
-Status of this file: **2026-12-17 22:25, every submission of the sweep is on the cluster; the machine is on
-power again (50 %, charging).** D2 second half submitted at 22:24 (9 arrays 3374980 to 3374988, seen in the
-dispatcher's `squeue`: 8332 jobs, limit 10 100); probes at 90 of 144. With that the rule "submissions
-first" no longer holds the dynamite arm back: E031 is sent (one task at a time). Tier A earlier this
-evening: E005, E026, E029, E030 `keep` (a localized hole in 2 of 10 seeds, at ω_c; the echo at L = 17
-follows the reset outcome and cancels when unread: K8), E027 and E028 recorded as claims and observations;
-E032, E033 and E036 (Theorist) are predictions on file; E035 updated the Theorist's `Questions.md`. Waiting
-behind E031: E034 and the N6, I5 figures (dynamite). Waiting for the human: "continue E025" typed in the
-density-matrix window; the headline; the lifetime-run spec.
+Status of this file: **2026-12-17 22:33, every submission of the sweep is on the cluster; the machine is on
+power; the dynamite arm works on tier A again, one task at a time.** D2 second half submitted at 22:24
+(9 arrays 3374980 to 3374988; 8332 jobs, limit 10 100); probes at 90 of 144. E031 is back: `discard` as a
+test (the pre-registered cut gives 1 / 0 / 1 seeds and decides nothing), but post hoc the Theorist's five
+seeds stand out at W = 10 at all three cooling frequencies; C6 stays a claim until the rule, fixed now
+(E038), is counted blind on D2. In flight: E038, then E034 (dynamite). Waiting behind them: the N6 and I5
+figures. Waiting for the human: "continue E025" typed in the density-matrix window; the headline; the
+lifetime-run spec.
 For reading: `AR Home` and one page per agent under `Agents/`.
 
 Target question (Obsidian, proposed 2026-12-07, not confirmed): does resetting one resonant spin cool the bath,
@@ -68,7 +67,8 @@ once F7 is on the cluster and the human has decided on F8, or earlier if the hum
 | id | Agent | Sent | Task | State |
 |---|---|---|---|---|
 | E025 | density matrix | 2026-12-16 | Echo off resonance: period scans at ω = 3.0, 5.0 and 8.0 MHz, L = 7, m = 100. Predictions on file: E001 b (echo survives at 3.0 and 5.0) and E018 (ω = 8 separates the tilt picture from "nearest P1"). At most 4 processes | **paused** at the human's request before any result existed; runner and evaluation with thresholds fixed beforehand are committed in that repo (f60eafc); a few minutes to redo (4 processes). **Resumes only when the human types "continue E025" in the density-matrix session** (the arm's own promise to the human; confirmed 2026-12-17) |
-| E031 | dynamite | 2026-12-17 22:25 | Calibrated two-sided on/off test: odd part of S₁/S₀ at ±ω_c divided by ω, cooled window against the same window of the same seed under the two other cooling frequencies; calibration fixed before the run on windows never cooled (±2.0, ±6.0, ±7.0 MHz). How many seeds carry a feature that follows ω_c: 2 (E005) or 5 (E027)? Tier A, existing data, one process | sent |
+| E038 | dynamite | 2026-12-17 22:33 | Pre-registration only, no data opened: fix the floor-model rule of E031 (σ_W from the E031 nulls, cut, count rule, null windows for the D2 frequency set, the seeds it expects) and commit it before any D2 result is downloaded. Then E034 | sent |
+| E034 | dynamite | 2026-12-17 22:33 | After E038: s(T) at the end of cycles 4 and 5 of the cool_cycle chains, sorted by the full outcome history; Born-weighted mean. Blind against `reports/E032_theorist.md`. Tier A, one process | sent, runs after E038 |
 
 Done so far:
 
@@ -86,6 +86,7 @@ Done so far:
 | E032 | Theorist | Prediction on file for the echo per outcome history in chains of 4 and 5 cycles at L = 17 (`reports/E032_theorist.md`, contents withheld here). Its clause on the unread echo after two resets is already met by E030 |
 | E035 | Theorist | Obsidian `Questions.md` brought up to 2026-12-17 (16 dated entries). Its proposal of 2026-12-16 stands with two changes, listed under "Needs the human now" |
 | E036 | Theorist | Spec and prediction for the hole-lifetime run on file (`reports/E036_theorist.md`): NV decoupled during the wait, F = X(t_w)/X(0), W = 0 as the control, L = 17 (and 19 for the floor) because below about one level per burn window nothing can refill |
+| E031 | dynamite | `discard` as a test, with a post hoc observation: the pre-registered cut (k × bootstrap error) gives 1 / 0 / 1 seeds and decides nothing, since the null is heavy-tailed over a floor of about 0.015 MHz⁻¹. Post hoc, at W = 10 the Theorist's five seeds (309, 310, 312, 315, 317) lie above every null value at all three cooling frequencies; four of them at W = 5; at W = 0 only r309 is narrow. C6 stays a claim. Blind count on D2 with the rule fixed now: E038 |
 | E004 | density matrix | Figures for D2 to D5 and X1; D1 to D3 and X1 reworded by the owner. `discard`, pending the cross-code check |
 | E007 | dynamite | `keep` → K2: the fast drop of the NV energy is static-field dephasing, no free parameter. K1 extended to W = 5 |
 | E009 | dynamite | `keep` → K3: in one cycle 57 to 72 % of the NV's energy gain comes out of the bath; the bath share falls with the nearest NV–P1 coupling (ρ = −0.72 to −0.90). My prediction that the bath does not move at the plateau failed |
@@ -114,11 +115,11 @@ Waiting to be sent, in this order per agent:
   12, exact): the part of the E036 spec that needs no waiting run. The exact population part F_inf of the
   hole in the bath eigenbasis, against the number of levels per burn window, with short burns (T = 20 μs)
   at W = 0 and 10; and the three wait protocols side by side (NV decoupled, drive off, drive on).
-- dynamite, after E031 (E034, tier A, existing cool_cycle chains): s(T) at
+- dynamite, **sent 2026-12-17 22:33, runs after E038** (E034, tier A, existing cool_cycle chains): s(T) at
   the end of cycles 4 and 5 sorted by the full outcome history, outcomes rebuilt as in E029, and the
   Born-weighted mean with the joint history probabilities. Blind against `reports/E032_theorist.md`, which
   stays closed to the arm until its table is on file.
-- dynamite, **sent 2026-12-17 22:25, see "In flight"** (E031, tier A, D1 and December data already opened): the
+- dynamite, **done 2026-12-17, see the Done table** (E031, tier A, D1 and December data already opened): the
   calibrated two-sided test that E027 asks for. Statistic: odd part of S₁/S₀ at ±ω_c divided by ω, in the
   cooled window ("on") against the same window of the same seed under the two other cooling frequencies
   ("off"). Calibration fixed before the run: the same on/off difference in windows that were never cooled
