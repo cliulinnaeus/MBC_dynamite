@@ -53,4 +53,20 @@ and W = 10 crimson (L = 13 medians on six seeds); right, median C(1; 10) against
 
 ## Comparison with the dispatcher's prediction (E071p)
 
-(After this table is committed.)
+Written after the table was committed (`97b04cf`, 17:32:30). Prediction: `results.tsv` row E071p (seeds 309–318,
+L = 8 against L = 12).
+
+| line | predicted | found | verdict |
+|---|---|---|---|
+| (a) median P at W = 0 lower at L = 12 than at L = 8 by ≥ 0.05 | ≥ 0.05 | 0.640 → 0.447: 0.193 | holds |
+| (b) median P at W = 10 differs between L = 8 and 12 by < 0.10 | < 0.10 | 0.859 → 0.765: 0.094 | holds, by 0.006 |
+| (c) gap larger at L = 12 than at L = 8 by ≥ 0.05 | ≥ 0.05 | 0.219 → 0.318: +0.099 | holds |
+| wrong if any fails | — | none fails | **keep** |
+
+**What does not fit, or needs care:**
+- The persistence at W = 10 is not size-independent. It falls steadily: 0.859, 0.841, 0.765 on ten seeds, and
+  0.84, 0.84, 0.75, 0.69 on the fixed six through L = 13. Line (b) holds only by 0.006. L = 13 continues the fall.
+- The gap grows from L = 8 to 12 on all ten seeds (+0.10), but on the fixed six it is flat from L = 10 on: 0.21,
+  0.26, 0.26, 0.25. L = 13 does not continue the growth, though that point has six seeds only.
+- So, by L = 13: both persistences fall with size, and their difference stays at about 0.25. Whether the
+  difference survives to L = 17 depends on whether the W = 10 fall keeps its pace. These sizes cannot tell.
