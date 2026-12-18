@@ -1916,7 +1916,7 @@ below 1.5 kHz in r312 and below 4 kHz in r313. Measured −0.10 ± 0.17 and −2
 
 ### K9 · After one cycle the ±X probe asymmetry is broad in probe frequency at W = 0 and confined to the cooling frequency at W = 10
 
-**Owner.** Numerics (dynamite). Experiments: E044, E041. Prediction: dispatcher (queue.md at commit 9e4d7be).
+**Owner.** Numerics (dynamite). Experiments: E044, E041, E045, E048, E052. Prediction: dispatcher (queue.md at commits 9e4d7be, 8d01d2a, 50bb151), Theorist (E043 section 6; queue.md at 29827da).
 
 **Claim.** One cooling cycle at 4.0 MHz, then a +X or −X probe at frequency ω_d, L = 17, 150 realizations.
 The ratio of the two tail rates, κ₊/κ₋ (fit-free, E007's definitions), is 1.55 to 2.26 at every probe
@@ -2039,6 +2039,54 @@ r309 to r318; filled: on resonance; triangles: 3.5 and 4.5 MHz; dashed: equality
 thermometer; the seed mean of 2 at W = 0 is carried by them. The weakly tilted ones give the cleaner
 statement: at W = 0 the NV finds the bath changed at every frequency from 1 to 8 MHz (ratio 1.3 to 1.5); at
 W = 10 only at the cooling frequency (1.56 against 1.03 to 1.07).
+
+**Extended by E052 (2026-12-17, `keep`): the asymmetry is there when the probe starts; at W = 0 it also grows
+during the probe.** Same files. Tail rates in two windows fixed by the dispatcher beforehand, 4 to 60 μs and
+60 to 200 μs; median over the weakly tilted realizations (n = 24 to 32 per point).
+
+| Window | W = 0, away from 4.0 MHz | W = 0 at 4.0 | W = 5, away | W = 5 at 4.0 | W = 10, 0.5 MHz or more away | W = 10 at 4.0 |
+|---|---|---|---|---|---|---|
+| early (4 to 60 μs) | 1.26 to 1.37 | 1.46 | 1.10 to 1.19 | 1.35 | 1.03 to 1.05 | 1.43 |
+| late (60 to 200 μs) | 1.35 to 1.78 | 1.84 | 1.13 to 1.20 | 1.58 | 1.03 to 1.05 | 1.75 |
+| early excess over full excess | 0.66 to 0.90 | 0.72 | 0.81 to 0.94 | 0.78 | 0.91 to 1.10 | 0.75 |
+
+Two predictions were on file before the analysis commit (2b13eea, 23:23:52).
+- *The dispatcher's (commit 50bb151, 23:21:44):* the early-window excess is at least half of the full-window
+  excess at every W, on and off resonance. Holds at every frequency and W; the lowest value is 0.66 (W = 0,
+  2 MHz).
+- *The Theorist's (commit 29827da, 23:22:23, received before any E052 file existed):* (a) at W = 0 the early
+  median away from resonance is at least 1.15: holds, 1.26 to 1.37. (b) At W = 0 the late window exceeds the
+  early one, ratio minus 1 larger by a factor 1 to 2: holds in direction at all 8 frequencies; the factor is
+  1.1 to 1.9 at 3 to 8 MHz and 2.4 at 1 and 2 MHz, where 13 to 34 % of the late-window ratios are
+  undefined. (c) At W = 10 no difference between the windows: holds 0.5 MHz or more from resonance (1.03 to
+  1.05 in both), **fails on resonance** (1.43 early, 1.75 late) and next to it (3.5 to 4.25 MHz: 1.09 to
+  1.14 early, 1.04 to 1.05 late).
+
+![K9_tail_ratio_windows](figures/K9_tail_ratio_windows.png)
+*(a) Median tail ratio of the weakly tilted realizations in the early (filled) and late (open) window against
+probe frequency, three W. (b) Median probe curves x₊(t) (solid) and x₋(t) (dashed) of the same realizations
+at 2, 4 and 6 MHz; the dashed vertical line is the boundary between the windows.*
+
+**Dispatcher's reading.**
+- *(a): at W = 0 the filled line is already at 1.3 across the whole range and the open line lies above it;*
+  at W = 5 and 10 filled and open coincide away from 4.0 MHz. So the order of the three backgrounds, which
+  is K9, is in the state the probe meets, not something the probe builds.
+- *(a), on resonance: the open symbol is above the filled one at every W.* Panel (b), middle, shows why at
+  W = 10: after about 60 μs the −X curve (dashed red) stops falling near 0.75 while the +X curve keeps
+  falling to 0.66. The NV that probes from the cooling side runs out of what it can take. At W = 0 (dark
+  curves) both keep falling and separate steadily.
+- *(b), right, 6 MHz:* at W = 10 the two red curves lie on top of each other for 200 μs; at W = 0 the dark
+  pair separates gradually over the whole probe. That is the growth the Theorist predicted, seen directly.
+- *(b), left, 2 MHz:* a drop to 0.6 to 0.7 within 5 μs at every W (the plateau, K2), then at W = 0 the −X
+  curve flattens near 0.2. Ratios taken there rest on a small remainder.
+- *Next to resonance at W = 10 the peak is wider early than late* (3.75 MHz: 1.14 against 1.04). A probe
+  0.25 MHz away still feels the slice in the first 60 μs and not after. Neither prediction covered this.
+- *What it means for a lifetime run:* at W = 0 the bath keeps changing during the 200 μs of the probe, so a
+  probe of this length does not read a frozen state there. The Theorist's fourth change to the E036 spec
+  (read the tail in windows) is needed.
+
+Report `reports/E052_dynamite.md`, numbers `reports/E052_numbers.json`, script
+`scripts/ar_E052_tail_ratio_windows.py`.
 
 **Added by E045 (2026-12-17): per realization, the background follows the couplings and the peak does not.**
 Same 150 realizations and tail ratios; couplings rebuilt from the point seeds (the tilt ⟨sin²θ⟩ of r309 to
