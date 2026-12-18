@@ -1913,7 +1913,9 @@ Report `reports/E044_dynamite.md`, numbers `reports/E044_numbers.json`, script
 
 **A second prediction, the Theorist's (E043 section 6), written without E044.** Its blindness rests on its
 author's word: the task was sent at 22:55, E044's report was in the repository from 22:56, and the
-Theorist's files are dated 23:00 to 23:02. It predicts the median tail ratio of the weakly tilted seeds
+Theorist's files are dated 23:00 to 23:02. Asked afterwards, the Theorist states that it opened no E044 file
+before, while or after writing the section; its only contact was a listing of `reports/` at the start of the
+task, which showed no E044 file. It predicts the median tail ratio of the weakly tilted seeds
 r309, r310, r315, r317 outside 4.0 ± 0.25 MHz. Checked by the dispatcher from `reports/E044_numbers.json`
 (medians only; to be redone by the arm, E048):
 
