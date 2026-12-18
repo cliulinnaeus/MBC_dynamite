@@ -1,6 +1,6 @@
 # Plan: cooling-frequency sweep — hole burning at other frequencies, diagonal cooling ratio, pairwise at W = 5 / 10
 
-Status: **approved 2026-12-16 (user approved F4–F10 at once).** F1–F6 done, states downloaded and verified. F7: D1 done, probes running (controller 3073535). F8: D2 first half submitted 2026-12-17 20:20, second half automatic.
+Status: **approved 2026-12-16 (user approved F4–F10 at once).** F1–F6 done, states downloaded and verified. F7: D1 done, probes running (controller 3073535). F8: D2 first half submitted 2026-12-17 20:04, second half automatic.
 
 (Previous plans — NV-field autocorrelation production and the fine Ω_d probe scan P1–P9 — are complete; see the
 git history of this file, last at 720ef1f.)
@@ -198,7 +198,7 @@ By-product of E: the W = 10 cycle-1 states at ω_c = 4.0 for r314–318, which a
     2/2/1 (W = 0), 5/4/3 (W = 5), 5/3/2 (W = 10) of 10 realizations at 3.0/4.0/5.0 MHz; controls 0–1 of 10; the
     same seeds carry the hole at all three frequencies (r309, r310, r312, r315). The hole follows ω_c.
   - **User chose 2026-12-17: submit D2 now**, in two halves because of the 10 100-job queue limit. First half
-    (ω_c = 1.0, 2.0, 3.5 MHz × 3 W) submitted 20:20: arrays 3345977, 3345980, 3345982, 3345997, 3346015, 3346017,
+    (ω_c = 1.0, 2.0, 3.5 MHz × 3 W) submitted 20:04: arrays 3345977, 3345980, 3345982, 3345997, 3346015, 3346017,
     3346018, 3346019, 3346033. Second half (4.5, 6.0, 8.0 MHz) goes in when our queue is ≤ 4 200 jobs.
 - [ ] **F9 Download, verify (md5, never overwrite), process** with `process_results.py`. BENCHMARKS rows.
 - [ ] **F10 Analysis.** New notebook: hole and fine-scan line shape at 3.0 / 4.0 / 5.0 per W; diagonal versus
