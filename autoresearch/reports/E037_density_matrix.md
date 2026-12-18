@@ -60,9 +60,9 @@ Usable points: 354 of 480. Unusable means X(0) ≤ 0; these points are mostly at
 | "W = 10 near 1" | median F_∞ = 0.370, 35 points | > 0.7 | not met |
 
 **Per (W, L, T)** (median N, median F_∞, pooled ΣX_pop/ΣX(0), median X(0)): see the printed output. In short,
-at W = 0 the median F_∞ is about 0.02 at L = 7–9. It rises to 0.13–0.25 at L = 10, 0.13–0.63 at L = 11–13 and
-0.27–0.60 at L = 14. The pooled values are 0.000–0.10 at L = 7–9, then 0.19–0.30, 0.33–0.57 and 0.27–0.74. At
-W = 10 the median is 0.02–0.25 at L = 7–10 and 0.15–0.66 at L = 11–14. **F_∞ grows with size and with N at both
+at W = 0 the median F_∞ is between −0.13 and 0.06 at L = 7–9. It rises to 0.13–0.25 at L = 10, 0.13–0.63 at
+L = 11–13 and 0.27–0.60 at L = 14. The pooled values are −0.03 to 0.10 at L = 7–9, then 0.19–0.30, 0.20–0.57 and
+0.27–0.74. At W = 10 the median is 0.02–0.35 at L = 7–10 and 0.15–0.66 at L = 11–14. **F_∞ grows with size and with N at both
 W.** It does not fall like 2/N.
 
 **Which coherences carry X_coh** (after the fact; seeds 309–318, L = 7, 10, 12, T = 20 and 200, median fraction of
@@ -87,8 +87,9 @@ most 8 % in the median.
   within 0.1 of F_∞ in 8 of 10 seeds at each W. The misses are 314 and 318 at W = 0 and 311 and 313 at W = 10,
   all with |X(0)| ≤ 0.04: the ratio is noise there.
 - Protocol B (drive off) follows A within about 0.1–0.2 in most seeds.
-- Protocol C (drive on, no reset) keeps cooling: X rises to 1.0–2.2 × X(0) in the seeds with a clear X(0)
-  (309, 310, 312, 315, 317 at both W).
+- Protocol C (drive on, no reset) keeps cooling. In the seeds with a clear X(0) (309, 310, 312, 315, 317 at both W),
+  X stays at 0.7 × X(0) or above and in most of them rises to 1.3–2.2 × X(0). The exceptions are 312 at
+  W = 10 (0.7–1.04) and 315 at W = 0 (it falls back to 0.91 by 2000 µs).
 
 ## Figures
 
