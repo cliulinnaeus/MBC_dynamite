@@ -240,6 +240,10 @@ By-product of E: the W = 10 cycle-1 states at ω_c = 4.0 for r314–318, which a
     block E (`results/cool1_pairwise_L17_W{5,10}_Oc2.828`, only the job list changes) and report against the
     prediction in `autoresearch/queue.md` at 50bb151 (W = 10: bonds of the two strongest P1 carry ≥ ½ of the
     P1–P1 change; ρ(−ΔE, w) ≥ +0.5).
+  - **User, 2026-12-18: the F10 analysis goes in a Jupyter notebook** (`notebooks/analysis/MBC_reset/freq_sweep.ipynb`,
+    not committed). It opens with the raw curves of every recorded observable for each block, then the processed
+    analysis, labelled as such. Scripts for the dispatcher comparisons can stay, but every sweep figure is in the
+    notebook.
   - **Added 2026-12-18 (dispatcher, order of the F10 comparisons).** Six predictions are on file. For each: commit
     my own table and figure first, then open the prediction file, then report the comparison, citing the commit
     hash of the table and stating that the file was unopened before it.
