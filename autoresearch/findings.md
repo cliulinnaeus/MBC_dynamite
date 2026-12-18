@@ -430,7 +430,10 @@ from the E026 figure before the statistic was written, so it does not count as a
 fails for the strongly coupled seeds" into a narrower statement: no localized hole at the predicted
 position, and in the one seed where the prediction lies far from ω_c, a depleted band that ends there. A
 real test exists: the predicted splitting moves with the cooling frequency, so the edge of r318 has to move
-in the 3.0 and 5.0 MHz spectra of block D1. That belongs to F10.
+in the 3.0 and 5.0 MHz spectra of block D1. That belongs to F10. The Theorist's answer (E033): the coupling model with the
+full distribution of bath configurations does not give a depleted band below an edge, only the position;
+its prediction for where the edge sits at 3.0 and 5.0 MHz is on file in `reports/C3_band_theorist.md`, and
+is not repeated here so that the dynamite arm scans blind.
 
 ### C4 · Two widths
 

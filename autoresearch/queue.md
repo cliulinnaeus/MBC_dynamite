@@ -49,7 +49,9 @@ F10 hole statistic in `plan.md` (commit 122e3bc) with the E005 windows, which we
 the summary, and disclosed this there. The summaries are now removed from both files (they remain in the git
 history). Everything else in E011 is still blind for the arm. Added 2026-12-17: for E026 the arm read
 `reports/E010_theorist.md`, which shows the E011 hole positions at 4.0 MHz (not those at 3.0 or 5.0); the arm
-disclosed it in its report.
+disclosed it in its report. Added later the same day: the Theorist's prediction for the r318
+edge at 3.0 and 5.0 MHz is in `reports/C3_band_theorist.md` (E033). That file is closed to the dynamite arm
+until its own scan for the edge in the D1 spectra is on file.
 
 F9 (download, process) and F10 (analysis) are not submissions; tier A for the dynamite arm may start again
 once F7 is on the cluster and the human has decided on F8, or earlier if the human says so.
@@ -79,6 +81,7 @@ Done so far:
 | E028 | dynamite | (1) Edge at the predicted splitting in r318 (z 4.1 and 6.4 at W = 5, 10, above 62 controls), none in r311 and r314; one seed, picked by eye, `discard` as a test, kept as an observation under C3; real test in D1 at F10. (2) Code path: the t = T point of a chained cycle is measured before the reset (`baseline`); the spread jump of I4 is not a measurement-order artefact |
 | E029 | dynamite | The echo at L = 17 by reset outcome: +X positive, −X negative, both seeds, both blocks, cycles 2 and 3; mean over outcomes zero within 1 kHz. `keep`, K8 in `findings.md`. Explains I4. Post hoc: memory of the reset two periods back |
 | E027 | Theorist | Uniform cooling does not give the broad tilt (too small by 4 to 26 at W = 5, 10); per seed at W = 10 five seeds carry a feature that follows ω_c and four a broad tilt. Not blind, so not a `keep`; C6 in `findings.md`. Corrects the dispatcher's first-look reading |
+| E033 | Theorist | Prediction on file for the r318 edge at 3.0 and 5.0 MHz (`reports/C3_band_theorist.md`, contents withheld here); and: the coupling model does not give a depleted band below an edge, only the position |
 | E004 | density matrix | Figures for D2 to D5 and X1; D1 to D3 and X1 reworded by the owner. `discard`, pending the cross-code check |
 | E007 | dynamite | `keep` → K2: the fast drop of the NV energy is static-field dephasing, no free parameter. K1 extended to W = 5 |
 | E009 | dynamite | `keep` → K3: in one cycle 57 to 72 % of the NV's energy gain comes out of the bath; the bath share falls with the nearest NV–P1 coupling (ρ = −0.72 to −0.90). My prediction that the bath does not move at the plateau failed |
