@@ -1,25 +1,19 @@
 # Queue
 
 Ranked experiments. The dispatcher re-ranks after every result; the human may reorder or delete anything.
-Status of this file: **2026-12-18 14:51, density-matrix arm: E025 `keep` (K10: at L = 7 the echo does not need the
-drive at 4.0 MHz and follows the NV tilt) and E042 `keep` (K11: the echo follows the whole outcome history
-of the resets, the later outcome counts more, and W = 0 forgets more than W = 10). The scan of T′ − T is in (`keep`, under K7:
-the bath holds the period of the reset train; a mismatch of a fraction of a μs removes the echo at T and
-leaves it at T′). E055 (is the forgetting per reset or per time) was a `discard` as a
-test; its repeat on 13 new seeds with a sound rule, E057, is a `keep` at W = 10 (waiting does not erase
-the older outcome, resetting does) and a `discard` at W = 0. The arm now has E037 (the exact part of the
-lifetime spec). The Theorist's E056 (what sorts the five seeds of K12) is in: a
-coupling-only quantity gets the list, its own check of the mechanism failed; idle now.** The sweep data are local, verified and processed (F9 done 2026-12-18 14:53); the dynamite arm is at
-F10 (analysis in a notebook; counted so far: E038 `keep`, K12, the same five seeds at W = 10 at every
-cooling frequency, tilt explanation of the split falsified; E053b `discard`; E049 `keep`, K13, the probe
-peak follows the cooling frequency and equals the spectral ratio at W = 5 and 10; E033 `keep`, K14, in tilted seeds the spectral mark sits at
-the NV's dressed splitting), where six predictions on file are counted, each against a table the arm commits
-first: E038 (D2 on/off count), E049 (probe blocks B and C), E053b (bond energies at W = 10), E033 (r318
-edge in D1), E011 and E013. Queued for the density-matrix arm after E055: E037. The Theorist's headline
-note is in `reports/E051_theorist.md` and at the top of Obsidian `Questions.md`. Waiting for the human:
-the order of the next tier B run (chain of 10 cycles or lifetime run first), now with one more
-requirement from E054 (the outcome bit of every reset per trajectory); the per-trajectory chain at
-L = 17.
+Status of this file: **2026-12-18 15:20. The sweep data are local (F9) and the six predictions on file have been
+counted at F10, each against a table the dynamite arm committed first.** New `keep` findings today:
+K10 (L = 7: the echo does not need the drive at 4.0 MHz), K11 (L = 7: the echo follows the whole outcome
+history; the later outcome counts more; waiting does not erase an older outcome, resetting does, at
+W = 10), K12 (L = 17: five of ten seeds carry a narrow spectral change that follows the cooling frequency
+from 1 to 8 MHz, the other five none at ω_c; the tilt does not sort them), K13 (the probe peak follows the
+cooling frequency and equals the ratio of the bare spectra at W = 5 and 10), K14 (in tilted seeds the
+spectral mark sits at the NV's dressed splitting), and under K7 the scan of T′ − T. Failed predictions are
+logged as `discard`, the dispatcher's among them (bond energies at W = 10; the rule of E055; W = 0 of
+E057). Running: dynamite E058, then F10 steps g and h; density matrix E037 (exact part of the lifetime
+spec); Theorist idle. Waiting for the human: the order and content of the next tier B run (chain of 10
+cycles with per-trajectory outcome bits, lifetime run, four-seed test of E056); the per-trajectory chain
+at L = 17.
 For reading: `AR Home` and one page per agent under `Agents/`.
 
 Target question (Obsidian, proposed 2026-12-07, not confirmed): does resetting one resonant spin cool the bath,
@@ -81,7 +75,7 @@ once F7 is on the cluster and the human has decided on F8, or earlier if the hum
 |---|---|---|---|---|
 | E037 | density matrix | 2026-12-18 15:15 | The part of the lifetime spec E036 that needs no waiting run, exact, L = 7 to 12: the population part of the burned slice in the eigenbasis of the bath, F∞ = X_pop/X(0), against the number of levels per burn window, short burns (T = 20 to 50 μs) at W = 0 and 10; and the three wait protocols side by side (NV decoupled, drive off, drive on) at one size. Prediction on file in `reports/E036_theorist.md` (F∞ follows 2/N at W = 0, stays near 1 at W = 10); thresholds fixed in the runner before the run. At most 4 processes, 30 min | sent |
 | E058 | dynamite | 2026-12-18 15:12 (after E011 and E013) | The Theorist's test A of E056 on the existing D2 spectra: on − off difference summed over the predicted band of the shifted slice in 311 and 314 at W = 10 (cooling at 2.0, 4.5, 6.0, 8.0 MHz), with 313 and 316 as the seeds where zero is predicted and the null bands fixed before computing. Prediction on file in `reports/E056_theorist.md` section 6 (not closed) | sent |
-| F10 | dynamite | 2026-12-18 15:03 | E038 (step b), E053b (step c), E049 (step d) and E033 (step e) counted; next E011 and E013 (hole statistic and review items), then E058, each with its own table committed first | running |
+| F10 | dynamite | 2026-12-18 15:03 | all six predictions counted (steps b to f): E038, E053b, E049, E033, E011, E013; E058 (band-summed on − off in the tilted seeds) is running; F10 steps g and h (E011 items 3 and 4) follow, each with its own table committed first | running |
 
 Done so far:
 
@@ -127,6 +121,7 @@ Done so far:
 | E056 | Theorist | `discard` (E056a) for its own check of a coupling-only sorter of the K12 seeds: the share F of bath configurations with almost no field on the NV separates the five (0.25 to 0.42) from the others (at most 0.024), but the line shape it implies is not in the null windows. The full tilt average confirms that the mean tilt cannot sort them. `prediction` (E056b) on file: band-summed on − off in 311 and 314 (test A, sent as E058); four new seeds (test B, tier B) |
 | E033 | dynamite, against the Theorist | `keep` → K14 (E033a): at W = 10 the step in the bare spectrum of r314 and r318 sits at the NV's dressed splitting and moves with the cooling frequency (r314: −4.30, −5.10, −5.95 against 4.41, 5.14, 5.95, z 8 to 10). `discard` (E033b): r311 has no such edge. At W = 5 and 0 the step in r318 does not move |
 | E057 | density matrix, against the dispatcher | `keep` at W = 10 (E057a), under K11: on 13 new seeds, with the rule fixed first, idle periods between two resolved resets leave the older outcome's weight at 1.12 (two periods) and 1.04 (nine), a reset in each period lowers it to 0.92 and 0.85; idle above resets in 8 of 13 by more than 3 errors, below in none. `discard` at W = 0 (E057b): the medians hold, the counts fail (5 above, 2 below). A dip after exactly one idle period in 7 of 13 seeds is not explained |
+| E011, E013 | dynamite, against the Theorist | `keep` for the lines that hold (E013a), under K12: by the hole statistic the five weak seeds carry a hole at ω_c when cooled at 3.0 and 5.0 MHz (6 and 5 dips of 10, 10 and 9 positive) and none at the frequency not cooled; the probe peak sits at zero offset in every weak seed. In r314 at W = 10 the hole is at the shifted positions (3.71 and 5.47), which the Theorist had bet against. `discard` (E013b): W = 5 depth is 0.42 to 0.45 of W = 10, not within 30 %; the peak is not Fourier-limited; the plateau table; contrast against ω_c |
 | E004 | density matrix | Figures for D2 to D5 and X1; D1 to D3 and X1 reworded by the owner. `discard`, pending the cross-code check |
 | E007 | dynamite | `keep` → K2: the fast drop of the NV energy is static-field dephasing, no free parameter. K1 extended to W = 5 |
 | E009 | dynamite | `keep` → K3: in one cycle 57 to 72 % of the NV's energy gain comes out of the bath; the bath share falls with the nearest NV–P1 coupling (ρ = −0.72 to −0.90). My prediction that the bath does not move at the plateau failed |

@@ -2615,6 +2615,53 @@ Report `reports/E038_dynamite.md` (pre-registration and results in one file), nu
 
 Report `reports/E056_theorist.md`, scripts and numbers `reports/E056_theorist_*.py`, `reports/E056_theorist_*.json`.
 
+**The hole statistic on the sweep (F10 step f, 2026-12-18, `keep` for the lines that hold): a second
+statistic, with the Theorist's predictions E013 and E011 on file since 2026-12-16.** The arm's hole table
+and figures were committed first (f084a5e); E013 and E011 were opened after it and scored with E013's own
+statistic (the E010 code, unchanged). Cooling at 3.0 and 5.0 MHz, blocks D1, B and C.
+
+| line (E013) | predicted | cooled at 3.0 MHz | cooled at 5.0 MHz | verdict |
+|---|---|---|---|---|
+| A1: the five weak seeds at ω_c, W = 5 and 10 (10 cases) | at least 4 dips, at most 3 absent, at least 8 positive; wrong if 2 dips or fewer | 6 dips, 1 absent, 10 positive | 5 dips, 3 absent, 9 positive | holds |
+| A2: a hole only where cooled (the other frequency's window) | at most 1 dip of 10; wrong if 3 | 0 | 1 | holds |
+| A3: depth at W = 0 over W = 10 | 0.3 to 0.7 | 0.38 | 0.32 | holds |
+| A3: depth at W = 5 within 30 % of W = 10 | 0.7 to 1.3 | 0.42 | 0.45 | **fails**: W = 5 sits with W = 0 |
+| A4: r314 at W = 10, hole at the shifted position, not at ω_c | "Drive" (the Theorist's choice): none; if both dip, "Shift" holds | dip at 3.71 (+0.142 ± 0.023), minimum at 3.86 | dip at 5.47 (+0.286 ± 0.037), minimum at 5.64 | **the Theorist's choice is wrong, by its own rule; the shifted hole is there** |
+| A5: 311, 313, 316, 318 at ω_c | wrong if 2 or more dips of 24 | 1 | | holds |
+
+From E011 (probe): the tail-ratio peak sits at zero offset from ω_c in 5 of 5 weak seeds at every W and
+frequency (holds). Three lines fail and are logged `discard`: the peak is not Fourier-limited (share left
+at ±0.0375 MHz 0.29 at 3.0 MHz against 0.02 predicted); the plateau table misses by more than 0.1 in 3 or
+4 of 10 seeds in four of six cells; the contrast does not rise with ω_c seed by seed (flat to 3 % at
+W = 5).
+
+![F10_hole_seeds](figures/F10_hole_seeds.png)
+*⟨S₁⟩/⟨S₀⟩ for the five weak seeds, W = 0, 5, 10 from top to bottom, cooled at 3.0 (dark blue), 4.0 (red),
+5.0 MHz (light blue); dotted verticals at ±ω_c.*
+
+![F10_hole_summary](figures/F10_hole_summary.png)
+*Number of seeds of ten with a hole at −ω_c against the cooling frequency, all nine frequencies; red: with
+the error scaled by the null calibration.*
+
+**Dispatcher's reading.**
+- *First figure, r309 at W = 10 (bottom left):* three separate dips to 0.6 at −3, −4, −5 MHz, each in the
+  colour of its own cooling frequency, and three bumps to 1.3 to 1.4 at +3, +4. The hole is where the NV
+  was driven and nowhere else. r310 the same, weaker; 312, 315, 317 are at the level of the noise by eye
+  and are carried by the statistic.
+- *At W = 0 (top row)* the same seeds show a broad slope through zero and no narrow dip except in 309.
+- *Second figure:* with the calibrated error the count at W = 10 is 3 to 5 seeds from 1 to 3.5 MHz, 2 at
+  4.0 to 5.0, 4 at 6.0 and 1 at 8.0. The "2 seeds" of E005 was the 4.0 MHz point of this curve. The
+  on − off count above gives 5 at every frequency because it compares each seed with itself at other
+  cooling frequencies; the hole statistic compares the dip with its flanks and loses the weaker seeds.
+  Neither statistic finds anything at ω_c in the other five seeds.
+- *r314:* a hole at 3.7 to 3.9 MHz when cooled at 3.0 and at 5.5 to 5.6 when cooled at 5.0, only at
+  W = 10. With K14 (step at 4.30 and 5.95 in the same seed) this is the shifted slice the on − off
+  statistic cannot see at ω_c. The band-summed test E058 addresses it directly.
+- *W = 5 is not like W = 10:* depth 0.42 to 0.45 of it, the same as W = 0. The earlier grouping of W = 5
+  with W = 10 does not hold for the depth of the hole.
+
+Reports `reports/F10_hole_table.md`, `reports/F10_E011_E013_compare.md`, numbers `reports/F10_hole_numbers.json`.
+
 ---
 
 ### K13 · The sharp ±X probe peak sits at the cooling frequency for cooling at 3.0, 4.0 and 5.0 MHz with the same width, and at W = 5 and 10 its size on resonance is the ratio of the bare spectra at ±ω_c
