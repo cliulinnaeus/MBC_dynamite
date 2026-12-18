@@ -1,14 +1,14 @@
 # Queue
 
 Ranked experiments. The dispatcher re-ranks after every result; the human may reorder or delete anything.
-Status of this file: **2026-12-17 22:39, every submission of the sweep is on the cluster; the machine is on
-power; the dynamite arm works on tier A, one task at a time.** Tonight: E031 `discard` as a test (the
-pre-registered cut decides nothing; post hoc the Theorist's five seeds stand out at W = 10), E038 a
-prediction on file for the blind count on D2 at F10, E034 `crash` (the chains hold no per-trajectory data)
-with a side result under N6: reused reset draws lock the outcome history. In flight: E039 (dynamite: count
-check, N6 figure, cost of a small-L chain). Waiting for the human: "continue E025" typed in the
-density-matrix window; the headline; the lifetime-run spec; whether to rerun cycles 1 to 5 per trajectory
-at L = 17 (tier B).
+Status of this file: **2026-12-17 22:47, every submission of the sweep is on the cluster; the machine is on
+power; the dynamite arm works on tier A, one task at a time.** Tonight: E031 `discard` as a test (post hoc
+the Theorist's five seeds stand out at W = 10), E038 a prediction on file for the count on D2 at F10, E034
+`crash` (the chains hold no per-trajectory data), E039 `baseline` (outcome rebuild exact; N6 has its figure:
+reused reset draws lock the outcome history). In flight: E041 (dynamite: N3 with the fit-free tail ratio,
+dispatcher's prediction on file) and E040 (Theorist: prediction for an exact L = 7 test of the echo against
+the outcome history). Waiting for the human: "continue E025" typed in the density-matrix window; the
+headline; the lifetime-run spec; the per-trajectory chain (L = 17 on the cluster, or 1.7 to 7.5 h locally).
 For reading: `AR Home` and one page per agent under `Agents/`.
 
 Target question (Obsidian, proposed 2026-12-07, not confirmed): does resetting one resonant spin cool the bath,
@@ -67,7 +67,8 @@ once F7 is on the cluster and the human has decided on F8, or earlier if the hum
 | id | Agent | Sent | Task | State |
 |---|---|---|---|---|
 | E025 | density matrix | 2026-12-16 | Echo off resonance: period scans at ω = 3.0, 5.0 and 8.0 MHz, L = 7, m = 100. Predictions on file: E001 b (echo survives at 3.0 and 5.0) and E018 (ω = 8 separates the tilt picture from "nearest P1"). At most 4 processes | **paused** at the human's request before any result existed; runner and evaluation with thresholds fixed beforehand are committed in that repo (f60eafc); a few minutes to redo (4 processes). **Resumes only when the human types "continue E025" in the density-matrix session** (the arm's own promise to the human; confirmed 2026-12-17) |
-| E039 | dynamite | 2026-12-17 22:39 | (1) + counts against Born in both traj_conv blocks and at every reset (the 2.8-error deficit of E034); (2) figure for N6 from the E034 numbers; (3) cost only, no production run: a per-trajectory chain of 5 cycles with fresh reset draws at small L, local, config only. Tier A, one process | sent |
+| E041 | dynamite | 2026-12-17 22:47 | Rank 5b: the probe resonance of N3 with the fit-free tail ratio on the fine scans, per realization, W = 0, 5, 10; plateau ratio c₋/c₊ at every probe frequency. Dispatcher's prediction, on file here before the task was sent: (i) c₋/c₊ = 1 within errors at every probe frequency, on resonance too (K2: the plateau is fixed by the couplings); (ii) at W = 10 the resonance is in the tail: r309, r310, r312, r315, r317 show a tail-ratio contrast of at least 3 at ω_d = ω_c, and no other seed exceeds 2; (iii) at W = 5 only r309 and r310 exceed 2; none at W = 0. Wrong if the resonance is absent from the tail ratio or sits in the plateau. Tier A, existing data, one process | sent |
+| E040 | Theorist | 2026-12-17 22:47 | Prediction for the exact density-matrix test of the echo against the outcome history at L = 7 (up to four resets, 16 histories), including the step of the + probability after each outcome. On file before the density-matrix arm runs it (E042) | sent |
 
 Done so far:
 
@@ -88,6 +89,7 @@ Done so far:
 | E031 | dynamite | `discard` as a test, with a post hoc observation: the pre-registered cut (k × bootstrap error) gives 1 / 0 / 1 seeds and decides nothing, since the null is heavy-tailed over a floor of about 0.015 MHz⁻¹. Post hoc, at W = 10 the Theorist's five seeds (309, 310, 312, 315, 317) lie above every null value at all three cooling frequencies; four of them at W = 5; at W = 0 only r309 is narrow. C6 stays a claim. Blind count on D2 with the rule fixed now: E038 |
 | E038 | dynamite | `prediction` on file before any D2 result exists locally (b3b8182): the E031 floor rule, fixed, for the six new cooling frequencies; null windows 1.5, 2.5, 5.5, 7.0 MHz; a seed follows ω_c if it passes in at least half of its measurable windows. Predicts the same five seeds at W = 10 and none of the others; fewer than 4 of the five, or 2 of the others, makes C6's groups wrong. At 1.0 MHz at most 1 of the five should pass. Counted at F10 |
 | E034 | dynamite | `crash`: the `cool_cycle` chains hold only init-averaged curves, so there is no outcome history to sort; the dispatcher had not checked. E032 stays untested at cycles 4 and 5. Side result, under N6: with the reused reset draw the mixed outcome histories do not exist at all (0 of 500), because the probability of + steps towards the last outcome by far more than its spread; the chains from cycle 3 on are a mixture of two locked histories with wrong weights |
+| E039 | dynamite | `baseline`: the outcome rebuild is exact (0 mislabelled of 2000; code lines checked); the low + counts were one unlucky set of 500 random numbers shared by both seeds. N6 has its figure. A small-L per-trajectory chain with fresh draws needs config only but costs 1.7 h (L = 9) to 7.5 h (L = 11) in one process: not tier A; configs in `sim_configs/local_e039/`, not run |
 | E004 | density matrix | Figures for D2 to D5 and X1; D1 to D3 and X1 reworded by the owner. `discard`, pending the cross-code check |
 | E007 | dynamite | `keep` → K2: the fast drop of the NV energy is static-field dephasing, no free parameter. K1 extended to W = 5 |
 | E009 | dynamite | `keep` → K3: in one cycle 57 to 72 % of the NV's energy gain comes out of the bath; the bath share falls with the nearest NV–P1 coupling (ρ = −0.72 to −0.90). My prediction that the bath does not move at the plateau failed |
@@ -125,7 +127,11 @@ Waiting to be sent, in this order per agent:
   cooled window ("on") against the same window of the same seed under the two other cooling frequencies
   ("off"). Calibration fixed before the run: the same on/off difference in windows that were never cooled
   (±2.0, ±6.0, ±7.0 MHz). Question: how many seeds carry a feature that follows ω_c, 2 (E005) or 5 (E027)?
-- dynamite, after E034: figures for N6 and I5 (left over from E005); N5 part (ii).
+- density matrix, after E025 and once E040 is on file (E042, analysis on saved branch states as in E017 and
+  E023, no source change): echo at t = T per outcome history up to four resets at L = 7, the Born weight of
+  each history, the + probability after each history, and the non-selective mean. Blind against
+  `reports/E040_theorist.md`.
+- dynamite, after E041: figure for I5 (left over from E005); N5 part (ii).
 - density matrix: E008 is done (K5); what follows in this entry is kept for the record (the ten new seeds 314–323, as an out-of-sample test of the Theorist's
   tilt picture; prediction on file: seed 320 largest at about −150 kHz, 322 and 323 near zero, rank correlation
   with the tilt amplitude at least 0.6), then rank 6 (echo off resonance) and rank 7 (where the cold sits), whose
@@ -277,8 +283,11 @@ Raised by E002: every fitted T₋/T₊ (N2, N3, C2, C5) mixes a fast plateau wit
   The existing `cool_cycle` chains cannot test it: they store only init-averaged curves, and their reset
   draws are reused, which leaves only the histories (+, +, …) and (−, −, …) (E034, under N6). Needed: cycles
   1 to 5 per trajectory with a fresh `reset_seed_offset` per cycle, r312 and r313, 500 trajectories; in
-  August a traj_conv pair took about 60 min. No plan exists; ask the dynamite arm for one if you want it. A
-  small-L local version is being costed as tier A (E039).
+  August a traj_conv pair took about 60 min. No plan exists; ask the dynamite arm for one if you want it.
+  A small-L local version needs config only but is not tier A (E039): 1.7 h at L = 9, 7.5 h at L = 11 in one
+  process, configs in `sim_configs/local_e039/`, not run; it runs only on your word. The exact route at
+  L = 7 goes through the density-matrix arm (E042, after the Theorist's prediction E040), which also waits
+  for "continue E025".
 - **2026-12-17, any curve from the production `cool_cycle` chains at cycle 3 or later is a mixture of two
   locked outcome histories with wrong weights** (r312: all-plus weighted 0.126 instead of 0.019 at cycle 3).
   Cycle 2 and every single-reset run are clean. Worth keeping in mind for old notebooks.

@@ -18,7 +18,7 @@ How to read an entry:
 Energies are NV energies in kHz unless a unit is given. Errors are the spread over Hamiltonians (sem over
 seeds), not over initial states. m = number of resets. ω = √2·Ω in MHz.
 
-Figures still missing: N6, C5, I5.
+Figures still missing: C5, I5.
 
 ---
 
@@ -288,7 +288,7 @@ corr(per-trajectory jump, reused draw) ≈ 0.6. Distinct draw per cycle (`reset_
 observable continuous within 2.5 σ.
 
 **Status.** Owner-confirmed (dynamite), from its notes of 2026-08-19, not re-run. Notebook
-`notebooks/analysis/MBC_reset/traj_conv_cycles.ipynb`. **Figure: missing.**
+`notebooks/analysis/MBC_reset/traj_conv_cycles.ipynb`. Figure: added by E039, below.
 
 **Added by E034 (Numerics (dynamite), 2026-12-17): what the reused draw does to the outcome histories.**
 Observation by the owner on existing data (traj_conv, block 1, 500 trajectories per seed); no prediction was
@@ -317,12 +317,31 @@ on file, so this is not a `keep`. Cycle 3 exists twice on the same cycle 2 state
 - *The outcomes are correlated:* a + makes the next + more likely by 0.07 (r313). That is a property of the
   physics, not of the draw, and it is the outcome memory of K8 seen in the probabilities.
 
-**Dispatcher's reading.** No figure yet (requested with E039). I recomputed the Born rows from
-`reports/E034_numbers.json`; they agree. One thing I do not pass: with fresh draws the counts of + are low
-in every row where it can be checked. Reset 2: 63 against 75.0 ± 8.0 (r312) and 211 against 236.9 ± 11.2
-(r313), together 2.8 errors low; reset 3 after −: 39 against 52.0 ± 6.8 (r312). One block only. If the
-second block shows the same deficit, the rebuild of the outcome (or the stored probability) is off by a
-small amount and E029, E030 inherit it; asked of the arm (E039).
+![N6_reused_draw_histories](figures/N6_reused_draw_histories.png)
+*Top: fraction of the 500 trajectories in each history of resets 2 and 3, reused draw, fresh draw and Born.
+Bottom: probability of + at reset 3 per trajectory against its draw u, coloured by the outcome of reset 2;
+dotted: mean probability at reset 2; dashed: the diagonal, above which the same u gives + again.*
+
+**Dispatcher's reading.**
+- *Top: the red bars exist only at (+, +) and (−, −).* Blue and grey agree in every history; red is 6.6
+  times (r312) and 1.8 times (r313) the grey bar at (+, +).
+- *Bottom: the mechanism is visible.* Every red point lies above the diagonal and every blue point below
+  it; the two bands are flat and separated by 0.033 (r312) and 0.14 (r313), their thickness is about 0.002.
+  A reused u cannot cross the gap. Only trajectories with u inside a band of that width around the dotted
+  line could flip, and the bands step away from it.
+- *The low + counts I flagged are settled (E039).* The outcome rebuild is exact: 0 mislabelled trajectories
+  of 2000 at reset 2 (the s(T) groups are 27 and 469 kHz apart at a spread of 5 and 15), and the code lines
+  agree (commit 92dbfbf, `dynamite_simulation.py` 498 to 510, checked by me). The deficit belongs to one set
+  of 500 uniform numbers (block 1, offset 0: 63 below 0.15 where 75 are expected, KS p = 0.016, 0.064 after
+  the four sets looked at); both seeds share that set, so my 2.8 errors counted one fluctuation twice.
+  Block 2 gives 75 against 75.0 and 250 against 236.9.
+- *What inherits it:* nothing in the Born-weighted numbers (E030). Unweighted sampled means of block 1
+  under-represent + by 63 against 75 (r312) and 211 against 237 (r313).
+- *Not a `keep`:* one arm, no prediction on file. The claim itself needs no statistics (0 of 500 against
+  105 and 214).
+
+Reports `reports/E034_dynamite.md`, `reports/E039_dynamite.md`; scripts
+`scripts/ar_E034_reused_draw_histories.py`, `scripts/ar_E039_plus_count_check.py`.
 
 ---
 
@@ -620,6 +639,9 @@ pre-registered cut. Grey boxes: range of the seed's null windows. Dashed: larges
   observation that agrees with C6, not a `keep`.
 - *W = 0 (top row) does not show five seeds.* Only 309 is above the line at more than one frequency; the
   null boxes are as wide as the signal in half of the seeds. The slice picture at W = 0 rests on r309.
+- *The same five seeds as N3.* The sharp probe resonance at W = 10 (N3, a different observable: the ratio of
+  the two probe decay times) is carried by r309, r310, r312, r315, r317, and is absent in r311, r314, r318.
+  Same arm and same cooled states, so not an independent check, but two observables now pick the same five.
 - *What makes it a result:* the same rule, fixed now, counted on D2 (six cooling frequencies that nobody has
   opened). Pre-registration requested from the arm (E038). The Theorist's E011 file already names seeds for
   those frequencies; the two are compared at F10.
