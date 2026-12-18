@@ -3509,6 +3509,43 @@ is no plateau at W = 10: 313 held near 0.79 from L = 10 to 13 and then fell. The
 the ten (313 is the strongly coupled one, 312 has the second lowest W = 0 value), so nothing here says what
 the median gap does at L = 14. The other four seeds of E071 at L = 14 are asked for in E078.
 
+**Added by E078 (density matrix, 2026-12-18 18:56; `reports/E078_density_matrix.md`): six seeds at L = 14. The persistence
+at W = 10 falls again in every seed; the gap to W = 0 neither closes nor grows; one W = 0 seed loses its click
+correlation altogether.** Seeds 309, 310, 311, 314, cycle 10 only, with 312 and 313 from E077. The dispatcher's
+prediction was on file first (row E078p, commit ed0db53 18:32:05; runner 0772cc8 18:32:47; table 316b1c3
+18:55:07; the arm states it opened the prediction at 18:55:14; comparison 0ed5be7). All three lines hold:
+six-seed median P at W = 10 is 0.628 (predicted 0.55 to 0.66); the gap of the medians is 0.245 or 0.312
+(predicted at least 0.15); 3 of the 4 new seeds have P larger at W = 10 (predicted at least 3).
+
+| seed | P at W = 0, L = 13 | L = 14 | P at W = 10, L = 13 | L = 14 |
+|---|---|---|---|---|
+| 309 | 0.341 | 0.255 | 0.662 | 0.651 |
+| 310 | 0.301 | 0.316 | 0.492 | 0.427 |
+| 311 | 0.549 | 0.451 | 0.577 | 0.562 |
+| 312 | 0.263 | 0.192 | 0.719 | 0.622 |
+| 313 | 0.610 | 0.569 | 0.795 | 0.743 |
+| 314 | 0.759 | unusable: C(1; 10) = 0.002 | 0.733 | 0.635 |
+
+Six-seed median at W = 10 over L = 8, 10, 12, 13, 14: 0.839, 0.843, 0.749, 0.690, 0.628.
+
+![E078 persistence to L = 14, six seeds](figures/E078_persistence_L14_six.png)
+
+*P against L, thin lines per seed, thick lines the medians of the usable jobs; navy W = 0, crimson W = 10.
+The W = 0 point of 314 at L = 14 is not drawn.*
+
+**Dispatcher's reading.** Supported for W = 10: every thin crimson line goes down from 13 to 14 and the thick
+one loses 0.06 per spin over the last two steps, with no plateau. At that pace the six-seed median at L = 17
+would be near 0.44; my arithmetic, not a filed line. **The last step of the thick navy line overstates the
+fall at W = 0**: at L = 13 it is the median of six seeds and at L = 14 of five, and the seed that dropped out
+(314) had the highest value. On the same five seeds the W = 0 median goes 0.341 to 0.316 and the W = 10 median
+0.662 to 0.622, so the gap is 0.32 at L = 13 and 0.31 at L = 14; the median of the per-seed gaps goes 0.19 to
+0.18. I recomputed these from the table. So the arm's "grows to 0.312" compares five seeds with six; on equal
+seeds the gap is flat from 13 to 14, and it has not closed at any size. What was not foreseen: in 314 at
+W = 0 the correlation between neighbouring clicks falls from 0.0135 to 0.0020 while the click probability
+stays at 0.29. This is one of the three seeds whose W = 0 chain stops (K16). A W = 0 seed can become
+unusable for this statistic at a larger size, which is the weak point the Theorist named for the L = 17 run;
+314 is not among its six seeds.
+
 **The Theorist's proposal after E076 (2026-12-18 18:18; `reports/E074_theorist.md`, section 5).** No line it filed for
 the L = 17 chain is changed; the grounds are. Its extrapolation of the W = 10 persistence to L = 17 is now
 0.33 to 0.52, where it wrote 0.45 to 0.57 from six seeds. Its line for the four weaker seeds (median at least
