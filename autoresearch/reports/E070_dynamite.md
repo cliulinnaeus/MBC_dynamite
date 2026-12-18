@@ -86,3 +86,17 @@ Per seed, C_strat (the pooled-class C is in brackets). The error is from the spr
 3. **313 and 316 carry the largest C at W = 5 and 10** (0.08–0.17). These are the two seeds with the lowest r2 in E066, where the NV–P1 coupling is strongest. In the five weak seeds C_strat is +0.03 to +0.04 at W = 10.
 4. **The sweep has only one reset**, so lag 2 and C at the second reset exist only in traj_conv (two seeds).
 5. **The errors are statistical over the Haar states only.** Each cell has 50 draws, and the same draws are used in every cell. The sign counts across cells of one seed are therefore not independent tests.
+
+## Comparison with the dispatcher's prediction (E070p, 5f014d9), written after the table was committed (41909b4)
+
+- **(a) C > 0 in ≥ 8 of 10 seeds at W = 10:** 10/10 with the pooled-class C as defined, and 10/10 with C_strat. **Holds.**
+- **(b) C(W = 10) > C(W = 0) in ≥ 7 of 10 seeds:** 7/10 with the pooled-class C as defined (exactly at the threshold), 10/10 with C_strat. **Holds.**
+- **(c) traj_conv, both seeds:**
+  - Lag 2 ≥ 0.7 of lag 1: 313 gives 0.95 ± 0.03 (holds); 312 gives 0.57 ± 0.03 (**fails**, 4σ below 0.7).
+  - r3/r2 in [0.7, 0.9]: 0.854 (312) and 0.807 (313). Holds.
+- **Verdict by the rule on file** (wrong if either part of (c) fails in either seed): **wrong**, on the 312 lag-2 ratio alone. (a) and (b) hold.
+
+Not in the prediction:
+- At W = 0 the sign of C depends on the cooling frequency: positive below 4 MHz, negative from 4.5 MHz.
+- Compared at the same frequency, the W = 0 median is only +0.004, with 3 seeds clearly negative.
+- In 312 the lag-2 effect goes almost entirely through reset 2. In 313 it is a direct memory of reset 1.
