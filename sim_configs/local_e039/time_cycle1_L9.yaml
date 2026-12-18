@@ -1,0 +1,41 @@
+# E039 timing probe: one cycle of the traj_conv protocol at L = 9, 4 pairs in one task (seed 312, inits 14-17).
+physical:
+  N_p1: 8
+  Omega: 2.8284271247461903   # 2 * sqrt(2)
+  number_density_ppm: 100
+  d_min: 1.0e-9
+prunning:
+  dimer_cutoff_ratio: 1.33
+  include_single_cutoff: null
+  truncate_ensemble: null
+sampling:
+  n_realizations: 1
+  n_init_states: 4
+  point_seed: 312
+  init_state_seed: 14
+  use_Haar: true
+  pairs_per_task: 4
+simulation:
+  NV_state: "-X"
+  total_time: 200.0   # 100 steps at dt = 2.0, as traj_conv
+  dt: 2.0
+observables:
+  pairwise: false
+disorder:
+  onsite_enabled: true
+  W: 10.0
+output:
+  output_dir: "./results"
+  output_filename: "simulation_results.h5"
+  state_output_dir: "./final_state"
+  save_final_state: true
+hpc:
+  job_name: "local_e039_time_cycle1_L9"
+  partition: "shared"
+  account: "yao_lab"
+  gpu: false
+  use_shell: false
+  prune_zeros: true
+  time_minutes: 10
+  mem_mb: 2048
+  est_s_per_step: 0.5   # small L; the L = 17 default (11 s) trips the chunk guard
