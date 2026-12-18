@@ -78,4 +78,35 @@ signs are reversed: the bath *gains* in the + branch.
 
 ## Comparison with E064 section 3 and the E069 remark on 314 (Theorist)
 
-(After this table is committed.)
+Written after the table was committed (`72c6916`, 18:01:29; one typed ratio corrected in `b23a163`). Predictions:
+`E064_theorist.md` section 3, "One test"; `E069_theorist.md` section 3, the remark on 314.
+
+| line | predicted | found | verdict |
+|---|---|---|---|
+| E064: null g(4 MHz) < 0.003 | < 0.003 | 2.1e-4, 5.5e-5, 8.2e-4 | holds |
+| E064 "used up": g ≥ 0.05 at one ω′ or more, in each of 311, 314, 316 | 3 of 3 | 311 yes (0.097 at 8); 314 no (max 0.044); 316 no (max 0.015 at 3) | **fails** in 2 of 3 |
+| E064 wrong-if "dark": g < 0.01 at all four ω′ in ≥ 2 of 3 | — | 311: no; 314: no (0.040, 0.044); 316: no (0.0145 at 3 MHz) | not met, but 316 misses it by 0.005 at one frequency |
+
+**Reading.** The three stopped chains do not behave alike:
+- **311** is used up at 4 MHz and gives again higher up: about a tenth of its first cycle at 6–8 MHz, and 0.4 of
+  dE(1) over ten cycles. That is E064's picture.
+- **314** gives a little in the first cycle at 6–8 MHz (0.04) but takes energy over ten cycles. Close to dark.
+- **316** is dark at every drive, within ±0.015 of dE(1), and takes energy slightly at 6–8 MHz.
+
+So "used up only at the NV's splitting" holds for one seed of three. The controls give 3.5–7× more at 6–8 MHz.
+
+**E069 remark on 314 (two flows that cancel).**
+- **Holds:** at cycle 100 (T = 50 µs) the + branch takes 0.40 MHz out of the bath (weight 0.30) and the −
+  branch puts 0.17 MHz back (weight 0.70); they cancel to 5e-5 MHz.
+- **The signs are the other way round from E069's printed numbers.** E069 quotes the change over the *next*
+  cycle after the read-out (E065, m = 30, T = 200), where after a + the bath takes. Here, as the task asked, the
+  change is over the cycle that the read-out closes, and in that cycle a + means the bath gave. Both can hold:
+  the + cycle gives and the cycle after it takes back.
+- **Not special to 314:** two cancelling flows are present in every chain, stopped or not (the table above). In
+  the controls they simply do not cancel. In 311 the bath gains in the + branch, as E069 also notes from E065.
+
+**What does not fit:**
+- **"Dark at every drive" vs. "used up at the splitting" is not one answer for the three.** 316 is dark, 311 is used
+  up, 314 is in between.
+- **2 MHz heats in most chains, controls included** (g < 0 in 6 of 7). A drive below 4 MHz is not a test of a
+  used-up slice: there the NV gives energy to the bath.
