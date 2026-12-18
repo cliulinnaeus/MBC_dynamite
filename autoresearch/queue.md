@@ -349,8 +349,8 @@ Raised by E002: every fitted T₋/T₊ (N2, N3, C2, C5) mixes a fast plateau wit
   the couplings that orders the seeds (+0.87). **Checked 2026-12-18 17:56 (E072): the longer persistence at W = 10 is
   not the conservation of the P1's total S_z** (that part is at most 4 %). The Theorist's S(m) lines for the
   chain are dropped (they fail at L = 12); its C(l) lines stay, and it is writing the final form (E074).
-  Was open: how it changes with size (E071),
-  and how it changes with size (E071). **Answered 2026-12-18 17:27 by the dynamite arm (E073, `reports/E073_dynamite.md`):
+  Size (E071): the persistence falls with size at both W and the gap stays near 0.25 up to L = 13; what
+  it is at L = 17 is what the chain would measure. Code and cost: **answered 2026-12-18 17:27 by the dynamite arm (E073, `reports/E073_dynamite.md`):
   no code change is needed.** The per-trajectory records exist in default or chunk mode (batch mode, used
   by the July GPU runs, stores only averages and would make the run worthless); independent draws come from
   two config keys (`reset_seed_policy: per_trajectory` and a distinct `cycle_index` per cycle; different
