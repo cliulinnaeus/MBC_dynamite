@@ -221,6 +221,8 @@ By-product of E: the W = 10 cycle-1 states at ω_c = 4.0 for r314–318, which a
        frequencies, so a moving hole is told apart from one broad tilt read at three places.
     3. Mirror test two-sided: report the antisymmetric part (dip at −ω_c together with a peak at +ω_c).
     4. One panel per hole seed (r309, r310, r312, r315, r317), three cooling frequencies overlaid.
+    5. The r318 edge (E028): the edge statistic at the predicted splitting, read in the D1 spectra at 3.0 and
+       5.0 MHz, with the same controls as E028 (c ± 1, ± 2 MHz; the same centre in the nine other seeds).
 
 **Resource estimate:** about 28 000 core-h without D2 (range 20 000–45 000), 49 000 with it; 25 GB of states;
 3–4 days of wall time without D2, about a week with it, queue permitting.
