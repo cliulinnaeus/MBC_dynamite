@@ -6,7 +6,7 @@ experiment is logged as `keep` in `results.tsv`, or when an owner corrects its o
 How to read an entry:
 
 - **Status** says who stands behind the claim and whether a second arm has checked it. Only the entries under
-  "Established by this loop" at the end are `keep` (so far: K1 to K15), together with the E005 block under N1.
+  "Established by this loop" at the end are `keep` (so far: K1 to K16), together with the E005 block under N1.
 - **Owner** names the arm that produced the numbers, the experiments behind the entry, and the prediction
   that was on file first. Entries without this line belong to the arm named in their section heading. The
   Obsidian page of each agent is built from these lines.
@@ -2976,6 +2976,10 @@ drive (largest |J₀ᵢ| at or above 4 MHz in about half of the realizations), o
 burn. Also open: X(0) at L = 13 is clear in the same seeds that carry the narrow mark at L = 17 (309, 310,
 312, 315, 317; K12), here at W = 0 as well; whether the smaller realizations are sub-sets of the L = 17 ones
 has been asked.
+  Answered by the arm with E061: the n-spin realization of a seed is the first n draws of the L = 17 one,
+  with the box scaled to the same density (couplings times 16/n) and the same stream of onsite fields; only a
+  rejection for a minimum distance could break this, and that is not checked. So the agreement of the seed
+  lists is between related realizations, not a coincidence of labels.
 
 **Added by E062 (Theorist, 2026-12-18 16:39; `reports/E062_theorist.md`; theory, not a result).**
 
@@ -3008,6 +3012,67 @@ has been asked.
 **Cost and scope.** 53 minutes (36 for the split, 17 for the wait run), over the 30 minute limit of tier A.
 The task as sent named L = 7 to 12; the arm ran to L = 14, and L = 14 alone took 7343 cpu-seconds. Reported
 to the human.
+
+---
+
+### K16 · In the exact chain at L = 12 the bath energy given up per cycle falls slowly with the cycle number and ten cycles do not tell W = 0 from W = 10; by a hundred cycles three W = 0 seeds have stopped giving energy while their NV still depolarises
+
+**Owner.** Numerics (density matrix), E061, 2026-12-18. Report `reports/E061_density_matrix.md`, printed
+output `reports/E061_density_matrix_output.txt`. Prediction on file first: the dispatcher's, `results.tsv` row
+E061p (commit 8620e01, 16:30:52). Runner and statistics frozen before the run (`MBC_density_matrix` 953e4e3,
+16:34:20); table 335c4e7 before the comparison 5811dd5. Proposed by the Theorist as a free preparation for
+the chain of ten cycles at L = 17 (`reports/E060_theorist.md`, section 4 d).
+
+**Claim.** Chain without read-out, exact: 100 cycles at 4.0 MHz, the NV traced out and put back in −X after
+each. dE(m) is the change of the P1 energy (P1–P1 plus onsite) over cycle m.
+
+- Over ten cycles the fall of dE(m) is the same at W = 0 and W = 10. The dispatcher's prediction (W = 0 keeps
+  giving energy longer) fails.
+- The control at T = 200 μs behaves like the short cycles of 20 and 50 μs.
+- After the fact, not a fixed statistic: at m = 100 the order is the reverse of the prediction. W = 0 gives
+  less than W = 10 in 9 of 10 seeds, and three W = 0 seeds (311, 314, 316) have stopped.
+- The energy given up in 100 cycles is the same at both W.
+
+**Numbers.** L = 12, seeds 309 to 318, all 60 chains usable (dE(1) < 0). Checks: trace 6e-14; the state after
+cycle 1 equals the E037 code exactly.
+
+| T (μs) | W | median dE(1) (MHz) | median r10 | median r100 | pooled, m = 10 | pooled, m = 100 | median energy after 100 cycles (MHz) | seeds with r10(W = 0) > r10(W = 10) |
+|---|---|---|---|---|---|---|---|---|
+| 20 | 0 | −0.348 | 0.399 | 0.100 | 0.248 | 0.038 | −5.70 | 4 of 10 |
+| 20 | 10 | −0.281 | 0.364 | 0.131 | 0.377 | 0.101 | −5.81 | |
+| 50 | 0 | −0.479 | 0.327 | 0.046 | 0.214 | 0.029 | −6.13 | 5 of 10 |
+| 50 | 10 | −0.325 | 0.351 | 0.121 | 0.355 | 0.091 | −6.42 | |
+| 200 | 0 | −0.538 | 0.266 | 0.034 | 0.198 | 0.025 | −6.55 | 3 of 10 |
+| 200 | 10 | −0.350 | 0.313 | 0.109 | 0.349 | 0.089 | −6.82 | |
+
+r10 = dE(10)/dE(1), r100 = dE(100)/dE(1). Predicted: at least 7 of 10 and a ratio of medians of at least 1.5
+at T = 20 μs; found 4 of 10 and 1.10. Seeds 311, 314, 316 at W = 0: r100 between 7e-6 and 2e-3 at every T,
+while the NV still ends each cycle with p₊ = 0.28 to 0.30 (311, 314) and 0.10 (316). At W = 10 the onsite
+term carries most of dE(1) in 7 of 10 seeds, and the P1–P1 term is positive in 309, 315, 316.
+
+![E061 energy per cycle](figures/E061_energy_per_cycle.png)
+
+*|dE(m)|/|dE(1)| against the cycle number, log-log, one panel per cycle length. Navy: W = 0. Crimson:
+W = 10. Thin lines: seeds. Thick lines: medians.*
+
+**Dispatcher's reading.** Supported, and my prediction is wrong. The two thick lines lie on each other up to
+about m = 30 in all three panels; the crimson bundle is tight, and three thin navy curves fall away from
+m ≈ 5 on. I recounted the paired counts from the printed table (4, 5, 3 of 10; and 9 of 10 at m = 100 for
+T = 20 μs). Three remarks.
+
+1. From r10 ≈ 0.35 and r100 ≈ 0.12 at W = 10 the fall is close to m^−0.45 (two points, my arithmetic, not a
+   fit). A sum of such terms keeps growing: after 100 cycles the bath is not exhausted at W = 10.
+2. The NV's lost polarisation is not a measure of cooling. In 311 and 314 at W = 0 the NV ends every late
+   cycle 30 % depolarised and the bath energy does not move. These are the two strongly tilted seeds of K14.
+   The arm's guess of a trapped state of the bath at W = 0 is not tested.
+3. What it means for the chain of ten cycles at L = 17 (E060, first choice). Its energy lines read "at
+   W = 10 the energy given up in cycle 10 is below half of cycle 1; at W = 0 above a third". At L = 12 both
+   W sit at 0.27 to 0.40, inside both lines at once. If L = 17 behaves like L = 12, ten cycles will not
+   separate W by the energy; the difference shows near m = 30 to 100 and with the opposite sign. This is
+   L = 12 and says nothing firm about L = 17. Sent to the Theorist as E064.
+
+**Does not fit, not explained.** Why three W = 0 seeds stop; why the cycle length does not matter (T = 200 μs
+was meant as the control where nothing refills); why the total after 100 cycles is the same at both W.
 
 ---
 
