@@ -215,18 +215,18 @@ def main() -> None:
                 ax.plot(x, o["D"], "o", ms=5, color=cols[c] if filled else "white",
                         mec=edge(cols[c]) if filled else cols[c], mew=0.8, zorder=3)
             if q["follows_main"]:
-                ax.text(i, 1.0, "follows", transform=ax.get_xaxis_transform(), ha="center", va="top", fontsize=6.5)
+                ax.text(i, 1.01, "follows", transform=ax.get_xaxis_transform(), ha="center", va="bottom", fontsize=7)
         ax.text(1.01, 0.5, f"$W$ = {W}", transform=ax.transAxes, rotation=270, va="center", ha="left")
     hd = [Line2D([], [], ls="", marker="o", ms=5, color=cols[c], mec=edge(cols[c]), label=f"{c:g} MHz") for c in D2]
     hd += [Line2D([], [], ls="", marker="o", ms=5, mfc="white", mec="0.3", label="open: below cut"),
            Line2D([], [], ls="", marker="x", ms=4, color="0.3", label="unmeasurable")]
-    axes[0, 0].legend(handles=hd, loc="upper left", fontsize=6.5, ncols=8, bbox_to_anchor=(0, 0.93))
+    axes[0, 0].legend(handles=hd, loc="lower center", fontsize=7, ncols=8, bbox_to_anchor=(0.5, 1.07))
     axes[-1, 0].set_xticks(range(10))
     axes[-1, 0].set_xticklabels([f"r{r}" for r in SEEDS])
     axes[-1, 0].set_xlim(-0.6, 9.6)
     axes[1, 0].set_ylabel(r"on − off, $D$ (MHz$^{-1}$)")
-    fig.suptitle("D2 cooling frequencies; error bars err ⊕ σ$_W$; grey: the seed's null windows; dashed: largest null")
-    fig.tight_layout(h_pad=0.6, w_pad=0.4)
+    fig.suptitle("D2 cooling frequencies; error bars err $\oplus$ $\sigma_W$; grey: the seed's null windows; dashed: largest null")
+    fig.tight_layout(h_pad=1.2, w_pad=0.4)
     fig.savefig(os.path.join(FIG, "C6_D2_on_off.png"))
     print("\nwrote figure")
 
