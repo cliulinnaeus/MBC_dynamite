@@ -6,7 +6,7 @@ experiment is logged as `keep` in `results.tsv`, or when an owner corrects its o
 How to read an entry:
 
 - **Status** says who stands behind the claim and whether a second arm has checked it. Only the entries under
-  "Established by this loop" at the end are `keep` (so far: K1 to K8), together with the E005 block under N1.
+  "Established by this loop" at the end are `keep` (so far: K1 to K9), together with the E005 block under N1.
 - **Owner** names the arm that produced the numbers, the experiments behind the entry, and the prediction
   that was on file first. Entries without this line belong to the arm named in their section heading. The
   Obsidian page of each agent is built from these lines.
@@ -214,6 +214,11 @@ against the other (right).*
 
 **Dispatcher's reading.** Supported: bottom centre shows the W = 10 mean reaching about 8 at 4.0 MHz with a
 large error bar, and W = 0 and 5 near 2 to 3.
+
+**Revised by E041 and E044 (2026-12-17; see N3 and K9).** The fitted means above mix plateau and tail. In
+fit-free form the mean tail ratio at 4.0 MHz is 2.15 ± 0.08, 1.70 ± 0.02, 1.80 ± 0.06 at W = 0, 5, 10 (150
+realizations): it does not grow with W. What changes is the level away from resonance, which falls from
+about 2 to 1.15.
 
 ### N3 · The sharp probe resonance grows with W
 
@@ -1757,6 +1762,75 @@ to keep growing. The cool_cycle chains exist, and the Theorist's prediction per 
 on file (E032, `reports/E032_theorist.md`, not repeated here so that the arm sorts blind). One clause of it
 can be checked already, since its author wrote it without reading E030: the unread echo after two resets
 below 1.5 kHz in r312 and below 4 kHz in r313. Measured −0.10 ± 0.17 and −2.11 ± 0.60: it holds.
+
+---
+
+### K9 · After one cycle the ±X probe asymmetry is broad in probe frequency at W = 0 and confined to the cooling frequency at W = 10
+
+**Owner.** Numerics (dynamite). Experiments: E044, E041. Prediction: dispatcher (queue.md at commit 9e4d7be).
+
+**Claim.** One cooling cycle at 4.0 MHz, then a +X or −X probe at frequency ω_d, L = 17, 150 realizations.
+The ratio of the two tail rates, κ₊/κ₋ (fit-free, E007's definitions), is 1.55 to 2.26 at every probe
+frequency from 1 to 8 MHz at W = 0. At W = 10 it is 1.80 ± 0.06 at 4.0 MHz and 1.12 to 1.19 at every point
+0.5 MHz or more away. W = 5 lies between (1.70 on resonance, 1.32 to 1.43 away).
+
+**Numbers.** Mean over realizations ± error over realizations; in brackets the share with an undefined tail
+rate.
+
+| ω_d (MHz) | W = 0 | W = 5 | W = 10 |
+|---|---|---|---|
+| 1.0 | 2.07 ± 0.16 (37 %) | | |
+| 2.0 | 2.26 ± 0.14 (12 %) | 1.61 ± 0.14 | 1.18 ± 0.03 |
+| 3.0 | 2.01 ± 0.07 | 1.40 ± 0.03 | 1.14 ± 0.02 |
+| 3.5 | 1.89 ± 0.06 | 1.90 ± 0.48 (median 1.31) | 1.19 ± 0.04 |
+| 3.75 | | 1.40 ± 0.03 | 1.30 ± 0.10 |
+| 4.0 | 2.15 ± 0.08 | 1.70 ± 0.02 | 1.80 ± 0.06 |
+| 4.25 | | 1.39 ± 0.02 | 1.19 ± 0.02 |
+| 4.5 | 1.75 ± 0.05 | 1.37 ± 0.02 | 1.15 ± 0.01 |
+| 5.0 | 1.71 ± 0.04 | 1.37 ± 0.02 | 1.12 ± 0.01 |
+| 6.0 | 1.63 ± 0.03 | 1.32 ± 0.02 | 1.12 ± 0.01 |
+| 8.0 | 1.55 ± 0.04 | | |
+
+Medians are 0.1 to 0.4 lower and have the same shape. The plateau ratio has no peak at 4.0 MHz.
+
+**Prediction on file first** (dispatcher, commit 9e4d7be at 22:53:05; analysis commit 0a5d162 at 22:56:31):
+at W = 0 the mean tail ratio stays above 1.5 over at least ±1 MHz around ω_c; at W = 10 it is below 1.2
+everywhere more than 0.25 MHz from ω_c. Both hold. At W = 10 the points at 2.0 and 3.5 MHz are within one
+error of the 1.2 line. A third clause (ratio 1 without a cooling cycle) was dropped before the run: for a
+maximally mixed bath the two probe curves are equal by linearity, so it tests nothing, and no such run
+exists.
+
+**How blind the prediction was.** It was written after E041, which gave the tail ratio on the ±0.5 MHz fine
+scan of 10 seeds (2.0 flat at W = 0; 1.1 with a peak of 1.6 at W = 10). The prediction extends that to a
+range and a sample (150 realizations, 1 to 8 MHz) that had only ever been analysed with fitted times. It is
+an extrapolation that could have failed, not a guess from nothing.
+
+![N2_tail_ratio_width](figures/N2_tail_ratio_width.png)
+*Tail ratio κ₊/κ₋ against probe frequency, log scale: single realizations (thin), median (dashed), mean with
+error over realizations (red). Realizations with an undefined tail rate are left out.*
+
+**Dispatcher's reading.**
+- *The three panels differ in the level away from 4.0 MHz, not in the peak.* Left: the red curve lies near 2
+  from 1 to 4 MHz and falls slowly to 1.55 at 8 MHz. Right: it lies at 1.15 and rises only at 4.0 MHz, with
+  3.75 MHz half-way (1.30). The single realizations show the same: at W = 10 the bundle is tight around 1.1
+  to 1.2 and nearly every line has the peak; at W = 0 the bundle is a wide band from 1 to 4.
+- *The value on resonance is about the same at every W* (2.15, 1.70, 1.80). What disorder removes is the
+  asymmetry everywhere else. N2 and N3 said "the resonance grows with W"; in fit-free form it is the
+  background that shrinks.
+- *What it does not show.* That the bath as a whole is colder at W = 0. A ratio of 2 at every frequency is
+  far more than the energy removed in one cycle allows for uniform cooling (C6: β from the energy is 0.006
+  per MHz, which gives a ratio of 1.02 at 4 MHz), and it falls with frequency where a thermal ratio would
+  rise. The probe sees the NV's neighbourhood. The claim is about the width of what the NV sees.
+- *Limits.* One cooling frequency. Files averaged over the initial states, so the errors are spreads over
+  realizations, with heavy tails. Up to 38 of 150 realizations missing per point at W = 10 (unfinished July
+  tasks); the mean over the realizations present at all points agrees within errors. The W = 0 point at
+  4.0 MHz comes from a different job than its neighbours, so the small W = 0 peak here is not evidence by
+  itself (E041 shows it in three seeds). At W = 0 and 1.0 MHz, 37 % of the realizations have no decaying
+  tail; that mean is a selected sample. The W = 10 background is 1.12 to 1.19, not 1.
+- *Same arm, same code.* The independent check is the prediction on file, not a second code.
+
+Report `reports/E044_dynamite.md`, numbers `reports/E044_numbers.json`, script
+`scripts/ar_E044_tail_ratio_width.py`.
 
 ---
 
