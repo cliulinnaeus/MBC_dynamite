@@ -69,4 +69,24 @@ Old seeds 309–318 (E065) are grey, new seeds 324–336 crimson; the diagonal i
 
 ## Comparison with the dispatcher's prediction (E068p)
 
-(After this table is committed.)
+Written after the table was committed (`b52136e`, 17:13:10; one rank statement corrected in `5eb93e5`, no
+number changed). Prediction: `results.tsv` row E068p.
+
+| line | predicted | found | verdict |
+|---|---|---|---|
+| (a) C(1; 10) larger at W = 10 than at W = 0 | ≥ 10 of 13 | 11 of 13 | holds (one above the bar) |
+| (b) C(4)/C(1) larger at W = 10 | ≥ 10 of 13 | 13 of 13 | holds |
+| (c) C(1; 10) > 0 at both W | 13 of 13 | 13 of 13 (also at W = 5) | holds |
+| wrong if (a) or (b) < 10, or any C(1; 10) ≤ 0 | — | not met | **keep** |
+
+**Old and new seeds together** (309–318 from E065 plus 324–336): n_a = 21 of 23, n_b = 23 of 23, n_c = 23 of 23 at
+both W.
+
+**What does not fit, or needs care:**
+- n_a has two exceptions, 331 and 333, both with small p₊ (0.039, 0.054 at W = 10). There C(1; 10) is a little
+  smaller at W = 10. The persistence C(4)/C(1) is the cleaner separator: 23 of 23, with no exception.
+- The W = 10 values spread widely: C(1; 10) from 0.040 to 0.315 (330), and N3 from 82 to 10 400. A trajectory run
+  would see the effect in a few seeds with a few hundred click pairs, but needs thousands in most. The W = 0
+  medians need about 3 000.
+- W = 5 sits between W = 0 and W = 10 in 12 of 13 (C(1)) and 13 of 13 (C(4)/C(1)). This was not part of the
+  prediction.
