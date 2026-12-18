@@ -63,4 +63,27 @@ one panel per (W, T); thin lines are the far share per seed with X(0) > 0.
 
 ## Comparison with E062 section 3 (Theorist)
 
-(After this table is committed.)
+Written after the table was committed (`aefc372`, 16:53:26). Spec and prediction: `E062_theorist.md` section 3
+(commit a4dd63e).
+
+| E062 statement | found | verdict |
+|---|---|---|
+| Wrong-if "strong coupling": r ≥ 0.8 | r = −0.08 (valid cell); −0.07, 0.00, −0.05 (void cells) | not met: "strong coupling" stands |
+| Wrong-if "finite burn, second order": r ≤ 0.5 | met in the valid cell (W 10, T 20) | **"finite burn" is wrong** there |
+| Derived check: X(0) ∝ λ² by λ = 1/16 | holds only at W 10, T 20 (0.251); 0.44–0.51 elsewhere | the second-order regime is not reached at λ = 1/32 at T = 200 µs, or at W 0, T 20 |
+| Consequence 3: in second order the shares do not depend on λ | where the curves flatten (1/16 → 1/32), the shares are flat: population ≈ 1, far ≈ 0 | holds, with the second-order far share ≈ 0 |
+| Consequence 2: second-order far coherences exist, about 1/40 of the moved population at T = 20 | far share at λ = 1/32 between −0.05 and 0.00 | consistent with a small second-order part; not resolved from 0 |
+| Guess: r < 0.5 at T = 200 µs | trend agrees (c 0.55, 0.62 → ≈ 0), but both T = 200 cells are void | not scored |
+| Guess: r > 0.5 at T = 20 µs, W = 10 | r = −0.08 | **wrong** |
+
+**Reading.** The far coherences of K15 need the strong NV–P1 coupling. Scaled down, the burned slice becomes
+population: share 0.94–1.03 at λ = 1/32, with in-window coherence ≤ 0.08 except one point. That is E036's
+weak-coupling picture. At the real coupling, about half of X(0) is far coherence. This holds at both W and
+both T.
+
+**What does not fit:**
+- The λ² check fails in three of the four cells. There the decision is void by the rule, even though the trend is
+  the same as in the valid cell.
+- The usable seed list changes with λ in every cell, by up to 3 seeds. On the fixed lists c falls the same way,
+  but r_fixed at W 10, T 20 is −0.34: the far share turns negative, not zero, in a few seeds at small λ
+  (thin lines below 0).
