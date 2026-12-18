@@ -305,6 +305,8 @@ points also sitting above y = x, by less. A figure of the ratio itself per W is 
 
 ### C3 · The NV splitting depends on the P1 configuration
 
+**Owner.** Theorist; Numerics (dynamite). Experiments: E010, E026.
+
 **Claim.** With the NV–P1 Ising term kept, ω_NV(b) = 2√(Ω²/2 + b²), b = Σᵢ (J₀ᵢ/4)·sᵢ per P1 z-configuration.
 The bare S(ω) neglects this. The formula is exact for static b. That it causes the gap in C2 is a
 **hypothesis**.
@@ -353,6 +355,45 @@ flanks; grey dashed line: ω_c = 4.0 MHz; triangles: smoothed minimum within ± 
 What is left of C3 as an explanation: the hole is seen at the cooling frequency in the seeds whose NV is
 weakly coupled, and not at the shifted frequency in the seeds that are strongly coupled. Whether the hole
 follows ω_c is what the frequency sweep tests.
+
+**E026 (dynamite, 2026-12-17, `keep`): the second arm, with its own statistic, finds no hole at any displaced
+position.** December data at 4.0 MHz, the E005 depth (dip ± 0.10 MHz against flanks at 0.30 to 0.60 MHz,
+error with the flank choice), centred at the position the couplings predict and at −4.0. Report
+`reports/E026_dynamite.md`, numbers `reports/E026_numbers.json`, script
+`scripts/ar_E026_predicted_hole_positions.py`.
+
+| Seed | predicted \|ω\| (MHz) | z at the predicted centre, W = 0 / 5 / 10 | z at −4.0, W = 0 / 5 / 10 |
+|---|---|---|---|
+| r311 | 4.63 | −0.9 / 0.4 / 1.4 | 1.0 / 0.5 / −3.9 |
+| r314 | 4.57 | 0.3 / −0.1 / 1.7 | 2.8 / −1.6 / 1.8 |
+| r318 | 7.35 | 1.9 / 1.9 / −0.9 | −0.8 / 0.1 / −0.1 |
+| r309 | 4.03 | 3.9 / 9.4 / 7.6 | 4.5 / 9.4 / 7.8 |
+| r310 | 4.03 | 3.0 / 6.5 / 6.8 | 2.7 / 5.6 / 6.3 |
+| r312 | 4.05 | −2.0 / 4.9 / 4.4 | −0.4 / 3.3 / 3.3 |
+
+r313 and r316 (predicted near 13.7 to 14.0 MHz) cannot be measured, S₀ is too weak there. Controls: the
+centres shifted by ±1 MHz give 3 of 60 above 3 errors for the predicted centres and 0 of 60 for −4.0; none
+of 120 above the calibrated cut of 7.1. A scan for the best centre within −4.0 ± 0.6 MHz gives 6 of 30 above
+7.1 against 1 of 60 in the same scan around −2.0 and −6.0: r309 at 4.005 and 4.065, r310 at 4.070 and 4.105,
+r315 at 4.025 (the spectrum that also passes at −6.0), and r311 at 3.52 for W = 10, which is at the level the
+controls give by chance. **The 6-error dip of r314 at W = 10 in E010 does not hold with the narrower window**
+(depth 0.091 ± 0.054): E010's ±0.2 MHz window with flanks 0.6 to 1.0 MHz away picked up a broad low region.
+
+![C3_hole_position_E005_statistic](figures/C3_hole_position_E005_statistic.png)
+*S₁/S₀ per seed for the three W (0.05 MHz boxcar, display only). Red band: the predicted dip window. Dotted
+line: −4.0 MHz.*
+
+**Dispatcher's reading.** Supported, with one thing the statistic cannot see. r311: flat through the red
+band. r314: nothing localized in the band; at W = 10 a low stretch of 0.6 to 0.75 from −4.9 to −4.5 that is
+wider than the band. r309 and r310: the dip, with band and dotted line on top of each other, so at 4.0 MHz
+alone the prediction and the drive frequency are the same statement for the five weak seeds; cooling at 3.0
+and 5.0 (block D1) separates them. **r318 is not a plain miss:** in all three W the curve steps down from
+about 1.05 to about 0.75 right at the red band and stays low from −7.3 to about −5. That is an edge at the
+predicted frequency, not a dip, and a dip-against-flanks statistic returns zero for an edge by construction.
+So "absent at r318" holds for a localized hole, and the figure raises a different question: whether the
+strongly coupled seeds lose weight over a band that ends at the predicted splitting. Passed to the Theorist.
+r313 and r316 are noise beyond 10 MHz, as the owner says. With E010 and E026 together, C3 as a rule for the
+position of a *localized* hole is contradicted by both arms.
 
 ### C4 · Two widths
 

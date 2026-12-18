@@ -46,7 +46,9 @@ result was opened. The arm is therefore **not blind to three items**: the predic
 seeds predicted to have no hole near ω_c, and the predicted diagonal over off-diagonal ratio. It fixed its
 F10 hole statistic in `plan.md` (commit 122e3bc) with the E005 windows, which were written before it read
 the summary, and disclosed this there. The summaries are now removed from both files (they remain in the git
-history). Everything else in E011 is still blind for the arm.
+history). Everything else in E011 is still blind for the arm. Added 2026-12-17: for E026 the arm read
+`reports/E010_theorist.md`, which shows the E011 hole positions at 4.0 MHz (not those at 3.0 or 5.0); the arm
+disclosed it in its report.
 
 F9 (download, process) and F10 (analysis) are not submissions; tier A for the dynamite arm may start again
 once F7 is on the cluster and the human has decided on F8, or earlier if the human says so.
@@ -62,7 +64,6 @@ once F7 is on the cluster and the human has decided on F8, or earlier if the hum
 | id | Agent | Sent | Task | State |
 |---|---|---|---|---|
 | E025 | density matrix | 2026-12-16 | Echo off resonance: period scans at ω = 3.0, 5.0 and 8.0 MHz, L = 7, m = 100. Predictions on file: E001 b (echo survives at 3.0 and 5.0) and E018 (ω = 8 separates the tilt picture from "nearest P1"). At most 4 processes | **paused** at the human's request before any result existed; runner and evaluation with thresholds fixed beforehand are committed in that repo (f60eafc); a few minutes to redo (4 processes). **Resumes only when the human types "continue E025" in the density-matrix session** (the arm's own promise to the human; confirmed 2026-12-17) |
-| E026 | dynamite | 2026-12-17 | The E010 test again with the arm's own statistic: the E005 depth, centred per seed at the hole position the Theorist predicted from the couplings (`reports/E010_theorist.md`), against the same statistic centred at −4.0. Verdict on C3 so far rests on the Theorist's script alone. December data at 4.0 MHz only, one process, short | sent 20:30 |
 | E027 | Theorist | 2026-12-17 | The broad tilt of ⟨S₁⟩/⟨S₀⟩ in the D1 first look is the same for the three cooling frequencies. Is it what uniform cooling gives? Slope from the bath energy removed in one cycle and the second moment of the bath Hamiltonian, no free parameter, per W; compare with `reports/F8_D1_numbers.json`. Not blind: the numbers are in `findings.md` | sent 20:30 |
 
 Done so far:
@@ -72,6 +73,7 @@ Done so far:
 | E001 | Theorist | Predictions on file for E003 (a), the off-resonance echo (b) and where the cold sits (c). `reports/E001_theorist.md` |
 | E002 | dynamite | `keep` → K1: at W = 10 the wing ratio ranks with the nearest NV–P1 coupling, not with η |
 | E005 | dynamite | Dip at −4.0 MHz against its local baseline with a flank-aware error: a localized hole in 2 of 10 seeds (r309, r310), `keep`; N1 in `findings.md`. N5 figure done. **Left over:** figures for N6 and I5 (old data to be found through notebooks, put off while on battery); N5 part (ii), the July GPU data not located |
+| E026 | dynamite | E010 repeated with the E005 statistic: no localized hole at any displaced position, r314's success in E010 does not hold; `keep`, under C3 in `findings.md`. The dispatcher reads an edge at the predicted 7.35 MHz in r318 |
 | E004 | density matrix | Figures for D2 to D5 and X1; D1 to D3 and X1 reworded by the owner. `discard`, pending the cross-code check |
 | E007 | dynamite | `keep` → K2: the fast drop of the NV energy is static-field dephasing, no free parameter. K1 extended to W = 5 |
 | E009 | dynamite | `keep` → K3: in one cycle 57 to 72 % of the NV's energy gain comes out of the bath; the bath share falls with the nearest NV–P1 coupling (ρ = −0.72 to −0.90). My prediction that the bath does not move at the plateau failed |
