@@ -1063,6 +1063,9 @@ Grey band: η = 2 to 3.*
   isolation of the bond, over three decades. I5 stays a working hypothesis and should be reworded by its
   owner. One time, one W, no second arm.
 
+**Reworded by its owner (E047 report, 2026-12-17):** isolation sets a smooth overshoot of the bond correlation
+above its thermal value (about 10 for P1–P1 and about 60 for NV–P1 bonds at η > 1), with no threshold.
+
 Numbers `reports/I5_numbers.json`, script `scripts/ar_I5_isolated_clusters_figure.py`.
 
 ---
@@ -1235,6 +1238,43 @@ above the line in every panel (c_pred ≈ 0.3, measured 0.5).
 - **A suggestion of mine that E009 refuted.** I read this figure as saying that the energy of the fast drop goes
   into the NV–P1 term and not out of the bath. E009 measured it: at the plateau the NV–P1 term takes only 0.5
   to 0.7 of the NV change, and the bath already gives 0.3 to 0.5. See K3.
+
+**Two of the Theorist's follow-up checks (E047, Numerics (dynamite), 2026-12-17; predictions on file since
+2026-12-16 in `reports/E006_theorist.md`): neither supports its preferred reading; `discard`.** The open
+point of K2 is why the plateau lies below the static-field value and why c₋/c₊ is not 1. The Theorist offered
+(A) early energy exchange with a cooled bath, which predicts a peak of c₋/c₊ at the cooling frequency, and
+(B) a bath Hamiltonian that depends on the NV state, which predicts no peak and a larger ratio at 3.5 than
+at 4.5 MHz. It called (A), with low confidence.
+
+- *S3, plateau ratio at 4.0 MHz against the wings, paired over 150 realizations (medians; the means are
+  driven by outliers):* 4.0 minus the mean of 3.5 and 4.5 is −0.0001 / +0.0002 / +0.0002 at W = 0 / 5 / 10,
+  against c₋/c₊ − 1 of 0.005 to 0.06. No peak. In the weakly tilted realizations the ratio of
+  (c₋/c₊ − 1) at 4.0 to the wings is 1.04 / 1.04 / 1.09, where (A) needs at least 1.3. 3.5 minus 4.5 is
+  +0.0057 [+0.0036, +0.0086], +0.0023 [+0.0010, +0.0045], +0.0023 [+0.0004, +0.0057]. That is the pattern of
+  (B). The arm's caveat: a static tilt that grows as the frequency falls gives 3.5 above 4.5 too, so this
+  rules out (A) as the main cause without establishing (B).
+- *S2, plateau deficit against the decay of the bath correlator, r309 to r318, W = 5 and 10 (20 points):*
+  rank correlation +0.03 [−0.41, +0.44] at 2 μs and +0.39 [−0.09, +0.71] at 10 μs; W = 5 above W = 10 in 7
+  and 8 of 10 realizations. With the time-dependent prediction of E012 in place of the static one, +0.40 and
+  +0.48 [+0.02, +0.79]. The prediction asked for ρ ≥ 0.5 and 8 of 10: the count is met at 10 μs, the
+  correlation is not. Within one W the correlation is 0.0 to 0.5; most of the pooled value is the difference
+  between the two W. Twenty points do not decide it.
+- *S4 cannot be done:* every probe run follows a cooling cycle.
+
+![K2_S2_S3_checks](figures/K2_S2_S3_checks.png)
+*Left: paired differences of the plateau ratio per realization (small symbols), with median and 95 % interval;
+circles: 4.0 MHz minus the wings; squares: 3.5 minus 4.5 MHz. Right: plateau deficit in units of c(1 − c)
+against the decay of the bath correlator at 2 and 10 μs.*
+
+**Dispatcher's reading.** Left: the three circles sit on zero; the three squares sit above it by 0.002 to
+0.006, with intervals that exclude zero, the W = 10 one barely. The clouds span ±0.1, so these are statements
+about medians of wide distributions. Right: no trend that the eye can follow; two points lie below −1 and
+one above 2. I read S3 as a clear no to a plateau peak (consistent with E041 and E044) and S2 as undecided.
+The question E043 raised, why c₋/c₊ exceeds 1 in tilted realizations, is not settled by either: E043's
+estimate from exchange within 2 μs has the right sign and order, and S3 says that exchange does not know the
+cooling frequency.
+
+Report `reports/E047_dynamite.md`, numbers `reports/E047_numbers.json`.
 
 ### K3 · In one cycle most of the NV's energy change comes out of the bath, and the bath's share falls with the nearest NV–P1 coupling
 
