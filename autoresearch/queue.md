@@ -13,7 +13,7 @@ logged as `discard`, the dispatcher's among them (bond energies at W = 10; the r
 E057). **The frequency sweep is finished: F10 complete 2026-12-18 15:37**, notebook
 `notebooks/analysis/MBC_reset/freq_sweep.ipynb` (not committed). The dynamite arm is idle. **2026-12-18 16:30: E037 done, `keep` K15** (L = 7 to 14: the burned slice is not
 population of the bath; about half is coherence between far-apart levels, gone within 20 μs with the NV decoupled, same at W = 0 and 10; the lifetime
-spec E036 has to be rewritten). **2026-12-18 16:48: E061 done, `keep` K16** (L = 12 chain: ten cycles do not tell W = 0 from W = 10 by the energy per cycle). E062 done (lifetime run withdrawn as a waiting run; a snapshot run proposed in its place). **2026-12-18 16:55: E063 done** (the far coherences of K15 need the strong NV–P1 coupling; one valid cell of four). **2026-12-18 17:04: E065 done, `keep` K17** (L = 12: a + outcome is followed by more + outcomes in every seed; larger and longer lived at W = 10, noticed after the run). E064 done (energy lines of the ten-cycle chain withdrawn; check on existing L = 17 data first). **2026-12-18 17:14: E068 done, `keep` under K17** (the click correlation lasts longer at W = 10 than at W = 0 in 23 of 23 seeds at L = 12). Running: density matrix E071 (its change with size); Theorist E069 (the click correlation). **2026-12-18 17:09: E066 done, `keep` K18** (L = 17: cycle 2 takes 0.78 of cycle 1 at both W). **2026-12-18 17:15: E070 done, `keep` under K17** (L = 17: the first reset already separates W = 10 from W = 0 in 10 of 10 seeds). Dynamite idle. Waiting for the human: the order and content of the next tier B run (chain of 10
+spec E036 has to be rewritten). **2026-12-18 16:48: E061 done, `keep` K16** (L = 12 chain: ten cycles do not tell W = 0 from W = 10 by the energy per cycle). E062 done (lifetime run withdrawn as a waiting run; a snapshot run proposed in its place). **2026-12-18 16:55: E063 done** (the far coherences of K15 need the strong NV–P1 coupling; one valid cell of four). **2026-12-18 17:04: E065 done, `keep` K17** (L = 12: a + outcome is followed by more + outcomes in every seed; larger and longer lived at W = 10, noticed after the run). E064 done (energy lines of the ten-cycle chain withdrawn; check on existing L = 17 data first). **2026-12-18 17:14: E068 done, `keep` under K17** (the click correlation lasts longer at W = 10 than at W = 0 in 23 of 23 seeds at L = 12). Running: density matrix E071 (its change with size); Theorist idle after E069 (2026-12-18 17:22: the sign explained, a number from the couplings orders the seeds, the chain respecified for the click record). Dynamite E073 (can that chain run on the existing code, and its cost). **2026-12-18 17:09: E066 done, `keep` K18** (L = 17: cycle 2 takes 0.78 of cycle 1 at both W). **2026-12-18 17:15: E070 done, `keep` under K17** (L = 17: the first reset already separates W = 10 from W = 0 in 10 of 10 seeds). Dynamite idle. Waiting for the human: the order and content of the next tier B run (chain of 10
 cycles with per-trajectory outcome bits, lifetime run, four-seed test of E056); the per-trajectory chain
 at L = 17.
 For reading: `AR Home` and one page per agent under `Agents/`.
@@ -76,7 +76,7 @@ once F7 is on the cluster and the human has decided on F8, or earlier if the hum
 | id | Agent | Sent | Task | State |
 |---|---|---|---|---|
 | E071 | density matrix | 2026-12-18 17:14 | How the persistence of the click correlation changes with size: C(4; 10)/C(1; 10) at L = 8, 10, 12 (on file) and 13 if it fits, seeds 309 to 318, W = 0 and 10, T = 200 μs. **Dispatcher's prediction, on file before sending:** (a) at W = 0 the median is lower at L = 12 than at L = 8 by at least 0.05; (b) at W = 10 it differs by less than 0.10; (c) the gap between W = 10 and W = 0 is larger at L = 12 than at L = 8 by at least 0.05. Wrong if any fails | sent |
-| E069 | Theorist | 2026-12-18 17:04 | Read E065 (K17). Why is the click correlation positive in every seed, what sets its size and its persistence, and what does it do to the standing of the ten-cycle chain (the estimate of E064 was 0.02; found 0.05 to 0.09 at W = 10)? One prediction from the couplings alone that the arm can check | sent |
+| E073 | dynamite | 2026-12-18 17:22 | For the human's choice, no plan and no run: can the Theorist's click-record chain (E069 section 8) be run with the existing code and configs alone, and what does `BENCHMARKS.md` give for its cost? Tier A: reading the code, the arithmetic, and at most one local test at small L | sent |
 
 Done so far:
 
@@ -135,6 +135,7 @@ Done so far:
 | E066 | dynamite | `keep` K18, the dispatcher's prediction `discard`: at L = 17 the second cooling cycle takes 0.78 of the bath energy of the first at W = 0 and at W = 10 alike (paired difference −0.010 ± 0.016; seeds 0.57 to 0.88). Close to the independent-line value 0.75, far from a refilling bath. Nearest to the Theorist's branch "do not run the ten-cycle chain for the energy record". New caveat: all seeds and runs share the same 50 reset draws. After the fact: at W = 0 the ratio falls with the cooling frequency, at W = 10 it is flat. 30 s |
 | E068 | density matrix | `keep`, added under K17; all three lines of the dispatcher's prediction hold on new seeds 324 to 336: the click correlation is larger at W = 10 than at W = 0 in 11 of 13 seeds, longer lived in 13 of 13, positive in 13 of 13. With the old seeds: 21, 23, 23 of 23. W = 5 lies between. 8 min |
 | E070 | dynamite | `keep`, added under K17; one line of the dispatcher `discard`, and the dispatcher's pooled estimator found unsound by the arm: at L = 17 the probability of + after the second cycle is higher after a + at the first reset, in 10 of 10 seeds at W = 10 (median +0.036), 10 of 10 at W = 5, 7 of 10 at W = 0 (median +0.004); larger at W = 10 than at W = 0 in 10 of 10 seeds and at every cooling frequency. In 312 the correlation halves at lag 2, in 313 it stays. 25 s |
+| E069 | Theorist | `keep` for one line, two lines `discard`, new lines `prediction`; added under K17: the positive sign is the spread of the probability of + over the P1 configurations; a number from the couplings alone orders the click correlation at W = 10 on the new seeds with rank correlation +0.87 (recomputed by the dispatcher). Its two lines for W = 0 fail. The ten-cycle chain is respecified for the click record, at about a third of the earlier cost, and put back first by the Theorist |
 | E004 | density matrix | Figures for D2 to D5 and X1; D1 to D3 and X1 reworded by the owner. `discard`, pending the cross-code check |
 | E007 | dynamite | `keep` → K2: the fast drop of the NV energy is static-field dephasing, no free parameter. K1 extended to W = 5 |
 | E009 | dynamite | `keep` → K3: in one cycle 57 to 72 % of the NV's energy gain comes out of the bath; the bath share falls with the nearest NV–P1 coupling (ρ = −0.72 to −0.90). My prediction that the bath does not move at the plateau failed |
@@ -210,6 +211,7 @@ Waiting to be sent, in this order per agent:
   T at the same step; and the three-curve comparison E024 asks for. This also tests the packet width of E018.
 - density matrix, later, analysis of a state it already has: which eigenstate populations gain under the
   reset train, against the Theorist's formula in E024 part 1 (iii).
+- density matrix, after E071 (E072, tier A; the lines are the Theorist's, `reports/E069_theorist.md` sections 2 and 8): (1) split C(l; 10) into the part between S_z sectors of the P1, which cannot decay, and the part within; is the longer persistence at W = 10 more than the conservation law? (2) S(m), the spread over outcome records of the probability of + at reset m, exact at L = 12 for nine resets, W = 0 and 10.
 - density matrix, after E065 (E067, tier A; the prediction is the Theorist's, `reports/E064_theorist.md` section 3): take the bath state after 100 cycles of the stopped chains (311, 314, 316; W = 0; T = 50 μs) and continue for ten cycles with the drive at 2, 3, 6, 8 MHz and at 4 MHz as the null; g = dE(first cycle)/dE(1). Is the slice at the NV's splitting used up (the bath gives again elsewhere), or is the state dark at every drive?
 - Theorist: E054 done 2026-12-18 14:51; idle. Was: E054 sent 2026-12-18 14:42 (why L = 7 forgets the older outcomes; prediction for seeds 314 to 323).
 - dynamite, after the submissions, a few minutes, no run: is the t = T point of a chained cycle measured
@@ -331,6 +333,23 @@ Still open, with the dynamite arm in E005:
 Raised by E002: every fitted T₋/T₊ (N2, N3, C2, C5) mixes a fast plateau with the slow tail. In flight as E007.
 
 ## Needs the human now
+
+- **2026-12-18 17:22, the Theorist's recommendation for the next cluster run, third and current version (E069 section 8).**
+  A chain of ten cycles run for its click record, not for its energy:
+  - seeds 313, 316, 311, 318, 312, 315; W = 0 and 10; cooling at 4.0 MHz; ten cycles of 200 μs; 100
+    trajectories per seed and W;
+  - stored per trajectory and cycle: the reset outcome, ⟨σx⟩ of the NV at the end of the cycle, the bath
+    energy terms; no saved states, no probes; reset draws independent between trajectories and cycles;
+  - 1.2 million steps, 4 to 8 thousand core-hours by its estimate (a third of its first proposal);
+  - it would decide what no data on disk can: whether at L = 17 the disordered bath keeps what the resets
+    report over ten cycles and the clean bath does not (lags 3 to 9 do not exist; at W = 0 not even lag 2).
+    Wrong-if lines are on file (`results.tsv` row E069c).
+  What supports it: K17 at L = 12 on 23 seeds, the first reset at L = 17 on 10 seeds (E070), a number from
+  the couplings that orders the seeds (+0.87). What is still open and cheap: whether the longer persistence
+  at W = 10 is more than the conservation of the P1's total S_z (E072), how it changes with size (E071),
+  and whether the chain needs a code change and what it costs by `BENCHMARKS.md` (E073, asked of the
+  dynamite arm as a question, no plan). The snapshot run of E062 is its second choice. If you want the
+  chain, the plan is the dynamite arm's to write in its window after your word; I start nothing.
 
 - **2026-12-18 17:15, update to the item below: two of the three results are in (E068, E070), both `keep`.** The click
   correlation separates W = 10 from W = 0 at L = 12 on new seeds (persistence: 23 of 23) and at L = 17 at

@@ -3311,6 +3311,41 @@ reset draws, so counts across frequencies are not independent tests. The values 
 probability stored per trajectory the errors are 1e-4 from 50 states, so a chain does not need thousands of
 outcome pairs.
 
+**Added by E069 (Theorist, 2026-12-18 17:22; `reports/E069_theorist.md` with `E069_theorist_tilt.py`,
+`E069_theorist_score.py` and their outputs): where the sign comes from, and a number from the couplings
+alone that orders the seeds.**
+
+- *Derived (exact identity, its section 1.1; not checked by an arm):* C(1) is a variance term minus a
+  depletion term. Independent lines of the bath give a negative C (the Theorist's failed line of E060). A
+  click caused by the tilt of the NV in the field of a P1 configuration gives a positive C, the spread of p₊
+  over configurations. The slow property of the bath is the configuration of the P1.
+- *The number.* From the couplings J₀ᵢ and the drive alone, over all 2¹¹ configurations: Q10, the spread of
+  the tilt probability with a share 0.2 of definite precession phase (the 0.2 read off seeds 313 and 314
+  after the fact). Line filed: the rank correlation of Q10 with C(1; 10) at W = 10 over the new seeds 324 to
+  336 is at least 0.5. **Found +0.87.** The dispatcher reran the script and recomputed the rank correlation
+  from the E068 table: +0.87 on the new seeds; +0.99 on the old seeds 309 to 318, which the form of Q10 had
+  seen. The sizes agree as well: C(1; 10) is 1.2 times Q10 in the median on both sets. The mean tilt alone
+  gives +0.80, so the gain from the spread is small. That the lines were written before E068 was opened
+  rests on the Theorist's word (the E068 report was on disk two minutes before the script).
+- *Two of its lines fail, the same statement twice (`discard`):* "at W = 0 the precession phase averages, so
+  only the size of the tilt counts". Seed 330, where one P1 tilts the NV fully in both of its states, has
+  C = 0.102 at W = 0 (filed: at most 0.04), and the W = 0 number Q0 orders the new seeds with −0.12 (filed:
+  at least 0.3; recomputed −0.13).
+- *At L = 17 (E070), its lines filed before the addendum by its word:* the weak five at W = 10 have a median
+  of 0.0335 (filed 0.005 to 0.035); C at 2 MHz over C at 6 MHz is above 2 in 5 of 5; "311, 314, 318 above the
+  weak five" is not met. Its reading of 313 and 316: one P1 tilts the NV fully there, so the size of the
+  tilt carries no news, and the correlation found (0.03 at W = 0, 0.14 and 0.17 at W = 10) can only come from
+  a field that holds still for a whole cycle of 200 μs. In the weak five the correlation exceeds what tilt
+  can give by 0.9 to 3.2 times: there the news is in which quanta are on offer. 311 and 314 sit low; not
+  explained.
+- *The persistence is counted in cycles, not in time* (0.78 over four cycles of 20 μs against 0.76 for
+  200 μs at W = 10). Derived: every cycle conserves the total S_z of the P1, so part of the correlation can
+  never decay. The split into the part between S_z sectors and the part within is asked for as E072; until
+  it is in, "longer memory at W = 10" is not yet separated from this conservation law.
+- *Why the bath gives more after a +:* selection over configurations (those that make + likely also give
+  more), a reading. For 314 the stopped chain is two flows that cancel (+0.117 MHz after +, −0.053 after −),
+  which contradicts the Theorist's own "nothing left to give" of E064.
+
 **Does not fit, not explained.** Why the sign is positive in the seeds without a strongly coupled neighbour;
 why the bath gives more after a + outcome; why 313 and 318 are largest; why 314 is the exception.
 
