@@ -1,17 +1,17 @@
 # Queue
 
 Ranked experiments. The dispatcher re-ranks after every result; the human may reorder or delete anything.
-Status of this file: **2026-12-18 14:20, every block of the sweep is complete on the cluster (A to E, probes, D1, D2:
-9000 of 9000); F9 (download, checksums, processing) is next, then F10.** At F10 six predictions on file are
-counted, each against a table the dynamite arm commits before it opens the prediction: E038 (D2 on/off
-count, the arm's own), E049 (probe blocks B and C), E053b (bond energies at W = 10, block E), E033 (r318
-edge in D1), E011 and E013 (sweep). E040 waits for the density-matrix arm. Nothing else is in flight.
-Results of the night of 12-17: K9 (`keep`: after one cycle the probe asymmetry is broad at W = 0 and
-confined to the cooling frequency at W = 10; it is there when the probe starts), K1 extended fit-free, N3
-revised (contrast 1.5), C2 withdrawn, C5 weakened, C6 reworded, N4 restricted; the Theorist's headline
-note is in `reports/E051_theorist.md` and at the top of Obsidian `Questions.md`. E025 (density matrix): the human lifted the pause on 2026-12-18 14:28. Waiting for the human:
-the order of the next tier B run (chain of 10 cycles
-or lifetime run first); the per-trajectory chain.
+Status of this file: **2026-12-18 14:34, the density-matrix arm is back: E025 `keep` (K10: at L = 7 the echo does not
+need the drive at 4.0 MHz and follows the NV tilt); E042 is in flight with it.** The sweep is complete on
+the cluster; the dynamite arm is at F9 (download, checksums, processing), then F10, where six predictions
+on file are counted, each against a table the arm commits first: E038 (D2 on/off count), E049 (probe
+blocks B and C), E053b (bond energies at W = 10), E033 (r318 edge in D1), E011 and E013. Queued for the
+density-matrix arm after E042: the scan of T′ − T (E024), E037. Results of the night of 12-17: K9 (`keep`:
+after one cycle the probe asymmetry is broad at W = 0 and confined to the cooling frequency at W = 10),
+K1 extended fit-free, N3 revised, C2 withdrawn, C5 weakened, C6 reworded, N4 restricted; the Theorist's
+headline note is in `reports/E051_theorist.md` and at the top of Obsidian `Questions.md`. Waiting for the
+human: the order of the next tier B run (chain of 10 cycles or lifetime run first); the per-trajectory
+chain at L = 17.
 For reading: `AR Home` and one page per agent under `Agents/`.
 
 Target question (Obsidian, proposed 2026-12-07, not confirmed): does resetting one resonant spin cool the bath,
@@ -70,7 +70,7 @@ once F7 is on the cluster and the human has decided on F8, or earlier if the hum
 
 | id | Agent | Sent | Task | State |
 |---|---|---|---|---|
-| E025 | density matrix | 2026-12-16 | Echo off resonance: period scans at ω = 3.0, 5.0 and 8.0 MHz, L = 7, m = 100. Predictions on file: E001 b (echo survives at 3.0 and 5.0) and E018 (ω = 8 separates the tilt picture from "nearest P1"). At most 4 processes | **pause lifted by the human in the dispatcher session, 2026-12-18 14:28 ("go ahead and run it")**; passed on to the arm with the note that it promised the human to resume only on "continue E025" typed in its own window, so it may still ask for that. Runner and evaluation with thresholds fixed beforehand are committed in that repo (f60eafc); a few minutes, 4 processes |
+| E042 | density matrix | 2026-12-18 14:34 | Echo at t = T per outcome history up to four resets at L = 7 (30 histories), the Born weight of each, the probability of + after each history, the non-selective mean; analysis on branch states as in E017 and E023, no source change. Blind against `reports/E040_theorist.*`: table committed before the file is opened. At most 4 processes | sent |
 
 Done so far:
 
@@ -105,6 +105,7 @@ Done so far:
 | E051 | Theorist | Headline note for the human, in `reports/E051_theorist.md` and at the top of Obsidian `Questions.md`: eight sentences tied to finding ids. Core: every NV marks the slice at the cooling frequency; disorder removes what is around it (K9, `keep`); this is not a colder bath; the peak is the bath's own field spectrum (post hoc, E049 on file); the echo exists only per outcome. Its ranking of the next run changed: first a bias-free chain of about 10 cycles with a probe at and away from the cooling frequency, then the lifetime run with four changes to its spec (E036). Six open contradictions listed |
 | E052 | dynamite | `keep` (K9 extended): the probe asymmetry is there when the probe starts (early window 1.26 to 1.37 at W = 0, 1.10 to 1.19 at W = 5, 1.03 to 1.05 at W = 10, away from resonance); at W = 0 it also grows during the probe (late window 1.35 to 1.78), as the Theorist predicted; at W = 10 on resonance the late window is larger too (1.75 against 1.43), which the Theorist's prediction did not have. Both predictions were on file first |
 | E053 | dynamite | `baseline` at W ≤ 1, and the dispatcher's prediction for W = 10 stays on file for F10: the pairwise data at W = 5 and 10 are block E of the sweep, blind until F10, and the arm did not open them. At W = 0 the bath's energy change is spread over the bonds (the two nearest P1s carry 20 %, rank correlation with the weight +0.32); read as a local temperature the near bonds give 1.18 against 1.3 to 1.5 in the probe, so the broad change at W = 0 is not paid for by energy even locally |
+| E025 | density matrix | `keep` → K10: at L = 7 the echo at t = T is there at every drive (3, 4, 5, 8 MHz), negative in 15 of 15 seeds, at T, oscillating at the tilt frequency and not at the drive; from 4 to 8 MHz it grows in the strongly coupled seeds and halves in the weak ones, Q = 3.26 (95 % 1.94 to 5.69), which is the tilt picture and excludes "nearest P1 alone". Both predictions (E001 b, E018) were on file since 12-16. The size per seed at 8 MHz is not given by the tilt model |
 | E004 | density matrix | Figures for D2 to D5 and X1; D1 to D3 and X1 reworded by the owner. `discard`, pending the cross-code check |
 | E007 | dynamite | `keep` → K2: the fast drop of the NV energy is static-field dephasing, no free parameter. K1 extended to W = 5 |
 | E009 | dynamite | `keep` → K3: in one cycle 57 to 72 % of the NV's energy gain comes out of the bath; the bath share falls with the nearest NV–P1 coupling (ρ = −0.72 to −0.90). My prediction that the bath does not move at the plateau failed |
@@ -142,7 +143,7 @@ Waiting to be sent, in this order per agent:
   cooled window ("on") against the same window of the same seed under the two other cooling frequencies
   ("off"). Calibration fixed before the run: the same on/off difference in windows that were never cooled
   (±2.0, ±6.0, ±7.0 MHz). Question: how many seeds carry a feature that follows ω_c, 2 (E005) or 5 (E027)?
-- density matrix, after E025; E040 is on file, `reports/E040_theorist.*` closed to both numerics arms (E042, analysis on saved branch states as in E017 and
+- density matrix, **sent 2026-12-18 14:34**; E040 is on file, `reports/E040_theorist.*` closed to both numerics arms (E042, analysis on saved branch states as in E017 and
   E023, no source change): echo at t = T per outcome history up to four resets at L = 7, the Born weight of
   each history, the + probability after each history, and the non-selective mean. Blind against
   `reports/E040_theorist.md`.

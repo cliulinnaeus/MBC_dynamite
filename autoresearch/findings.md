@@ -6,7 +6,7 @@ experiment is logged as `keep` in `results.tsv`, or when an owner corrects its o
 How to read an entry:
 
 - **Status** says who stands behind the claim and whether a second arm has checked it. Only the entries under
-  "Established by this loop" at the end are `keep` (so far: K1 to K9), together with the E005 block under N1.
+  "Established by this loop" at the end are `keep` (so far: K1 to K10), together with the E005 block under N1.
 - **Owner** names the arm that produced the numbers, the experiments behind the entry, and the prediction
   that was on file first. Entries without this line belong to the arm named in their section heading. The
   Obsidian page of each agent is built from these lines.
@@ -2169,6 +2169,70 @@ peak contrast K = tail ratio at 4.0 MHz over B. Dispatcher's prediction on file 
   tilted seeds and none in the tilted ones. Here the probe shows a peak at ω_c in both kinds. Either the
   spectral statistic loses the slice under the broad tilt, or the probe peak is not the same thing as the
   spectral slice. Put to the Theorist (E046).
+
+---
+
+### K10 · At L = 7 the echo at t = T does not need the drive at 4.0 MHz, and its change with the drive follows the NV tilt, not the nearest P1 alone
+
+**Owner.** Numerics (density matrix). Experiments: E025. Prediction: Theorist (E001 b, E018).
+
+**Claim.** Exact density matrix, L = 7, 100 resets, 41 reset periods, seeds 309 to 323, drives ω = 3, 4, 5 and
+8 MHz, W = 10 and W = 0. The recorded echo at t = T is negative in 15 of 15 seeds at every drive and both W,
+and sits within 0.1 μs of T in 12 to 13 of 15. From 4 to 8 MHz it grows in the strongly coupled seeds and
+halves in the weakly coupled ones.
+
+**Numbers (W = 10).**
+
+| ω (MHz) | echo, mean of 15 seeds (kHz) | mean of 309 to 313 | ratio to 4 MHz (309 to 313) | tilt model |
+|---|---|---|---|---|
+| 3 | −40.1 | −56.9 | 1.05 ± 0.13 | 0.91 |
+| 4 | −43.6 | −54.3 | 1 | 1 |
+| 5 | −42.7 | −50.7 | 0.93 ± 0.17 | 1.05 |
+| 8 | −53.7 | −75.3 | 1.39 ± 0.21 | 1.07 |
+
+Change from 4 to 8 MHz: strong seeds (311, 320) × 1.53 ± 0.27, weak seeds (309, 310, 314, 315, 316) × 0.47 ±
+0.10; their ratio Q = 3.26 (95 % interval 1.94 to 5.69). At W = 0: Q = 4.99 (3.25 to 8.13). The outcome
+difference (+X branch minus −X branch), whose errors are 5 to 10 times smaller, gives Q = 2.28 (2.11 to 2.46)
+against a tilt-model value of 2.12. Checks: outcome-weighted sum equals the non-selective curve to 1e-14;
+the 4 MHz column equals E017 to 2.6e-11; the C++ code agrees at 3, 5 and 8 MHz to 2.6e-11.
+
+**Predictions on file first** (Theorist, 2026-12-16; the arm's table was committed as 2f21cc9 before the two
+prediction files were opened, with thresholds fixed in its repository on 2026-12-16, commit f60eafc).
+- *E001 b, the echo survives off resonance at 3 and 5 MHz:* holds. Wrong-if was "below 25 % of the 4 MHz
+  value, moved from T, or oscillating at the drive frequency"; measured 105 % and 93 %, at T, and the fast
+  frequency on the +X branch is within 10 % of the tilt frequency in 15 and 14 of 15 seeds, in none nearer
+  to ω/2π.
+- *E001 b per seed (changes of 20 %):* not decided; the per-seed errors are 0.2 to 1.2.
+- *E018, the 8 MHz drive separates "tilt amplitude" (Q = 2.3 to 2.9) from "nearest P1 alone" (Q = 1), with
+  the line drawn beforehand at 1.6:* tilt, at both W; 1 lies outside the 95 % interval.
+
+![E025_echo_vs_drive](figures/E025_echo_vs_drive.png)
+*Echo at t = T against the drive, one panel per seed, W = 10: recorded (filled) and with the m = 0 control
+subtracted (open). Red: tilt amplitude scaled from the 4 MHz point. Dotted: nearest P1 alone (no change).*
+
+![E025_change_at_8MHz](figures/E025_change_at_8MHz.png)
+*Value at 8 MHz over value at 4 MHz against the largest NV–P1 coupling, every seed, both W. Left: recorded
+echo. Right: outcome difference. Red bars: tilt model.*
+
+**Dispatcher's reading.**
+- *First figure: every point in every panel is below zero.* The echo is not a resonance effect of the
+  4.0 MHz drive. In the two strongest seeds (311, 320) it deepens towards 8 MHz along the red line; in 309,
+  314, 316 it shrinks along it. The dotted line is wrong in most panels.
+- *The red line fails seed by seed at 8 MHz:* 313 goes to −180 where the line says −65; 317 to −48 against
+  −13; 312, 315 and 318 shrink more than the line. The arm's χ² is 52 for 12 degrees of freedom. The tilt
+  picture gives the order of the seeds, not the size of each.
+- *Second figure, right panel: this is the clean evidence.* The outcome difference follows the red bars
+  from 0.5 at couplings of 1 MHz to 1.5 at 24 MHz with errors smaller than the symbols, crossing 1 near
+  5 to 10 MHz. The left panel (recorded echo) scatters widely around the same trend.
+- *Not in the picture:* the −X part stays at −81 to −85 kHz from 3 to 8 MHz while the probability of + falls
+  3 to 5 times; and at W = 0 the strong seeds grow more than the tilt allows (Q = 4.99 against 2.3 to 2.9).
+- *For the paper's two threads:* cooling at L = 17 is tied to the drive frequency (K9: the probe peak sits
+  at ω_c). The echo is not: at L = 7 it is there at every drive, set by the tilt. They are different
+  effects of the same reset. L = 7 only; no drive scan of the echo exists at L = 17.
+
+Report `reports/E025_density_matrix.md`, printed output `reports/E025_density_matrix_output.txt`; further
+figures `figures/E025_frequency.png`, `figures/E025_profiles_recorded.png`,
+`figures/E025_profiles_outcomes.png`.
 
 ---
 
