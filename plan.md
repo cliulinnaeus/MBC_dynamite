@@ -197,6 +197,8 @@ By-product of E: the W = 10 cycle-1 states at ω_c = 4.0 for r314–318, which a
     `SLEPc.cpython-311-x86_64-linux-gnu.so` gave `Input/output error` (node file system), 0.0 min, transient. The
     other 4 pairs of the chunk ran. The config's array was still running; `chunk_sweep.sh` reruns missing pairs
     after it ends. Check at F9 that r313_i34 exists. Probes at 00:51: 103 of 144 done; queue 4 312 jobs.
+  - Probes done 2026-12-18 09:55: controller 3073535 COMPLETED (30 h 04 min), "144 complete, 0 handed off,
+    0 failed". r313_i34 was rerun; its folder has 500 files.
 - [x] **F8 Block D2** (18 arrays), if still wanted after a first look at D1.
   - First look at D1 (`scripts/sweep_D1_first_look.py`, statistic as fixed under F10): significant holes at −ω_c in
     2/2/1 (W = 0), 5/4/3 (W = 5), 5/3/2 (W = 10) of 10 realizations at 3.0/4.0/5.0 MHz; controls 0–1 of 10; the
