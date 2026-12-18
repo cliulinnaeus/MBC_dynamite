@@ -179,6 +179,12 @@ W = 5 and 10 and at 4.0 for W = 5 and 10; r310 at 5.0 for W = 10; r315 at 4.0 fo
 broad structure) against 0 of 180 at the other frequencies. The hole still follows the cooling frequency,
 but on this cut it is shown by r309 at 3.0 and 4.0 and by r310 at 5.0, not by five seeds.
 
+**Corrected by E027 (Theorist, 2026-12-17; see C6).** Two points of the reading above do not hold as written.
+The three averaged curves are not the same: above 3 MHz the tilt is ordered 3.0 < 4.0 < 5.0, as the energy
+removed. And the smooth average is a mixture: at W = 10 five seeds carry a feature at ±ω_c that moves with
+the cooling frequency, and four carry a broad tilt that does not. The dip at −4 MHz at W = 0 is partly a
+seed-weighting effect.
+
 A figure with one panel per seed (the five seeds, three cooling frequencies) is what would show the moving
 hole; requested for F10. The comparison with the predictions on file (`reports/E011_theorist.md`,
 `reports/E013_theorist.md`) is made at F10, not here.
@@ -444,6 +450,84 @@ Confounded with W and with the nearest-P1 coupling.
 Spearman 0.79 within W = 10 (n = 8).
 
 **Status.** Owner-confirmed (Theorist). **Figure: missing.**
+
+### C6 · The broad tilt of the spectrum after one cycle is not uniform cooling, and the disorder average mixes two kinds of seed
+
+**Owner.** Theorist. Experiments: E027.
+
+**Claim (E027, Theorist, 2026-12-17; consistency check on the D1 spectra and the recorded energies, not a
+blind prediction).** After one cycle at L = 17 the disorder-averaged S₁/S₀ is tilted: below 1 at ω < 0, above
+1 at ω > 0. A bath cooled uniformly by the energy it lost would show a tilt 1.6 to 5 times smaller at W = 0,
+4 to 10 times at W = 5, 10 to 26 times at W = 10. Read seed by seed at W = 10, the tilt is two things: in
+five seeds (309, 310, 312, 315, 317) a feature at ±ω_c that follows the cooling frequency and is absent
+elsewhere; in four (311, 314, 316, 318) a broad tilt that is the same whatever the cooling frequency; in 313
+almost nothing.
+
+**Numbers.**
+
+- To first order in β, with the weights of the S_z sectors fixed: S₁(ω)/S₀(ω) = 1 + βω/2 plus an even term
+  of order 1e-3, and R(+ω)/R(−ω) = e^{βω}. ω > 0 is the side where the bath absorbs; ω < 0 is the cooling
+  side. So β_eff(ω) = ln[R(+ω)/R(−ω)]/ω is an inverse temperature per frequency, flat for uniform cooling.
+- β from the energy: bath energy removed 0.5 to 1.1 MHz, variance of the bath Hamiltonian inside the sectors
+  158, 190, 285 MHz² (W = 0, 5, 10), so β_E = 0.006, 0.005, 0.002 per MHz. Measured β_eff = 0.03 to 0.05
+  per MHz, flat from 1 to 7 MHz, not falling with W. A uniform state at the measured β_eff would have lost
+  6 to 11 MHz.
+- Per seed, odd part divided by ω (per MHz), mean over the cooled windows ("on") and over the same windows
+  under the two other cooling frequencies ("off"), W = 10:
+
+| Seed | ⟨sin²θ⟩ of the NV | on | off | z (bootstrap over initial states, not calibrated) |
+|---|---|---|---|---|
+| 309 | 0.04 | 0.153 | 0.013 | 29 |
+| 310 | 0.08 | 0.127 | 0.002 | 24 |
+| 312 | 0.08 | 0.109 | 0.007 | 22 |
+| 315 | 0.07 | 0.097 | 0.002 | 29 |
+| 317 | 0.08 | 0.103 | 0.006 | 16 |
+| 311 | 0.38 | 0.054 | 0.040 | 6.7 |
+| 314 | 0.38 | 0.084 | 0.055 | 5.2 |
+| 318 | 0.64 | 0.078 | 0.074 | 1.0 |
+| 316 | 0.89 | 0.048 | 0.043 | 0.7 |
+| 313 | 0.93 | 0.023 | 0.012 | 1.7 |
+
+- At W = 0 the off-resonance part is 0.02 to 0.09 in nine of ten seeds, so something broad is there in the
+  weakly tilted seeds as well; uniform cooling has the right size in four seeds.
+- Exact sum rule, any state: the first moment of S₁ is −(1/8) Σ (J₀ᵢ − J₀ⱼ)² ⟨flip-flop of the pair ij⟩. The
+  tilt of this spectrum measures the flip-flop energy of the bonds next to the NV, never the whole bath.
+- The dip at −ω_c with a peak at +ω_c is population moved from the upper to the lower level of pairs with
+  gap ω_c: the same first-order effect, on the resonant pairs only (local β_eff 0.10 to 0.15 per MHz).
+
+**Status.** Claim of the Theorist, not a `keep`: it was written with the measured numbers in view, the
+grouping is post hoc, and the five "slice" seeds are the five the Theorist named before E005 found a
+localized dip in only two of them. The z values are not calibrated (E005: such errors are too small by 2.4).
+The dynamite arm's calibrated test of the on/off statistic is queued (E031); N1 is not revised before it.
+Report `reports/E027_theorist.md`, script `reports/E027_theorist_predict.py`.
+
+![E027_uniform_cooling_vs_tilt](figures/E027_uniform_cooling_vs_tilt.png)
+*Top: disorder-averaged S₁/S₀ at ±3, ±4, ±5 MHz (points) and uniform cooling with β from the energy (lines).
+Middle: β_eff(ω) in bands of 0.5 MHz; horizontal lines at β_E; dotted lines at the cooling frequencies.
+Bottom: per seed, odd part divided by ω in the window that was cooled (colour) and in the other windows of
+the same seed (grey).*
+
+**Dispatcher's reading.**
+- *Top row: the answer "no" is plain at W = 5 and 10.* The lines stay within 0.01 of 1; the points sit at
+  0.84 to 0.95 and 1.04 to 1.12. At W = 0 the lines have the right shape, deeper at −4 than at −3 and −5,
+  and about half the size. So the dip at −4 that I read as "the only localized feature" in the first-look
+  figure is partly a weighting effect: it is there for all three cooling frequencies.
+- *Middle row: my first-look reading was too coarse.* I wrote that the three curves coincide. They do below
+  3 MHz. Above it they are ordered 3.0 < 4.0 < 5.0 in nearly every band, by up to a factor 1.5 at W = 10,
+  the order of the energy removed. The level, 0.03 to 0.05, is 5 to 20 times the lines.
+- *Bottom row, W = 10: two groups, visible without the table.* For 309, 310, 312, 315, 317 the coloured
+  points are at 0.08 to 0.22 and the grey ones lie on zero. For 311, 314, 316, 318 coloured and grey sit
+  together at 0.04 to 0.10. At W = 5 the split is weaker (grey points of 315 reach 0.09), and at W = 0 the
+  grey points are off zero in nearly every seed.
+- *What it does to N1.* E005 found a localized dip in 2 seeds with a dip-against-flanks statistic. This
+  statistic is better controlled: it uses dip and peak together, and its control is the same window of the
+  same seed, so the structure of S₀ cancels. On it, five seeds carry a feature that follows ω_c at W = 10.
+  The two counts are not in conflict (a weak dip plus a weak peak can pass together where the dip alone
+  fails), but which number goes into the paper depends on the calibrated test.
+- *For the target question* (does one resonant spin cool the bath or a narrow slice): at W = 10 five seeds
+  say slice, and the other four show a broad change that is not cooling of the bath either, since the energy
+  for it is missing by an order of magnitude. The sum rule says the same from the other side: this spectrum
+  sees the bonds next to the NV only, so a tilt here cannot show that the whole bath got colder.
 
 ### I4 · Weak: a small revival at the end of cycles 2 and 3 at L = 17
 
