@@ -5,7 +5,7 @@ Status of this file: **2026-12-17 20:30, the dynamite arm has stopped local work
 runs on the cluster.** Since the afternoon: F8 decided by the human, D2 first half submitted, probes at 78 of
 144 at the last report. Tier A this evening: E005, E026, E029, E030 `keep` (a localized hole in 2 of 10
 seeds, at ω_c; the echo at L = 17 follows the reset outcome and cancels when unread: K8), E027 and E028
-recorded as claims and observations, E033 a prediction on file. In flight: E035 (Theorist, notes only); E032 came back as a prediction on file. Waiting for
+recorded as claims and observations, E033 a prediction on file. In flight: E036 (Theorist, pen and paper). E032 came back as a prediction on file; E035 updated the Theorist's `Questions.md`. Waiting for
 power: E031, E034 and the N6, I5 figures (dynamite). Waiting for the human: "continue E025" typed in the
 density-matrix window; the second half of D2 is submitted by a local watcher, so it needs the machine awake.
 For reading: `AR Home` and one page per agent under `Agents/`.
@@ -66,7 +66,7 @@ once F7 is on the cluster and the human has decided on F8, or earlier if the hum
 | id | Agent | Sent | Task | State |
 |---|---|---|---|---|
 | E025 | density matrix | 2026-12-16 | Echo off resonance: period scans at ω = 3.0, 5.0 and 8.0 MHz, L = 7, m = 100. Predictions on file: E001 b (echo survives at 3.0 and 5.0) and E018 (ω = 8 separates the tilt picture from "nearest P1"). At most 4 processes | **paused** at the human's request before any result existed; runner and evaluation with thresholds fixed beforehand are committed in that repo (f60eafc); a few minutes to redo (4 processes). **Resumes only when the human types "continue E025" in the density-matrix session** (the arm's own promise to the human; confirmed 2026-12-17) |
-| E035 | Theorist | 2026-12-17 | Bring Obsidian `Questions.md` up to date with K8, E030, C6, E005, E026 and the r318 edge, and say whether its headline proposal of 2026-12-16 still stands. Notes only, no computation | sent 21:00 |
+| E036 | Theorist | 2026-12-17 | Measurement spec for the hole-lifetime (refill) run at L = 13 to 17, the run its headline proposal puts first: which part of the hole can refill in a closed system and which cannot (populations against coherences), what to measure so the run does not repeat K4, what each hypothesis predicts, with wrong-if lines. Pen and paper; a spec for the human and the dynamite arm, not a plan and not an approval | sent 21:10 |
 
 Done so far:
 
@@ -82,6 +82,7 @@ Done so far:
 | E033 | Theorist | Prediction on file for the r318 edge at 3.0 and 5.0 MHz (`reports/C3_band_theorist.md`, contents withheld here); and: the coupling model does not give a depleted band below an edge, only the position |
 | E030 | dynamite | Unread, the L = 17 echo cancels to below 1 % of its split after one reset (`keep`, under K8); after two resets r313 keeps −2.1 ± 0.6 kHz, r312 nothing within ±0.17, so growth with the number of resets rests on one seed |
 | E032 | Theorist | Prediction on file for the echo per outcome history in chains of 4 and 5 cycles at L = 17 (`reports/E032_theorist.md`, contents withheld here). Its clause on the unread echo after two resets is already met by E030 |
+| E035 | Theorist | Obsidian `Questions.md` brought up to 2026-12-17 (16 dated entries). Its proposal of 2026-12-16 stands with two changes, listed under "Needs the human now" |
 | E004 | density matrix | Figures for D2 to D5 and X1; D1 to D3 and X1 reworded by the owner. `discard`, pending the cross-code check |
 | E007 | dynamite | `keep` → K2: the fast drop of the NV energy is static-field dephasing, no free parameter. K1 extended to W = 5 |
 | E009 | dynamite | `keep` → K3: in one cycle 57 to 72 % of the NV's energy gain comes out of the bath; the bath share falls with the nearest NV–P1 coupling (ρ = −0.72 to −0.90). My prediction that the bath does not move at the plateau failed |
@@ -263,6 +264,17 @@ Raised by E002: every fitted T₋/T₊ (N2, N3, C2, C5) mixes a fast plateau wit
 
 ## Needs the human now
 
+- **2026-12-17, headline, the Theorist's update after today's results (E035; full text at the top of Obsidian
+  `Questions.md`).** Unchanged: Q5 is the question, the hole-lifetime run at L = 13 to 17 comes first, "a
+  hole means localization" is not the headline, the echo stays the second thread. Changed: (1) Q5 has a
+  first answer, C6: one cycle does not cool the bath as a whole; five seeds show a slice at ω_c, four a broad
+  tilt that the removed energy cannot pay for. Not blind, waits for the calibrated test E031. (2) The echo is
+  now seen at L = 17 in the second code (K8), but only per reset outcome; without read-out it cancels to
+  below 1 % after one reset (E030), so an experiment without single-shot read-out sees nothing unless the
+  remainder grows over many resets. New caution for the lifetime run: in a closed system the part of the
+  hole that sits in conserved populations cannot refill at any size, so the run has to separate it from the
+  part in coherences or it repeats K4. A measurement spec is being written (E036). The decision on the
+  headline is yours.
 - **2026-12-17: to restart the density-matrix arm, type "continue E025" in its window.** The arm will not take the dispatcher's word for it, which is right. Everything queued for that arm (E025, then the scan of T′ − T with the prediction E024 on file) waits on this.
 - Done 2026-12-17: block D2 (F8) decided by you in the dynamite session, first half submitted. With that the
   dynamite arm is no longer parked; E005 (report, clean figure, figures for N6, I5, N5) is back with it.
