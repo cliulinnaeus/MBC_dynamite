@@ -280,10 +280,14 @@ By-product of E: the W = 10 cycle-1 states at ω_c = 4.0 for r314–318, which a
         W0 r309); the low-frequency (tilt) prediction fails, all five pass at 1.0 and 2.0 MHz.
       - c done (5027b1f own table, dd77c87 comparison): at W10 near-2 share 0.13, rho +0.10; prediction (≥ 0.5,
         ≥ +0.5) fails.
-    - [ ] d. E049: tail ratio at 3.0 and 5.0 (blocks B + C), E041 definitions. Block C has 4 off points
+    - [x] d. E049: tail ratio at 3.0 and 5.0 (blocks B + C), E041 definitions. Block C has 4 off points
       (δ = ±0.25, ±0.5), not 8; K uses their median, null = each as pseudo-resonance. Then open E049_theorist.*.
-    - [ ] e. E033: E028 edge statistic in D1 (3.0, 5.0) at the E028 centres for r318, r311, r314 with E028's
+      - Done: e57e802 own table, 10194f3 comparison. Resonance follows ω_c; K grows with W at 3/4/5 alike; E049
+        holds except the weak-five plateau at 3.0 MHz.
+    - [x] e. E033: E028 edge statistic in D1 (3.0, 5.0) at the E028 centres for r318, r311, r314 with E028's
       controls, plus a scan of the step over c ∈ [−10, −1] MHz for those seeds. Then open C3_band_theorist.*.
+      - Done: dc288b3 own scan, 0106c33 comparison. W = 10 edge moves with √(ω_c² + J₀max²/4) in r318, r314;
+        r311 fails; r318 at W = 5 keeps a step near 7.35 with 3.0 MHz cooling.
     - [ ] f. E011/E013: hole statistic at 3/4/5 with review items 1–4. **Null, fixed now (2026-12-18, before any
       null value is computed):** the same depth statistic and error (bootstrap ⊕ flank spread, item 1) at the
       never-cooled centres ±1.5, ±2.5, ±5.5, ±7.0 MHz (E038's nulls) in each of the three cooled spectra; z at the
