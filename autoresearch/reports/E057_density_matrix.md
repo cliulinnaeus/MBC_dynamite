@@ -72,17 +72,17 @@ Counts over the 13 usable seeds, idle against resets at n = 2:
 
 | W | idle above resets by > 3 errors | below by > 3 errors | idle above (point values) | median idle r(2) | median idle r(9) | median resets r(2), r(9) |
 |---|---|---|---|---|---|---|
-| 10 | 8 (324, 326, 327, 329, 331, 334, 335, 336) | 0 | 10 | 1.120 | 1.039 | 0.924, 0.80 |
+| 10 | 8 (324, 326, 327, 329, 331, 334, 335, 336) | 0 | 10 | 1.120 | 1.039 | 0.924, 0.85 |
 | 0 | 5 (324, 327, 329, 333, 335) | 2 (325, 328) | 10 | 0.992 | 1.085 | 0.907, 0.77 |
 
 - **A reset in each period lowers the older weight steadily.** Median r(n) for resets is 0.97 → 0.92 → 0.80 at
-  n = 1, 2, 9 (W = 10), and similar at W = 0. It reaches 0.47–0.64 at n = 9 in 324, 327, 329 and 0.75–0.85 in most
-  other seeds.
-- **Idle periods do not.** From n = 2 on, the idle r(n) stays flat: it does not keep falling with n in any seed.
+  n = 1, 2, 9 (W = 10), and 0.95 → 0.91 → 0.77 at W = 0. At n = 9 it is 0.49 and 0.64 in 324 and 327 at W = 10,
+  0.47–0.61 in 324, 326, 327, 329 and 336 at W = 0, and 0.75–0.94 in most other seeds.
+- **Idle periods do not.** From n = 2 on, the idle r(n) stays flat: in no seed does it fall from n = 2 to n = 9 by more than 3 errors.
   It sits at 1.1–1.25 in 6 seeds at W = 10, near 1 in 4, and at 0.75–0.85 in 328 (and 336 at W = 0).
-- **n = 1 dip**: idle r(1) is below 1 by more than 3 errors in 7 of 13 seeds at W = 10 (325, 328, 330, 331, 333,
-  336, 332 marginal) and in 4 of 13 at W = 0. Every dipping seed recovers at n = 2, except 328 (partly).
-- **W = 10 growth** (idle r(2) above 1 by more than 3 errors): 6 of 13 at W = 10, 3 of 13 at W = 0.
+- **n = 1 dip**: idle r(1) is below 1 by more than 3 errors in 7 of 13 seeds at W = 10 (325, 326, 328, 330, 331, 333,
+  336) and in 4 of 13 at W = 0 (328, 331, 333, 336). Every dipping seed recovers at least partly at n = 2.
+- **W = 10 growth** (idle r(2) above 1 by more than 3 errors): 6 of 13 at W = 10 (324, 326, 327, 329, 335, 336), 3 of 13 at W = 0 (324, 327, 335).
 - **b_new read at its own cycle length (n + 1)T**, idle: kept. Median 1.02, 1.02, 1.04 of b_new(0) at n = 1, 2, 9
   (W = 10); 0.81, 0.77, 0.79 at W = 0. So E055's collapse of b_new came from reading at t = T: the newer outcome's
   echo sits at (n + 1)T and is full size there at W = 10.
