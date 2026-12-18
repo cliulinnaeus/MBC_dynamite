@@ -6,7 +6,7 @@ experiment is logged as `keep` in `results.tsv`, or when an owner corrects its o
 How to read an entry:
 
 - **Status** says who stands behind the claim and whether a second arm has checked it. Only the entries under
-  "Established by this loop" at the end are `keep` (so far: K1 to K16), together with the E005 block under N1.
+  "Established by this loop" at the end are `keep` (so far: K1 to K17), together with the E005 block under N1.
 - **Owner** names the arm that produced the numbers, the experiments behind the entry, and the prediction
   that was on file first. Entries without this line belong to the arm named in their section heading. The
   Obsidian page of each agent is built from these lines.
@@ -3149,6 +3149,74 @@ all of it after seeing the numbers).**
 
 **Does not fit, not explained.** Why three W = 0 seeds stop; why the cycle length does not matter (T = 200 μs
 was meant as the control where nothing refills); why the total after 100 cycles is the same at both W.
+
+---
+
+### K17 · In the exact reset chain at L = 12 a + outcome is followed by more + outcomes, in every seed and at both W; the correlation is larger and lasts longer at W = 10
+
+**Owner.** Numerics (density matrix), E065, 2026-12-18. Report `reports/E065_density_matrix.md`, printed
+output `reports/E065_density_matrix_output.txt`. Predictions on file first: the dispatcher's (`results.tsv`
+row E065p, commit 7148252, 16:55:17) and the Theorist's click-record lines for the ten-cycle chain
+(`reports/E060_theorist.md`, rank 1). Runner frozen 984788b (16:56:55), table b996c19 (17:02:56) before the
+comparison e38755e.
+
+**Claim.** Read the NV in the X basis at the end of cycle m, then follow each branch without read-out and read
+again l cycles later. C(l; m) = P(+ at m + l | + at m) − P(+ at m + l | − at m).
+
+- C(1; m) is positive in every seed at m = 10 and 30, at W = 0 and 10, at cycles of 200 and 20 μs. The five
+  seeds that carry the narrow mark at L = 17 are not near zero. The Theorist's line "in the weak five a + is
+  followed by fewer +" and the dispatcher's line "below 0.02 in the weak five" both fail.
+- In 311 and 314 the correlation falls by 0.84 and 0.93 per lag at W = 10 and faster at W = 0, inside the
+  Theorist's range of 0.65 to 0.95.
+- After the fact, not fixed statistics: C(1; 10) is larger at W = 10 than at W = 0 in 10 of 10 seeds, and it
+  lasts longer at W = 10. To be tested on new seeds with the lines fixed first (E068).
+
+**Numbers.** L = 12, seeds 309 to 318, m = 10, T = 200 μs. Checks: the two branches recombine to the chain
+without read-out to 1e-16.
+
+| seed | W = 0: p₊ | C(1) | C(4) | W = 10: p₊ | C(1) | C(4) |
+|---|---|---|---|---|---|---|
+| 309 | 0.061 | 0.035 | 0.018 | 0.044 | 0.047 | 0.033 |
+| 310 | 0.116 | 0.074 | 0.023 | 0.101 | 0.075 | 0.045 |
+| 311 | 0.315 | 0.028 | 0.013 | 0.323 | 0.090 | 0.052 |
+| 312 | 0.090 | 0.041 | 0.014 | 0.076 | 0.089 | 0.071 |
+| 313 | 0.270 | 0.138 | 0.097 | 0.256 | 0.206 | 0.162 |
+| 314 | 0.304 | 0.035 | 0.026 | 0.288 | 0.121 | 0.096 |
+| 315 | 0.065 | 0.043 | 0.018 | 0.059 | 0.066 | 0.044 |
+| 316 | 0.119 | 0.020 | 0.007 | 0.117 | 0.080 | 0.060 |
+| 317 | 0.085 | 0.060 | 0.024 | 0.074 | 0.085 | 0.071 |
+| 318 | 0.205 | 0.081 | 0.045 | 0.208 | 0.134 | 0.115 |
+| median | | 0.042 | | | 0.087 | |
+
+Median C(1; m) at m = 1, 10, 30: W = 0: 0.016, 0.042, 0.041; W = 10: 0.064, 0.087, 0.092 (T = 200 μs; the
+same within 0.01 at 20 μs). Median C(4)/C(1): 0.45 at W = 0, 0.76 at W = 10. Click pairs needed to see
+C(1; 10) at three binomial errors: median 2 020 per seed at W = 10 (247 to 7 710), 7 240 at W = 0 (522 to
+25 000). After a + outcome the bath gives more energy in the next cycle than after a − outcome, in 9 of 10
+seeds at every W and T; the exception is 314.
+
+![E065 click correlation](figures/E065_click_correlation.png)
+
+*C(l; m = 10) against the lag l, cycles of 200 μs, W = 0 (left) and W = 10 (right). Navy: 309, 310, 312,
+315, 317. Crimson: 311, 314. Grey: 313, 316, 318.*
+
+**Dispatcher's reading.** Supported, and my prediction for the weak five is wrong. Every line is above zero
+in both panels. The right panel sits higher and its lines are flatter: at W = 0 they fall by half over four
+lags, at W = 10 by a quarter. The colours do not sort: the largest values are the grey 313 and 318, and at
+W = 0 the two crimson seeds lie among the navy ones. Three remarks.
+
+1. This is the first statistic at a small size that separates W = 0 from W = 10 in every seed (K15 and K16
+   did not). It was noticed after the run, so it is not yet a finding; E068 puts it to new seeds.
+2. A positive sign says the outcome carries news about a slow property of the bath that sets p₊, not that a
+   quantum was taken from a finite supply. That the bath gives more after a + outcome points the same way.
+   My reading, not tested.
+3. For a trajectory run at L = 17: the Theorist estimated (E064) a difference of about 0.02 in the weak
+   five against an error of 0.02 per seed. At L = 12 the difference is 0.05 to 0.09 at W = 10. With 200
+   trajectories and ten resets a seed has 1 800 pairs of successive outcomes, close to the 2 020 needed at
+   W = 10 and a quarter of what W = 0 needs per seed. So the click record may carry more than the Theorist
+   allowed. This assumes L = 17 is like L = 12.
+
+**Does not fit, not explained.** Why the sign is positive in the seeds without a strongly coupled neighbour;
+why the bath gives more after a + outcome; why 313 and 318 are largest; why 314 is the exception.
 
 ---
 
