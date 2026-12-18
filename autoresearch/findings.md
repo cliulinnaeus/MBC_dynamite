@@ -3257,6 +3257,60 @@ stores that probability at each reset, the correlation is known from a few tens 
 the thousands of outcome pairs counted above. The same statistic for all ten sweep seeds and three W is
 asked for as E070.
 
+**Added by E070 (dynamite, 2026-12-18 17:15; `reports/E070_dynamite.md`, table `reports/E070_table.md`): at L = 17 the
+first reset already shows it, at W = 10 in every seed and hardly at W = 0.** Data on disk: the sweep (cycle 1
+and a second cycle at the same drive after the reset; seeds 309 to 318, W = 0, 5, 10, eight cooling
+frequencies, 50 trajectories per cell) and traj_conv (W = 10, 4.0 MHz, seeds 312 and 313, 1000 trajectories,
+three clean cycles). C = mean probability of + at the end of cycle 2 over the trajectories whose first reset
+gave +, minus that over those that gave −. The dispatcher's prediction was on file first (row E070p, commit
+5f014d9; script 6562242; table 41909b4 eleven seconds before the comparison 65c0bd9, so that the prediction
+was not opened before the table rests on the arm's word).
+
+| seed | W = 0 | W = 5 | W = 10 |
+|---|---|---|---|
+| 309 | +0.020 | +0.033 | +0.034 |
+| 310 | +0.005 | +0.009 | +0.037 |
+| 311 | +0.003 | +0.012 | +0.034 |
+| 312 | −0.025 | +0.014 | +0.031 |
+| 313 | +0.026 | +0.079 | +0.135 |
+| 314 | −0.016 | +0.000 | +0.026 |
+| 315 | +0.003 | +0.031 | +0.035 |
+| 316 | +0.034 | +0.153 | +0.168 |
+| 317 | −0.008 | +0.018 | +0.044 |
+| 318 | +0.014 | +0.033 | +0.076 |
+| median | +0.004 | +0.025 | +0.036 |
+
+Compared at the same cooling frequency and then averaged over the eight (errors 1e-4 or less, from the 50
+states). Positive in 10 of 10 seeds at W = 10 and W = 5, in 7 of 10 at W = 0. Larger at W = 10 than at W = 0
+in 10 of 10 seeds, and in 8 of 8 to 10 of 10 at every single frequency. Against the cooling frequency the
+median at W = 10 falls from +0.086 at 1 MHz to +0.022 at 8 MHz; at W = 0 it is +0.02 below 3 MHz, zero
+near 4.5 MHz and −0.021 at 8 MHz. traj_conv, W = 10, 4.0 MHz: C = +0.033 (312) and +0.138 (313) at the first
+reset, +0.043 and +0.142 at the second; at lag 2 it keeps 0.57 ± 0.03 (312) and 0.95 ± 0.03 (313) of its
+lag 1 value. Third cycle of the bath energy: r₃ = 0.648 (312) and 0.493 (313), r₃/r₂ = 0.854 and 0.807 (the
+law of E064 gives r₃ = 0.594 and r₃/r₂ = 0.79; the dispatcher's arithmetic).
+
+![E070 click correlation at L = 17](figures/E070_click_L17.png)
+
+*Left: C per seed at W = 0 (black), 5 (dark blue), 10 (light blue). Filled: compared at the same cooling
+frequency, then averaged. Open: the two class means pooled over frequencies first, as the dispatcher asked.
+Right: median over seeds against the cooling frequency.*
+
+**Dispatcher's reading.** Supported for W = 10 and for the order of the three W; and the statistic I asked
+for was wrong. Pooling the class means over frequencies before taking the difference mixes runs with
+different levels of P₂ and different numbers of + outcomes: the open symbols sit at +0.05 to +0.13 where
+the filled ones are near zero (seed 310 at W = 0: +0.130 against values between −0.03 and +0.03 at every
+frequency). The arm saw this and reported both. By the pooled statistic lines (a) and (b) of my prediction
+hold with 10 of 10 and 7 of 10; by the sound one with 10 of 10 and 10 of 10. Line (c) fails: in seed 312
+the correlation keeps 0.57 of its value at lag 2, not 0.7 or more (`discard`). What the figure shows: the
+light blue filled points are above zero in every seed, the black ones scatter around zero, and in the right
+panel the three curves keep their order at every frequency. So at L = 17 the first reset already tells
+W = 10 from W = 0, in every seed, at a size 32 times larger than L = 12 in Hilbert space. Limits: one reset
+only in the sweep, no sweep run at 4.0 MHz, lag 2 for two seeds only; all cells of a seed share the same 50
+reset draws, so counts across frequencies are not independent tests. The values in the five weak seeds
+(+0.03 to +0.04) are about half of those at L = 12, cycle 1 or 10. Practical point, confirmed: with the
+probability stored per trajectory the errors are 1e-4 from 50 states, so a chain does not need thousands of
+outcome pairs.
+
 **Does not fit, not explained.** Why the sign is positive in the seeds without a strongly coupled neighbour;
 why the bath gives more after a + outcome; why 313 and 318 are largest; why 314 is the exception.
 
