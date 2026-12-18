@@ -101,3 +101,26 @@ if above 0.5. The law gives 0.27.
   keeps, per trajectory, every reset outcome and its probability: six seeds, W = 0 and 10, 100
   trajectories, about 3 600 core-hours. It asks one question: does the disordered bath remember an
   outcome for longer than the clean one at this size?*
+
+## 5. Corrections after E075, E076 and E067 (added 2026-12-18, after the report was logged)
+
+No line of section 3 changes. Three statements of fact do.
+
+- **Section 2, "if it is not run".** The snapshot run of E062 costs about 3 300 core-hours on packed
+  nodes, not 1 500, and as specified it answers for W = 5 and 10 only: at W = 0 the error of its ratio
+  would be 0.28 to 0.34, above the 0.2 I set as its limit (E075). W = 0 would need 1 800 to 3 500
+  core-hours more. **So the two runs cost the same, and the snapshot run no longer answers at W = 0.**
+  The exact persistence at L = 13 on all ten seeds is done (E076); what is left of that alternative is
+  L = 14.
+- **Ground of L3.** With ten seeds the persistence at W = 10 is 0.859, 0.841, 0.765, 0.679 at L = 8, 10,
+  12, 13 (E076). The last step is 0.09 per spin, not 0.03 to 0.06. Extrapolated, L = 17 lies at 0.33 to
+  0.52, not 0.45 to 0.57. The line (median at least 0.3, wrong below 0.2) stays; it now sits closer to
+  what the small sizes suggest, and it can fail.
+- **Ground of L4, and sentence 10 of the headline.** The gap is not flat at 0.25. With ten seeds it grows:
+  0.22, 0.27, 0.32, 0.34 (E076); the flat value was the six seeds of E071. In sentence 10 read: *"up to
+  L = 13 the persistence falls with size at both W, faster at W = 0, and the gap grows from 0.22 to
+  0.34"*. The definition of "does not survive" (G below 0.10) stays. If P at W = 0 goes on falling at
+  this pace it is near zero at L = 17; the run then shows it as a lag-4 value at W = 0 that is zero
+  within its error.
+- **E067.** My line for the stopped chains failed: "used up" holds in 311 only. It touches no line of
+  this proposal. The hypothesis of E064, section 3, is withdrawn for 314 and 316.

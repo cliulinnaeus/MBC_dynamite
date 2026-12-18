@@ -357,7 +357,9 @@ Raised by E002: every fitted T₋/T₊ (N2, N3, C2, C5) mixes a fast plateau wit
     has a plateau.
   - **Its weak point, stated by the Theorist:** at 4.0 MHz the correlation at W = 0 is small at L = 17, so
     fewer than three seeds may be usable for the comparison and the run could end undecided. And up to
-    L = 13 the persistence falls with size at both W (E071).
+    L = 13 the persistence falls with size at both W; by the ten seeds of E076 the Theorist now puts the
+    W = 10 value at L = 17 at 0.33 to 0.52 (was 0.45 to 0.57), so its line for the four weaker seeds can
+    fail (2026-12-18 18:18, section 5 of its report). No line on file was changed.
   - **Lines on file:** 313 at W = 10 keeps at least 0.75 over four cycles (wrong below 0.6); 316 at least
     0.6 (wrong below 0.45); the other four a median of at least 0.3 (wrong below 0.2); the gap between
     W = 10 and W = 0 is 0.15 to 0.35, and "does not survive at L = 17" means a gap below 0.10.
@@ -366,8 +368,8 @@ Raised by E002: every fitted T₋/T₊ (N2, N3, C2, C5) mixes a fast plateau wit
     Theorist's figure) and, as specified, worthless at W = 0: the error of the ratio there is 0.28 to 0.34
     against the Theorist's own limit of 0.2, because the mark at W = 0 sits in two seeds only. It would
     answer for W = 5 and 10 (error 0.06 to 0.08). Making W = 0 readable needs 100 to 150 states per seed,
-    another 1 800 to 3 500 core-hours. Or no cluster run, and the exact persistence carried to L = 13 and
-    14 (E076, running).
+    another 1 800 to 3 500 core-hours. Or no cluster run, and the exact persistence carried to L = 14
+    (L = 13 done in E076; L = 14 on two seeds running as E077).
   - **How to start it:** tell the dynamite arm in its window to write the plan in `plan.md`. The
     dispatcher starts nothing and relays no approval.
 

@@ -3179,6 +3179,8 @@ and 314 up to 0.1 and 0.04, 316 below zero), and all of them stay an order of ma
 ones. So "nothing left at the NV's splitting, plenty elsewhere" is not what a stopped chain is; after 100
 cycles at 4 MHz these baths have little to give at any drive tried. Whether that is a cold bath or a state
 the NV cannot reach is not separated. The heating at 2 MHz in controls as well was not predicted by anyone.
+The Theorist has withdrawn the hypothesis of E064, section 3, for 314 and 316 (2026-12-18 18:18; `reports/E074_theorist.md`,
+section 5); it stands for 311 only.
 
 **Does not fit, not explained.** Why three W = 0 seeds stop; why the cycle length does not matter (T = 200 μs
 was meant as the control where nothing refills); why the total after 100 cycles is the same at both W.
@@ -3478,6 +3480,13 @@ is flat near 0.25", which I wrote under E071, was a property of the six seeds th
 ten it grows. What separates the two W up to L = 13 is that the clean bath loses the record faster; neither
 has a plateau. Carried on at the last pace, the persistence at W = 10 would be 0.3 to 0.5 at L = 17 and the
 one at W = 0 near zero; that is my arithmetic on four sizes and not a prediction anyone has filed.
+
+**The Theorist's proposal after E076 (2026-12-18 18:18; `reports/E074_theorist.md`, section 5).** No line it filed for
+the L = 17 chain is changed; the grounds are. Its extrapolation of the W = 10 persistence to L = 17 is now
+0.33 to 0.52, where it wrote 0.45 to 0.57 from six seeds. Its line for the four weaker seeds (median at least
+0.3, wrong below 0.2) therefore sits at the lower edge of what the exact sizes suggest and can fail. Its
+sentence "the gap stays at 0.25" is replaced by the ten-seed numbers above. These corrections were written
+with E076 in hand, so they are a reading and not a test.
 
 **Does not fit, not explained.** Why the sign is positive in the seeds without a strongly coupled neighbour;
 why the bath gives more after a + outcome; why 313 and 318 are largest; why 314 is the exception.
