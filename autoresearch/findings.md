@@ -1863,6 +1863,63 @@ coherences in the bath eigenbasis, in the z basis, and earlier resets at T ± 40
   populations of the whole system, so it cannot decay. Whether a bath that can relax (L = 17) keeps it, and
   for how long, is the same open question as the lifetime of the hole (Q2), seen in the time domain.
 
+**E024 scan (2026-12-18, `keep`; extends this finding from two mismatches to 151).** Resets 1 to 99 at
+period T′ = T + δ, cycle 100 at period T, δ from 0 to ±3 μs in steps of 0.05 μs and on to ±40 μs; W = 10,
+15 seeds, 41 periods; exact, checks to 2.6e-11 MHz (δ = 0 equals E017, δ = ±40 equals E023). W = 0 was not
+run (it would have passed 30 min).
+
+| read-out | at δ = 0 | mean over 15 seeds, as a fraction of the δ = 0 echo, at \|δ\| = 4, 10, 20, 40 μs |
+|---|---|---|
+| at t = T (the period of the last cycle) | 1 | +0.07 ± 0.05, 0.00 ± 0.04, −0.07 ± 0.05, +0.05 ± 0.04 |
+| at t = T′ (the period of the 99 earlier resets) | 1 | 0.87 ± 0.03, 0.88 ± 0.06, 0.88 ± 0.03, 0.89 ± 0.04 |
+
+- *Read at T the echo is lost within a fraction of a μs of mismatch,* not gradually: it oscillates with δ
+  and first changes sign at 0.10 to 0.25 μs in the strongly tilted seeds (320, 311, 313), at 0.24 to 0.87 μs
+  in eight more, later only in 316, 322, 323; never in 318.
+- *The loss curve is the time profile of the ordinary echo:* correlation 0.85 ± 0.05 over |δ| ≤ 3 μs, at
+  least 0.8 in 13 of 15 seeds. Mirrored or not cannot be told (the profile is symmetric).
+- *Read at T′ nothing is lost* out to 40 μs: −35.6 kHz at 5 μs, −35.2 at 40 μs in the mean.
+
+**Against the Theorist's E024** (on file 2026-12-16; table committed as 743e52e before the file was opened;
+the arm had read the one-line summary in `queue.md`). Holds: the stored echo sits at T′; flat when read at
+T′ (drop 1 %, allowed 30 %; level inside −29 to −43 kHz); the loss curve equals the profile of the
+cross-period chain (11 of 13 seeds) and of the chain after 100 resets minus after 1 (10 of 13; needed 10).
+No wrong-if line is met. Three targets are missed (`discard`, E024-scan b): the swing at half a tilt
+period is shallow (−0.06 to −0.79, predicted −0.83 to −1.0; deep enough in 5 of 13, needed 9); the
+frequency is the tilt frequency within 10 % in 8 of 13 (needed 9; the misses are all low, 314 and 316 at
+half); the width is within a factor 2 in 7 of 13 with rank correlation 0.53 (needed 0.7): weakly tilted
+seeds lose the echo 2 to 14 times faster than their tilt spread says (314: 1.2 μs against 17). The
+dispatcher's own guess of 2026-12-16, a width of at least 6 μs, fails in most seeds (0.2 to 4 μs).
+
+![E024scan_three_curves_3us](figures/E024scan_three_curves_3us.png)
+*Echo against the mismatch δ = T′ − T, |δ| ≤ 3 μs, every seed. Blue: read at T. Red: read at T′. Grey: time
+profile of the ordinary echo, mirrored.*
+
+![E024scan_three_curves_40us](figures/E024scan_three_curves_40us.png)
+*The same out to 40 μs.*
+
+**Dispatcher's reading.**
+- *First figure: blue lies on grey.* In 312, 314, 315, 316, 322, 323 the blue points follow the grey line
+  within their bars over the whole ±3 μs. Shifting the period of the earlier resets by δ does to the echo
+  what reading the ordinary echo δ later does. The blue curve crosses zero within 0.2 to 0.9 μs in most
+  panels and keeps oscillating about zero.
+- *Red stays down.* In every panel but 318 the red points sit at the δ = 0 level across the whole range,
+  with ripples smaller than the blue swing.
+- *Second figure: two flat bands.* Beyond a few μs blue is on zero and red on the stored level out to
+  40 μs, in all 15 seeds. This is the clean statement: the bath remembers the period of the train, and the
+  last cycle's own period does not matter.
+- *318 is different.* Blue never changes sign and does not follow grey (correlation 0.20); red swings
+  between about 0 and −110 kHz with a period near 1 μs. In this seed what is stored is read at T′ with a
+  phase that depends on δ. Not understood.
+- *321* keeps only half when read at T′ (0.49 to 0.63).
+- *What the misses say:* the echo's shape in time is not the Fourier transform of a static distribution of
+  tilt frequencies in the weakly tilted seeds; it is narrower. The arm names the flip-flops of E054 as a
+  candidate. Open.
+- L = 7, W = 10 only.
+
+Report `reports/E024scan_density_matrix.md`, printed output `reports/E024scan_density_matrix_output.txt`,
+scoring `reports/E024scan_vs_E024_score.py` and `reports/E024scan_vs_E024_output.txt`.
+
 ---
 
 ### K8 · At L = 17 a trajectory shows the echo at t = T with the sign of its preceding reset outcome; the mean over outcomes is zero within 1 kHz

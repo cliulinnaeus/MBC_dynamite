@@ -3,9 +3,10 @@
 Ranked experiments. The dispatcher re-ranks after every result; the human may reorder or delete anything.
 Status of this file: **2026-12-18 14:51, density-matrix arm: E025 `keep` (K10: at L = 7 the echo does not need the
 drive at 4.0 MHz and follows the NV tilt) and E042 `keep` (K11: the echo follows the whole outcome history
-of the resets, the later outcome counts more, and W = 0 forgets more than W = 10). The arm is running the
-scan of T′ − T (E024); next for it is E055 (is the forgetting per reset or per time), which tests the
-Theorist's E054.** The sweep data are local, verified and processed (F9 done 2026-12-18 14:53); the dynamite arm is at
+of the resets, the later outcome counts more, and W = 0 forgets more than W = 10). The scan of T′ − T is in (`keep`, under K7:
+the bath holds the period of the reset train; a mismatch of a fraction of a μs removes the echo at T and
+leaves it at T′). The arm is running E055 (is the forgetting per reset or per time), which tests the
+Theorist's E054; the Theorist has E056 (what sorts the five seeds of K12).** The sweep data are local, verified and processed (F9 done 2026-12-18 14:53); the dynamite arm is at
 F10 (analysis in a notebook; E038 counted: `keep`, K12, the same five seeds at W = 10 at every cooling
 frequency, and the tilt explanation of the split falsified), where six predictions on file are counted, each against a table the arm commits
 first: E038 (D2 on/off count), E049 (probe blocks B and C), E053b (bond energies at W = 10), E033 (r318
@@ -73,8 +74,7 @@ once F7 is on the cluster and the human has decided on F8, or earlier if the hum
 
 | id | Agent | Sent | Task | State |
 |---|---|---|---|---|
-| E024-scan | density matrix | 2026-12-18 14:42 (started by the arm after E042, as instructed) | Scan of T′ − T: steps of 0.05 μs from 0 to 3 μs and coarser to 40 μs, read at T and at T′; the time profile of the echo around T at the same step; the three-curve comparison E024 asks for. Blind against `reports/E024_theorist.*`: table committed before the file is opened. At most 4 processes | running |
-| E055 | density matrix | 2026-12-18 14:51 (to start after the scan of T′ − T) | Idle periods between two resolved resets at L = 7: does the weight of the older outcome in the echo and in the probability of + drop with the idle time, or only with the number of resets in between? Against the Theorist's prediction in `reports/E054_theorist.md` section 1 (not closed: the arm may read it; thresholds fixed in the runner before the run). At most 4 processes | sent |
+| E055 | density matrix | 2026-12-18 15:06 (runner and rule committed 70e7a8e before the run) | Idle periods between two resolved resets at L = 7: does the weight of the older outcome in the echo and in the probability of + drop with the idle time, or only with the number of resets in between? Against the Theorist's prediction in `reports/E054_theorist.md` section 1 (not closed: the arm may read it; thresholds fixed in the runner before the run; the arm's change to the rule: "per time" also needs the idle ratio itself to fall by more than 3 errors). At most 4 processes | running |
 | E056 | Theorist | 2026-12-18 15:03 | K12: the same five of ten seeds carry the narrow change at every cooling frequency from 1 to 8 MHz, the other five none, and sin²θ(ω_c) does not sort them. What does, from the couplings and the bare spectrum, without ω_c in it? Post hoc on ten seeds, so name a test on data not yet used for it | sent |
 | F10 | dynamite | 2026-12-18 15:03 | E038 (step b) and E053b (step c) counted; next comparison E049 (probe blocks B and C), then E033, E011, E013, each with its own table committed first | running |
 
@@ -116,6 +116,7 @@ Done so far:
 | E054 | Theorist | `discard` (E054a) for its rule that gives the weight kept per reset from the couplings: the wrong-if lines hold for 314 to 321 but it is no better than one number for all seeds (rms 0.13 against 0.12). Kept from it, under K11: W = 0 forgets more than W = 10 in 12 of 13 seeds, predicted blind for 8. `prediction` (E054b) on file: the loss is per reset, not per time; idle periods between two resolved resets leave the older weight unchanged. Test sent as E055 |
 | E038 | dynamite | `keep` → K12 (E038a): on D2 the pre-registered count gives the same five seeds at W = 10 (309, 310, 312, 315, 317) at all six new cooling frequencies and nothing in the other five; four at W = 5, one at W = 0. `discard` (E038b): the five were predicted to lose the feature at 1.0 and 2.0 MHz where the NV is tilted; all five keep it, so E027's tilt explanation of the two groups is wrong by the note's own line |
 | E053b | dynamite | `discard` of the dispatcher's prediction for W = 10 (logged as E053c): the bonds of the two P1 nearest the NV carry 0.13 [−0.06, 0.43] of the bath's energy change, not at least half, and the rank correlation with the bond's weight is +0.10, not +0.5. The broad change is not local cooling of the bonds next to the NV at any W; the bath gives up −1.03 / −0.54 / −0.20 MHz at W = 0 / 5 / 10 |
+| E024-scan | density matrix | `keep`, under K7: with the 99 earlier resets at T′ = T + δ, the echo read at T is gone after a fraction of a μs of mismatch and stays at zero to 40 μs; read at T′ it stays at 0.87 to 0.89 of full size. The loss curve is the time profile of the echo. E024's structural lines hold; three of its targets (depth of the swing, frequency, width) are missed, logged `discard`. Seed 318 does not follow. W = 0 not run |
 | E004 | density matrix | Figures for D2 to D5 and X1; D1 to D3 and X1 reworded by the owner. `discard`, pending the cross-code check |
 | E007 | dynamite | `keep` → K2: the fast drop of the NV energy is static-field dephasing, no free parameter. K1 extended to W = 5 |
 | E009 | dynamite | `keep` → K3: in one cycle 57 to 72 % of the NV's energy gain comes out of the bath; the bath share falls with the nearest NV–P1 coupling (ρ = −0.72 to −0.90). My prediction that the bath does not move at the plateau failed |
@@ -186,7 +187,7 @@ Waiting to be sent, in this order per agent:
 - density matrix, later: a fine scan of the profile around t = T for seeds 309–313, to test the predicted
   width of the locked packet (the dispatcher's "at least 6 μs" is predicted to fail for 320, 311, 313, 317,
   321).
-- density matrix, **running since 2026-12-18 14:42**, prediction on file (E024), about 5 min: the scan of T′ − T, in steps
+- density matrix, **done 2026-12-18 15:06 (under K7; took 19 min, W = 10 only)**, prediction on file (E024): the scan of T′ − T, in steps
   of 0.05 μs from 0 to 3 μs and coarser to 40 μs, read at T and at T′; the time profile of the echo around
   T at the same step; and the three-curve comparison E024 asks for. This also tests the packet width of E018.
 - density matrix, later, analysis of a state it already has: which eigenstate populations gain under the
