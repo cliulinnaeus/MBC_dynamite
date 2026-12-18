@@ -2476,6 +2476,47 @@ weight read at t = T goes to zero with idle periods.*
 Report `reports/E055_density_matrix.md`, printed output `reports/E055_density_matrix_output.txt` and
 `reports/E055_density_matrix_after_output.txt`.
 
+**E057 (2026-12-18, `keep` at W = 10, not at W = 0): the same on 13 seeds never run, rule fixed first.**
+Seeds 324 to 336, E055's protocol, statistic r(n) = older weight after n periods between the two resets,
+relative to n = 0, read at t = T; runner and scoring frozen (885b35b) before the run; the dispatcher's
+prediction on file before the task was sent (94d27fe). All 13 seeds usable at both W.
+
+| line of the prediction | W = 10 | W = 0 |
+|---|---|---|
+| idle above resets at n = 2 by more than 3 errors: at least 8 / at least 6 seeds | 8 of 13, holds exactly at the bar | 5 of 13, **fails** |
+| idle below resets by more than 3 errors: at most 1 | 0, holds | 2 (325, 328), **fails** |
+| median idle r(2) in 1.08 to 1.30 / 0.95 to 1.12 | 1.12, holds | 0.99, holds |
+| median idle r(9) not below 0.95 | 1.04, holds | 1.09, holds |
+| wrong if median idle r(2) below 0.9, or idle not above resets in a majority at W = 10 | not met (above in 10 of 13) | — |
+
+Not in the rule: with a reset in each period the median r falls 0.97, 0.92, 0.85 at n = 1, 2, 9 (W = 10)
+and 0.95, 0.91, 0.77 (W = 0), down to 0.49 in single seeds; with idle periods no seed falls from n = 2 to
+n = 9 by more than 3 errors. The newer weight read at its own cycle length (n + 1)T is kept: 1.02, 1.02,
+1.04 of its n = 0 value at W = 10 (0.81, 0.77, 0.79 at W = 0), so E055's collapse was the read-out time.
+
+![E057_old_weight_new_seeds](figures/E057_old_weight_new_seeds.png)
+*New seeds 324 to 336, W = 10. Weight of the older outcome relative to n = 0 against the number of periods
+between the two resets. Blue: idle. Red: a reset in each period.*
+
+**Dispatcher's reading.**
+- *Red falls, blue is flat.* In 324, 327, 329, 334, 335, 336 the red curve drops steadily with every added
+  reset (to 0.5 to 0.85 at nine) while blue sits on a plateau of 1.1 to 1.25 from n = 2 on. In 326, 331,
+  333 the same with a smaller gap. Waiting does not erase the older outcome; resetting does. At W = 10 this
+  is now seen on data the statistic was not chosen on.
+- *The margin of the count is thin:* 8 seeds against a bar of 8. The separation at n = 9, which the rule
+  did not use, is much wider than at n = 2.
+- *Three seeds do not follow:* 325 and 330 show no difference (both curves near 1), and in 328 blue lies
+  below red at every n (0.75 against 0.9). "Per reset" is the rule for most seeds, not for all.
+- *The dip at one idle period is real and unexplained:* 325, 326, 328, 330, 331, 333, 336 drop to 0.6 to
+  0.9 at n = 1 and come back at n = 2. Seven of 13 new seeds, as in three of the old ones. A count of
+  resets cannot produce it; something periodic in the number of periods can.
+- *W = 0 is not settled:* the medians hold, the counts do not (5 of 13 above, 2 below). The dispatcher's
+  expectation that W = 0 would behave like W = 10 with a smaller margin is not borne out.
+- L = 7.
+
+Report `reports/E057_density_matrix.md`, printed output `reports/E057_density_matrix_output.txt`; second
+figure `figures/E057_old_weight_new_seeds_W0.png`.
+
 ---
 
 ### K12 · At W = 10 five of ten seeds carry a narrow spectral change that follows the cooling frequency from 1 to 8 MHz, and the other five carry none; the NV tilt at the cooling frequency does not sort them
