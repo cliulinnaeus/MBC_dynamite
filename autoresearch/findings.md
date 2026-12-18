@@ -6,7 +6,7 @@ experiment is logged as `keep` in `results.tsv`, or when an owner corrects its o
 How to read an entry:
 
 - **Status** says who stands behind the claim and whether a second arm has checked it. Only the entries under
-  "Established by this loop" at the end are `keep` (so far: K1 to K12), together with the E005 block under N1.
+  "Established by this loop" at the end are `keep` (so far: K1 to K13), together with the E005 block under N1.
 - **Owner** names the arm that produced the numbers, the experiments behind the entry, and the prediction
   that was on file first. Entries without this line belong to the arm named in their section heading. The
   Obsidian page of each agent is built from these lines.
@@ -2503,6 +2503,69 @@ of that seed's own null windows. Dashed: largest null of that W.*
 
 Report `reports/E038_dynamite.md` (pre-registration and results in one file), numbers
 `reports/E038_numbers.json`, script `scripts/ar_E038_d2_on_off.py`.
+
+---
+
+### K13 · The sharp ±X probe peak sits at the cooling frequency for cooling at 3.0, 4.0 and 5.0 MHz with the same width, and at W = 5 and 10 its size on resonance is the ratio of the bare spectra at ±ω_c
+
+**Owner.** Numerics (dynamite). Experiments: sweep blocks B and C, F10 step d (after E044, E048 at 4.0 MHz).
+Prediction: Theorist (E049, committed fa17060 on 2026-12-17, closed to the dynamite arm until its own table
+e57e802 was committed).
+
+**Claim.** L = 17, one cooling cycle at √2Ω_c = 3.0, 4.0 or 5.0 MHz, then a ±X probe at ω_c + δ,
+r309 to 318 × 50 initial states, W = 0, 5, 10. Fit-free statistics as in K9: tail ratio TR = κ₊/κ₋,
+contrast K = TR on resonance over the median off resonance, plateau ratio c₋/c₊. GR0 = S₁(+ω)/S₁(−ω) from
+the bare-bath spectra after cooling (block D1).
+
+**Numbers.**
+
+| | cooled at 3.0 MHz | cooled at 5.0 MHz | predicted | wrong if |
+|---|---|---|---|---|
+| TR on resonance / GR0, median, W = 10 | 1.05 (7 seeds) | 1.07 (8) | 1.04 | outside 0.85 to 1.25 |
+| the same, W = 5 | 1.16 (8) | 0.99 (8) | 1.06 | outside 0.85 to 1.30 |
+| the same, W = 0 | 1.49 (8) | 1.19 (8) | 1.34 | below 1.10 at both, or above 1.8 |
+| contrast K, weakly tilted five, W = 10 | 1.46 | 1.67 | 1.3 to 1.6 | below 1.2 or above 1.8 |
+| TR off resonance, the same five, W = 10 | 1.08 | 1.06 | 1.00 to 1.15 | above 1.25 |
+| contrast K in the tilted seeds 311, 314 | 1.39, 1.37 | 1.31, 1.36 | 1.2 to 1.5 | below 1.10 in 2 of 3 |
+| share of peak height left at ±0.0375 MHz, weak five | 0.29 | 0.24 | 0.24 to 0.26 | outside 0.12 to 0.45, or differing by more than 0.12 |
+
+Seed median of TR on resonance at W = 10: 1.60 (3.0), 1.70 (5.0); 1.80 ± 0.06 at 4.0 on 150 realizations
+(K9). At W = 0, 309 and 310 have a peak (K 1.25 to 1.27), 312 and 317 almost none (1.05 to 1.08), as
+predicted. The plateau ratio c₋/c₊ stays within 0.2 % of 1 in four of the weak five and is 1.07 to 1.28 in
+311, as predicted.
+
+**What failed (`discard`, E049b).** The predicted plateau height of the weak five at 3.0 MHz: measured 0.91
+to 0.96 against 0.78 to 0.82 in 310, 312, 315, 317 (wrong-if: more than one seed off by 0.10). The
+Theorist's dephasing factor, calibrated at 4.0 MHz, does not carry over to 3.0; at 5.0 all five are within
+0.10. Also not as predicted, no wrong-if line: 313 has a decaying tail at 5.0 MHz at every W; at W = 0 the
+off-resonance ratios of the weak five spread more than predicted (1.14 to 2.43 at 3.0).
+
+![F10_E049_tail_ratio](figures/F10_E049_tail_ratio.png)
+*Tail ratio (filled) and plateau ratio (open) against the probe detuning from the cooling frequency, one
+column per seed, W = 0, 5, 10 from top to bottom. Dark blue, red, light blue: cooled at 3.0, 4.0, 5.0 MHz.*
+
+**Dispatcher's reading.**
+- *Bottom row, 309, 310, 312, 315, 317:* the three colours lie on each other: flat near 1.05 to 1.1, one
+  sharp peak to 1.5 to 1.8 at zero detuning, same width. Plotted against the detuning from ω_c, cooling at
+  3, 4 or 5 MHz gives one curve. The peak moves with the cooling frequency.
+- *311 and 314 show the same peak,* on a raised background (W = 0: background 2 to 4). These seeds carry
+  no narrow change in the bare spectrum by the K12 rule, yet the probe peak is there. So the probe and the
+  spectral on − off statistic disagree in the tilted seeds; the probe peak does not separate the two
+  groups of K12.
+- *313, 316, 318 are not readable:* the lines jump over a decade and change sign of slope. These are the
+  seeds with no decaying tail (κ₋ near zero), where a ratio of rates means nothing. The medians above
+  exclude them by a rule the arm set after opening the prediction (listed in its script); the count of
+  seeds per cell is 7 or 8, not 10.
+- *Open symbols:* on 1 in the weak five at every W, above 1 in 311, 313, 314, 318. The fast part is not
+  where the cooling shows in weakly tilted seeds (K9), now at three cooling frequencies.
+- *The golden-rule line is the strong one:* a ratio of two measured spectra, with nothing fitted, gives
+  the probe peak within 5 to 7 % at W = 10 at two cooling frequencies where it had not been looked at. At
+  W = 0 the probe exceeds it by 19 to 49 %, as at 4.0 MHz; that excess is not explained.
+- Ten seeds, 7 to 8 usable per cell. Three choices were made after the prediction was opened (seed set,
+  definition of the peak share, plateau as the mean of c₊ and c₋).
+
+Reports `reports/F10_E049_table.md` (own table), `reports/F10_E049_compare.md`, numbers
+`reports/F10_E049_numbers.json`; prediction `reports/E049_theorist.md`.
 
 ---
 
