@@ -290,6 +290,40 @@ observable continuous within 2.5 σ.
 **Status.** Owner-confirmed (dynamite), from its notes of 2026-08-19, not re-run. Notebook
 `notebooks/analysis/MBC_reset/traj_conv_cycles.ipynb`. **Figure: missing.**
 
+**Added by E034 (Numerics (dynamite), 2026-12-17): what the reused draw does to the outcome histories.**
+Observation by the owner on existing data (traj_conv, block 1, 500 trajectories per seed); no prediction was
+on file, so this is not a `keep`. Cycle 3 exists twice on the same cycle 2 states, once with the reused draw
+(offset 0) and once with a fresh one (offset 30 000).
+
+| Seed | Draw | (+, +) | (+, −) | (−, +) | (−, −) |
+|---|---|---|---|---|---|
+| r312 | reused | 63 | **0** | **0** | 437 |
+| r312 | fresh | 8 | 55 | 39 | 398 |
+| r312 | Born, of 500 | 9.6 | 53.4 | 52.0 | 385.0 |
+| r313 | reused | 211 | **0** | **0** | 289 |
+| r313 | fresh | 118 | 93 | 110 | 179 |
+| r313 | Born, of 500 | 114.7 | 96.3 | 117.4 | 171.6 |
+
+- *With the reused draw the mixed histories do not exist:* 0 of 500 in both seeds, against 105 and 214
+  expected. The all-plus history gets 6.6 times (r312) and 1.8 times (r313) its Born weight.
+- *Mechanism, measured:* the probability of + at the next reset steps towards the last outcome (r312: 0.150,
+  then 0.152 after + and 0.119 after −; r313: 0.474, then 0.544 and 0.406), and the step is 20 to 70 times
+  the spread of that probability between trajectories (about 0.001). The same uniform number u then gives
+  the same outcome again.
+- *Inference for cycles 4 and later (not measured):* the production `cool_cycle` chains hold only the two
+  constant histories, with the all-plus history weighted by P₊ of the first reset instead of the Born
+  product (r312 at cycle 5: 0.15 against about 5e-4). Their init-averaged curves from cycle 3 on are a
+  mixture of two locked histories with the wrong weights. Cycle 2 is clean.
+- *The outcomes are correlated:* a + makes the next + more likely by 0.07 (r313). That is a property of the
+  physics, not of the draw, and it is the outcome memory of K8 seen in the probabilities.
+
+**Dispatcher's reading.** No figure yet (requested with E039). I recomputed the Born rows from
+`reports/E034_numbers.json`; they agree. One thing I do not pass: with fresh draws the counts of + are low
+in every row where it can be checked. Reset 2: 63 against 75.0 ± 8.0 (r312) and 211 against 236.9 ± 11.2
+(r313), together 2.8 errors low; reset 3 after −: 39 against 52.0 ± 6.8 (r312). One block only. If the
+second block shows the same deficit, the rebuild of the outcome (or the stored probability) is off by a
+small amount and E029, E030 inherit it; asked of the arm (E039).
+
 ---
 
 ## Theorist: readings of the same L = 17 data

@@ -1,14 +1,14 @@
 # Queue
 
 Ranked experiments. The dispatcher re-ranks after every result; the human may reorder or delete anything.
-Status of this file: **2026-12-17 22:36, every submission of the sweep is on the cluster; the machine is on
-power; the dynamite arm works on tier A again, one task at a time.** D2 second half submitted at 22:24
-(9 arrays 3374980 to 3374988; 8332 jobs, limit 10 100); probes at 90 of 144. E031 is back: `discard` as a
-test (the pre-registered cut gives 1 / 0 / 1 seeds and decides nothing), but post hoc the Theorist's five
-seeds stand out at W = 10 at all three cooling frequencies; C6 stays a claim until the rule, fixed now
-(E038, on file), is counted on D2 at F10. In flight: E034 (dynamite). Waiting behind them: the N6 and I5
-figures. Waiting for the human: "continue E025" typed in the density-matrix window; the headline; the
-lifetime-run spec.
+Status of this file: **2026-12-17 22:39, every submission of the sweep is on the cluster; the machine is on
+power; the dynamite arm works on tier A, one task at a time.** Tonight: E031 `discard` as a test (the
+pre-registered cut decides nothing; post hoc the Theorist's five seeds stand out at W = 10), E038 a
+prediction on file for the blind count on D2 at F10, E034 `crash` (the chains hold no per-trajectory data)
+with a side result under N6: reused reset draws lock the outcome history. In flight: E039 (dynamite: count
+check, N6 figure, cost of a small-L chain). Waiting for the human: "continue E025" typed in the
+density-matrix window; the headline; the lifetime-run spec; whether to rerun cycles 1 to 5 per trajectory
+at L = 17 (tier B).
 For reading: `AR Home` and one page per agent under `Agents/`.
 
 Target question (Obsidian, proposed 2026-12-07, not confirmed): does resetting one resonant spin cool the bath,
@@ -67,7 +67,7 @@ once F7 is on the cluster and the human has decided on F8, or earlier if the hum
 | id | Agent | Sent | Task | State |
 |---|---|---|---|---|
 | E025 | density matrix | 2026-12-16 | Echo off resonance: period scans at ω = 3.0, 5.0 and 8.0 MHz, L = 7, m = 100. Predictions on file: E001 b (echo survives at 3.0 and 5.0) and E018 (ω = 8 separates the tilt picture from "nearest P1"). At most 4 processes | **paused** at the human's request before any result existed; runner and evaluation with thresholds fixed beforehand are committed in that repo (f60eafc); a few minutes to redo (4 processes). **Resumes only when the human types "continue E025" in the density-matrix session** (the arm's own promise to the human; confirmed 2026-12-17) |
-| E034 | dynamite | 2026-12-17 22:33 | s(T) at the end of cycles 4 and 5 of the cool_cycle chains, sorted by the full outcome history; Born-weighted mean. Blind against `reports/E032_theorist.md`; the arm's own expectation is committed before the run. Tier A, one process | running since 22:35 |
+| E039 | dynamite | 2026-12-17 22:39 | (1) + counts against Born in both traj_conv blocks and at every reset (the 2.8-error deficit of E034); (2) figure for N6 from the E034 numbers; (3) cost only, no production run: a per-trajectory chain of 5 cycles with fresh reset draws at small L, local, config only. Tier A, one process | sent |
 
 Done so far:
 
@@ -87,6 +87,7 @@ Done so far:
 | E036 | Theorist | Spec and prediction for the hole-lifetime run on file (`reports/E036_theorist.md`): NV decoupled during the wait, F = X(t_w)/X(0), W = 0 as the control, L = 17 (and 19 for the floor) because below about one level per burn window nothing can refill |
 | E031 | dynamite | `discard` as a test, with a post hoc observation: the pre-registered cut (k × bootstrap error) gives 1 / 0 / 1 seeds and decides nothing, since the null is heavy-tailed over a floor of about 0.015 MHz⁻¹. Post hoc, at W = 10 the Theorist's five seeds (309, 310, 312, 315, 317) lie above every null value at all three cooling frequencies; four of them at W = 5; at W = 0 only r309 is narrow. C6 stays a claim. Blind count on D2 with the rule fixed now: E038 |
 | E038 | dynamite | `prediction` on file before any D2 result exists locally (b3b8182): the E031 floor rule, fixed, for the six new cooling frequencies; null windows 1.5, 2.5, 5.5, 7.0 MHz; a seed follows ω_c if it passes in at least half of its measurable windows. Predicts the same five seeds at W = 10 and none of the others; fewer than 4 of the five, or 2 of the others, makes C6's groups wrong. At 1.0 MHz at most 1 of the five should pass. Counted at F10 |
+| E034 | dynamite | `crash`: the `cool_cycle` chains hold only init-averaged curves, so there is no outcome history to sort; the dispatcher had not checked. E032 stays untested at cycles 4 and 5. Side result, under N6: with the reused reset draw the mixed outcome histories do not exist at all (0 of 500), because the probability of + steps towards the last outcome by far more than its spread; the chains from cycle 3 on are a mixture of two locked histories with wrong weights |
 | E004 | density matrix | Figures for D2 to D5 and X1; D1 to D3 and X1 reworded by the owner. `discard`, pending the cross-code check |
 | E007 | dynamite | `keep` → K2: the fast drop of the NV energy is static-field dephasing, no free parameter. K1 extended to W = 5 |
 | E009 | dynamite | `keep` → K3: in one cycle 57 to 72 % of the NV's energy gain comes out of the bath; the bath share falls with the nearest NV–P1 coupling (ρ = −0.72 to −0.90). My prediction that the bath does not move at the plateau failed |
@@ -115,7 +116,7 @@ Waiting to be sent, in this order per agent:
   12, exact): the part of the E036 spec that needs no waiting run. The exact population part F_inf of the
   hole in the bath eigenbasis, against the number of levels per burn window, with short burns (T = 20 μs)
   at W = 0 and 10; and the three wait protocols side by side (NV decoupled, drive off, drive on).
-- dynamite, **sent 2026-12-17 22:33, runs after E038** (E034, tier A, existing cool_cycle chains): s(T) at
+- dynamite, **done as far as the data allow, see the Done table; the rest is tier B** (E034, tier A, existing cool_cycle chains): s(T) at
   the end of cycles 4 and 5 sorted by the full outcome history, outcomes rebuilt as in E029, and the
   Born-weighted mean with the joint history probabilities. Blind against `reports/E032_theorist.md`, which
   stays closed to the arm until its table is on file.
@@ -272,6 +273,15 @@ Raised by E002: every fitted T₋/T₊ (N2, N3, C2, C5) mixes a fast plateau wit
 
 ## Needs the human now
 
+- **2026-12-17, echo against the outcome history at L = 17 (E032's prediction) needs a new run, tier B.**
+  The existing `cool_cycle` chains cannot test it: they store only init-averaged curves, and their reset
+  draws are reused, which leaves only the histories (+, +, …) and (−, −, …) (E034, under N6). Needed: cycles
+  1 to 5 per trajectory with a fresh `reset_seed_offset` per cycle, r312 and r313, 500 trajectories; in
+  August a traj_conv pair took about 60 min. No plan exists; ask the dynamite arm for one if you want it. A
+  small-L local version is being costed as tier A (E039).
+- **2026-12-17, any curve from the production `cool_cycle` chains at cycle 3 or later is a mixture of two
+  locked outcome histories with wrong weights** (r312: all-plus weighted 0.126 instead of 0.019 at cycle 3).
+  Cycle 2 and every single-reset run are clean. Worth keeping in mind for old notebooks.
 - **2026-12-17, the hole-lifetime run (tier B, no plan): a spec is ready for you to read,
   `reports/E036_theorist.md` (also in the vault under `reports/`).** Main points: wait with the NV decoupled;
   with the drive left on nothing can change at any size, which is what K4 saw; L = 13 has less than one
