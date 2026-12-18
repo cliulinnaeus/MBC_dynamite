@@ -13,7 +13,7 @@ logged as `discard`, the dispatcher's among them (bond energies at W = 10; the r
 E057). **The frequency sweep is finished: F10 complete 2026-12-18 15:37**, notebook
 `notebooks/analysis/MBC_reset/freq_sweep.ipynb` (not committed). The dynamite arm is idle. **2026-12-18 16:30: E037 done, `keep` K15** (L = 7 to 14: the burned slice is not
 population of the bath; about half is coherence between far-apart levels, gone within 20 μs with the NV decoupled, same at W = 0 and 10; the lifetime
-spec E036 has to be rewritten). **2026-12-18 16:48: E061 done, `keep` K16** (L = 12 chain: ten cycles do not tell W = 0 from W = 10 by the energy per cycle). E062 done (lifetime run withdrawn as a waiting run; a snapshot run proposed in its place). **2026-12-18 16:55: E063 done** (the far coherences of K15 need the strong NV–P1 coupling; one valid cell of four). **2026-12-18 17:04: E065 done, `keep` K17** (L = 12: a + outcome is followed by more + outcomes in every seed; larger and longer lived at W = 10, noticed after the run). E064 done (energy lines of the ten-cycle chain withdrawn; check on existing L = 17 data first). **2026-12-18 17:14: E068 done, `keep` under K17** (the click correlation lasts longer at W = 10 than at W = 0 in 23 of 23 seeds at L = 12). **2026-12-18 17:33: E071 done, `keep` under K17** (persistence falls with size at both W; the gap stays near 0.25 to L = 13). **2026-12-18 17:56: E072 done, `keep` under K17** (the conservation of S_z is at most 4 % of the click correlation; the memory sits within the sectors). Running: density matrix E067 (the stopped W = 0 chains); Theorist E074 (final form of the chain proposal); Theorist idle after E069 (2026-12-18 17:22: the sign explained, a number from the couplings orders the seeds, the chain respecified for the click record). **2026-12-18 17:27: E073 done** (the click-record chain needs no code change; about 3 600 core-hours). Dynamite idle. **2026-12-18 17:09: E066 done, `keep` K18** (L = 17: cycle 2 takes 0.78 of cycle 1 at both W). **2026-12-18 17:15: E070 done, `keep` under K17** (L = 17: the first reset already separates W = 10 from W = 0 in 10 of 10 seeds). Dynamite idle. Waiting for the human: the order and content of the next tier B run (chain of 10
+spec E036 has to be rewritten). **2026-12-18 16:48: E061 done, `keep` K16** (L = 12 chain: ten cycles do not tell W = 0 from W = 10 by the energy per cycle). E062 done (lifetime run withdrawn as a waiting run; a snapshot run proposed in its place). **2026-12-18 16:55: E063 done** (the far coherences of K15 need the strong NV–P1 coupling; one valid cell of four). **2026-12-18 17:04: E065 done, `keep` K17** (L = 12: a + outcome is followed by more + outcomes in every seed; larger and longer lived at W = 10, noticed after the run). E064 done (energy lines of the ten-cycle chain withdrawn; check on existing L = 17 data first). **2026-12-18 17:14: E068 done, `keep` under K17** (the click correlation lasts longer at W = 10 than at W = 0 in 23 of 23 seeds at L = 12). **2026-12-18 17:33: E071 done, `keep` under K17** (persistence falls with size at both W; the gap stays near 0.25 to L = 13). **2026-12-18 17:56: E072 done, `keep` under K17** (the conservation of S_z is at most 4 % of the click correlation; the memory sits within the sectors). Running: density matrix E067 (the stopped W = 0 chains); Theorist idle after E074 (2026-12-18 17:59: final proposal for the next cluster run, with the human); Theorist idle after E069 (2026-12-18 17:22: the sign explained, a number from the couplings orders the seeds, the chain respecified for the click record). **2026-12-18 17:27: E073 done** (the click-record chain needs no code change; about 3 600 core-hours). Dynamite idle. **2026-12-18 17:09: E066 done, `keep` K18** (L = 17: cycle 2 takes 0.78 of cycle 1 at both W). **2026-12-18 17:15: E070 done, `keep` under K17** (L = 17: the first reset already separates W = 10 from W = 0 in 10 of 10 seeds). Dynamite idle. Waiting for the human: the order and content of the next tier B run (chain of 10
 cycles with per-trajectory outcome bits, lifetime run, four-seed test of E056); the per-trajectory chain
 at L = 17.
 For reading: `AR Home` and one page per agent under `Agents/`.
@@ -76,7 +76,6 @@ once F7 is on the cluster and the human has decided on F8, or earlier if the hum
 | id | Agent | Sent | Task | State |
 |---|---|---|---|---|
 | E067 | density matrix | 2026-12-18 17:56 | The Theorist's test for the three stopped W = 0 chains (`reports/E064_theorist.md` section 3, its lines on file): continue the chains of 311, 314, 316 after 100 cycles for ten cycles at 2, 3, 6, 8 MHz and at 4 MHz as the null; g = dE(first cycle)/dE(1) | sent |
-| E074 | Theorist | 2026-12-18 17:56 | Final form of the chain proposal for the human after E071, E072, E073: lines without S(m), the L = 17 expectation given that the persistence falls with size, one page | sent |
 
 Done so far:
 
@@ -139,6 +138,7 @@ Done so far:
 | E073 | dynamite | `baseline` (information for the human, no prediction): the click-record chain of E069 can run on the code as it stands. Records per trajectory and cycle exist in default or chunk mode (not in batch mode); independent draws from the config alone (`reset_seed_policy: per_trajectory` with a distinct `cycle_index` per cycle); chaining with `scripts/cycle_chain.sh`, 120 configs, about 23 GB of states. Cost: 1.2 million steps, about 3 600 core-hours (ceiling 8 300), 30 to 40 hours of wall time for ten cycles; GPU not usable today. Local test at L = 9, three cycles, passes. `reports/E073_dynamite.md` |
 | E071 | density matrix | `keep`, added under K17; the three lines of the dispatcher's prediction hold by the letter, the second by 0.006: the persistence of the click correlation falls with size at both W (median 0.64 to 0.45 at W = 0, 0.86 to 0.69 at W = 10, L = 8 to 13) and the difference stays near 0.25. Larger at W = 10 in 10 of 10 seeds at L = 8, 10, 12 and 5 of 6 at L = 13. The persistence at W = 10 is not size-independent. 18 min |
 | E072 | density matrix | `keep`, added under K17; two lines of the Theorist `discard`: the part of the click correlation fixed by the conservation of the P1's total S_z is at most 4 % and flat; the persistence sits within the sectors and is larger at W = 10 in 10 of 10 seeds (0.76 against 0.44). The growth of S(m) does not separate W (2 of 10) and is dropped as a statistic. 20 min |
+| E074 | Theorist | `prediction` on file, `reports/E074_theorist.md` (one page plus six lines): the final form of the click-record chain for the human. Seeds 313, 316, 311, 318, 312, 309 (309 in place of 315); W = 0 and 10; 4.0 MHz; ten cycles; 100 trajectories; about 3 600 core-hours. S(m) dropped. Lines for L = 17 on the persistence P = K(4)/K(1), and the meaning of "the difference does not survive at L = 17" fixed in advance |
 | E004 | density matrix | Figures for D2 to D5 and X1; D1 to D3 and X1 reworded by the owner. `discard`, pending the cross-code check |
 | E007 | dynamite | `keep` → K2: the fast drop of the NV energy is static-field dephasing, no free parameter. K1 extended to W = 5 |
 | E009 | dynamite | `keep` → K3: in one cycle 57 to 72 % of the NV's energy gain comes out of the bath; the bath share falls with the nearest NV–P1 coupling (ρ = −0.72 to −0.90). My prediction that the bath does not move at the plateau failed |
@@ -334,6 +334,31 @@ Still open, with the dynamite arm in E005:
 Raised by E002: every fitted T₋/T₊ (N2, N3, C2, C5) mixes a fast plateau with the slow tail. In flight as E007.
 
 ## Needs the human now
+
+- **2026-12-18 17:59, THE OPEN DECISION: the next cluster run. Everything asked for beforehand is in.** The Theorist's
+  final proposal is one page, `reports/E074_theorist.md`; feasibility and cost are the dynamite arm's,
+  `reports/E073_dynamite.md`. This item replaces the three dated items below it on the same subject.
+  - **The run:** a chain of ten cooling cycles at L = 17 that keeps every reset outcome and its probability
+    per trajectory. Seeds 313, 316, 311, 318, 312, 309; W = 0 and 10; drive 4.0 MHz; 100 trajectories per
+    seed and W; states after every cycle kept (about 25 GB).
+  - **Cost:** 1.2 million steps, about 3 600 core-hours (ceiling 8 300), 30 to 40 hours of wall time. No
+    change to the four core files; config keys only. Not on GPU. Must not run in batch mode.
+  - **The one question it asks:** does the disordered bath at L = 17 remember a reset outcome for longer
+    than the clean one?
+  - **Why it is worth asking:** this is the only statistic found so far that separates W = 0 from W = 10
+    at small sizes in every seed (K17: 23 of 23 at L = 12; 10 of 10 at the first reset at L = 17), and it is
+    not the conservation of S_z (E072). The energy per cycle does not separate W (K16, K18), and the
+    lifetime run was withdrawn (E062).
+  - **Its weak point, stated by the Theorist:** at 4.0 MHz the correlation at W = 0 is small at L = 17, so
+    fewer than three seeds may be usable for the comparison and the run could end undecided. And up to
+    L = 13 the persistence falls with size at both W (E071).
+  - **Lines on file:** 313 at W = 10 keeps at least 0.75 over four cycles (wrong below 0.6); 316 at least
+    0.6 (wrong below 0.45); the other four a median of at least 0.3 (wrong below 0.2); the gap between
+    W = 10 and W = 0 is 0.15 to 0.35, and "does not survive at L = 17" means a gap below 0.10.
+  - **Alternatives:** the snapshot run of E062 (about 1 500 core-hours by the Theorist's estimate, not
+    checked by the dynamite arm); or no cluster run and the exact persistence carried to L = 13 and 14.
+  - **How to start it:** tell the dynamite arm in its window to write the plan in `plan.md`. The
+    dispatcher starts nothing and relays no approval.
 
 - **2026-12-18 17:22, the Theorist's recommendation for the next cluster run, third and current version (E069 section 8).**
   A chain of ten cycles run for its click record, not for its energy:
