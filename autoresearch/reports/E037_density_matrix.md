@@ -1,0 +1,102 @@
+# E037 — is the burned slice population or coherence of the bath? (exact, L = 7 to 14)
+
+Numerics (density matrix), 2026-12-18. Code: `MBC_density_matrix` commit `4e2c58a`
+(`tools/autoresearch_E037.py`: the runner, the definitions and the decision lines, all frozen before the run
+and unchanged since). After-the-fact diagnostic: `tools/autoresearch_E037_after.py` (not part of the rule).
+Data: `MBC_density_matrix/data/hole_split/E037.pkl`, `E037_wait.pkl` (local). Printed output:
+`E037_density_matrix_output.txt`, `E037_density_matrix_after_output.txt`.
+
+**Run time: 36 min for the split plus 17 min for the wait run, 53 min in all. That is over the 30 min budget.**
+I timed one L = 14 job alone at 108 s. Run four at a time, each took about 370 s (cpu seconds by size: L = 14
+7343 s, L = 13 995 s, the rest under 200 s). I should have timed four parallel jobs, not one.
+
+## Setup (as fixed in the runner)
+
+- One cooling cycle, exact, sector by sector in the P1 S_z: ρ(0) = |−X⟩⟨−X| ⊗ 1/2ⁿ, full H at
+  ω_c = √2Ω = 4 MHz for T, trace out the NV → ρ_B. Seeds 309–318, W = 0 and 10, L = 7 to 14 (n = 6 to 13 P1),
+  T = 20, 50, 200 µs: 480 points. Realizations for the new (seed, n, W) were exported with
+  `tools/export_realization.py` (89 files, none rejected).
+- H_B = P1 only. Population part ρ̄ = ρ_B restricted to blocks of degenerate H_B eigenvalues
+  (|ΔE| < 1e-8 MHz). There are no such degeneracies at any point, so ρ̄ is the diagonal in the H_B eigenbasis,
+  and it is the exact infinite-time average of ρ_B under protocol A. Coherence part = ρ_B − ρ̄.
+- Statistic of E036 (b): S = 2 Re ∫₀^200µs cos²(πτ/400) ⟨B(τ)B(0)⟩ e^{iωτ} dτ, as in D1. Band sums are exact
+  integrals over c ± 0.10 MHz. S₀ is the same functional of 1/2ⁿ. R = band S₁ / band S₀,
+  A(c) = [R(+c) − R(−c)]/c, X = A(4) − [A(3) + A(5)]/2. X is linear in ρ, so X(0) = X_pop + X_coh and
+  F_∞ = X_pop / X(0).
+- N = (2π/T) · d_max / (4σ_E), from our own spectrum (largest P1 S_z sector), as E036's table counts it.
+  Usable point: X(0) > 0.
+- Wait run, size and T chosen by the frozen rule: L = 13, T = 50 µs (median N at W = 0: 4.18). Protocols A (NV
+  decoupled), B (drive off), C (drive on), starting from |−X⟩⟨−X| ⊗ ρ_B. t_w = 0, 20, 60, 200, 600, 2000 µs,
+  and protocol A also at every 10 µs from 1000 to 2000 µs.
+
+## Checks (all pass)
+
+| check | worst |
+|---|---|
+| ρ_B, sector code against dense expm (E017 builder), L = 7, seeds 309 and 310, both W, T = 50 | 4.4e-15 |
+| tr ρ_B = 1 | 1.0e-15 |
+| X_pop + X_coh = X(0) | 7.4e-13 |
+| t_w = 0 gives X(0), all three protocols | 6.4e-16 |
+| bath energy constant under protocol A | 1.0e-15 MHz |
+| band sums against a D1-style grid sum (one sector, random ρ; before the run) | agree to grid error |
+
+## Results
+
+Usable points: 354 of 480. Unusable means X(0) ≤ 0; these points are mostly at small X(0).
+
+**F_∞ by levels per window** (median over usable points; number of points in brackets):
+
+| W | N < 1 | 1 – 2 | 2 – 8 | > 8 |
+|---|---|---|---|---|
+| 0 | 0.064 (86) | 0.128 (29) | 0.259 (40) | 0.528 (19) |
+| 10 | 0.162 (125) | 0.459 (20) | 0.430 (29) | 0.332 (6) |
+
+**Decision lines, over usable points with N ≥ 2:**
+
+| line | number | rule | result |
+|---|---|---|---|
+| "follows 2/N" (W = 0) | median F_∞/(2/N) = 0.905, 59 points | in [0.5, 2] | met |
+| "population" (W = 0) | median F_∞ = 0.367 | > 0.7 | not met |
+| "W = 10 near 1" | median F_∞ = 0.370, 35 points | > 0.7 | not met |
+
+**Per (W, L, T)** (median N, median F_∞, pooled ΣX_pop/ΣX(0), median X(0)): see the printed output. In short,
+at W = 0 the median F_∞ is about 0.02 at L = 7–9. It rises to 0.13–0.25 at L = 10, 0.13–0.63 at L = 11–13 and
+0.27–0.60 at L = 14. The pooled values are 0.000–0.10 at L = 7–9, then 0.19–0.30, 0.33–0.57 and 0.27–0.74. At
+W = 10 the median is 0.02–0.25 at L = 7–10 and 0.15–0.66 at L = 11–14. **F_∞ grows with size and with N at both
+W.** It does not fall like 2/N.
+
+**Which coherences carry X_coh** (after the fact; seeds 309–318, L = 7, 10, 12, T = 20 and 200, median fraction of
+X(0); the parts add up to 8e-13):
+
+| W | L | T | population | coherences with gap < 2π/T | 1–10 windows | > 10 windows |
+|---|---|---|---|---|---|---|
+| 0 | 7 | 20 / 200 | 0.02 / 0.02 | 0.00 / 0.00 | 0.21 / −0.01 | 0.78 / 1.00 |
+| 0 | 10 | 20 / 200 | 0.25 / 0.13 | 0.02 / −0.01 | 0.09 / 0.03 | 0.57 / 0.86 |
+| 0 | 12 | 20 / 200 | 0.39 / 0.38 | 0.08 / 0.02 | −0.09 / 0.05 | 0.55 / 0.60 |
+| 10 | 7 | 20 / 200 | 0.22 / 0.25 | 0.00 / 0.00 | 0.02 / 0.00 | 0.88 / 0.75 |
+| 10 | 10 | 20 / 200 | 0.12 / 0.35 | 0.01 / 0.00 | −0.02 / 0.00 | 0.88 / 0.65 |
+| 10 | 12 | 20 / 200 | 0.48 / 0.30 | 0.02 / 0.01 | −0.10 / 0.00 | 0.55 / 0.65 |
+
+The coherence part is carried almost entirely by coherences between H_B levels **more than ten burn windows
+apart**. Coherences inside the window (the only ones second-order perturbation theory allows, E036 (a)) carry at
+most 8 % in the median.
+
+**Wait run, L = 13, T = 50 µs** (X(t_w)/X(0), per seed in the printed output; figure below):
+
+- Protocol A drops to F_∞ by the first waiting time, 20 µs, and stays there. The late mean (1000–2000 µs) is
+  within 0.1 of F_∞ in 8 of 10 seeds at each W. The misses are 314 and 318 at W = 0 and 311 and 313 at W = 10,
+  all with |X(0)| ≤ 0.04: the ratio is noise there.
+- Protocol B (drive off) follows A within about 0.1–0.2 in most seeds.
+- Protocol C (drive on, no reset) keeps cooling: X rises to 1.0–2.2 × X(0) in the seeds with a clear X(0)
+  (309, 310, 312, 315, 317 at both W).
+
+## Figures
+
+- `autoresearch/figures/E037_Finf_vs_levels.png`: F_∞ against N, both W, colour by L, marker by T, the 2/N line.
+  25 points fall outside −0.5…2 and are drawn clipped at the edge; all of them have small X(0).
+- `autoresearch/figures/E037_wait_protocols.png`: X(t_w)/X(0), protocols A, B, C, one panel per seed and W,
+  F_∞ dashed; the thin line is A on the late grid.
+
+## Comparison with E036 (Theorist)
+
+(After this table is committed.)
