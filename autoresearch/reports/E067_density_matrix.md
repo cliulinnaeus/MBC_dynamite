@@ -50,7 +50,7 @@ p₊ at the end of the first continued cycle is printed in the output. In the st
   - 311 gives again, at about a tenth of its first cycle (g 0.09–0.10; ten cycles 0.38–0.40 of dE(1)).
   - 314 gives about half that in the first cycle (0.04), but over ten cycles it *takes* energy (−0.09, −0.15).
   - 316 takes energy (g ≈ −0.01).
-  - The controls give 0.33–0.64 in the first cycle, 3–10× more than 311.
+  - The controls give 0.33–0.64 in the first cycle, 3.5–7× more than 311.
 - **Moving it down to 2 MHz:** every stopped chain takes energy (g −0.02 to −0.25), and so do 313 and two of
   the W = 10 controls. At 2 MHz the bath is heated, not cooled, in most chains; this is not special to the
   stopped ones.
