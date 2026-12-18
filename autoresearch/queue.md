@@ -36,7 +36,7 @@ Submission steps of the sweep (`plan.md`), in order:
 | F6 | Verify 12 000 + 1 000 states, download (purge) | **done**: 13 000 files, 26 GB, local copy checksum-verified, 0 differ |
 | F7 | D1 (6 arrays, 3000 tasks) | **done**: 3000 of 3000, downloaded, 0 differ |
 | F7 | Blocks B + C (144 probe configs, K = 13), controller 3073535 | **done 2026-12-18 09:55**: 144 of 144 configs, 0 failed; the two transient pair failures (r313_i24, r313_i34) were rerun, folders 500 of 500 |
-| F8 | Block D2 (18 arrays, 9000 tasks) | **done**: 9000 of 9000, all 18 folders 500 of 500 (reported 2026-12-18 14:20). The two node-fault tasks were rerun as 3480242_271 and 3480243_379, exit 0, clean error files. The dispatcher was not told who approved the rerun; asked of the arm |
+| F8 | Block D2 (18 arrays, 9000 tasks) | **done**: 9000 of 9000, all 18 folders 500 of 500 (reported 2026-12-18 14:20). The two node-fault tasks were rerun as 3480242_271 and 3480243_379, exit 0, clean error files. Approved by the human in the dynamite session on 2026-12-18 (the arm's statement, recorded in `plan.md` under F8); F9 and F10 are covered by the human's approval of F4 to F10 of 2026-12-16 in that session |
 | F9 | Download, checksums, processing | next |
 
 State from the dynamite arm, 17:35: context survived the crash (summary plus files); order accepted; one
