@@ -6,7 +6,7 @@ experiment is logged as `keep` in `results.tsv`, or when an owner corrects its o
 How to read an entry:
 
 - **Status** says who stands behind the claim and whether a second arm has checked it. Only the entries under
-  "Established by this loop" at the end are `keep` (so far: K1 to K10), together with the E005 block under N1.
+  "Established by this loop" at the end are `keep` (so far: K1 to K11), together with the E005 block under N1.
 - **Owner** names the arm that produced the numbers, the experiments behind the entry, and the prediction
   that was on file first. Entries without this line belong to the arm named in their section heading. The
   Obsidian page of each agent is built from these lines.
@@ -2233,6 +2233,84 @@ echo. Right: outcome difference. Red bars: tilt model.*
 Report `reports/E025_density_matrix.md`, printed output `reports/E025_density_matrix_output.txt`; further
 figures `figures/E025_frequency.png`, `figures/E025_profiles_recorded.png`,
 `figures/E025_profiles_outcomes.png`.
+
+---
+
+### K11 · At L = 7 the echo at t = T is set by the whole outcome history of the resets: it grows with the number of + outcomes, and a later outcome counts more than an earlier one
+
+**Owner.** Numerics (density matrix). Experiments: E042. Prediction: Theorist (E040).
+
+**Claim.** Exact density matrix, L = 7, ω = 4 MHz, reset to −X, 41 periods, every reset resolved into its
+two outcomes, all 30 histories of one to four resets, seeds 309 to 313 at W = 10 (also W = 0 and seeds 314 to
+323). The echo at t = T after a history is positive and large when the history holds many + outcomes,
+negative when it holds none; the recorded echo of K5 and K6 is exactly the Born-weighted mean of these. For
+equal numbers of +, the history with the later + has the larger echo. The probability of + at the next reset
+moves the same way.
+
+**Numbers (W = 10, kHz; error = scatter over the 41 periods / √41).**
+
+| seed | `----` | `++++` | recorded after 4 resets (Born mean) | `+-` | `-+` | weight of the oldest outcome over the newest |
+|---|---|---|---|---|---|---|
+| 309 | −18.9 ± 1.9 | +230.8 ± 5.2 | −3.2 | +60.1 | +72.2 | 0.79 |
+| 310 | −25.7 ± 3.1 | +266.3 ± 9.7 | −2.4 | +85.8 | +93.9 | 0.87 |
+| 311 | −780.1 ± 16.7 | +788.7 ± 18.6 | −66.3 | +15.2 | +146.2 | 0.51 |
+| 312 | −84.1 ± 7.1 | +332.0 ± 16.0 | −17.8 | +47.6 | +107.5 | 0.37 |
+| 313 | −461.0 ± 12.9 | +1008.0 ± 16.8 | −35.0 | +162.1 | +203.1 | 0.81 |
+
+- *Order.* Of the 170 pairs of histories with the same length and the same number of +, 121 differ by more
+  than 3 errors (median 5.6 errors); the later + gives the higher echo in 161 of 165 pairs. The test and its
+  threshold were fixed in the runner before the run (density-matrix repository, commit 5e30dda, 14:36:09;
+  data 14:36; table 94758a9, 14:38:57). The last column is from an additive fit made after the fact
+  (b₄/b₁ over four resets); its residual is 1.4 to 3.6 errors, so the outcomes are not exactly additive.
+- *Probability of + at the next reset*, from four − to four +: 0.039 → 0.139, 0.047 → 0.161, 0.212 → 0.611,
+  0.103 → 0.278, 0.137 → 0.625.
+- *Checks.* Born weights sum to 1 to 3e-15; the weighted sum of the history curves equals the non-selective
+  curve to 4e-15 MHz; the one-reset branches equal E017 to 1e-11; the C++ code agrees on the non-selective
+  chain to 4e-12 (it cannot follow a selected outcome, so the histories are checked only through these).
+
+**Prediction on file first** (Theorist, E040, committed f729b87 on 12-17; the arm committed its table as
+94758a9 before opening it).
+- *Holds, seven of eight wrong-if lines:* signs (40 of 40); growth for equal outcomes, `++`/`+` = 2.17,
+  1.78, 1.63, 1.71, 1.73 against 1.7 to 2.05, and `++++`/`+` = 2.5 to 3.4 against 2.4 to 3.3; mixed
+  histories, class values in the predicted ranges, the variant with the reset's own kick beats the one
+  without; the step of the probability of + has the right sign and is within a factor 2 in 4 of 5 seeds;
+  P(+,+) > P(+)² in 5 of 5; the recorded echo after 2 to 4 resets within 4 kHz.
+- *Fails:* "the order of the outcomes does not matter" (the one statement E040 called new and testable only
+  here). Its wrong-if (spread inside a class above 25 % of the one-reset split in at least 3 seeds) is met
+  after three resets in 311, 312 and, by 0.2 errors, 309. E040's stated fallback, "if it fails, the later
+  outcome counts more", holds. The assumption that breaks is that nothing is forgotten between cycles at
+  L = 7.
+- *Smaller than predicted in every seed:* the probability step (0.48 to 0.88 of it) and P(+,+) (6 to 26 %
+  low); the all-− history saturates less in 311 and 313 (2.82, 2.37 against 1.8 to 1.95).
+
+![E042_echo_by_history](figures/E042_echo_by_history.png)
+*W = 10. Top: echo at t = T after each of the 30 histories against its number of + outcomes; colour =
+number of resets. Bottom: probability of + at the next reset. Dotted: level with no reset.*
+
+![E042_echo_by_history_W0](figures/E042_echo_by_history_W0.png)
+*The same at W = 0.*
+
+**Dispatcher's reading.**
+- *Top row: a ladder.* Each extra + raises the echo by a step of similar size (about 70 kHz in 309, 300 to
+  400 kHz in 311 and 313). The recorded echo of a few to 66 kHz is what is left of ±800 kHz after the
+  outcomes are averaged: in 311 the histories `----` and `++++` are −780 and +789.
+- *The vertical spread at 1, 2 and 3 + is the order.* In 309 and 310 the points of one class sit almost on
+  top of each other (spread about 20 kHz on steps of 70); in 311 and 312 the spread is as large as a step
+  (311 at two +: −63 to +259). So "count the + outcomes" is a good rule for weakly coupled seeds and a poor
+  one for strongly coupled ones.
+- *Bottom row: the outcomes attract.* After + the next + is more likely, after − less: the outcomes of
+  successive resets are positively correlated, and a run of − lowers the chance of + further at every step
+  (311: 0.34, 0.29, 0.24, 0.21). At W = 0 seed 309 is the exception in the first step (0.063 after −,
+  0.061 after +; second figure, bottom left), then joins the others.
+- *W = 0 looks the same* (second figure): same ladder, same spread, echoes 10 to 40 % smaller except 313.
+- *For L = 17:* N6 found that reused reset draws leave only the histories of all + and all − in the
+  existing chains, and K8 found the sign rule after one reset. This is the full table those chains could
+  not give, at L = 7. That the newest outcome counts most, with 0.58 to 0.97 kept per reset, is the same
+  range as the 0.65 to 0.90 the Theorist quoted for L = 17, so L = 7 is not the lossless limit E040 took it
+  for. L = 7 only; the fit behind the last column was chosen after seeing the data.
+
+Report `reports/E042_density_matrix.md`, printed output `reports/E042_density_matrix_output.txt`, line-by-line
+scoring `reports/E042_vs_E040_output.txt`.
 
 ---
 
