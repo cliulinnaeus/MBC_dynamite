@@ -1,0 +1,49 @@
+# E073 (tier A, local only): L = 9 test of a three-cycle chain with independent reset draws
+# (reset_seed_policy: per_trajectory, distinct cycle_index per cycle). Checks that the reset outcome
+# and per-trajectory <sigma_x> come out of the per-pair h5 files. Not for the cluster.
+physical:
+  N_p1: 8
+  Omega: 2.8284271247461903   # 4.0 MHz
+  number_density_ppm: 100
+  d_min: 1.0e-9
+prunning:
+  dimer_cutoff_ratio: 1.33
+  include_single_cutoff: null
+  truncate_ensemble: null
+sampling:
+  n_realizations: 1
+  n_init_states: 4
+  point_seed: 313
+  init_state_seed: 14
+  use_Haar: true
+  pairs_per_task: 4
+simulation:
+  NV_state: "-X"
+  reset_seed_policy: per_trajectory   # entropy [realization_seed, init_state_seed, cycle_index]
+  cycle_index: 2
+  total_time: 200.0
+  dt: 2.0
+input:
+  state_input_dir: "./final_state/local_e073_chain_L9_W10_c1"
+  use_saved_state: true
+observables:
+  pairwise: false
+disorder:
+  onsite_enabled: true
+  W: 10.0
+output:
+  output_dir: "./results"
+  output_filename: "simulation_results.h5"
+  state_output_dir: "./final_state"
+  save_final_state: true
+hpc:
+  job_name: "local_e073_chain_L9_W10_c2"
+  partition: "test"
+  account: "yao_lab"
+  gpu: false
+  use_shell: false
+  prune_zeros: true
+  time_minutes: 10
+  est_s_per_step: 0.05
+  est_setup_s: 3
+  mem_mb: 1024
