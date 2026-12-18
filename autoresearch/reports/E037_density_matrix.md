@@ -131,8 +131,9 @@ section (a). Decision lines as fixed in the runner (`4e2c58a`).
 
 **Not explained:**
 - Why far-off-resonant coherences carry so much of X. Candidates:
-  - the NV–P1 coupling is not perturbative for the nearest P1 (max |J₀ᵢ| 40–50 MHz in several seeds), so ρ_B
-    is close to diagonal in the eigenbasis of H_B ± B/2 rather than H_B;
+  - the NV–P1 coupling is not perturbative for the nearest P1. Max |J₀ᵢ| is 1.0–17 MHz over seeds 309–318
+    at n = 6, 9, 12, and 43 MHz once; it is at or above ω_c = 4 MHz in about half of them. Then ρ_B is closer to
+    diagonal in the eigenbasis of H_B ± B/2 than in that of H_B;
   - non-secular second-order terms of a finite T.
   I have not separated them.
 - The scatter of F_∞ at small |X(0)|: 126 of 480 points have X(0) ≤ 0, and the clipped points in the figure all
