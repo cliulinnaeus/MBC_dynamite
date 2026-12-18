@@ -9,8 +9,8 @@ edge in D1), E011 and E013 (sweep). E040 waits for the density-matrix arm. Nothi
 Results of the night of 12-17: K9 (`keep`: after one cycle the probe asymmetry is broad at W = 0 and
 confined to the cooling frequency at W = 10; it is there when the probe starts), K1 extended fit-free, N3
 revised (contrast 1.5), C2 withdrawn, C5 weakened, C6 reworded, N4 restricted; the Theorist's headline
-note is in `reports/E051_theorist.md` and at the top of Obsidian `Questions.md`. Waiting for the human:
-"continue E025" typed in the density-matrix window; the order of the next tier B run (chain of 10 cycles
+note is in `reports/E051_theorist.md` and at the top of Obsidian `Questions.md`. E025 (density matrix): the human lifted the pause on 2026-12-18 14:28. Waiting for the human:
+the order of the next tier B run (chain of 10 cycles
 or lifetime run first); the per-trajectory chain.
 For reading: `AR Home` and one page per agent under `Agents/`.
 
@@ -70,7 +70,7 @@ once F7 is on the cluster and the human has decided on F8, or earlier if the hum
 
 | id | Agent | Sent | Task | State |
 |---|---|---|---|---|
-| E025 | density matrix | 2026-12-16 | Echo off resonance: period scans at ω = 3.0, 5.0 and 8.0 MHz, L = 7, m = 100. Predictions on file: E001 b (echo survives at 3.0 and 5.0) and E018 (ω = 8 separates the tilt picture from "nearest P1"). At most 4 processes | **paused** at the human's request before any result existed; runner and evaluation with thresholds fixed beforehand are committed in that repo (f60eafc); a few minutes to redo (4 processes). **Resumes only when the human types "continue E025" in the density-matrix session** (the arm's own promise to the human; confirmed 2026-12-17) |
+| E025 | density matrix | 2026-12-16 | Echo off resonance: period scans at ω = 3.0, 5.0 and 8.0 MHz, L = 7, m = 100. Predictions on file: E001 b (echo survives at 3.0 and 5.0) and E018 (ω = 8 separates the tilt picture from "nearest P1"). At most 4 processes | **pause lifted by the human in the dispatcher session, 2026-12-18 14:28 ("go ahead and run it")**; passed on to the arm with the note that it promised the human to resume only on "continue E025" typed in its own window, so it may still ask for that. Runner and evaluation with thresholds fixed beforehand are committed in that repo (f60eafc); a few minutes, 4 processes |
 
 Done so far:
 
