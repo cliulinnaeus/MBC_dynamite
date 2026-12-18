@@ -6,7 +6,7 @@ experiment is logged as `keep` in `results.tsv`, or when an owner corrects its o
 How to read an entry:
 
 - **Status** says who stands behind the claim and whether a second arm has checked it. Only the entries under
-  "Established by this loop" at the end are `keep` (so far: K1 to K17), together with the E005 block under N1.
+  "Established by this loop" at the end are `keep` (so far: K1 to K18), together with the E005 block under N1.
 - **Owner** names the arm that produced the numbers, the experiments behind the entry, and the prediction
   that was on file first. Entries without this line belong to the arm named in their section heading. The
   Obsidian page of each agent is built from these lines.
@@ -3215,8 +3215,81 @@ W = 0 the two crimson seeds lie among the navy ones. Three remarks.
    W = 10 and a quarter of what W = 0 needs per seed. So the click record may carry more than the Theorist
    allowed. This assumes L = 17 is like L = 12.
 
+**Cross-check at L = 17, already on file and overlooked (dispatcher, 2026-12-18 17:09).** The block "Added by E034"
+under N6 holds the same statistic for resets 2 and 3 at L = 17, W = 10, 4.0 MHz, 500 trajectories with a
+fresh draw: the probability of + is 0.152 after a + and 0.119 after a − in seed 312 (difference +0.033), and
+0.544 against 0.406 in seed 313 (+0.138). So the sign of K17 holds at L = 17 in both seeds for which it can
+be read, one of them a seed of the weak five, and the Theorist's sign line of E060 was contradicted by data
+on file when it was written; neither the Theorist nor the dispatcher noticed. Two consequences. The values
+at L = 17 are smaller than at L = 12 (0.089 and 0.206 at cycle 10). And the dynamite code knows the
+probability of + for every trajectory, with a spread between trajectories of about 0.001: if a chain
+stores that probability at each reset, the correlation is known from a few tens of trajectories, not from
+the thousands of outcome pairs counted above. The same statistic for all ten sweep seeds and three W is
+asked for as E070.
+
 **Does not fit, not explained.** Why the sign is positive in the seeds without a strongly coupled neighbour;
 why the bath gives more after a + outcome; why 313 and 318 are largest; why 314 is the exception.
+
+---
+
+### K18 · At L = 17 the second cooling cycle takes 0.78 of the bath energy the first one took, the same at W = 0 and W = 10
+
+**Owner.** Numerics (dynamite), E066, 2026-12-18, analysis of data on disk. Report
+`reports/E066_dynamite.md`, full table `reports/E066_table.md`, numbers `reports/E066_numbers.json`.
+Predictions on file first (commit 377a41c, 16:56:40): the dispatcher's (`results.tsv` row E066p) and the
+Theorist's three branches (`reports/E064_theorist.md` section 2). Table ae6173b (17:07:01) before the
+comparison 04adb4c.
+
+**Claim.** r₂ = dE(2)/dE(1), the change of the full P1 energy over the second cycle divided by that over the
+first, where cycle 2 starts from the state of cycle 1 after a reset of the NV to −X and uses the same drive.
+It is 0.78 at W = 0 and at W = 10, a little above the 0.75 of independent saturated lines (E064) and far
+below the 0.95 or more of a bath that refills. The dispatcher's prediction (W = 0 at 0.85 or more and 0.10
+above W = 10) fails. Of the Theorist's branches the result is nearest to "both near 0.7: L = 17 looks like
+L = 12" (K16).
+
+**Numbers.** Sweep, seeds 309 to 318, 50 initial states, dE summed over eight cooling frequencies (1 to 8 MHz,
+4.0 MHz not among them); all 30 cells usable.
+
+| W | median over 10 seeds | pooled | July batch, 4.0 MHz, 150 seeds, P1–P1 only | traj_conv, 4.0 MHz, full bath |
+|---|---|---|---|---|
+| 0 | 0.781 ± 0.031 | 0.782 ± 0.024 | 0.805 ± 0.006 (the full bath at W = 0) | – |
+| 5 | 0.809 ± 0.029 | 0.817 ± 0.020 | 0.850 ± 0.006 | – |
+| 10 | 0.754 ± 0.019 | 0.780 ± 0.025 | 0.769 ± 0.009 | 0.758 (312), 0.612 (313) |
+
+Paired over the ten seeds, r₂(W = 10) − r₂(W = 0) = −0.010 ± 0.016. Across seeds r₂ runs from 0.57 to 0.88 at
+fixed W, with 313 and 316 lowest and 311 highest at every W. By cooling frequency: at W = 0 the pooled r₂
+falls from 0.90 at 1 MHz to 0.68 at 8 MHz; at W = 10 it is flat, 0.80 to 0.76. The NV's lost polarisation
+falls more slowly: ratio 0.90 to 0.93 at every W.
+
+![E066 second cycle over first at L = 17](figures/E066_r2_L17.png)
+
+*r₂ per seed, one panel per W. Red: 309, 310, 312, 315, 317. Light blue: 311, 314. Dark blue: 313, 316, 318.
+Grey band: pooled over the sweep. Dashed: July batch at 4.0 MHz, P1–P1 terms. Diamonds: traj_conv at 4.0 MHz.*
+
+**Dispatcher's reading.** Supported, and my prediction is wrong. The three panels look alike: the same two
+seeds (313, 316) sit low and 311 high in each, and the band is at the same height. The spread across seeds
+is about ten times any difference between W. Four limits.
+
+1. The value depends on the estimator by 0.05 to 0.09. All sweep and July runs use the same 50 reset draws
+   for every seed (mean draw 0.524, not 0.5), which lifts the mean bath energy at the reset by 5 to 9 % of
+   dE(1). The arm corrects for it; measured from the end of cycle 1 instead, r₂ would be 0.73, 0.75, 0.69.
+   The quoted errors do not contain this. It does not change the comparison between W.
+2. The sweep value is pooled over eight cooling frequencies and none is 4.0 MHz. At 4.0 MHz the full bath
+   is on disk only at W = 0 (July, 0.805) and for two seeds at W = 10 (0.758, 0.612).
+3. After the fact, not a fixed statistic: at 1 and 2 MHz the two W do differ (median r₂ 0.925 against 0.783,
+   and 0.876 against 0.762), and at 8 MHz the order is reversed. A slow drive may be where a clean bath
+   refills. Not tested.
+4. One ratio only. Cycles 3 and later on disk carry the bias of N6, except one clean third cycle for two
+   seeds (asked for as E070).
+
+**New caveat for every run that averages over the 50 initial states.** The reset draw is tied to the label
+of the initial state, so all seeds and all runs share the same 50 draws. An average over seeds does not
+average this away. It is separate from N6. A chain started from these states with the same labels would
+carry it.
+
+**What it means for the next cluster run.** By the Theorist's own rule (E064) the chain of ten cycles should
+not be run for its energy record: at L = 17 that record would show about 0.3 of the first cycle at cycle
+ten, at both W. Whether its click record can carry it is open (K17, E069, E070).
 
 ---
 
