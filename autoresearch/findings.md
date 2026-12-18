@@ -2662,6 +2662,44 @@ the error scaled by the null calibration.*
 
 Reports `reports/F10_hole_table.md`, `reports/F10_E011_E013_compare.md`, numbers `reports/F10_hole_numbers.json`.
 
+**E058 (2026-12-18, `baseline`: the Theorist's test A of E056 holds by its own rule, weakly).** The on − off
+difference summed over the band where the shifted slice of a tilted seed is predicted, in place of
+±0.10 MHz at ω_c; D2 spectra; bands, null bands, measurability and pass rule fixed in a script committed
+(e667044) before its first run.
+
+| seed, W = 10 | cooled 2.0: 2.4 to 3.9 MHz | 4.5: 4.9 to 5.9 | 6.0: 6.3 to 7.2 | 8.0: 8.3 to 9.0 |
+|---|---|---|---|---|
+| r311 | +0.003 (z 0.4) | +0.002 (0.3) | +0.017 (2.2) | **+0.042 (5.1)** |
+| r314 | +0.017 (1.4) | +0.019 (1.5) | **+0.045 (3.6)** | +0.030 (1.9) |
+| r313 | +0.001 (0.2) | −0.001 (−0.1) | −0.003 (−0.5) | +0.012 (1.9) |
+| r316 | 0.000 (0.0) | −0.001 (−0.2) | +0.011 (1.6) | +0.005 (0.8) |
+
+Positive in 8 of 8 for 311 and 314 (predicted at least 6; wrong at 4 or fewer); 313 and 316 within 3
+errors of zero in 8 of 8, as predicted. Null bands: beyond 3 errors in 1 of 110 at W = 10; 8 of the 22
+null values of 311 and 314 are positive.
+
+![E058_band_on_off](figures/E058_band_on_off.png)
+*Band-summed on − off difference per seed and cooling frequency (dark to light: 2.0 to 8.0 MHz), W = 0, 5,
+10 from top to bottom; left of the vertical line the four tilted seeds, right the five weak ones. Filled:
+above 3 errors. Grey dots: null bands.*
+
+**Dispatcher's reading.**
+- *Bottom panel, r311 and r314:* all eight points are above zero, but only the two light ones stand above
+  the grey dots (r311 at 8.0, r314 at 6.0). The 2.0 and 4.5 points are inside the null scatter. Eight
+  positive signs of eight against 36 % positive among the nulls is unlikely by chance (below 1 %), and
+  that is all the test shows. Not a `keep`.
+- *The same in the upper panels:* 311 and 314 are positive in 6 of 8 at W = 0 and 7 of 8 at W = 5, with 2
+  and 3 passes. So whatever this is does not need disorder, while the shifted hole (above) and the
+  moving step (K14) were seen at W = 10 only. The three pieces of evidence for a shifted slice do not yet
+  agree on W.
+- *A flaw of the statistic at 2.0 and 4.5, found by the arm:* the off runs at 3.0 and 5.0 put their own
+  hole inside these bands, which pushes D down. The five weak seeds show it as z of −3 to −6 at 2.0 (right
+  half, black points below zero). With that off run dropped, a variant the arm fixed beforehand as
+  secondary, r314 passes in 3 of 4 bands (z 3.9, 5.4, 3.6) and r311 in 1 (2.9, 1.5 at the low bands).
+- Two seeds.
+
+Report `reports/E058_dynamite.md`, numbers `reports/E058_numbers.json`, script `scripts/ar_E058_band_on_off.py`.
+
 ---
 
 ### K13 · The sharp ±X probe peak sits at the cooling frequency for cooling at 3.0, 4.0 and 5.0 MHz with the same width, and at W = 5 and 10 its size on resonance is the ratio of the bare spectra at ±ω_c
