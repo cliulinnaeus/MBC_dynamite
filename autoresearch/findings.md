@@ -1415,6 +1415,36 @@ logarithmic beyond.*
 Report `reports/E053_dynamite.md`, numbers `reports/E053_numbers.json`, script
 `scripts/ar_E053_bond_energy_vs_weight.py`.
 
+**E053b on sweep block E (2026-12-18, `discard` of the dispatcher's prediction).** The same bond analysis at
+W = 5 and 10 (one cycle at 4.0 MHz, r309 to 318 × 50 initial states; script 729d60f, a copy of E053's with
+only the data source changed; own table committed as 5027b1f before the prediction in `queue.md` at
+50bb151 was opened).
+
+| W | n | bath energy change (MHz) | share on bonds of the 2 strongest P1 | ρ(−ΔE, weight) |
+|---|---|---|---|---|
+| 0 (E053) | 150 | −1.03 | 0.20 [0.16, 0.25] | +0.32 [0.28, 0.34] |
+| 5 | 10 | −0.54 | 0.12 [0.06, 0.39] | +0.23 [0.16, 0.42] |
+| 10 | 10 | −0.20 | 0.13 [−0.06, 0.43] | +0.10 [−0.01, 0.33] |
+
+- *Prediction (dispatcher, on file 2026-12-17 23:21): at W = 10 the share is at least 0.5 and ρ at least
+  +0.5.* Both fail; the upper ends of both intervals are below 0.5. With disorder the change is less
+  concentrated on the bonds next to the NV, not more, and the bath gives up five times less energy.
+- *Seen, not asked:* per seed at W = 10 the share is about zero in 309, 310, 312, 317 (four of the five
+  seeds of K12 that carry the narrow spectral change) and large in 311 (0.27), 313 (0.22), 314 (0.54),
+  316 (0.78), the strongly tilted ones; 315 has 0.32, 318 −0.09. After the fact, ten seeds.
+
+![K3_bond_energy_vs_weight_blockE](figures/K3_bond_energy_vs_weight_blockE.png)
+*Energy given up by each P1–P1 bond in one cycle against the bond's weight in the NV-field spectrum, W = 5
+and W = 10, all bonds of 10 realizations; line: median and quartiles per bin.*
+
+**Dispatcher's reading.** The median line lies on zero across six decades of weight and lifts only a little
+above weight 1 MHz³, by about 0.0005 MHz per bond; the scatter of single bonds (±0.01 to 0.1) is far
+larger and has both signs. There is no cloud rising to the right. At W = 10 the energy the bath loses in
+one cycle is not taken from the bonds that the NV field couples to most; where it is taken from is open.
+Ten realizations: the intervals are five times wider than at W = 0.
+
+Report `reports/E053b_dynamite.md`, numbers `reports/E053b_numbers.json`.
+
 ### K4 · At L = 7 the cooled state does not refill over 50 periods, and the echo train dies in about one period
 
 **Owner.** Numerics (density matrix). Experiments: E003. Prediction: Theorist (E001).
