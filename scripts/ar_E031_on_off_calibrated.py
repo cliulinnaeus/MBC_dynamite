@@ -176,11 +176,13 @@ def main() -> None:
                 zn += list((D[nW:] / E[nW:]).ravel())
                 zon[r] = [D[j, j] / E[j, j] for j in range(nW)]
             zn = np.array(zn)
+            n_bad = int((~np.isfinite(zn)).sum())         # fix after first run: NaN when a band ratio is <= 0
+            zn = zn[np.isfinite(zn)]
             kW = float(zn.std())
             summary[f"{key}_W{W}"] = {"k": kW, "null_z": zn.tolist(),
                                       "null_pass_pos": int((zn / kW > CUT).sum()), "null_pass_neg": int((zn / kW < -CUT).sum()),
-                                      "n_null": len(zn), "z_on": {str(r): v for r, v in zon.items()},
-                                      "z_cal_on": {str(r): [v / kW for v in zon[r]] for r in SEEDS}}
+                                      "n_null": len(zn), "n_nonfinite": n_bad, "z_on": {str(r): [float(x) for x in v] for r, v in zon.items()},
+                                      "z_cal_on": {str(r): [float(v / kW) for v in zon[r]] for r in SEEDS}}
 
     # verdict per seed (main H)
     print(f"\nMain statistic, H = {H_MAIN}; cut z_cal > {CUT} one-sided; counted if >= {K_MIN_PASS} of 3 runs pass")
@@ -192,7 +194,7 @@ def main() -> None:
         for r in SEEDS:
             q = res[f"W{W}_r{r}"]
             zc = s["z_cal_on"][str(r)]
-            npass = sum(z > CUT for z in zc)
+            npass = int(sum(z > CUT for z in zc))
             passes = npass >= K_MIN_PASS
             bo, bf, bfe = q["beta_on"], q["beta_off"], q["beta_off_err"]
             if passes:
@@ -222,33 +224,38 @@ def main() -> None:
                    "settings": {"H": H_MAIN, "H_sec": H_SEC, "cut": CUT, "k_min_pass": K_MIN_PASS,
                                 "null_windows": NULL_W, "n_boot": N_BOOT}}, fh, indent=1)
 
-    # figure: one row per W, x = seed, D on for the 3 runs with calibrated error, grey = null range of that seed
+    # figure: one row per W, x = seed, D on for the 3 runs, error bars k_W x bootstrap error.
+    # Grey: range of the 9 null D of that seed (raw); dashed: +- the largest |null D| of that W over all seeds.
+    # (Figure layout changed after the first run; the statistic and the cut are not.)
     use_style()
+    from matplotlib.lines import Line2D
     col = {3.0: NAVY, 4.0: CRIMSON, 5.0: SKY}
     fig, axes = plt.subplots(3, 1, figsize=(9.0, 7.2), sharex=True, squeeze=False)
     for ax, W in zip(axes[:, 0], WS):
         s = summary[f"H{H_MAIN:.2f}_W{W}"]
         ax.axhline(0, **GUIDE)
+        mx = max(np.abs(np.array(res[f"W{W}_r{r}"][f"H{H_MAIN:.2f}"]["D"])[nW:]).max() for r in SEEDS)
+        for y in (-mx, mx):
+            ax.axhline(y, color="0.55", lw=0.7, ls="--", zorder=1)
         for i, r in enumerate(SEEDS):
             q = res[f"W{W}_r{r}"][f"H{H_MAIN:.2f}"]
             D, E = np.array(q["D"]), np.array(q["D_err"])
-            lo = min((D[nW:] - CUT * s["k"] * E[nW:]).min(), 0)
-            hi = (D[nW:] + CUT * s["k"] * E[nW:]).max()
-            ax.add_patch(plt.Rectangle((i - 0.38, lo), 0.76, hi - lo, color="0.88", lw=0, zorder=0))
+            ax.add_patch(plt.Rectangle((i - 0.38, D[nW:].min()), 0.76, np.ptp(D[nW:]), color="0.85", lw=0, zorder=0))
             for j, c in enumerate(RUNS):
                 x = i + (j - 1) * 0.22
-                zc = D[j, j] / E[j, j] / s["k"]
-                filled = zc > CUT
+                filled = D[j, j] / E[j, j] / s["k"] > CUT
                 ax.errorbar(x, D[j, j], yerr=s["k"] * E[j, j], fmt="none", ecolor=col[c], elinewidth=0.8, zorder=2)
                 ax.plot(x, D[j, j], "o", ms=5.5, color=col[c] if filled else "white", mec=edge(col[c]) if filled else col[c],
-                        mew=0.8, zorder=3, label=rf"cooled at {c:.1f} MHz" if i == 0 else None)
-        ax.text(1.01, 0.5, f"$W$ = {W}", transform=ax.transAxes, rotation=270, va="center", ha="left")
-        ax.set_ylabel(r"$\Delta\beta_\mathrm{eff}$ on − off (MHz$^{-1}$)")
-    axes[0, 0].legend(loc="upper right", fontsize=7, ncols=3)
+                        mew=0.8, zorder=3)
+        ax.text(1.01, 0.5, f"$W$ = {W}  ($k$ = {s['k']:.1f})", transform=ax.transAxes, rotation=270, va="center", ha="left")
+    hd = [Line2D([], [], ls="", marker="o", ms=5.5, color=col[c], mec=edge(col[c]), label=f"cooled at {c:.1f} MHz") for c in RUNS]
+    hd.append(Line2D([], [], ls="", marker="o", ms=5.5, mfc="white", mec="0.3", label="open: below the cut"))
+    axes[0, 0].legend(handles=hd, loc="upper right", fontsize=7, ncols=4)
     axes[-1, 0].set_xticks(range(10))
     axes[-1, 0].set_xticklabels([f"r{r}" for r in SEEDS])
     axes[-1, 0].set_xlim(-0.5, 9.5)
-    fig.suptitle("One cycle; error bars calibrated; grey: null windows ± 3 calibrated errors; filled: passes")
+    axes[1, 0].set_ylabel(r"on − off, $\Delta\beta_\mathrm{eff}$ (MHz$^{-1}$)")
+    fig.suptitle("One cycle; error bars $k$ × bootstrap; grey: null windows of the seed; dashed: largest null of the row")
     fig.tight_layout(h_pad=0.6, w_pad=0.4)
     out = os.path.join(FIG, "C6_on_off_calibrated.png")
     fig.savefig(out)
