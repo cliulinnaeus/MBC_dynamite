@@ -47,9 +47,9 @@ All 60 chains are usable (dE(1) < 0 everywhere).
 - **The cumulative energy after 100 cycles is the same at both W**: −5.7 vs −5.8 MHz at T = 20, −6.6 vs
   −6.8 at T = 200 µs.
 - **Energy terms at W = 10:** in most seeds the onsite term carries most of dE(1). The P1–P1 term is small or of
-  either sign: dE1_pp is positive in 309, 315 and 316.
-- **The T = 200 µs control behaves like T = 20 and 50 µs.** The r10 count is 3 of 10, and the medians are within 0.1
-  of the shorter T.
+  either sign: dE1_pp is positive in 309, 315 and 316, and +0.001 in 310 (T = 20).
+- **The T = 200 µs control behaves like T = 20 and 50 µs.** The r10 count is 3 of 10, and the r10 medians are within 0.14
+  of those at the shorter T.
 
 ## Figure
 
