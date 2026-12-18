@@ -241,6 +241,62 @@ ratio, all points.*
 raw scans. Three realizations (r311, r314, r318) show no peak or an inverted one, and r313 and r316 have empty
 panels, so this is 5 of 10 realizations.
 
+**Revised by E041 (Numerics (dynamite), 2026-12-17): fit-free, the resonance is real and in the tail, but
+its size is 1.35 to 1.57, not 4.5 to 10.** The dispatcher's prediction was on file first (queue.md, commit
+91f28d2) and fails as written, so the ledger entry is `discard`; what the data show is recorded here as the
+owner's revision of N3.
+
+- *Definitions (those of E007, fixed in the script before any value per frequency):* x(t) = E_NV(t)/E_NV(0)
+  averaged over the 50 initial states; plateau c = x(2 μs); tail rate κ = −ln[x(200)/x(4)]/196 μs; tail ratio
+  κ₊/κ₋ (the analogue of T₋/T₊); contrast K = tail ratio at 4.0 MHz over the median of the 8 points at least
+  0.06 MHz away. Error: the spread of ln K when each off-resonance point is treated as the resonance, 0.173 /
+  0.070 / 0.075 at W = 0 / 5 / 10 (the bootstrap over initial states is 7 times too small, as in E005 and
+  E031).
+- *Plateau:* c₋/c₊ on resonance equals its off-resonance value within 0.007 in every seed and at every W.
+  There is no resonance in the plateau.
+- *Tail, W = 10:* K = 1.57, 1.54, 1.46, 1.35, 1.43 for r309, r310, r312, r315, r317 (4.0 to 6.0 errors), and
+  1.45 for r318 (4.9 errors); r311 1.29 (3.4), r314 1.24 (2.9). *W = 5:* r309 1.37 and r310 1.36 (4.4 to 4.5
+  errors); r318 1.27 (3.4). *W = 0:* 1.24 to 1.25 in r309, r310, r318, which is 1.3 errors with the spread
+  above and about 4.5 with the robust spread (0.048); the spread at W = 0 is inflated by r313 and r316.
+- *Where the 4.5 to 10 came from:* the stretched exponential has no plateau; forced on a curve with one, it
+  turns a change of 1.5 in the tail rate into a change of 4.5 to 10 in the fitted time.
+- *r313 and r316 (empty panels above):* after a −X reset the NV energy rises over the tail (x(200)/x(4) =
+  1.01 to 1.08), so there is no decay rate and no ratio. The spikes in their panels below are κ₋ passing
+  through zero.
+- *N2 in the same form* (mean tail ratio of the 8 seeds with a defined tail, at 3.5 / 4.0 / 4.5 MHz):
+  W = 0: 1.97 / 2.02 / 1.66; W = 5: 1.31 / 1.62 / 1.29; W = 10: 1.10 / 1.62 / 1.09. The value on resonance
+  does not grow with W. The wings fall towards 1.
+- *Data caveat:* at W = 10 the files are averaged over the initial states (July GPU run), and the −X run at
+  exactly 4.0 MHz comes from the July coarse probe; its +X twin equals the fine-scan +X to 7.5e-15.
+
+![N3_tail_ratio_fine_scan](figures/N3_tail_ratio_fine_scan.png)
+*Per realization (columns) and W (rows): tail ratio κ₊/κ₋ (red) and plateau ratio c₋/c₊ (blue) against the
+probe frequency, log scale. Crosses at the bottom: tail rate undefined.*
+
+**Dispatcher's reading.**
+- *The blue curves are flat in every panel; the red curves carry a small peak at 4.0 MHz in most of them.*
+  That part of the prediction held: the resonance is a property of the slow tail.
+- *My prediction failed on all three numbered clauses.* (i) The plateau ratio is not 1 in the strongly
+  tilted seeds: 1.2 in r311 at every W, 1.30 in r314 at W = 0, 1.13 in r318. I had taken K2's c₋/c₊ = 1 as
+  exact; it is not. It is flat in frequency, which is what matters here. (ii), (iii) No seed reaches a
+  contrast of 2, let alone 3. I had carried the fitted sizes of N3 over to the tail.
+- *The claim of N3 changes in two ways.* The size: a factor 1.4 to 1.6 in the tail rate, at 4 to 6 errors,
+  not "4.5 to 10". And "absent at W = 0" does not hold as written: the peak is visible in the top row in
+  r309, r310 and r318 (and in r311, r315 more weakly); whether it passes depends on which spread is used.
+- *What grows with W is the contrast, not the peak.* Top row: the red curves sit at 1.2 to 4 across the
+  whole scan. Bottom row: they sit at 1.0 to 1.2 and rise only at 4.0 MHz. At W = 0 one cycle changes the
+  probe asymmetry over the whole ±0.5 MHz window; at W = 10 only on resonance. For the target question
+  this is the cleanest statement so far from the probe side, and it agrees in direction with C6. The scan
+  is only 1 MHz wide.
+- *r318 does not fit the two groups of C6.* It is in the broad group there, and here its peak is as large as
+  the five at every W. With r311 at 3.4 errors, the tail resonance does not separate the groups. My remark
+  under C6 that N3 and E031 pick the same five seeds holds for the fitted contrast only.
+- *What inherits the fitted times:* C2 (golden rule against T₋/T₊), C5 (the sharp resonance and the frozen
+  field), N4. Sent to the Theorist for a second look (E043).
+
+Report `reports/E041_dynamite.md`, numbers `reports/E041_numbers.json`, script
+`scripts/ar_E041_tail_ratio_fine_scan.py`.
+
 ### N4 · The spectrum at the probe frequency does not explain the resonance
 
 **Claim.** The spectral ratio S₁(+)/S₁(−) at 4.0 MHz does not change with W, while the probe ratio does.
@@ -642,6 +698,8 @@ pre-registered cut. Grey boxes: range of the seed's null windows. Dashed: larges
 - *The same five seeds as N3.* The sharp probe resonance at W = 10 (N3, a different observable: the ratio of
   the two probe decay times) is carried by r309, r310, r312, r315, r317, and is absent in r311, r314, r318.
   Same arm and same cooled states, so not an independent check, but two observables now pick the same five.
+  (Corrected after E041: this holds for the fitted contrast of N3 only. Fit-free, r318 has a tail resonance
+  as large as the five, and r311 is at 3.4 errors; see N3.)
 - *What makes it a result:* the same rule, fixed now, counted on D2 (six cooling frequencies that nobody has
   opened). Pre-registration requested from the arm (E038). The Theorist's E011 file already names seeds for
   those frequencies; the two are compared at F10.
