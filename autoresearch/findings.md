@@ -3168,8 +3168,9 @@ again l cycles later. C(l; m) = P(+ at m + l | + at m) − P(+ at m + l | − at
   followed by fewer +" and the dispatcher's line "below 0.02 in the weak five" both fail.
 - In 311 and 314 the correlation falls by 0.84 and 0.93 per lag at W = 10 and faster at W = 0, inside the
   Theorist's range of 0.65 to 0.95.
-- After the fact, not fixed statistics: C(1; 10) is larger at W = 10 than at W = 0 in 10 of 10 seeds, and it
-  lasts longer at W = 10. To be tested on new seeds with the lines fixed first (E068).
+- Noticed after the run on seeds 309 to 318, then confirmed on new seeds 324 to 336 with the lines fixed
+  first (E068, below): the correlation is larger at W = 10 than at W = 0 (21 of 23 seeds), and it lasts
+  longer at W = 10 (23 of 23 seeds).
 
 **Numbers.** L = 12, seeds 309 to 318, m = 10, T = 200 μs. Checks: the two branches recombine to the chain
 without read-out to 1e-16.
@@ -3214,6 +3215,35 @@ W = 0 the two crimson seeds lie among the navy ones. Three remarks.
    trajectories and ten resets a seed has 1 800 pairs of successive outcomes, close to the 2 020 needed at
    W = 10 and a quarter of what W = 0 needs per seed. So the click record may carry more than the Theorist
    allowed. This assumes L = 17 is like L = 12.
+
+**Added by E068 (density matrix, 2026-12-18 17:14; `reports/E068_density_matrix.md`): the difference between W = 0 and
+W = 10 holds on new seeds.** Seeds 324 to 336, never used before, E065 code unchanged. The dispatcher's
+prediction was on file first (`results.tsv` row E068p, commit 9da331f, 17:04:50; runner 9bd29e1, 17:06:28;
+table b52136e before the comparison c67e0cb). All three lines hold.
+
+| statistic, m = 10 | predicted | found on 324 to 336 | with 309 to 318 |
+|---|---|---|---|
+| C(1; 10) larger at W = 10 than at W = 0 | at least 10 of 13 | 11 of 13 (not 331, 333) | 21 of 23 |
+| C(4)/C(1) larger at W = 10 than at W = 0 | at least 10 of 13 | 13 of 13 | 23 of 23 |
+| C(1; 10) > 0 at both W | 13 of 13 | 13 of 13 | 23 of 23 |
+
+Medians on the new seeds: C(1; 10) = 0.057, 0.073, 0.083 and C(4)/C(1) = 0.36, 0.45, 0.72 at W = 0, 5, 10.
+W = 5 was added because time was left and is not part of the prediction: it lies between W = 0 and W = 10
+in 12 of 13 seeds for C(1) and in 13 of 13 for C(4)/C(1). The same counts hold at m = 30. Pairs of outcomes
+needed at three errors: median 1 826 at W = 10 (82 to 10 408), 3 218 at W = 0 (864 to 21 477).
+
+![E068 click correlation on new seeds](figures/E068_click_new_seeds.png)
+
+*Left: C(1; 10) at W = 10 against W = 0, one point per seed. Right: the persistence C(4)/C(1), W = 10 against
+W = 0. Grey: seeds 309 to 318. Crimson: new seeds 324 to 336. Dashed: the diagonal.*
+
+**Dispatcher's reading.** Supported. I recounted both counts from the per-seed table. In the right panel
+every point, grey and crimson, lies above the diagonal with room to spare; in the left panel two crimson
+points lie just below it, both seeds with a small probability of + (0.04 and 0.05). So the persistence over
+four resets is the clean separator, and the size at lag 1 the weaker one. What this is: how long the reset
+record remembers itself is longer with disorder, in every one of 23 realizations, at a size where neither
+the split of the burned slice (K15) nor the energy per cycle (K16) told W = 0 from W = 10. What it is not
+yet: a statement about L = 17, or about how it changes with size (E071).
 
 **Cross-check at L = 17, already on file and overlooked (dispatcher, 2026-12-18 17:09).** The block "Added by E034"
 under N6 holds the same statistic for resets 2 and 3 at L = 17, W = 10, 4.0 MHz, 500 trajectories with a
