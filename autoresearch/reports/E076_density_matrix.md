@@ -56,7 +56,7 @@ At L = 13 the exception is 314: P = 0.759 at W 0 and 0.733 at W 10.
 - One cycle of the chain: 24.2 s.
 - A full job is 180 branch units (60 cycles' worth): **about 1515 s (25 min) per job, four at once.** This is
   extrapolated; the energies are not counted.
-- At 18:14:52 about 19 min of the 30 were used, so one round of 25 min does not fit and L = 14 was not run.
+- At 18:14:52, 11 min of the 30 were used and 19 were left. One round of 25 min does not fit, so L = 14 was not run.
 
 Per-seed values at L = 13 (p₊, C(1–4; 10), P, N3) are in the output file.
 
