@@ -92,6 +92,52 @@ at 0.72 and 0.023 is a slope. So a localized hole at the cooling frequency is es
 realizations, and "hole in 30 of 30" should not be used. For the owner, when E005 resumes: an error bar that
 includes the choice of flank, and a figure without the overlap.
 
+**Update 2026-12-17, first look at block D1 of the frequency sweep (dynamite, tier B step F8; provisional, not
+a `keep`).** One cooling cycle at √2·Ω_c = 3.0 and 5.0 MHz (new, block D1) and 4.0 MHz (December), 10
+realizations × 50 initial states, the hole statistic fixed in `plan.md` before the data were opened (the E005
+windows, centred at −ω_c, significant = depth above 3 errors). Script `scripts/sweep_D1_first_look.py`, numbers
+`reports/F8_D1_numbers.json`.
+
+| W | holes at −ω_c, cooled at 3.0 / 4.0 / 5.0 (of 10) | the same spectra tested at the two other frequencies (of 60) |
+|---|---|---|
+| 0 | 2 / 2 / 1 | 1 |
+| 5 | 5 / 4 / 3 | 3 |
+| 10 | 5 / 3 / 2 | 1 |
+
+Disorder average of S₁/S₀ in the dip window at −ω_c and +ω_c, for 3.0, 4.0, 5.0: W = 0: 0.97/1.03, 0.84/1.06,
+0.89/1.11; W = 5: 0.95/1.05, 0.93/1.10, 0.88/1.12; W = 10: 0.93/1.04, 0.87/1.07, 0.84/1.07.
+
+![F8_D1_first_look](figures/F8_D1_first_look.png)
+*Disorder-averaged S₁/S₀ after one cooling cycle, one panel per W, one curve per cooling frequency; dotted
+lines at ±ω_c.*
+
+**Dispatcher's reading.** Two statements, and the figure supports only one of them.
+
+- *The localized hole follows the cooling frequency: supported by the per-seed numbers, not by this figure.*
+  27 of 90 tests at the cooled frequency pass, against 5 of 180 at the two frequencies where the same
+  spectrum was not cooled. The seeds that pass at W = 5 and 10 are r309, r310, r312, r315, and r317 at 3.0
+  only; at W = 0 it is r309 and r310 at 3.0, r309 and r314 at 4.0 (r310 at 2.7 errors), r315 alone at 5.0, so
+  "the same seeds at all three frequencies" is loose at W = 0. The count falls with ω_c (5, 4, 3 and 5, 3, 2),
+  but the error bars at −5.0 are about twice those at −3.0, so part of that is lost sensitivity. Five passes
+  in 180 controls is far above the 0.2 expected for a 3-error cut: as in E005 the error bar is too small for
+  some seeds (r314 and r311 have errors below 0.01 and pass or fail by 4 errors at frequencies that were not
+  cooled).
+- *The figure shows no hole that moves.* The three curves lie on top of each other in every panel: a smooth
+  tilt, below 1 for ω < 0 and above 1 for ω > 0, the same for the three cooling frequencies within the noise.
+  The only localized feature is the dip at −4 MHz of the 4.0 curve at W = 0. So the disorder-averaged change
+  of the spectrum is a broad tilt that does not depend on where the NV was driven, and the numbers
+  "0.97, 0.84, 0.89" are mostly the same tilt read at three different places. The statement "the ratio grows
+  from 3.0 to 4.0–5.0" needs the control that is not in the file: the 3.0 spectrum read in the ±5.0 window,
+  and the reverse.
+- *Missed by the count:* the mirror test counts dips only. At +ω_c the same seeds show a **peak**: r309 at
+  −4.0, −6.3, −10.1 errors (W = 0, 5, 10, cooled at 3.0), r310 at −3.0 to −6.3 errors. So the feature is
+  antisymmetric, a dip at −ω_c and a bump at +ω_c, and "mirror: 0 to 1 of 10" hides it. A two-sided test
+  belongs in F10.
+
+A figure with one panel per seed (the five seeds, three cooling frequencies) is what would show the moving
+hole; requested for F10. The comparison with the predictions on file (`reports/E011_theorist.md`,
+`reports/E013_theorist.md`) is made at F10, not here.
+
 ### N2 · Mean T₋/T₊ on resonance against W
 
 **Claim.** The mean ±X probe ratio at ω_d = 4.0 MHz is largest at W = 10, but that mean is dominated by five
