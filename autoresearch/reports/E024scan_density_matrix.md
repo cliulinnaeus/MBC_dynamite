@@ -80,4 +80,38 @@ Reading:
 
 ## Comparison with E024
 
-(After this table is committed.)
+The table above was committed as `743e52e` before `E024_theorist.md` was opened. E024 names the statistics but
+not every estimator. I fixed these in the scoring script before computing them; they are in its docstring
+(`autoresearch/reports/E024scan_vs_E024_score.py`, output `E024scan_vs_E024_output.txt`):
+G(δ) = (A − S_far)/(S0 − S_far), with S_far = mean of A over |δ| = 32, 36, 40 µs, and ±δ averaged.
+Frequency: the peak of the Hann power of G over |δ| ≤ 3 µs. Envelope: the largest |G| within half a tilt period.
+In the first scoring pass I correlated G with the profiles before normalizing them. That gave correlations of
+about −0.9, which is only the sign of a negative echo. E024 asks for both curves normalized, so each profile
+is now divided by its value at d = 0. Only that changed.
+
+W = 10, the 13 seeds 309–321 (322, 323 not predicted, as E024 says).
+
+| E024 line | prediction | measured | verdict |
+|---|---|---|---|
+| short answer 2 / item 1: sign change | loss not monotonic; G ≤ −0.4 at half a tilt period in ≥ 9 of 13; wrong if G stays positive through the first tilt period in > 4 | G(half period): −0.09, −0.06, −0.37, −0.32, −0.50, +0.10, −0.53, −0.09, −0.66, +0.07, −0.62, −0.79, −0.08 (309–321). ≤ −0.4 in 5 of 13; stays positive through the first period in 1 (318) | **wrong-if not met** (oscillates, changes sign in 12 of 13); **target missed**: the swing at half a period is 0.06–0.79, not the predicted 0.83–1.0 |
+| item 2: frequency | oscillation at the tilt frequency within 10 % in ≥ 9 of 12 | within 10 % in 8 of 13 (309, 310, 312, 315, 317, 318, 319, 320); 311 0.84×, 313 0.83×, 321 0.80×, 314 0.56×, 316 0.45× | **missed by one** (8 against 9); the misses are below the table, never above |
+| item 3: width | half-width within ×2 in ≥ 9 of 13, Spearman ≥ 0.7; wrong if Spearman < 0.4 or all within ×2 of each other | within ×2 in 7 of 13; Spearman 0.53; measured 0.7–4.0 µs (span ×6), table 0.5–17 µs (span ×35) | **wrong-if not met; target missed.** Strong seeds fit (311 1.13×, 312 0.84×, 318 1.22×, 320 2.0×); weak-tilt seeds are 2–14× narrower than predicted (314 1.2 vs 17, 316 1.1 vs 6.4, 319 2.7 vs 7.2, 310 2.0 vs 6.8) |
+| item 4: same curve three ways (held "at both W") | G = (a) profile of the cross-period chain around T′, mirrored, and (b) profile of m = 100 minus m = 1 around T; correlation ≥ 0.8 over \|δ\| ≤ 5 µs in ≥ 10 of 13 | (a) 11 of 13 (318 0.14, 321 0.77); (b) 10 of 13 (309 0.57, 318 0.71, 321 0.34). Also, from the table: A against the m = 100 profile itself, 0.85 ± 0.05 | **holds** at W = 10. W = 0 was not run |
+| item 5: read at T′ | flat at the stored level beyond twice the half-width, −29 to −43 kHz in the mean at W = 10; wrong if it falls > 30 % between δ = 5 and 40 µs | mean over 15 seeds −35.6 at 5 µs, −35.2 at 40 µs (drop 1 %); −35.3 over all \|δ\| ≥ 5 | **holds** |
+| part 2, point 1: stored echo sits at t = T′ | yes | B/S0 = 0.87–0.89 from 4 to 40 µs; A/S0 consistent with 0 | **holds** |
+| part 2, point 2: loss curve = time profile, mirrored | yes | correlation 0.85 ± 0.05 mirrored, 0.88 ± 0.03 unmirrored (the profile is nearly symmetric, so the mirror cannot be tested) | **holds** (mirroring not decidable) |
+| check that already failed: F(40) per seed | no skill | A/S0 at 40 µs: +0.05 ± 0.04 in the mean, all seeds within ±0.26 | consistent with "lost"; no per-seed test made |
+| W = 0 | items 1, 4, 5; envelope as wide or narrower | not run (time limit) | not tested |
+
+### What does not fit
+
+1. **The swing is shallow.** At half a tilt period G goes only to −0.06 … −0.79, against the predicted −0.83 …
+   −1.0. Where the oscillation is clean (312, 315, 317, 319, 320) the period is right, but the curve does not
+   swing symmetrically about S_far. The static picture with a uniform comb puts too much weight on one frequency.
+2. **The weak-tilt seeds lose the echo much faster than their tilt spread predicts**: 0.7–4 µs against 6–17 µs
+   (314, 316, 319, 310, 309). 314 and 316 also oscillate at about half the table frequency (0.37, 0.31
+   cycles/µs). Something other than the static tilt distribution sets the width there. Flip-flops (E054) are one
+   candidate.
+3. **Seed 318** does not follow the picture. Read at T, the echo never changes sign (correlation 0.14). Read at
+   T′, it oscillates with δ, with an amplitude about S0 and a period of about 1 µs.
+4. **Seed 321**: read at T′ it keeps only 0.49–0.63 of S0 (others 0.8–1.0), and both profile correlations miss.
