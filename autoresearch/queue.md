@@ -1,14 +1,14 @@
 # Queue
 
 Ranked experiments. The dispatcher re-ranks after every result; the human may reorder or delete anything.
-Status of this file: **2026-12-17 20:05, F8 (block D2) waits for the human; the tier A loop is still
-paused.** The dynamite arm's first look at D1 is in (`findings.md`, update under N1, with the figure and the
-dispatcher's reading); the arm recommends D2 and has asked the human in its own session. Blocks A + E
-(13 000 states, 26 GB) and D1 (3000 pairs) are downloaded and checksum-verified. The probes of F7 are at 78
-of 144 configs. The density-matrix arm stopped E025 at the human's request before any result was written and
-asked for no new task until the human is back; the dispatcher sends nothing to it until the human says so.
-The machine is on battery (38 % at 20:03, under 2 h left); `caffeinate` (pid 28018) does not help against an
-empty battery.
+Status of this file: **2026-12-17 20:10, every submission step of the sweep is on the cluster or scheduled;
+tier A is open again for the dynamite arm.** The human decided F8 in the dynamite session ("Submit D2 now",
+as reported by the arm; `plan.md` F8 checked, commit fc81311). The dispatcher's own `squeue` at 20:05: 9 D2
+arrays with 4500 tasks in the queue, the probe controller running, 5384 jobs in all. E005 is sent back to the
+dynamite arm, one local process at a time. The density-matrix arm stopped E025 at the human's request on
+2026-12-16 and asked for no new task until the human is back; the human has since acted at the machine, so
+the dispatcher has told that arm so and left the restart of E025 to what the human told it. The machine is
+on battery (38 % at 20:05, about 2 h left).
 
 Target question (Obsidian, proposed 2026-12-07, not confirmed): does resetting one resonant spin cool the bath,
 or only the narrow slice of it that is resonant with that spin?
@@ -32,7 +32,7 @@ Submission steps of the sweep (`plan.md`), in order:
 | F6 | Verify 12 000 + 1 000 states, download (purge) | **done**: 13 000 files, 26 GB, local copy checksum-verified, 0 differ |
 | F7 | D1 (6 arrays, 3000 tasks) | **done**: 3000 of 3000, downloaded, 0 differ |
 | F7 | Blocks B + C (144 probe configs, K = 13), controller 3073535 | running: 78 of 144 configs; one transient pair failure, rerun |
-| F8 | Block D2 (18 arrays, 9000 tasks, about 21 000 core-h, about 3 days) | **not submitted; waits for the human.** First look at D1 delivered (N1 update in `findings.md`). The arm recommends to submit; with the account limit of 10 100 queued jobs and up to 1300 held by the probe controller, D2 would go in two parts (9 + 9 arrays) or after the probes |
+| F8 | Block D2 (18 arrays, 9000 tasks, about 21 000 core-h, about 3 days) | **decided by the human in the dynamite session: submit.** First half on the cluster (9 arrays 3345977 to 3346033, 4500 tasks; seen in the dispatcher's `squeue` at 20:05). Second half (9 arrays) is submitted by the arm's watcher once the queue holds 4200 jobs or fewer (account limit 10 100); this needs the machine awake and the SSH master alive |
 
 State from the dynamite arm, 17:35: context survived the crash (summary plus files); order accepted; one
 watcher polls every 5 min for the end of F5, the end of the controller, or a failed pair; the state download
@@ -53,7 +53,7 @@ once F7 is on the cluster and the human has decided on F8, or earlier if the hum
 
 | Order | What | Who | State |
 |---|---|---|---|
-| 1 | **Frequency sweep, steps F4 to F10** | dynamite | **On the cluster since 2026-12-16.** F4 to F6 done; states of blocks A + E and the D1 results are local and verified. F7 probes at 78 of 144 configs (controller 3073535). **F8 (D2) waits for the human**; first look at D1 under N1 in `findings.md`. The arm will not open a block A result before F9. |
+| 1 | **Frequency sweep, steps F4 to F10** | dynamite | **On the cluster since 2026-12-16.** F4 to F6 done; states of blocks A + E and the D1 results are local and verified. F7 probes at 78 of 144 configs (controller 3073535). F8: D2 first half submitted 2026-12-17, second half automatic. Next: F9 (download, process), F10 (analysis, with the checks added after the D1 first look, `plan.md` commit d2e3817). The arm will not open a block A result before F9. |
 | 3 | Prediction file for the sweep (rank 3), on file before block A is submitted in F6 | Theorist | **Done, E011, committed before block A.** `reports/E011_theorist.md` |
 | 4 | Tier A, in the time left | all | see below |
 
@@ -62,7 +62,7 @@ once F7 is on the cluster and the human has decided on F8, or earlier if the hum
 | id | Agent | Sent | Task | State |
 |---|---|---|---|---|
 | E025 | density matrix | 2026-12-16 | Echo off resonance: period scans at ω = 3.0, 5.0 and 8.0 MHz, L = 7, m = 100. Predictions on file: E001 b (echo survives at 3.0 and 5.0) and E018 (ω = 8 separates the tilt picture from "nearest P1"). At most 4 processes | **paused** at the human's request before any result existed; runner and evaluation with thresholds fixed beforehand are committed in that repo (f60eafc); a few minutes to redo. Resumes when the human is back |
-| E005 | dynamite | 2026-12-16 | While the arrays run: depth of the dip at −4.0 MHz against its local baseline, per realization (Theorist predicts a dip in 5 seeds, the dispatcher reads 2); figures for N6, I5, N5 | **parked 2026-12-16** by the human's rule (submissions first). Part 1 (the dip) had already run once: numbers in `reports/E005_dip_numbers.json`, draft figure `figures/N1_dip_vs_local_baseline.png`, no report; result under N1 in `findings.md`, provisional. Report, clean figure and the N6, I5, N5 figures after F7 |
+| E005 | dynamite | 2026-12-16 | While the arrays run: depth of the dip at −4.0 MHz against its local baseline, per realization (Theorist predicts a dip in 5 seeds, the dispatcher reads 2); figures for N6, I5, N5 | **sent again 2026-12-17 20:10** (was parked 2026-12-16 by the human's rule, submissions first). Part 1 (the dip) had already run once: numbers in `reports/E005_dip_numbers.json`, draft figure `figures/N1_dip_vs_local_baseline.png`, no report; result under N1 in `findings.md`, provisional. Now due: report, clean figure, error bar that includes the choice of flank, and the N6, I5, N5 figures; one process at a time |
 
 Done so far:
 
@@ -241,18 +241,8 @@ Raised by E002: every fitted T₋/T₊ (N2, N3, C2, C5) mixes a fast plateau wit
 
 ## Needs the human now
 
-- **New 2026-12-17, decision: submit block D2 of the sweep (step F8) or not.** 18 arrays, 9000 tasks, about
-  21 000 core-h, about 3 days; it fills the cooling frequencies between and beyond 3.0, 4.0, 5.0 for the F10
-  comparison of T₋/T₊ with S₁(+)/S₁(−) across 9 frequencies. The dynamite arm recommends to submit and asks
-  in its own session; the dispatcher relays no approval. What the first look shows (N1 update in
-  `AR Findings`, figure `F8_D1_first_look.png`): the localized hole follows the cooling frequency in the
-  per-seed count (27 of 90 at the cooled frequency against 5 of 180 at the others), in four to five seeds;
-  the disorder-averaged curves are the same broad tilt for all three cooling frequencies, so the averaged
-  ratio at ±ω_c will mostly trace that one tilt; the mirror side carries a peak that the count missed. For
-  the decision: D2 is worth its cost for the per-seed comparison with the probes; it will add little to the
-  disorder-averaged picture.
-- Open rule question, 2026-12-17: may the dynamite arm do the E005 report (one process, existing data) while
-  it waits? By the rule "all cluster submissions first" it stays parked until D2 is submitted or dropped.
+- Done 2026-12-17: block D2 (F8) decided by you in the dynamite session, first half submitted. With that the
+  dynamite arm is no longer parked; E005 (report, clean figure, figures for N6, I5, N5) is back with it.
 - New 2026-12-16, from the literature pass (E015), no action required but worth a read by you: De Luca and
   Rosso, PRL 115, 080401 (2015), hole burning in a driven steady state as a sign of localization; Cakir and
   Takagahara, PRB 77, 115304 (2008), conditional bath squeezing by successive measurements. Both touch the
