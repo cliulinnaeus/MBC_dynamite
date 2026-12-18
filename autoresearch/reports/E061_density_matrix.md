@@ -6,7 +6,7 @@ Numerics (density matrix), 2026-12-18. Code: `MBC_density_matrix` commit `953e4e
 
 **Run time.** Task started 16:30. I timed four chains at once before freezing: 38.6 s for 10 cycles and 39.9 s for 2,
 so set-up dominates. On that basis I included T = 200 µs. Run 663 s (16:34–16:45), with a hard stop set at 22 min.
-Table written by 16:50. The first launch used `timeout`, which macOS lacks; it ran nothing and cost 1 min.
+Table committed 16:46:10 (`335c4e7`). The first launch used `timeout`, which macOS lacks; it ran nothing and cost 1 min.
 
 ## Setup
 
