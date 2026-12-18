@@ -71,8 +71,8 @@ changed). Prediction: `results.tsv` row E061p.
 **What does not fit the picture behind the prediction (W = 0 refills, so it keeps giving energy longer):**
 - At m = 100 the order is reversed. W = 0 gives up less, not more: r100(W0) < r100(W10) in 9 of 10 seeds at each
   T, and the pooled ratio is 2.5–3.5× lower. This is after the fact, not a fixed statistic.
-- The reversal is carried by three W = 0 seeds (311, 314, 316), whose bath stops giving energy within about 30
-  cycles while the NV keeps losing polarisation (p₊ ≈ 0.3 in 311 and 314). Their bath is still not near the
+- The reversal is carried by three W = 0 seeds (311, 314, 316), whose bath gives less than 3 % of dE(1) per cycle by
+  m = 30 (T = 20 µs) while the NV keeps losing polarisation (p₊ ≈ 0.3 in 311 and 314). Their bath is still not near the
   ground state. A trapped (dark) bath state at W = 0 would explain it, plausibly from the spin-flip symmetry of
   H_P1 at W = 0, but I have not tested this.
 - The cumulative energy after 100 cycles is the same at both W, within 0.1–0.3 MHz of −6 MHz.
