@@ -100,4 +100,40 @@ most 8 % in the median.
 
 ## Comparison with E036 (Theorist)
 
-(After this table is committed.)
+Written after the table was committed (`38599be`; ranges corrected in `e65484e`, no count or decision line
+changed). Prediction: `E036_theorist.md`, "What the exact density matrix can answer first", points 1 to 3, and
+section (a). Decision lines as fixed in the runner (`4e2c58a`).
+
+| E036 statement | found | verdict |
+|---|---|---|
+| Point 1: the split is computable exactly | yes, X_pop + X_coh = X(0) to 7e-13, no degeneracies | holds |
+| (a) and point 3: below about one level per window the hole is population ("cannot refill whatever the physics") | median F_∞ 0.06 (W = 0) and 0.16 (W = 10) at N < 1 | **fails** |
+| (a): coherences link only levels closer than the window | in-window coherences carry ≤ 8 % of X(0) in the median; coherences across more than 10 windows carry 55–100 % | the in-window part holds, but most of the coherence part is not of that kind |
+| Point 2: thermalizing bath F_∞ ≈ 2/N at W = 0 | the median ratio F_∞/(2/N) is 0.905 over N ≥ 2, so the line is **met in number**, but F_∞ grows with N (0.06, 0.13, 0.26, 0.53 across the bins), opposite to 2/N | met as fixed; the shape is not 2/N |
+| Point 2: W = 10 stays near 1 at the same N | median 0.37 at N ≥ 2 (0.46, 0.43, 0.33 by bin), close to W = 0 | **not met** |
+| Point 2: "population at any affordable size" if F_∞ ≈ 1 at W = 0 near N ≈ 8 | 0.53 at N > 8 (19 points, L = 13–14); median 0.37 at N ≥ 2 | **not met** |
+| Point 3 and reading 2: F(20 µs) = 1 (nothing moves below T/2π) | at T = 50 µs (T/2π = 8 µs) protocol A has already dropped to F_∞ at t_w = 20 µs; times below 8 µs were not sampled | not tested below T/2π; the whole drop happens before 20 µs |
+| Protocol A ends on F_∞ | late mean within 0.1 of F_∞ in 8/10 seeds at each W; the misses have |X(0)| ≤ 0.04 | holds (a check of (1)) |
+| Protocol C: the NV keeps exchanging | X rises above X(0) in most clear seeds | as E036 says |
+
+**What this means for the L = 17 lifetime run (my reading; the decision is the human's):**
+
+- None of E036's two outcomes is met. F_∞ is neither ≈ 2/N with W = 10 near 1, nor ≈ 1 at W = 0. At L = 12–14,
+  about half of X(0) is population. The rest sits in coherences between H_B levels far apart, which dephase under
+  protocol A within the first 20 µs. Near L = 17 the trend points to a larger population share (0.5–0.7 by
+  extrapolation, not computed).
+- At these sizes the split does not tell W = 0 from W = 10. So it gives no sign that the population part is
+  what localization protects.
+- Practical consequence: an L = 17 run with protocol A should show a fast drop to a plateau before its first
+  waiting point (20 µs), at both W. E036's reading-1 test ("wrong if F < 0.8 at any t_w ≥ 200 µs") would then
+  fire from this dephasing, not from refill. If the run is made, I would normalise to X(20 µs) rather than to
+  X(0), and test refill only as a change after 20 µs.
+
+**Not explained:**
+- Why far-off-resonant coherences carry so much of X. Candidates:
+  - the NV–P1 coupling is not perturbative for the nearest P1 (max |J₀ᵢ| 40–50 MHz in several seeds), so ρ_B
+    is close to diagonal in the eigenbasis of H_B ± B/2 rather than H_B;
+  - non-secular second-order terms of a finite T.
+  I have not separated them.
+- The scatter of F_∞ at small |X(0)|: 126 of 480 points have X(0) ≤ 0, and the clipped points in the figure all
+  have small X(0).
