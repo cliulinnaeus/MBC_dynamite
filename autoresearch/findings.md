@@ -6,7 +6,7 @@ experiment is logged as `keep` in `results.tsv`, or when an owner corrects its o
 How to read an entry:
 
 - **Status** says who stands behind the claim and whether a second arm has checked it. Only the entries under
-  "Established by this loop" at the end are `keep` (so far: K1 to K13), together with the E005 block under N1.
+  "Established by this loop" at the end are `keep` (so far: K1 to K14), together with the E005 block under N1.
 - **Owner** names the arm that produced the numbers, the experiments behind the entry, and the prediction
   that was on file first. Entries without this line belong to the arm named in their section heading. The
   Obsidian page of each agent is built from these lines.
@@ -2546,6 +2546,34 @@ of that seed's own null windows. Dashed: largest null of that W.*
 Report `reports/E038_dynamite.md` (pre-registration and results in one file), numbers
 `reports/E038_numbers.json`, script `scripts/ar_E038_d2_on_off.py`.
 
+**Added by E056 (Theorist, 2026-12-18; after the fact on these ten seeds, not a result).**
+- *The mean tilt cannot sort the seeds in any form.* Full configuration average ⟨sin²θ⟩ at 1.0 / 2.0 / 4.0 /
+  8.0 MHz: 309 0.30, 0.12, 0.04, 0.01; 310, 312, 315, 317 0.40 to 0.45, 0.19 to 0.23, 0.07 to 0.08, 0.02; 311
+  and 314 0.85, 0.66, 0.38, 0.15; 318 0.95 to 0.36; 316 and 313 0.99 to 0.68 and above. At 1.0 MHz the five
+  are as tilted as 311 and 314 are at 4.0 MHz, and still carry the feature. The arm's single-field estimate
+  was fair.
+- *A quantity from the couplings alone that does sort them:* F, the fraction of the 65 536 bath
+  configurations that leave almost no field on the NV (|2b| < 0.5 MHz): 0.42, 0.25, 0.29, 0.32, 0.30 in the
+  five against 0.024, 0.002, 0, 0, 0 in 311, 314, 318, 316, 313. In the last three one P1 outweighs all
+  others together, so the field cannot cancel. With one more factor (the frozen fraction of the bare
+  field) and one threshold it reproduces 29 of the 30 cells of the K12 table; the Theorist calls this a
+  fit with three choices.
+- *Its own check failed.* Prediction written first: the null windows of E038 should show the wing of a
+  slice at the tilted splitting. In 311 and 314: r = +0.11, inconclusive. In the five: r = −0.36, the
+  predicted upper wing is absent. "F gets the list and the wrong line shape" (the Theorist's words).
+- *Why the probe sees a peak in every seed and the spectrum does not (K13 against K12), as proposed:* the
+  NV cools and probes at √(ω² + 4b²) in the same configuration, so the tilt drops out of the probe; the
+  bare spectrum is read at a fixed frequency, where in 311 and 314 the slice sits 0.4 to 1 MHz above ω_c
+  and is spread over 1 to 2 MHz. K14 below finds such a shifted feature in 314 and 318.
+- *Predictions on file:* (A) summed over the predicted band instead of ±0.10 MHz, the on − off difference
+  in 311 and 314 at W = 10 is positive in at least 6 of 8 cases, and zero in 313 and 316; wrong if half or
+  fewer. Existing D2 spectra; sent to the dynamite arm as E058. (B) seeds where F and the largest coupling
+  disagree (376, 320 against 332, 398): new runs, tier B, the human's decision. (C) over seeds 309 to 458,
+  43 of 150 have F between 0.05 and 0.20, none of our ten: "no in-between" is these ten, and a continuum
+  is predicted.
+
+Report `reports/E056_theorist.md`, scripts and numbers `reports/E056_theorist_*.py`, `reports/E056_theorist_*.json`.
+
 ---
 
 ### K13 · The sharp ±X probe peak sits at the cooling frequency for cooling at 3.0, 4.0 and 5.0 MHz with the same width, and at W = 5 and 10 its size on resonance is the ratio of the bare spectra at ±ω_c
@@ -2608,6 +2636,62 @@ column per seed, W = 0, 5, 10 from top to bottom. Dark blue, red, light blue: co
 
 Reports `reports/F10_E049_table.md` (own table), `reports/F10_E049_compare.md`, numbers
 `reports/F10_E049_numbers.json`; prediction `reports/E049_theorist.md`.
+
+---
+
+### K14 · At W = 10, in two strongly tilted seeds the bare spectrum has a step that moves with the cooling frequency as the NV's dressed splitting √(ω_c² + J²/4); in a third it does not
+
+**Owner.** Numerics (dynamite). Experiments: sweep block D1, F10 step e (after E028 at 4.0 MHz, one seed
+picked by eye). Prediction: Theorist (E033, `reports/C3_band_theorist.md`, closed to the dynamite arm until
+its blind scan was committed as dc288b3).
+
+**Claim.** L = 17, one cooling cycle at 3.0, 4.0 or 5.0 MHz, 50 initial states. The edge statistic of E028
+(step in ⟨S₁⟩/⟨S₀⟩ across a centre c, with its z) scanned blind over −10 to −1.5 MHz. Predicted position:
+−√(ω_c² + J²/4) with J the largest NV–P1 coupling of the seed, tolerance ±0.15 MHz.
+
+**Numbers (W = 10).**
+
+| seed | cooled at 3.0 MHz: predicted / found (z) | 4.0 MHz | 5.0 MHz | step height, found / predicted |
+|---|---|---|---|---|
+| r314 | −4.41 / −4.30 (8.4) | −5.14 / −5.10 (8.4) | −5.95 / −5.95 (9.6) | 0.26 to 0.36 / 0.12 to 0.16 |
+| r318 | −6.92 / −7.00 (5.2) | −7.41 / −7.30 (7.1) | −8.00 / −8.10 (8.4) | 0.22 to 0.26 / 0.28 to 0.36 |
+| r311 | −4.43 / −4.30 (2.0) | −5.16 / −5.25 (6.2) | −5.97 / −6.10 (1.5) | 0.02 to 0.04 / 0.10 |
+
+- r314 and r318 hold at every cooling frequency. In r318 the alternative "a feature of the bath at 7.35
+  MHz that does not move" gives z 1.1 with cooling at 5.0 MHz, against 8.4 at the moving position.
+- r311: wrong-if triggered (an edge in 1 of 3, errors below 0.015). Its strongest feature, at −3.95 MHz,
+  is the same for all three cooling frequencies. `discard` for this seed (E033b).
+- W = 5, r318: with cooling at 3.0 MHz the step is at 7.35 (z 4.5), not at 6.92 (z 2.4); at 5.0 MHz
+  undecided. W = 0: a step at −7.40 that does not move (3.0 and 4.0), nothing in r311 and r314. So the
+  moving edge is established at W = 10 only.
+- Controls reported by the arm: at fixed centres the z of control seeds scatters with a standard deviation
+  of 1.5 to 1.9; the largest z anywhere in a scan of a non-test seed reaches 4 to 21. A single z of 8 in
+  a scan therefore proves nothing; the evidence is the position, predicted beforehand to ±0.15 MHz at
+  three cooling frequencies.
+
+![F10_E033_edge_scan](figures/F10_E033_edge_scan.png)
+*Per seed (r318, r311, r314 from top to bottom) and W (columns): ⟨S₁⟩/⟨S₀⟩ and below it the edge z against
+the centre. Dark blue, red, light blue: cooled at 3.0, 4.0, 5.0 MHz. Dashed: the position predicted for
+4.0 MHz.*
+
+**Dispatcher's reading.**
+- *Bottom right panel (r314, W = 10) is the result:* three separate peaks of z near 8 to 10, dark blue at
+  −4.3, red at −5.1, light blue at −5.95, in the order and at the spacing of the cooling frequencies. The
+  same seed at W = 0 and 5 (left, middle) shows nothing that moves.
+- *r318, W = 10 (second row, right):* the light blue peak stands clear at −8.1; red at −7.3 and dark blue
+  near −7.0 to −7.2 overlap. Moves, less cleanly.
+- *r311, W = 10 (fourth row, right):* one large S-shaped feature of z ±10 at −3.95 with all three colours
+  on top of each other, a feature of the seed and not of the cooling; at the predicted positions only the
+  red curve reaches 6.
+- *What it means for K12 and K13:* in a strongly tilted seed the cooling does leave a mark in the bare
+  spectrum, but at the NV's dressed splitting, 0.4 to 3 MHz away from ω_c. The on − off statistic of K12
+  looks only at ω_c and so finds nothing there, while the probe, whose NV is tilted by the same field,
+  finds its peak at ω_c (K13). The step height is not predicted (twice too large in r314, half at W = 5
+  in r318).
+- Two seeds of three, W = 10, ten realizations in the set.
+
+Reports `reports/F10_E033_table.md` (blind scan), `reports/F10_E033_compare.md`, numbers
+`reports/F10_E033_numbers.json`; prediction `reports/C3_band_theorist.md`.
 
 ---
 
