@@ -85,4 +85,4 @@ All three hold, so the prediction stands.
   is the Theorist's weak point, and it does not stop at L = 13. What separates W does not look like a W = 10
   plateau but a faster loss at W = 0.
 - **L = 14 is out of reach at 30 min** (about 25 min per job, four at once). Two more exact sizes need either a
-  longer task or a cheaper statistic (for example m = 10 only instead of m = 1, 10, 30: about 40 % fewer products).
+  longer task or a cheaper statistic (for example m = 10 only instead of m = 1, 10, 30: 68 branch units instead of 180, about 10 min per job at L = 14).
