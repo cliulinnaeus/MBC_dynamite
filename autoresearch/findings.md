@@ -18,7 +18,7 @@ How to read an entry:
 Energies are NV energies in kHz unless a unit is given. Errors are the spread over Hamiltonians (sem over
 seeds), not over initial states. m = number of resets. ω = √2·Ω in MHz.
 
-Figures still missing: C5, I5.
+Figures still missing: C5.
 
 ---
 
@@ -991,7 +991,40 @@ dt ≤ 0.2 μs and unbiased reset seeds). The only contact is I4: same sign, but
 η = 5.35 and 9.6, best seed 484 has strong bonds with η ≈ 1. Open: n = 3, and the t = 20 μs data cannot
 discriminate (η adds nothing after controlling for |J|). Notebooks
 `notebooks/analysis/Jzz_vs_pairwise_correlation.ipynb`, `notebooks/analysis/thermalization_and_isolated_spins.ipynb`.
-**Figure: missing.**
+Figure: added 2026-12-17, below.
+
+**Figure and numbers (dynamite, 2026-12-17, commit 1d98fe1).** W = 0, ω = 4.0 MHz, 200 seeds, t = 200 μs.
+f = C_ij(t)/C_th, with C_th the sector-resolved first-order thermal value of the notebook; bonds with
+|C_th| below 3 standard errors are cut, which leaves 22 595 P1–P1 and 2 997 NV–P1 bonds.
+
+| Median f | η < 0.5 | η 1 to 2 | η 2 to 3 | η > 3 |
+|---|---|---|---|---|
+| P1–P1 | 0.30 | 7.9 | 8.4 | 5.5 (n = 126) |
+| NV–P1 | 0.76 | 22 | | 63 (n = 27) |
+
+![I5_isolated_clusters](figures/I5_isolated_clusters.png)
+*Ratio of the bond correlation at 200 μs to its thermal value against the isolation η of the bond, one point
+per bond, with median and quartiles per bin; the vertical axis is linear near zero and logarithmic above 1.
+Grey band: η = 2 to 3.*
+
+**Dispatcher's reading.**
+- *There is no threshold at η = 2 to 3.* In both panels the median rises smoothly from η = 0.01 to η = 1; the
+  grey band marks nothing. For NV–P1 bonds it keeps rising to about 60; for P1–P1 bonds it peaks near 8 at
+  η = 2 to 3 and falls above (few bonds).
+- *The sign is not what "blocked" suggests.* Isolated bonds carry 8 to 60 times the thermal correlation, not
+  less. They are not stuck at the starting value of zero.
+- *The thermal reference fits only in a narrow range.* The median crosses 1 near η = 0.1 to 0.2 (P1–P1) and
+  0.05 (NV–P1). Below, the bonds sit near zero, far under the thermal value; above, far over it. Either the
+  first-order thermal value is the wrong reference for both ends, or the correlation energy is concentrated
+  in the isolated bonds at the expense of the others. The figure cannot tell which.
+- *Selection.* Bonds with a small thermal value are cut, so the ratio is taken only where the denominator is
+  resolved.
+- *For the hypothesis:* "η ≳ 2 to 3 blocks thermalization" is not supported as a threshold statement. What
+  the figure supports is weaker and different: the departure from the thermal value grows steadily with the
+  isolation of the bond, over three decades. I5 stays a working hypothesis and should be reworded by its
+  owner. One time, one W, no second arm.
+
+Numbers `reports/I5_numbers.json`, script `scripts/ar_I5_isolated_clusters_figure.py`.
 
 ---
 
