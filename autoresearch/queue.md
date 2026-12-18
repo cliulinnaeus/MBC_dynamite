@@ -13,7 +13,7 @@ logged as `discard`, the dispatcher's among them (bond energies at W = 10; the r
 E057). **The frequency sweep is finished: F10 complete 2026-12-18 15:37**, notebook
 `notebooks/analysis/MBC_reset/freq_sweep.ipynb` (not committed). The dynamite arm is idle. **2026-12-18 16:30: E037 done, `keep` K15** (L = 7 to 14: the burned slice is not
 population of the bath; about half is coherence between far-apart levels, gone within 20 μs with the NV decoupled, same at W = 0 and 10; the lifetime
-spec E036 has to be rewritten). Running: density matrix E061 (exact chain with short cycles); Theorist E062 (lifetime spec after E037). Waiting for the human: the order and content of the next tier B run (chain of 10
+spec E036 has to be rewritten). Running: density matrix E061 (exact chain with short cycles); Theorist idle after E062 (2026-12-18 16:39: lifetime run withdrawn as a waiting run, a snapshot run proposed in its place, test E063 for the far coherences queued). Waiting for the human: the order and content of the next tier B run (chain of 10
 cycles with per-trajectory outcome bits, lifetime run, four-seed test of E056); the per-trajectory chain
 at L = 17.
 For reading: `AR Home` and one page per agent under `Agents/`.
@@ -76,7 +76,6 @@ once F7 is on the cluster and the human has decided on F8, or earlier if the hum
 | id | Agent | Sent | Task | State |
 |---|---|---|---|---|
 | E061 | density matrix | 2026-12-18 16:30 | The Theorist's free preparation (E060, 4 d): exact chain without read-out, L = 12, cycles of 20 and 50 μs, up to 100 cycles, seeds 309 to 318, W = 0 and 10: bath energy given up per cycle against the cycle number. Does this statistic separate W = 0 from W = 10 at all? **Dispatcher's prediction, on file before sending:** r10 = ΔE(10)/ΔE(1) is larger at W = 0 than at W = 10 in at least 7 of 10 seeds at T = 20 μs, and the median at W = 0 is at least 1.5 times the median at W = 10. Wrong if fewer than 7, or medians within a factor 1.5. To be timed with four jobs in parallel first; hard stop at 30 min | sent |
-| E062 | Theorist | 2026-12-18 16:30 | Read E037 (K15). Rewrite or withdraw the lifetime spec E036 and say where run (b) of E060 now stands; give one tier A test with a wrong-if line that separates the two candidate causes of the far coherences | sent |
 
 Done so far:
 
@@ -127,6 +126,7 @@ Done so far:
 | F10 steps g, h | dynamite | `baseline`, not blind (E011 was open). g, under K9: cooled and probed at the same frequency the tail ratio is 1.4 to 2.3 at every frequency from 1 to 8 MHz; off the cooled frequency it is 1.03 to 1.14 at W = 10 and as large as on it at W = 0. h, under K3: with the onsite term the bath gives up −1.04, −1.04, −0.48 MHz at W = 0, 5, 10; the Ising term carries it at W = 0, the onsite term at W = 10; the same three bonds carry two thirds of the bond part at every W. This corrects the dispatcher's reading of E053b. Failed lines of E011 items 3 and 4 logged `discard` (E011c). **F10 is complete; the notebook is `notebooks/analysis/MBC_reset/freq_sweep.ipynb`, not committed** |
 | E060 | Theorist | `prediction` on file and a note for the human, `reports/E060_theorist.md` (headline box also at the top of Obsidian `Questions.md`): ten sentences tied to finding ids, four sentences of E051 withdrawn, eleven open contradictions, and one ranked proposal for the next cluster run. First: a chain of ten cycles with independent reset draws and the outcome bit of every reset, in two stages. Second: the lifetime run, held until E037. Dropped: the four-seed test. Wrong-if lines for the chain are on file |
 | E037 | density matrix | `keep` K15, with five E036 lines `discard`: the slice burned by one cycle is not population at L = 7 to 14 (median share 0.06 at W = 0 below one level per window, 0.3 to 0.5 at L = 11 to 14, same at both W); the rest is coherence between far-apart bath levels and is gone within 20 μs with the NV decoupled. Neither outcome E036 named for the lifetime run occurred. 53 min, over the tier A limit |
+| E062 | Theorist | `prediction` on file, `reports/E062_theorist.md`: all three readings of E036 fail as written; the lifetime run is withdrawn as a waiting run (with the NV decoupled only dephasing can happen, and what is left after 20 μs is below the error at 50 states). In its place a snapshot at L = 17 with four wrong-if lines (tier B, about 1 500 core-hours by its estimate). A test with wrong-if lines for the cause of the far coherences (E063). Two sentences of the headline note changed |
 | E004 | density matrix | Figures for D2 to D5 and X1; D1 to D3 and X1 reworded by the owner. `discard`, pending the cross-code check |
 | E007 | dynamite | `keep` → K2: the fast drop of the NV energy is static-field dephasing, no free parameter. K1 extended to W = 5 |
 | E009 | dynamite | `keep` → K3: in one cycle 57 to 72 % of the NV's energy gain comes out of the bath; the bath share falls with the nearest NV–P1 coupling (ρ = −0.72 to −0.90). My prediction that the bath does not move at the plateau failed |
@@ -202,6 +202,7 @@ Waiting to be sent, in this order per agent:
   T at the same step; and the three-curve comparison E024 asks for. This also tests the packet width of E018.
 - density matrix, later, analysis of a state it already has: which eigenstate populations gain under the
   reset train, against the Theorist's formula in E024 part 1 (iii).
+- density matrix, after E061 (E063, tier A; the prediction is the Theorist's, on file in `reports/E062_theorist.md` section 3): scale all NV–P1 couplings by λ = 1, 1/2, 1/4, 1/8, 1/16, 1/32 in the cycle only, L = 12, seeds 309 to 318, W = 0 and 10, T = 20 and 200 μs; the pooled share of X(0) in coherences more than ten windows apart, r = c(1/32)/c(1). Is the far share a second-order effect of a finite burn (r ≥ 0.8) or does it need a strong coupling (r ≤ 0.5)?
 - Theorist: E054 done 2026-12-18 14:51; idle. Was: E054 sent 2026-12-18 14:42 (why L = 7 forgets the older outcomes; prediction for seeds 314 to 323).
 - dynamite, after the submissions, a few minutes, no run: is the t = T point of a chained cycle measured
   before anything is done to the state (I4, spread jump in the last point)?
@@ -338,9 +339,12 @@ Raised by E002: every fitted T₋/T₊ (N2, N3, C2, C5) mixes a fast plateau wit
   used up, and whether a reset erases what earlier resets wrote (K11 at L = 17). Probes from the saved
   states are a second stage, only if the first shows a change. It needs a change to the simulation code
   (per-trajectory outcome record, independent draws) and has no plan: if you want it, ask the dynamite
-  arm for a plan in its window. Second: the lifetime run. E037 is in (2026-12-18 16:30, K15): neither outcome the Theorist named occurred, and a wait
-  with the NV decoupled would show a fast drop at both W from dephasing, not refill; its spec is being
-  rewritten (E062), so it is not ready to be chosen. Dropped by
+  arm for a plan in its window. Second, changed 2026-12-18 16:39 (E062): the lifetime run is withdrawn as a waiting run. In its place the Theorist
+  proposes a snapshot: spectra 20 and 60 μs after one cycle with the NV decoupled, seeds 309, 310, 312, 315,
+  317, W = 0, 5, 10, the saved states, about 1 500 core-hours by its estimate (not checked by the dynamite
+  arm; whether the pipeline can evolve with the NV decoupled without a code change is not checked either).
+  It asks how much of the mark of K12 is population at L = 17. Wrong-if lines in `reports/E062_theorist.md`
+  section 1.
   the Theorist: the four-seed test of E056. The items below are older.
 
 - Done 2026-12-18 14:20: the two D2 tasks were rerun and completed; D2 is at 9000 of 9000.

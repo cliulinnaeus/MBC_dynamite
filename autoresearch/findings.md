@@ -2977,6 +2977,34 @@ burn. Also open: X(0) at L = 13 is clear in the same seeds that carry the narrow
 312, 315, 317; K12), here at W = 0 as well; whether the smaller realizations are sub-sets of the L = 17 ones
 has been asked.
 
+**Added by E062 (Theorist, 2026-12-18 16:39; `reports/E062_theorist.md`; theory, not a result).**
+
+- *Why a waiting run cannot show refill.* With the NV decoupled the bath evolves under its own Hamiltonian,
+  so its populations in that eigenbasis are constant, exactly, at every size and W. X(t_w) = X_pop + X_coh(t_w):
+  everything that moves is dephasing. The Theorist says it did not use this in E036 and that all three
+  readings of E036 fail as written (reading 1: fast drop then flat, not F = 1; reading 2: fails in its first
+  line; reading 3: protocol A drops and protocol C rises).
+- *The lifetime run is withdrawn as a waiting run.* After normalising to X(20 μs) only the in-window coherence
+  can still move: at most 0.08 of X(0), a fall of about 17 % at W = 0 and 4 % at W = 10, against an error of
+  0.13 for five seeds pooled at L = 17 with 50 states (the Theorist's estimate, extrapolated from L ≤ 12).
+  In its place, a snapshot (tier B, for the human): bare spectra at 20 and 60 μs after the cycle with the NV
+  decoupled, seeds 309, 310, 312, 315, 317, W = 0, 5, 10, existing states, about 1 500 core-hours by its
+  estimate. On file: P = ΣX(t_w)/ΣX(0) expected 0.3 to 0.5 at every W (a guess). Wrong if P(20) ≥ 0.8 at
+  W = 10; if P(60) is below P(20) by 3 errors; if W = 0 and W = 10 differ by 0.2 and 3 errors; if P(60) < 0.2
+  at W = 10. Worthless if the error of P at W = 0 exceeds 0.2.
+- *The far coherences.* Derived by the Theorist to second order in the NV–P1 coupling (not checked by either
+  arm): ρ_B = (1/D)[1 + B̃B̃† − B̃†B̃], B̃_nm = B_nm F(ω + E_n − E_m), F(x) = (e^{ixT} − 1)/(ix). Second order
+  already holds coherences between the two ends of a burned transition, and in second order the shares do
+  not depend on the coupling strength. So the arm's two candidates differ in one thing: a finite-burn,
+  second-order share stays when the coupling is scaled down, a strong-coupling share goes. Test on file
+  (E063, density matrix, tier A, queued after E061): scale all J₀ᵢ by λ = 1 … 1/32 in the cycle, L = 12,
+  T = 20 and 200 μs, r = c(1/32)/c(1) with c the pooled share more than ten windows apart. "Strong coupling"
+  wrong if r ≥ 0.8; "finite burn" wrong if r ≤ 0.5. Void unless X(0) scales as λ² within 5 %. The Theorist's
+  guess: r < 0.5 at 200 μs (two to one), r > 0.5 at 20 μs and W = 10 (even odds).
+- *The pooled W = 10 row* (0.43, 0.35, 0.28, 0.28 at L = 11 to 14, T = 200 μs) does not count as "the share
+  falls with size": the other two burn lengths show no trend and the share rises from L ≤ 10 to 11. The
+  dispatcher agrees.
+
 **Cost and scope.** 53 minutes (36 for the split, 17 for the wait run), over the 30 minute limit of tier A.
 The task as sent named L = 7 to 12; the arm ran to L = 14, and L = 14 alone took 7343 cpu-seconds. Reported
 to the human.
