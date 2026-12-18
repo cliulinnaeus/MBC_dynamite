@@ -3340,8 +3340,8 @@ alone that orders the seeds.**
   explained.
 - *The persistence is counted in cycles, not in time* (0.78 over four cycles of 20 μs against 0.76 for
   200 μs at W = 10). Derived: every cycle conserves the total S_z of the P1, so part of the correlation can
-  never decay. The split into the part between S_z sectors and the part within is asked for as E072; until
-  it is in, "longer memory at W = 10" is not yet separated from this conservation law.
+  never decay. The split was made as E072 (below): that part is at most 4 % of the correlation, so the
+  conservation law is not the memory.
 - *Why the bath gives more after a +:* selection over configurations (those that make + likely also give
   more), a reading. For 314 the stopped chain is two flows that cancel (+0.117 MHz after +, −0.053 after −),
   which contradicts the Theorist's own "nothing left to give" of E064.
@@ -3378,6 +3378,42 @@ constant amount, and neither is size-independent. Nothing here says whether the 
 L = 17; the first reset at L = 17 (E070) says the correlation itself still separates W there. One point of
 care: part of any persistence is the conservation of the P1's total S_z (E069), and that part shrinks in
 relative terms as the number of sectors grows; E072 separates it.
+
+**Added by E072 (density matrix, 2026-12-18 17:56; `reports/E072_density_matrix.md`): the conservation of the P1's total
+S_z is not the memory.** C(l) split exactly into the part that comes from the spread of p₊ between S_z
+sectors, which no cycle can erase, and the part within sectors (formula in the report; the two add up to
+the C of E065 to 2e-16). L = 12, seeds 309 to 318, m = 10. The Theorist's lines were on file first
+(`reports/E069_theorist.md` sections 2 and 8, commit 0367f29; runner 4b51400, with one bug in the lag fixed in
+9d1c7c2 after the built-in check against E065 failed and before any result was read; table 7aa6523 before
+the comparison 0ebf6c7).
+
+| statistic | Theorist's line | found |
+|---|---|---|
+| W = 10: within-sector part more than half of C(4) | at least 7 of 10 | 10 of 10 (share 0.95 to 1.00) |
+| W = 0: within-sector part falls by more than half from lag 1 to 4 | at least 7 of 10 | 6 of 10 (`discard`, by one) |
+| persistence of the within-sector part larger at W = 10 than at W = 0 | (dispatcher's count, no line) | 10 of 10; medians 0.763 against 0.440 |
+| S(10)/S(2) larger at W = 10 | at least 8 of 10, wrong if fewer than 6 | 2 of 10 (`discard`) |
+
+The between-sector part is 0.0002 to 0.0024, at most 4 % of C(1), and flat over four lags. S(m), the spread
+over the 512 outcome records of nine resets of the probability of + at reset m, grows with m in every seed
+and is larger at W = 10 in absolute terms in 10 of 10 seeds at m = 10, but it grows by a smaller factor there
+(median 2.06 against 2.58 at W = 0) because it starts three times higher. The dispatcher asked for the
+standard deviation where the Theorist had defined a normalised variance; the arm computed both and the
+count is 2 of 10 under both.
+
+![E072 S_z split](figures/E072_sz_split.png)
+
+*Left: median over seeds of the between-sector part (dashed, squares) and the within-sector part (solid) of
+C(l; 10) against the lag; navy W = 0, crimson W = 10. Right: persistence of the within-sector part, W = 10
+against W = 0, one point per seed; dashed: the diagonal. (The legend covers part of the W = 10 curve at lags
+3 and 4.)*
+
+**Dispatcher's reading.** Supported. The two dashed lines lie on zero; everything is in the solid ones, and
+the crimson solid line flattens after lag 2 while the navy one keeps falling. In the right panel all ten
+points are above the diagonal. So the longer memory of the reset record at W = 10 is a property of the
+dynamics inside the sectors, not of the conserved S_z. By the Theorist's own rule (E069 section 8: "if that
+fails, S is not the statistic") the growth of S(m) is dropped as a statistic for the chain; the persistence
+C(4)/C(1) stays.
 
 **Does not fit, not explained.** Why the sign is positive in the seeds without a strongly coupled neighbour;
 why the bath gives more after a + outcome; why 313 and 318 are largest; why 314 is the exception.
