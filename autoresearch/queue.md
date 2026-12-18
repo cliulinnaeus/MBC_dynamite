@@ -7,7 +7,7 @@ as reported by the arm; `plan.md` F8 checked, commit fc81311). The dispatcher's 
 arrays with 4500 tasks in the queue, the probe controller running, 5384 jobs in all. E005 is sent back to the
 dynamite arm, one local process at a time. The density-matrix arm stopped E025 at the human's request on
 2026-12-16 and asked for no new task until the human is back; the human has since acted at the machine, so
-the dispatcher has told that arm so and left the restart of E025 to what the human told it. The machine is
+the dispatcher told that arm so. Its answer: it promised the human to restart only on the words "continue E025" typed in its own session, and it keeps to that. So **E025 waits for the human, in the density-matrix window.** The machine is
 on battery (38 % at 20:05, about 2 h left).
 
 Target question (Obsidian, proposed 2026-12-07, not confirmed): does resetting one resonant spin cool the bath,
@@ -61,7 +61,7 @@ once F7 is on the cluster and the human has decided on F8, or earlier if the hum
 
 | id | Agent | Sent | Task | State |
 |---|---|---|---|---|
-| E025 | density matrix | 2026-12-16 | Echo off resonance: period scans at ω = 3.0, 5.0 and 8.0 MHz, L = 7, m = 100. Predictions on file: E001 b (echo survives at 3.0 and 5.0) and E018 (ω = 8 separates the tilt picture from "nearest P1"). At most 4 processes | **paused** at the human's request before any result existed; runner and evaluation with thresholds fixed beforehand are committed in that repo (f60eafc); a few minutes to redo. Resumes when the human is back |
+| E025 | density matrix | 2026-12-16 | Echo off resonance: period scans at ω = 3.0, 5.0 and 8.0 MHz, L = 7, m = 100. Predictions on file: E001 b (echo survives at 3.0 and 5.0) and E018 (ω = 8 separates the tilt picture from "nearest P1"). At most 4 processes | **paused** at the human's request before any result existed; runner and evaluation with thresholds fixed beforehand are committed in that repo (f60eafc); a few minutes to redo (4 processes). **Resumes only when the human types "continue E025" in the density-matrix session** (the arm's own promise to the human; confirmed 2026-12-17) |
 | E005 | dynamite | 2026-12-16 | While the arrays run: depth of the dip at −4.0 MHz against its local baseline, per realization (Theorist predicts a dip in 5 seeds, the dispatcher reads 2); figures for N6, I5, N5 | **sent again 2026-12-17 20:10** (was parked 2026-12-16 by the human's rule, submissions first). Part 1 (the dip) had already run once: numbers in `reports/E005_dip_numbers.json`, draft figure `figures/N1_dip_vs_local_baseline.png`, no report; result under N1 in `findings.md`, provisional. Now due: report, clean figure, error bar that includes the choice of flank, and the N6, I5, N5 figures; one process at a time |
 
 Done so far:
@@ -241,6 +241,7 @@ Raised by E002: every fitted T₋/T₊ (N2, N3, C2, C5) mixes a fast plateau wit
 
 ## Needs the human now
 
+- **2026-12-17: to restart the density-matrix arm, type "continue E025" in its window.** The arm will not take the dispatcher's word for it, which is right. Everything queued for that arm (E025, then the scan of T′ − T with the prediction E024 on file) waits on this.
 - Done 2026-12-17: block D2 (F8) decided by you in the dynamite session, first half submitted. With that the
   dynamite arm is no longer parked; E005 (report, clean figure, figures for N6, I5, N5) is back with it.
 - New 2026-12-16, from the literature pass (E015), no action required but worth a read by you: De Luca and
