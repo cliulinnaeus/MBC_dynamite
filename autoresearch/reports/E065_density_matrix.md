@@ -49,7 +49,7 @@ Counts (fixed statistics, printed output):
 - Median N3 at m = 10: T = 200, W 0 7 240 (522–25 000) and W 10 2 020 (247–7 710); T = 20, W 0 10 800 and W 10 1 900.
 - dE₊ − dE₋ > 0 (a + click followed by a cycle in which the bath gives less) in 1 of 10 at m = 10, every W and T. In
   the other nine the bath gives more after a + click. The exception is 314: at W = 0, dE₊ = +0.09 MHz (the bath
-  takes energy). At W = 10 it is 314 at T = 200 and 313 at T = 20 (dE₊ − dE₋ = −0.002, at most a tie).
+  takes energy). At W = 10 the exception is 314 at both T (dE₊ = −0.12 against dE₋ = −0.16 at T = 200).
 
 After the fact (not fixed statistics):
 - C(1; 10) is larger at W = 10 than at W = 0 in 10 of 10 seeds at both T. In 310 at T = 200 the two are equal
