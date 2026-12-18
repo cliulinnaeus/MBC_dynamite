@@ -76,5 +76,5 @@ All four lines hold, so the prediction stands. Two of them hold by a small margi
 - **The W = 10 persistence keeps falling at L = 14, in both seeds, faster than at W = 0.** In E076's ten-seed medians
   W = 0 fell faster from 12 to 13. With two seeds from 13 to 14 it is the other way round, and the per-seed gaps
   shrink slightly (by 0.027 and 0.010). Two seeds cannot tell whether the median gap still grows at L = 14.
-- **No sign of a plateau at W = 10 up to L = 14.** P at W = 10 falls by 0.05–0.10 per added spin from L = 12 in
-  both seeds.
+- **No clear plateau at W = 10 up to L = 14.** In 312, P at W = 10 falls at both steps from L = 12 (−0.081,
+  −0.097). In 313 it rises by 0.008 from 12 to 13, then falls by 0.052.
