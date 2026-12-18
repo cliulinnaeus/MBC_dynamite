@@ -6,7 +6,7 @@ experiment is logged as `keep` in `results.tsv`, or when an owner corrects its o
 How to read an entry:
 
 - **Status** says who stands behind the claim and whether a second arm has checked it. Only the entries under
-  "Established by this loop" at the end are `keep` (so far: K1 to K14), together with the E005 block under N1.
+  "Established by this loop" at the end are `keep` (so far: K1 to K15), together with the E005 block under N1.
 - **Owner** names the arm that produced the numbers, the experiments behind the entry, and the prediction
   that was on file first. Entries without this line belong to the arm named in their section heading. The
   Obsidian page of each agent is built from these lines.
@@ -2891,6 +2891,95 @@ the centre. Dark blue, red, light blue: cooled at 3.0, 4.0, 5.0 MHz. Dashed: the
 
 Reports `reports/F10_E033_table.md` (blind scan), `reports/F10_E033_compare.md`, numbers
 `reports/F10_E033_numbers.json`; prediction `reports/C3_band_theorist.md`.
+
+---
+
+### K15 · At L = 7 to 14 the slice burned by one cycle is not population of the bath: below one level per burn window it is almost all coherence, at L = 11 to 14 about half, the same at W = 0 and 10, and with the NV decoupled the coherence part is gone within 20 μs
+
+**Owner.** Numerics (density matrix), E037, 2026-12-18. Report `reports/E037_density_matrix.md`, printed
+output `reports/E037_density_matrix_output.txt` and `_after_output.txt`. Prediction on file first: the
+Theorist's lifetime spec `reports/E036_theorist.md` ("What the exact density matrix can answer first", points
+1 to 3, and section (a)). Runner with the definitions and the decision lines frozen before the run
+(`MBC_density_matrix` 4e2c58a, 15:32; data written 16:07 and 16:24; table 38599be before the comparison
+58656a5).
+
+**Claim.** After one exact cooling cycle at 4.0 MHz, split the bath state into its part diagonal in the
+eigenbasis of the P1 Hamiltonian (population, which cannot change while the NV is decoupled) and the rest
+(coherence). The narrow on-resonance statistic X is linear in the state, so X(0) = X_pop + X_coh and
+F∞ = X_pop/X(0) is the share that survives an infinite wait with the NV decoupled.
+
+- Below one level per burn window (N < 1; L = 7 to 9 at every burn length), F∞ is near zero at W = 0 and small
+  at W = 10. The Theorist's statement "below about one level per window the hole is population and cannot
+  refill whatever the physics" fails.
+- At L = 11 to 14 about a third to a half of X(0) is population, at both W. The split does not tell W = 0 from
+  W = 10.
+- The coherence part is carried by coherences between bath levels more than ten burn windows apart, not by
+  coherences inside the window.
+- With the NV decoupled (protocol A, L = 13, burn 50 μs), X has dropped to F∞ · X(0) by the first waiting time,
+  20 μs, and stays there to 2000 μs. With the drive left on and no reset (protocol C), X keeps growing.
+
+**Numbers.** Seeds 309 to 318, W = 0 and 10, L = 7 to 14, burn T = 20, 50, 200 μs: 480 points, 354 usable
+(X(0) > 0). Checks: bath state against a dense matrix exponential 4e-15; X_pop + X_coh = X(0) to 7e-13; bath
+energy constant under protocol A to 1e-15 MHz; no degenerate bath levels at any point.
+
+| W | N < 1 | 1 to 2 | 2 to 8 | > 8 |
+|---|---|---|---|---|
+| 0 | 0.064 (86 points) | 0.128 (29) | 0.259 (40) | 0.528 (19) |
+| 10 | 0.162 (125) | 0.459 (20) | 0.430 (29) | 0.332 (6) |
+
+Median F∞ by levels per burn window N. Pooled share ΣX_pop/ΣX(0) per size (three burn lengths): W = 0,
+L = 7 to 9: −0.03 to 0.10; L = 11: 0.33 to 0.56; L = 12: 0.40 to 0.57; L = 13: 0.20 to 0.39; L = 14: 0.27 to
+0.74. W = 10, L = 7: 0.00; L = 8 to 10: 0.05 to 0.27; L = 11: 0.43 to 0.57; L = 12: 0.35 to 0.47; L = 13: 0.28
+to 0.50; L = 14: 0.28 to 0.48. Where the coherence part sits (after the fact, median share of X(0), L = 7, 10,
+12): inside the window at most 0.08; more than ten windows apart 0.55 to 1.00. Wait run, L = 13, T = 50 μs:
+the late mean of protocol A (1000 to 2000 μs) is within 0.1 of F∞ in 8 of 10 seeds at each W (the misses,
+314 and 318 at W = 0, 311 and 313 at W = 10, have |X(0)| ≤ 0.04). In the seeds with a clear X(0), F∞ runs from
+0.18 to 0.56 at W = 0 and from 0.19 to 0.94 at W = 10 (seed 315: 0.94, seed 312: 0.19).
+
+![E037 population share against levels per window](figures/E037_Finf_vs_levels.png)
+
+*F∞ = X_pop/X(0) against the number of bath levels per burn window, W = 0 (left) and W = 10 (right). Colour:
+size L = 7 (dark) to 14 (light). Marker: burn length. Red line: 2/N. 25 points outside the frame are drawn at
+its edge; all of them have small X(0).*
+
+**Dispatcher's reading.** Supported for the two negative statements: the dark points (L = 7 to 9) sit on zero
+at W = 0, and the two panels look alike. Three limits. (1) The scatter is as wide as the frame and a quarter of
+the points had to be dropped for X(0) ≤ 0; only medians and pooled sums carry the claim. (2) The decision line
+"follows 2/N" was met as fixed (median F∞ · N/2 = 0.905 over N ≥ 2), but the figure shows a cloud that crosses
+the red line near N = 3 to 5 and rises where the line falls. The line was a poor test; I log it as failed in
+substance. (3) "F∞ grows with size" holds between L ≤ 9 and L ≥ 11. From L = 11 to 14 I see no growth in the
+pooled values, and at fixed size the share is larger for the shorter burn (L = 14, W = 0: 0.74, 0.51, 0.27 at
+20, 50, 200 μs). So the rise with N in the table is partly a dependence on the burn length. I do not adopt
+the arm's extrapolation to "0.5 to 0.7 at L = 17"; this data does not fix the share at L = 17.
+
+![E037 waiting protocols](figures/E037_wait_protocols.png)
+
+*L = 13, burn 50 μs. X(t_w)/X(0) against the waiting time for protocol A (NV decoupled, dark blue), B (drive
+off, light blue) and C (drive on, no reset, red), one panel per seed, W = 0 in the top two rows and W = 10 in
+the bottom two. Dashed: F∞. Thin line: protocol A every 10 μs from 1000 to 2000 μs.*
+
+**Dispatcher's reading.** Supported in the six seeds with a clear X(0) (309, 310, 312, 315, 316 at W = 10,
+317): the dark blue curve is on the dashed line from the first point on and the red curve stays above it.
+The panels of 311, 313, 314, 318 are ratios of noise (X(0) between −0.07 and 0.04) and show nothing. Times
+below 20 μs were not sampled, so "within 20 μs" is an upper bound on the dephasing time, and the statement of
+E036 that nothing moves below T/2π ≈ 8 μs is not tested.
+
+**What it means for the lifetime run (run (b) of E060).** Neither outcome that E036 named for this
+calculation occurred, so neither of E060's rules for run (b) applies as written. One consequence is firm: a
+wait with the NV decoupled would show a fast drop at both W that is dephasing of the coherence part, not
+refill, and E036's lines "F(20 μs) = 1" and "wrong if F < 0.8" would fire for that reason. The spec has to be
+rewritten before any such run (the arm suggests normalising to X(20 μs)). Sent to the Theorist as E062.
+
+**Does not fit, not explained.** Why coherences between far-apart bath levels carry most of X. The arm names
+two candidates and has separated neither: the coupling of the NV to its nearest P1 is not small against the
+drive (largest |J₀ᵢ| at or above 4 MHz in about half of the realizations), or non-secular terms of a finite
+burn. Also open: X(0) at L = 13 is clear in the same seeds that carry the narrow mark at L = 17 (309, 310,
+312, 315, 317; K12), here at W = 0 as well; whether the smaller realizations are sub-sets of the L = 17 ones
+has been asked.
+
+**Cost and scope.** 53 minutes (36 for the split, 17 for the wait run), over the 30 minute limit of tier A.
+The task as sent named L = 7 to 12; the arm ran to L = 14, and L = 14 alone took 7343 cpu-seconds. Reported
+to the human.
 
 ---
 
