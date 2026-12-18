@@ -344,7 +344,7 @@ Raised by E002: every fitted T₋/T₊ (N2, N3, C2, C5) mixes a fast plateau wit
   317, W = 0, 5, 10, the saved states, about 1 500 core-hours by its estimate (not checked by the dynamite
   arm; whether the pipeline can evolve with the NV decoupled without a code change is not checked either).
   It asks how much of the mark of K12 is population at L = 17. Wrong-if lines in `reports/E062_theorist.md`
-  section 1.
+  section 1. Dropped by
   the Theorist: the four-seed test of E056. The items below are older.
 
 - Done 2026-12-18 14:20: the two D2 tasks were rerun and completed; D2 is at 9000 of 9000.
