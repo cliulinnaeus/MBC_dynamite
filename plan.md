@@ -211,6 +211,7 @@ By-product of E: the W = 10 cycle-1 states at ω_c = 4.0 for r314–318, which a
     cannot read file data: Input/output error`, holy7c12103) and 3374987_379 (`nv_field_autocorr_L17_W5_Oc5.657_s1`,
     r316_i43, OpenMPI `PML ob1 cannot be selected`, holy7c06507). Rerun: `sbatch --array=<idx>` on the generated
     jobfile (pattern of `chunk_sweep.sh`); the jobfile is not edited and existing outputs are skipped.
+    User approved 2026-12-18; resubmitted 10:16 as 3480242_271 and 3480243_379 with `--exclude=holy7c12103,holy7c06507`.
 - [ ] **F9 Download, verify (md5, never overwrite), process** with `process_results.py`. BENCHMARKS rows.
 - [ ] **F10 Analysis.** New notebook: hole and fine-scan line shape at 3.0 / 4.0 / 5.0 per W; diagonal versus
   off-diagonal T₋/T₊ against frequency; T₋/T₊ against S₁(+)/S₁(−); bond energies against W.
