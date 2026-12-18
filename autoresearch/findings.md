@@ -3481,6 +3481,34 @@ ten it grows. What separates the two W up to L = 13 is that the clean bath loses
 has a plateau. Carried on at the last pace, the persistence at W = 10 would be 0.3 to 0.5 at L = 17 and the
 one at W = 0 near zero; that is my arithmetic on four sizes and not a prediction anyone has filed.
 
+**Added by E077 (density matrix, 2026-12-18 18:32; `reports/E077_density_matrix.md`): at L = 14, on two seeds, the
+persistence is still larger at W = 10, and it is still falling at both W.** Cycle 10 only, seeds 312 and 313.
+The dispatcher's prediction was on file first (row E077p, commit 9c0a9ba 18:16:55; runner 70d0b2a 18:17:54;
+table 6c3bec5 18:30:41; comparison 58434fd 18:31:01, twenty seconds after the table, so the order rests on
+the arm's word). All lines hold, two of them narrowly: P at W = 10 in 312 is 0.622 (window 0.60 to 0.75), and
+the gap in 313 is 0.175 (bound 0.15). The m = 10-only path gives the stored L = 12 values exactly.
+
+| seed | W | C(1; 10) | C(4; 10) | P at L = 14 | P at L = 13 | change |
+|---|---|---|---|---|---|---|
+| 312 | 0 | 0.031 | 0.006 | 0.192 | 0.263 | −0.071 |
+| 313 | 0 | 0.093 | 0.053 | 0.569 | 0.610 | −0.042 |
+| 312 | 10 | 0.065 | 0.040 | 0.622 | 0.719 | −0.097 |
+| 313 | 10 | 0.207 | 0.154 | 0.743 | 0.795 | −0.052 |
+
+Gap per seed at L = 10, 12, 13, 14: 312 0.48, 0.46, 0.46, 0.43; 313 0.20, 0.09, 0.19, 0.18.
+
+![E077 persistence at L = 14, seeds 312 and 313](figures/E077_persistence_L14.png)
+
+*P against L for 312 (circles) and 313 (squares); navy W = 0, crimson W = 10; grey: the ten-seed medians to
+L = 13 (dashed W = 0).*
+
+**Dispatcher's reading.** Supported for what it is, two seeds. All four lines go down from 13 to 14, and the
+crimson ones go down by more than the navy ones (0.10 and 0.05 against 0.07 and 0.04), the opposite of the
+ten-seed step from 12 to 13. So the gap in these two seeds shrinks by 0.03 and 0.01; it does not grow. There
+is no plateau at W = 10: 313 held near 0.79 from L = 10 to 13 and then fell. The two seeds are not a sample of
+the ten (313 is the strongly coupled one, 312 has the second lowest W = 0 value), so nothing here says what
+the median gap does at L = 14. The other four seeds of E071 at L = 14 are asked for in E078.
+
 **The Theorist's proposal after E076 (2026-12-18 18:18; `reports/E074_theorist.md`, section 5).** No line it filed for
 the L = 17 chain is changed; the grounds are. Its extrapolation of the W = 10 persistence to L = 17 is now
 0.33 to 0.52, where it wrote 0.45 to 0.57 from six seeds. Its line for the four weaker seeds (median at least
