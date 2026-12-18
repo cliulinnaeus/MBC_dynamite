@@ -4,8 +4,9 @@ Ranked experiments. The dispatcher re-ranks after every result; the human may re
 Status of this file: **2026-12-17 20:10, every submission step of the sweep is on the cluster or scheduled;
 tier A is open again for the dynamite arm.** The human decided F8 in the dynamite session ("Submit D2 now",
 as reported by the arm; `plan.md` F8 checked, commit fc81311). The dispatcher's own `squeue` at 20:05: 9 D2
-arrays with 4500 tasks in the queue, the probe controller running, 5384 jobs in all. E005 came back the same evening (`keep`: hole in 2 of 10 seeds; N5 figure); the
-N6 and I5 figures are left for when the machine is on power. The density-matrix arm stopped E025 at the human's request on
+arrays with 4500 tasks in the queue, the probe controller running, 5384 jobs in all. E005 and E026 came back the same evening (both `keep`: a localized hole in 2 of 10 seeds, at ω_c and not at
+the displaced positions); E028 (dynamite) and E027 (Theorist) are in flight. The N6 and I5 figures are left
+for when the machine is on power. New for reading: `AR Home` and one page per agent under `Agents/`. The density-matrix arm stopped E025 at the human's request on
 2026-12-16 and asked for no new task until the human is back; the human has since acted at the machine, so
 the dispatcher told that arm so. Its answer: it promised the human to restart only on the words "continue E025" typed in its own session, and it keeps to that. So **E025 waits for the human, in the density-matrix window.** The machine is
 on battery (38 % at 20:05, about 2 h left).
@@ -64,6 +65,7 @@ once F7 is on the cluster and the human has decided on F8, or earlier if the hum
 | id | Agent | Sent | Task | State |
 |---|---|---|---|---|
 | E025 | density matrix | 2026-12-16 | Echo off resonance: period scans at ω = 3.0, 5.0 and 8.0 MHz, L = 7, m = 100. Predictions on file: E001 b (echo survives at 3.0 and 5.0) and E018 (ω = 8 separates the tilt picture from "nearest P1"). At most 4 processes | **paused** at the human's request before any result existed; runner and evaluation with thresholds fixed beforehand are committed in that repo (f60eafc); a few minutes to redo (4 processes). **Resumes only when the human types "continue E025" in the density-matrix session** (the arm's own promise to the human; confirmed 2026-12-17) |
+| E028 | dynamite | 2026-12-17 | (1) Edge test: do the strongly coupled seeds (r318 at 7.35 MHz, r311, r314) lose weight over a band that ends at the predicted splitting, instead of in a dip? Step statistic with controls fixed beforehand, December data at 4.0 MHz. (2) I4, no run: is the t = T point of a chained cycle measured before anything is done to the state? Code reading only | sent 20:35 |
 | E027 | Theorist | 2026-12-17 | The broad tilt of ⟨S₁⟩/⟨S₀⟩ in the D1 first look is the same for the three cooling frequencies. Is it what uniform cooling gives? Slope from the bath energy removed in one cycle and the second moment of the bath Hamiltonian, no free parameter, per W; compare with `reports/F8_D1_numbers.json`. Not blind: the numbers are in `findings.md` | sent 20:30 |
 
 Done so far:
