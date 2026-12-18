@@ -590,6 +590,14 @@ pre-registered cut. Grey boxes: range of the seed's null windows. Dashed: larges
   opened). Pre-registration requested from the arm (E038). The Theorist's E011 file already names seeds for
   those frequencies; the two are compared at F10.
 
+**E038 (2026-12-17, `prediction`, commit b3b8182).** The rule is on file before any D2 result exists locally
+(the dispatcher counted 0 files in the 18 result folders): σ_W fixed at 0.017 / 0.013 / 0.015, cut and rule
+(c) as above, off = the two bracketing cooled runs, null windows at 1.5, 2.5, 5.5 and 7.0 MHz, windows
+without spectral weight excluded. It predicts, at W = 10, that 309, 310, 312, 315, 317 follow ω_c at the new
+frequencies and none of the other five does; fewer than 4 of the five, or 2 or more of the others, makes the
+two groups wrong. At 1.0 MHz, where the NV is tilted in every seed, at most 1 of the five should pass.
+Report `reports/E038_dynamite.md`. The report's header gives 22:45 as its time; the commit is at 22:35.
+
 Report `reports/E031_dynamite.md`, numbers `reports/E031_numbers.json`, `reports/E031_posthoc.json`, scripts
 `scripts/ar_E031_on_off_calibrated.py`, `scripts/ar_E031_posthoc.py`.
 

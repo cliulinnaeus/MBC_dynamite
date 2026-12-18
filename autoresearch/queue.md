@@ -1,12 +1,12 @@
 # Queue
 
 Ranked experiments. The dispatcher re-ranks after every result; the human may reorder or delete anything.
-Status of this file: **2026-12-17 22:33, every submission of the sweep is on the cluster; the machine is on
+Status of this file: **2026-12-17 22:36, every submission of the sweep is on the cluster; the machine is on
 power; the dynamite arm works on tier A again, one task at a time.** D2 second half submitted at 22:24
 (9 arrays 3374980 to 3374988; 8332 jobs, limit 10 100); probes at 90 of 144. E031 is back: `discard` as a
 test (the pre-registered cut gives 1 / 0 / 1 seeds and decides nothing), but post hoc the Theorist's five
 seeds stand out at W = 10 at all three cooling frequencies; C6 stays a claim until the rule, fixed now
-(E038), is counted blind on D2. In flight: E038, then E034 (dynamite). Waiting behind them: the N6 and I5
+(E038, on file), is counted on D2 at F10. In flight: E034 (dynamite). Waiting behind them: the N6 and I5
 figures. Waiting for the human: "continue E025" typed in the density-matrix window; the headline; the
 lifetime-run spec.
 For reading: `AR Home` and one page per agent under `Agents/`.
@@ -67,8 +67,7 @@ once F7 is on the cluster and the human has decided on F8, or earlier if the hum
 | id | Agent | Sent | Task | State |
 |---|---|---|---|---|
 | E025 | density matrix | 2026-12-16 | Echo off resonance: period scans at ω = 3.0, 5.0 and 8.0 MHz, L = 7, m = 100. Predictions on file: E001 b (echo survives at 3.0 and 5.0) and E018 (ω = 8 separates the tilt picture from "nearest P1"). At most 4 processes | **paused** at the human's request before any result existed; runner and evaluation with thresholds fixed beforehand are committed in that repo (f60eafc); a few minutes to redo (4 processes). **Resumes only when the human types "continue E025" in the density-matrix session** (the arm's own promise to the human; confirmed 2026-12-17) |
-| E038 | dynamite | 2026-12-17 22:33 | Pre-registration only, no data opened: fix the floor-model rule of E031 (σ_W from the E031 nulls, cut, count rule, null windows for the D2 frequency set, the seeds it expects) and commit it before any D2 result is downloaded. Then E034 | sent |
-| E034 | dynamite | 2026-12-17 22:33 | After E038: s(T) at the end of cycles 4 and 5 of the cool_cycle chains, sorted by the full outcome history; Born-weighted mean. Blind against `reports/E032_theorist.md`. Tier A, one process | sent, runs after E038 |
+| E034 | dynamite | 2026-12-17 22:33 | s(T) at the end of cycles 4 and 5 of the cool_cycle chains, sorted by the full outcome history; Born-weighted mean. Blind against `reports/E032_theorist.md`; the arm's own expectation is committed before the run. Tier A, one process | running since 22:35 |
 
 Done so far:
 
@@ -87,6 +86,7 @@ Done so far:
 | E035 | Theorist | Obsidian `Questions.md` brought up to 2026-12-17 (16 dated entries). Its proposal of 2026-12-16 stands with two changes, listed under "Needs the human now" |
 | E036 | Theorist | Spec and prediction for the hole-lifetime run on file (`reports/E036_theorist.md`): NV decoupled during the wait, F = X(t_w)/X(0), W = 0 as the control, L = 17 (and 19 for the floor) because below about one level per burn window nothing can refill |
 | E031 | dynamite | `discard` as a test, with a post hoc observation: the pre-registered cut (k × bootstrap error) gives 1 / 0 / 1 seeds and decides nothing, since the null is heavy-tailed over a floor of about 0.015 MHz⁻¹. Post hoc, at W = 10 the Theorist's five seeds (309, 310, 312, 315, 317) lie above every null value at all three cooling frequencies; four of them at W = 5; at W = 0 only r309 is narrow. C6 stays a claim. Blind count on D2 with the rule fixed now: E038 |
+| E038 | dynamite | `prediction` on file before any D2 result exists locally (b3b8182): the E031 floor rule, fixed, for the six new cooling frequencies; null windows 1.5, 2.5, 5.5, 7.0 MHz; a seed follows ω_c if it passes in at least half of its measurable windows. Predicts the same five seeds at W = 10 and none of the others; fewer than 4 of the five, or 2 of the others, makes C6's groups wrong. At 1.0 MHz at most 1 of the five should pass. Counted at F10 |
 | E004 | density matrix | Figures for D2 to D5 and X1; D1 to D3 and X1 reworded by the owner. `discard`, pending the cross-code check |
 | E007 | dynamite | `keep` → K2: the fast drop of the NV energy is static-field dephasing, no free parameter. K1 extended to W = 5 |
 | E009 | dynamite | `keep` → K3: in one cycle 57 to 72 % of the NV's energy gain comes out of the bath; the bath share falls with the nearest NV–P1 coupling (ρ = −0.72 to −0.90). My prediction that the bath does not move at the plateau failed |
