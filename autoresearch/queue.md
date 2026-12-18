@@ -75,6 +75,7 @@ once F7 is on the cluster and the human has decided on F8, or earlier if the hum
 | id | Agent | Sent | Task | State |
 |---|---|---|---|---|
 | E037 | density matrix | 2026-12-18 15:15 | The part of the lifetime spec E036 that needs no waiting run, exact, L = 7 to 12: the population part of the burned slice in the eigenbasis of the bath, F∞ = X_pop/X(0), against the number of levels per burn window, short burns (T = 20 to 50 μs) at W = 0 and 10; and the three wait protocols side by side (NV decoupled, drive off, drive on) at one size. Prediction on file in `reports/E036_theorist.md` (F∞ follows 2/N at W = 0, stays near 1 at W = 10); thresholds fixed in the runner before the run. At most 4 processes, 30 min | sent |
+| E060 | Theorist | 2026-12-18 15:38 | After the sweep: the headline note of E051 brought up to today (K10 to K14, what was withdrawn, the list of open contradictions revised), and one ranked proposal for the next tier B run with a measurement spec for each candidate (chain of 10 cycles with outcome bits; lifetime run; four-seed test of E056), each with what it would decide and what result would make it worthless. For the human; no run is started | sent |
 
 Done so far:
 
