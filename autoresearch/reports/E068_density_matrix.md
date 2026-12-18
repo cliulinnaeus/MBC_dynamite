@@ -59,7 +59,7 @@ At m = 30: n_a = 11 of 13, n_b = 13 of 13, n_c = 13 of 13 at every W.
 **W = 5** (time left, not a fixed statistic): C(1; 10) at W = 5 lies between W = 0 and W = 10 in 12 of 13 seeds.
 The exception is 331, where all three are within 0.005. C(4)/C(1) rises from W = 0 to 5 to 10 in all 13.
 
-**The two exceptions to n_a** (331, 333) are the two seeds with the smallest p₊ at W = 10 (0.039, 0.054). In both,
+**The two exceptions to n_a** (331, 333) have small p₊ at W = 10: 331 the smallest (0.039), 333 the third smallest (0.054; 326 has 0.050). In both,
 C(1; 10) is a little *smaller* at W = 10 (0.040 vs 0.044; 0.065 vs 0.077), yet the ratio C(4)/C(1) is still larger.
 
 ## Figure
