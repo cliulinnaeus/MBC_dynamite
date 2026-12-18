@@ -240,6 +240,20 @@ By-product of E: the W = 10 cycle-1 states at ω_c = 4.0 for r314–318, which a
     block E (`results/cool1_pairwise_L17_W{5,10}_Oc2.828`, only the job list changes) and report against the
     prediction in `autoresearch/queue.md` at 50bb151 (W = 10: bonds of the two strongest P1 carry ≥ ½ of the
     P1–P1 change; ρ(−ΔE, w) ≥ +0.5).
+  - **Added 2026-12-18 (dispatcher, order of the F10 comparisons).** Six predictions are on file. For each: commit
+    my own table and figure first, then open the prediction file, then report the comparison, citing the commit
+    hash of the table and stating that the file was unopened before it.
+    - E038, my own pre-registration (b3b8182): on/off count at the six D2 cooling frequencies, script exactly as
+      the note; list any difference.
+    - E053b (above).
+    - E049 (`autoresearch/reports/E049_theorist.*`, closed): fit-free tail ratio for cooling at 3.0 and 5.0 MHz,
+      blocks B and C. E041 definitions; per seed, W and probe frequency; plateau ratio; seeds without a decaying tail.
+    - E033 (`autoresearch/reports/C3_band_theorist.*`, closed): blind edge scan of r318, r311, r314 in D1 with the
+      E028 statistic (review item 5 above).
+    - E011, E013 (closed): the sweep predictions, plus review items 1–4 above.
+    - E032_*, E040_* stay closed and are not part of F10.
+    - Null calibration: bootstrap over initial states alone is too small. Use never-cooled windows or
+      pseudo-resonances, fixed before the cooled windows are looked at.
 
 **Resource estimate:** about 28 000 core-h without D2 (range 20 000–45 000), 49 000 with it; 25 GB of states;
 3–4 days of wall time without D2, about a week with it, queue permitting.
