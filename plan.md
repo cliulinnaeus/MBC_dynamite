@@ -1,6 +1,6 @@
 # Plan: cooling-frequency sweep — hole burning at other frequencies, diagonal cooling ratio, pairwise at W = 5 / 10
 
-Status: **approved 2026-12-16 (user approved F4–F10 at once).** F1–F6 done, states downloaded and verified. F7: D1 done, probes running (controller 3073535). F8: D2 first half submitted 2026-12-17 20:04, second half automatic.
+Status: **approved 2026-12-16 (user approved F4–F10 at once).** F1–F6 done, states downloaded and verified. F7: D1 done, probes running (controller 3073535). F8: D2 first half submitted 2026-12-17 20:04 (3345977–3346033), second half 22:24 (3374980–3374988); all 18 arrays in.
 
 (Previous plans — NV-field autocorrelation production and the fine Ω_d probe scan P1–P9 — are complete; see the
 git history of this file, last at 720ef1f.)
