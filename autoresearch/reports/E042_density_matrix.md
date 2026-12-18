@@ -183,4 +183,39 @@ history against the number of +, every history a point, colour = number of reset
 
 ## Comparison with E040
 
-(After this table is committed.)
+The table above was committed as `94758a9` before `E040_theorist.md` was opened. Scoring script output (per history
+measured − control against E040's E+ δ + n(m), and every wrong-if line): `autoresearch/reports/E042_vs_E040_output.txt`.
+All numbers W = 10, seeds 309–313, period means minus the m = 0 control, as E040 section 5 asks.
+
+| E040 line | prediction | measured | verdict |
+|---|---|---|---|
+| short answer: order | "the order of the outcomes does not matter" at L = 7 (retention 1, nothing refills) | 121 of 170 same-class pairs differ by > 3 errors (median \|z\| 5.6); 30 of 35 at k = 2–3 | **fails** |
+| 1 wrong-if: order | spread within a class > 25 % of the one-reset split (18, 26, 149, 36, 147 kHz) in ≥ 3 seeds at m = 2 or 3 | m = 2: 312 only (59.9 ± 6.9). m = 3: 311 (228.8 ± 15.0, 190.4 ± 14.4), 312 (67.6 ± 8.4, 100.0 ± 8.6), 309 (18.4 ± 1.9 against 18, by 0.2σ) | **met at m = 3, 3 of 5** (one marginal; 2 of 5 if 309 is not counted) → the line is falsified |
+| 1, fallback | "if it fails, the later outcome counts more" | later + gives the higher echo in 161 of 165 pairs; additive weights b₁ > b₂ > b₃ > b₄ in all 5 seeds, b_{j+1}/b_j 0.75–0.94 per step | **holds** |
+| 2 signs | all-+ > 0, all-− < 0 at m = 1–4 (40 values) | 40 of 40; all-− of 309, 310 at −5.8 … −25.9, none within 3 kHz of 0 | **holds** |
+| 3 growth, equal outcomes | (+,+)/(+) 1.7–2.05, wrong if < 1.2 or > 2.5 in ≥ 3; (++++)/(+) 2.4–3.3, wrong if < 1.5 or > 4 in ≥ 3 | 2.17, 1.78, 1.63, 1.71, 1.73; 3.37, 2.71, 2.47, 2.92, 2.57 | **holds** (3/5 and 4/5 inside the central range) |
+| 4 saturation of all − | (−−−−)/(−) in 311, 313: 1.8–1.95; wrong if > 3 or < 1.2 in both | 2.82, 2.37 (weak seeds 309, 310, 312: 3.26, 3.50, 2.82) | **holds by the wrong-if**, but saturates less than predicted (both above 1.95) |
+| 5 mixed, weak seeds | class value +63, +90, +87; wrong if outside 0.6–1.4× in 2 of 3 | +65.5, +89.7, +66.9 (1.04, 1.00, 0.77) | **holds** |
+| 5 mixed, strong seeds | 311 in −90 … +150 (central +7), 313 in 0 … +270 (central +128); wrong if above +230, +270. Variant E: +373, +391 | +103 (`+-` +41, `-+` +172), +184 (`+-` +165, `-+` +206) | **holds**; E+ (with ε) beats E. Within the class the two orders differ by 131 and 41 kHz |
+| 6 step of P(+) | P(+\|+) − P(+\|−) = 0.033, 0.043, 0.277, 0.075, 0.256; wrong if ≤ 0 in 311–313 or off by > 2× in ≥ 3 | 0.016, 0.038, 0.151, 0.064, 0.180 (0.48, 0.88, 0.55, 0.85, 0.70 of predicted) | **holds** (only 309 off by > 2×, at 2.06×); all five below the prediction |
+| 6 four equal outcomes, 311 | all + 0.79 (wrong if < 0.60), all − 0.20 (wrong if > 0.33) | 0.611, 0.212 | **holds**, all + just above its limit |
+| 7 Born weights | P(+,+) = 0.0053, 0.0062, 0.25, 0.039, 0.15 > P₊²; wrong if ≤ P₊² in ≥ 2 | 0.0039, 0.0058, 0.208, 0.034, 0.125 against P₊² 0.0035, 0.0038, 0.178, 0.029, 0.092 | **holds** (all 5 above P₊²; all below the predicted values by 6–26 %) |
+| 8 S(m) interpolation | S(2…4) between S(1) and S(10): 311 −56, −64, −70; 312 −10, −16, −20; 313 −28, −33, −37 | 311 −52.6, −59.7, −66.3; 312 −8.8, −13.5, −17.8; 313 −25.4, −31.0, −35.0 (309, 310 within 0.2 kHz) | **holds**, within 4 kHz |
+| (4) mean over outcomes | zero in the picture; the recorded non-selective echo lies outside it | Born-weighted mean = non-selective echo to 2e-12 kHz, ≠ 0 | as stated (exact identity, not a test) |
+
+Size of every history (E+ δ + n(m) against measured, 30 histories): rms deviation 11.5, 4.8, 146.9, 50.5, 107.2 kHz
+against an rms signal of 128, 148, 378, 142, 444 kHz and mean errors 3.6, 6.1, 16.3, 8.7, 13.1 kHz. P(+ next): rms
+deviation 0.018, 0.009, 0.085, 0.054, 0.059. The picture is within a few % in the weak seeds 309, 310; in the strong
+seeds most of the misfit is the order dependence (the class mean is close, the members are spread around it).
+
+### What does not fit
+
+1. **Order matters at L = 7.** The core new statement of E040 fails: a later outcome counts more than an earlier
+   one, by a factor 0.75–0.94 per reset of age (309–313), so labels are partly forgotten between cycles even at
+   L = 7. Retention 1 is the assumption that breaks; the observed per-step retention overlaps the 0.65–0.90 quoted
+   for L = 17.
+2. **All-− saturates less** in 311 and 313 (2.82, 2.37 against 1.8–1.95).
+3. **The P(+) step is smaller** than predicted in all 5 seeds (0.48–0.88 of it), and P(+,+) too (by 6–26 %): the
+   outcomes are correlated less strongly than E+ makes them, again consistent with partial forgetting.
+4. The additive form with decaying weights is after the fact; its residual is 1.4–3.6 × the error, so there are
+   interactions between outcomes beyond it.
