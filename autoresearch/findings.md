@@ -395,6 +395,37 @@ strongly coupled seeds lose weight over a band that ends at the predicted splitt
 r313 and r316 are noise beyond 10 MHz, as the owner says. With E010 and E026 together, C3 as a rule for the
 position of a *localized* hole is contradicted by both arms.
 
+**E028 part 1 (dynamite, 2026-12-17, an observation in one seed, not a `keep`): r318 has an edge at its
+predicted splitting.** Edge statistic: step = 1 − R(inside)/R(outside), inside = the 0.6 MHz next to the
+predicted position on the side of −ω_c, outside = the 0.6 MHz beyond it; error from the bootstrap over
+initial states and from three widths. Controls fixed before the run (the same seeds shifted by ±1 and ±2 MHz,
+and −7.35 MHz in the nine other seeds): 62 measurable, z spread 1.48, largest +3.3. Report
+`reports/E028_dynamite.md`, numbers `reports/E028_numbers.json`, script `scripts/ar_E028_edge_statistic.py`.
+
+| Seed | predicted position | step ± err (z), W = 0 | W = 5 | W = 10 |
+|---|---|---|---|---|
+| r318 | −7.35 | +0.091 ± 0.033 (2.7) | +0.156 ± 0.038 (4.1) | +0.228 ± 0.036 (6.4) |
+| r311 | −4.63 | −0.063 ± 0.006 (−11.4) | −0.016 ± 0.006 (−2.6) | −0.005 ± 0.009 (−0.5) |
+| r314 | −4.57 | −0.063 ± 0.012 (−5.4) | +0.003 ± 0.033 (0.1) | +0.006 ± 0.067 (0.1) |
+
+r313 and r316 cannot be measured. For r318 the W = 5 and W = 10 values lie above all 62 controls; divided by
+the control spread they are 2.8 and 4.3.
+
+![C3_edge_statistic](figures/C3_edge_statistic.png)
+*S₁/S₀ for r318, r311, r314 from beyond the predicted position to −3 MHz, three W (0.1 MHz boxcar, display
+only). Red: inside window; grey: outside window; red line: predicted position; dotted: −4.0 MHz.*
+
+**Dispatcher's reading.** The r318 panel shows it: the three curves are near 1 in the grey window and fall
+to 0.65 to 0.85 within about 0.1 MHz of the red line, then stay low to about −5 MHz and come back slowly
+towards −4. In r311 and r314 nothing happens at the red line; there the inside window runs into the region
+of the hole at ω_c, so the test is weaker for them than for r318, and the large negative z at W = 0 are tiny
+steps (0.06) with tiny error bars on smooth curves. What this is worth: one seed, and it was picked by eye
+from the E026 figure before the statistic was written, so it does not count as a test of C3. It turns "C3
+fails for the strongly coupled seeds" into a narrower statement: no localized hole at the predicted
+position, and in the one seed where the prediction lies far from ω_c, a depleted band that ends there. A
+real test exists: the predicted splitting moves with the cooling frequency, so the edge of r318 has to move
+in the 3.0 and 5.0 MHz spectra of block D1. That belongs to F10.
+
 ### C4 · Two widths
 
 **Claim.** The hole in S₁/S₀ is about 0.2 MHz wide. The probe resonance is Fourier-limited.
@@ -445,6 +476,16 @@ sign that depends on the outcome; only the mean is a property of the physical st
 on how the reset is unravelled. Not checked by the dynamite arm; in particular not checked in the code that
 the t = T point of a chained cycle is measured before anything is done to the state.
 
+**Code path checked (E028 part 2, dynamite, 2026-12-17; lines spot-checked by the dispatcher).** In a chained
+cycle the state is evolved to T (`dynamite_simulation.py:2732`), every observable is measured on that state
+(`:2736–2739`), and the same state is saved (`:2837`); nothing is done to it in between. The reset is applied
+by the next cycle after loading (`:2465`, `:2489–2499`), and that cycle's t = 0 point is measured after the
+reset (`:2700–2701`). So the last point of cycle k is the state before the next reset, and the first point of
+cycle k + 1 is a different state. The jump of the spread at the last point of cycles 2 and 3 is therefore
+not a measurement-order artefact. Two ways it could still be one: the reused reset draws of N6, which affect
+cycle 3 on but not cycle 2, where the jump is also seen; and an analysis that takes the t = 0 point of cycle
+k + 1 for the point at T. The Theorist has been asked which sample it used.
+
 ![I4_revival_statistic](figures/I4_revival_statistic.png)
 *Top left: s(t) of the mean over the last 50 μs, r312. Top right: spread of s over trajectories against time
 in the cycle (r312 solid, r313 dotted). Bottom: mean s(T) per cycle, filled = block 1, open = block 2; grey =
@@ -460,6 +501,12 @@ range of the same statistic at 50 other times.*
   points. It is also large in the first 10 μs of cycles 2 and 3, right after the reset, where it is expected.
   A jump confined to the last point of a run is also what a bookkeeping artifact would look like, so this
   needs the owner's check of the code path before it is used for anything.
+- **After E028 and K6.** The code path is clean. And K6 has since shown at L = 7, with the exact code, what
+  the Theorist proposed here: after a reset the two outcomes carry echoes of opposite sign at t = T. A
+  trajectory carries one outcome, so its value at t = T is displaced up or down, the spread over
+  trajectories jumps there in every cycle that follows a reset, and not in cycle 1. If the Theorist's sample
+  is the pre-reset one, this jump is the echo at L = 17 in the second code. The direct test is queued: the
+  mean of s(T) over trajectories sorted by the outcome of the preceding reset, +X positive and −X negative.
 - A test that does not depend on the dynamite code: the density-matrix arm can follow each reset outcome
   separately at L = 7 and see whether the two branches carry echoes of opposite sign at t = T that nearly
   cancel in the sum. Queued.
