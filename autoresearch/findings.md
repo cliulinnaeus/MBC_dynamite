@@ -317,6 +317,16 @@ and 4 of the first figure under N3.
 **Dispatcher's reading.** Supported for the disorder average. Per realization it is less clean: in r309 and
 r310 the spectral ratio does have a bump of 2 to 3.5 near 4.0–4.1 MHz, at every W.
 
+**Re-read by the Theorist (E043, 2026-12-17); the owner has not yet confirmed (E048).** N4 is a statement about
+a ±0.10 MHz band of the disorder-summed spectrum, and that ratio is flat (recomputed 1.26, 1.19, 1.20). Per
+seed and at the single probe frequency it reads differently. Contrast of the spectral ratio (4.0 MHz over the
+mean of 3.5 and 4.5) next to the tail contrast of E041, at W = 10: r309 1.78 / 1.57, r310 1.57 / 1.54, r312
+1.33 / 1.46, r315 1.30 / 1.35, r317 1.51 / 1.43; r311 0.98 / 1.29, r314 0.97 / 1.24, r318 0.95 / 1.45. In the
+five weak-tilt seeds the bare spectrum has the peak, of the right size; in the three tilted seeds it has none
+and the probe does. So N4 holds for the tilted seeds only. The Theorist's explanation for those: the slice
+sits at the tilted splitting √(ω_c² + 4b²), not at ω_c, in the bare spectrum, and a probing NV with the same
+tilt meets it when ω_d = ω_c (see C6).
+
 ### N5 · Method checks
 
 **Claim.** Two separate checks. (i) The autocorrelation computed from a saved state equals the in-run snapshot,
@@ -428,6 +438,17 @@ probe frequency; dashed line is the golden rule y = x. Right: both ratios agains
 **Dispatcher's reading.** Supported at W = 10: nearly every point is above y = x, by up to a factor of 10. This
 figure does not show W = 0 and 5. For those, the right panel of the second figure under N3 shows the W = 0 and 5
 points also sitting above y = x, by less. A figure of the ratio itself per W is missing.
+
+**Withdrawn by its owner (E043, Theorist, 2026-12-17).** The failure at W = 10 was the fitted T₋/T₊. With the
+fit-free tail ratio of E041 and the spectral ratio of each seed at the single probe frequency, tail ratio
+over S₁(+ω)/S₁(−ω) at 4.0 MHz has a median of 1.04 at W = 10 (range 0.89 to 1.31, 8 seeds), 1.06 at W = 5 and
+1.34 at W = 0 (up to 2.45); it was 3.74 at W = 10 with the fitted times. Seed mean on resonance, tail against
+spectrum: 1.62 against 1.52 (W = 10), 1.62 against 1.48 (W = 5), 2.02 against 1.35 (W = 0). So the golden rule
+from the bare spectrum now gives the on-resonance value at W = 5 and 10, and falls short at W = 0. Post hoc,
+from the Theorist's own script on the stored correlators; the noise of a single-seed spectral ratio is 0.06 to
+0.08. Not a result of this loop until a numerics arm has reproduced it (E048). Unexplained by its author: at
+W = 10 the spectral ratio of the weak-tilt seeds is 1.13 to 1.29 at 3.5 MHz and below 1 at 4.5 MHz in 4 of 5,
+while the tail ratio reads 1.03 to 1.08 at both. Report `reports/E043_theorist.md`.
 
 ### C3 · The NV splitting depends on the P1 configuration
 
@@ -574,6 +595,13 @@ Spearman 0.79 within W = 10 (n = 8).
 
 **Status.** Owner-confirmed (Theorist). **Figure: missing.**
 
+**Weakened by its owner (E043, Theorist, 2026-12-17).** "Only where frozen" does not survive the fit-free
+numbers: a peak of 1.24 to 1.25 exists at a frozen fraction of 0.22 to 0.26 (W = 0: r309, r310, r318), far
+below the old threshold of 0.7. What is left is a monotone relation, Spearman +0.87 pooled over 24 points
+(+0.67 to +0.86 within one W), as confounded with W as before. The reading changes: the value on resonance
+does not grow with the frozen fraction (2.02, 1.62, 1.62); the off-resonance level falls (1.82, 1.30, 1.09).
+A frozen field does not make the peak; it removes the broad part around it. Post hoc. Figure still missing.
+
 ### C6 · The broad tilt of the spectrum after one cycle is not uniform cooling, and the disorder average mixes two kinds of seed
 
 **Owner.** Theorist. Experiments: E027.
@@ -652,6 +680,17 @@ the same seed (grey).*
   say slice, and the other four show a broad change that is not cooling of the bath either, since the energy
   for it is missing by an order of magnitude. The sum rule says the same from the other side: this spectrum
   sees the bonds next to the NV only, so a tilt here cannot show that the whole bath got colder.
+
+**Reworded by its owner after E041 (E043, 2026-12-17).** r318 is in the broad group and has a probe peak as
+large as the five. The Theorist: this does not contradict the data of C6 (r318 has no peak in the bare
+spectrum at ±4.0 MHz, contrast 0.95 to 1.04), but the reading "broad seeds carry no slice" goes. In a tilted
+configuration the NV burns at √(ω_c² + 4b²), so the slice is elsewhere in the bare spectrum (r318: the edge
+at 7.35 MHz of C3), and the probing NV, which has the same tilt, finds it at ω_d = ω_c with a wider peak
+(share of the peak height left at ±0.0375 MHz: 0.25 to 0.31 in the weak seeds, 0.36 to 0.52 in 314, 311,
+318). **C6 should read: two groups by where the slice sits in the bare spectrum, set by the tilt; not seeds
+with and without a slice.** This also answers the tension noted under K9 (probe peak in every realization,
+spectral slice at ±ω_c in five seeds). Post hoc; the direct test is the position of the feature in the bare
+spectrum of the tilted seeds (E033 on file, counted at F10).
 
 **E031 (Numerics (dynamite), 2026-12-17): the calibrated test, `discard` as a test; the five seeds come back
 post hoc.** Statistic, null windows and cut were committed before the first run (2f842fb, 22:27; first results
@@ -1871,6 +1910,32 @@ error over realizations (red). Realizations with an undefined tail rate are left
 
 Report `reports/E044_dynamite.md`, numbers `reports/E044_numbers.json`, script
 `scripts/ar_E044_tail_ratio_width.py`.
+
+**A second prediction, the Theorist's (E043 section 6), written without E044.** Its blindness rests on its
+author's word: the task was sent at 22:55, E044's report was in the repository from 22:56, and the
+Theorist's files are dated 23:00 to 23:02. It predicts the median tail ratio of the weakly tilted seeds
+r309, r310, r315, r317 outside 4.0 ± 0.25 MHz. Checked by the dispatcher from `reports/E044_numbers.json`
+(medians only; to be redone by the arm, E048):
+
+| Median of the four seeds | W = 0 | W = 5 | W = 10 |
+|---|---|---|---|
+| 1 to 2.5 MHz: predicted / measured | 1.05 to 1.35 / 1.16, 1.27 | 1.00 to 1.10 / 1.11 | 0.97 to 1.10 / 1.03 |
+| 3 to 3.5 MHz | 1.15 to 1.6 / 1.25, 1.29 | 1.05 to 1.25 / 1.13, 1.18 | 1.00 to 1.10 / 1.03, 1.05 |
+| 4.5 to 6 MHz | 1.15 to 1.6 / 1.26, 1.32, 1.29 | 1.05 to 1.3 / 1.18, 1.19, 1.12 | 0.95 to 1.10 / 1.04, 1.03, 1.02 |
+| 8 MHz | 1.1 to 1.6 / 1.32 | | |
+
+Every measured value lies in its predicted range except W = 5 at 2.0 MHz (1.11 against an upper end of
+1.10). Neither wrong-if line is met: at W = 0 the median is 1.27 at 2 MHz and 1.32 at 8 MHz, not below 1.10
+with a maximum at 4; at W = 10 no weak-tilt seed is above 1.2 away from the peak (largest 1.10). One
+sub-clause fails: the W = 0 level was predicted to fall to half by 1.5 to 3.5 MHz on the low side; it is
+still 1.16 at 1.0 MHz. The same check on all 32 realizations with a tilt below 0.1: median 1.30 to 1.50 at
+W = 0 (17 to 27 of them above 1.2 at each frequency), 1.12 to 1.20 at W = 5, 1.03 to 1.10 at W = 10 with
+none above 1.2 (largest 1.14) and 1.56 on resonance.
+
+*Why this subset matters (the Theorist's point):* in tilted realizations the tail ratio is not a clean
+thermometer; the seed mean of 2 at W = 0 is carried by them. The weakly tilted ones give the cleaner
+statement: at W = 0 the NV finds the bath changed at every frequency from 1 to 8 MHz (ratio 1.3 to 1.5); at
+W = 10 only at the cooling frequency (1.56 against 1.03 to 1.07).
 
 **Added by E045 (2026-12-17): per realization, the background follows the couplings and the peak does not.**
 Same 150 realizations and tail ratios; couplings rebuilt from the point seeds (the tilt ⟨sin²θ⟩ of r309 to
