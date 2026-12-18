@@ -92,4 +92,23 @@ Seeds 311, 312, 313, W = 10: idle(2)/idle(0) = 1.16 ± 0.02, 1.17 ± 0.07, 1.20 
 
 ## Comparison with E054
 
-(After this table is committed.)
+The table above was committed as `a5f9ff4`. E054 (commit a2bfaaa) was open to me before the run, as the dispatcher
+said; its prediction for this test is one line (section 1).
+
+| E054 line | prediction | measured | verdict |
+|---|---|---|---|
+| section 1, test | "the loss is per reset, not per unit of time": with idle periods between two resolved resets, the weight of the older outcome does not drop further; wrong if it drops as with a reset in every period | pre-set ratio rule: 10 of 13 "per reset" at W = 10, undecided at W = 0 (2 of 13), but the ratio is ill-conditioned (b_new → 0 with idle periods). b_old alone: idle(2)/idle(0) median 1.18 (W = 10), 1.03 (W = 0); resets(2)/resets(0) 0.94, 0.93; idle above resets by > 3 errors in 11 and 7 of 13, below in 0 | **holds**, on b_old. The decisive pre-set number gives the same answer at W = 10 for the wrong reason, and none at W = 0 |
+| section 1, mechanism | the reset writes over the label | consistent: no reset, no loss; but at W = 10 the older weight **grows** by 15–25 % with idle time, which "no further drop" does not contain | partly |
+| "ten idle periods cost little (K7: 0.84 at W = 10)" | — | here the older outcome keeps 1.20 (W = 10) and 1.02 (W = 0) after 9 idle periods, read at T | consistent |
+
+### What does not fit
+
+1. **The pre-set test was ill-posed.** Reset 2 closes a longer cycle, and its echo sits at that cycle length, so
+   b_new read at t = T is near zero. A fair version reads b_new at t = (n + 1)T and b_old at t = T in the same
+   cycle, which needs two read-outs. I did not run that.
+2. **The older weight grows with idle time at W = 10** (1.13–1.25 in 10 of 13 seeds from n = 2 on). A plain
+   "overwrite per reset" does not predict growth. One reading: the reset closing a cycle of (n + 1)T no longer
+   writes its own comb at T, so less of the older comb is overwritten there than after a reset closing a cycle of
+   T. That reading is not derived.
+3. **The dip at n = 1** (314 0.73, 315 0.79, 309 0.86 at W = 10; 309 0.70, 315 0.71 at W = 0) recovers by n = 2.
+   It is not explained.
