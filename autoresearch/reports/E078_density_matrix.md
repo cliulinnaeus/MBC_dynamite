@@ -76,4 +76,21 @@ the medians of usable jobs. W = 0 is navy and W = 10 crimson. 314 at W = 0, L = 
 
 ## Comparison with E078p (dispatcher)
 
-(Later step, after this table is committed.)
+**Prediction first opened at 18:55:14** (by `date`). That was after the table commit `316b1c3` (18:55:07); every
+number above was written before. Prediction: `results.tsv` row E078p and `queue.md` row E078 (commit `ed0db53`).
+
+| line | predicted | found | verdict |
+|---|---|---|---|
+| (a) six-seed median P at W = 10 | 0.55–0.66 | 0.628 | holds |
+| (b) gap of the medians | ≥ 0.15 | 0.245 (all six), 0.312 (usable only) | holds either way |
+| (c) new four with P larger at W = 10 | ≥ 3 of 4 | 3 of 4 (309, 310, 311); 314 fails through its unusable W = 0 value | holds |
+
+All three lines hold, so the prediction stands.
+
+**What does not fit, or was not foreseen:**
+- **314 at W = 0 loses its click correlation at L = 14** (C(1; 10) = 0.002, against 0.0135 at L = 13). The
+  prediction does not cover an unusable job. This is the stopped seed of E061 and E067. Whether its W = 0
+  correlation is gone or changes sign at a larger L cannot be told from one size.
+- **The six-seed gap depends on that one job.** It is flat (0.246 → 0.245) if the meaningless P = 1.99 is counted,
+  and it grows to 0.312 if it is not. On the usable jobs it grows, as in E076's ten seeds from L = 12 to 13.
+- The W = 10 median keeps falling (−0.062) with no seed rising. As in E077 there is no plateau by L = 14.
