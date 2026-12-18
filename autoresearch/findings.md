@@ -1370,6 +1370,46 @@ realizations, every term recorded). Small: the ±X probe cycles at 4.0 MHz (onsi
   NV's energy gain is taken out of the bath, less with disorder and much less when one P1 sits close to the
   NV. Whether this stays true over many cycles is open.
 
+**Added by E053 (Numerics (dynamite), 2026-12-17): at W = 0 the bath's energy change is spread over the
+bonds, not concentrated next to the NV.** Observation, not a `keep`: the dispatcher's prediction was about
+W = 10, whose pairwise data are block E of the sweep and stay closed until F10 under the approved plan; the
+arm did not open them, which is right. Done on the older GPU runs at W = 0, 0.1 and 1.0 (150 realizations ×
+150 initial states, one cycle at 4.0 MHz). Weight of a bond in the NV-field spectrum, fixed before
+computing, from the sum rule of E027: w_ij = (J₀ᵢ − J₀ⱼ)² |J±_ij|.
+
+- *Check:* the sum over the 120 bonds equals the stored P1–P1 energy change to 1.6e-15, and gives −1.03 MHz
+  for r309 to r318, the value of K3 and E027.
+- *Shares of the bath's energy change (median over realizations, W = 0):* top bond by weight 3.6 %, top
+  three 13 %, top ten 24 %; the 29 bonds that contain one of the two P1s most strongly coupled to the NV
+  20 % [16, 25]. Rank correlation between a bond's energy loss and its weight: +0.32 [+0.28, +0.34].
+  W = 0.1 and 1.0 agree within 0.01.
+- *Read as a local temperature at 4 MHz:* the near bonds give an asymmetry of 1.18 (quartiles 1.08 to 1.28),
+  the top three 1.17, the whole bath 1.08 per realization (1.03 pooled, which is E027's number). Measured in
+  the probe away from resonance at W = 0: 1.3 to 1.5 (K9).
+
+![K3_bond_energy_vs_weight](figures/K3_bond_energy_vs_weight.png)
+*Energy given up by each P1–P1 bond in one cycle against its weight in the NV-field spectrum, one point per
+bond, with median and quartiles per bin; W = 0, 0.1 and 1. The vertical axis is linear near zero and
+logarithmic beyond.*
+
+**Dispatcher's reading.**
+- *The medians rise from zero to about 0.001 MHz over five decades of weight and then stay flat;* the cloud
+  is far wider than the trend, and the bonds of largest weight give no more than those of moderate weight.
+  Three panels that cannot be told apart: W up to 1 does nothing here.
+- *So at weak disorder the energy does not come from the NV's neighbourhood.* Four fifths of it sit in bonds
+  that the NV-field spectrum hardly weights. That agrees with K9's broad, flat change at W = 0.
+- *The fourth contradiction of E051 stays open.* Even the bonds next to the NV, read as a local temperature,
+  give 1.18 where the probe reads 1.3 to 1.5. The broad change at W = 0 is not paid for by energy, globally
+  or locally, on this estimate. The estimate uses the infinite-temperature variance of the bond terms and
+  ignores the S_z sectors.
+- *The test that matters is W = 10 at F10:* does disorder move the energy change onto the near bonds, as the
+  probe's confinement to ω_c suggests? Prediction on file (queue.md at commit 50bb151): the bonds of the two
+  nearest P1s carry at least half, rank correlation at least +0.5. At W = 0 that would have failed (met in
+  10 % and 1 % of realizations).
+
+Report `reports/E053_dynamite.md`, numbers `reports/E053_numbers.json`, script
+`scripts/ar_E053_bond_energy_vs_weight.py`.
+
 ### K4 · At L = 7 the cooled state does not refill over 50 periods, and the echo train dies in about one period
 
 **Owner.** Numerics (density matrix). Experiments: E003. Prediction: Theorist (E001).

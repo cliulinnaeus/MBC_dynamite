@@ -1,19 +1,20 @@
 # Queue
 
 Ranked experiments. The dispatcher re-ranks after every result; the human may reorder or delete anything.
-Status of this file: **2026-12-17 23:24, one tier A analysis in flight with the dynamite arm (E053; E052 is
-back, `keep`: the probe asymmetry is there when the probe starts); the sweep runs on the cluster.** The Theorist's headline note after tonight is in
-`reports/E051_theorist.md` and at the top of Obsidian `Questions.md`. Results of the evening, from the
-probe side: K9 (`keep`: after one cycle the probe asymmetry is broad at W = 0 and confined to the cooling
-frequency at W = 10; in the 32 weakly tilted realizations the background is 1.3 to 1.5, 1.12 to 1.20, 1.03
-to 1.10 at W = 0, 5, 10, with a peak at 4.0 MHz at every W; two predictions on file first); K1 extended
-fit-free (E045); N3 revised (contrast 1.5, not 4.5 to 10); C2 withdrawn, C5 weakened, C6 reworded by the
-Theorist and N4 restricted by its owner, reproduced by the dynamite arm (E048). From the spectrum side:
-E031 `discard` as a test. Echo: E034 `crash`, E039 `baseline`. Method: N5 (ii), N6 and I5 have their
-figures. Five predictions wait for data: E038 (D2 count), E049 (probe blocks B and C), E033 (r318 edge in
-D1), E011/E013 (sweep) at F10; E040 (echo against outcome history at L = 7) for the density-matrix arm.
-Waiting for the human: "continue E025" typed in the density-matrix window; the headline and the order of
-the next tier B run (chain of 10 cycles first, or lifetime run first); the per-trajectory chain.
+Status of this file: **2026-12-17 23:27, nothing in flight; the sweep runs on the cluster (probes 92 of 144
+at 23:06, all 18 D2 arrays queued) and the dynamite arm keeps its watcher.** Every tier A analysis that
+existing, open data allow has been done tonight. The Theorist's headline note is in
+`reports/E051_theorist.md` and at the top of Obsidian `Questions.md`. Results of the evening: K9 (`keep`,
+E044, E048, E052: after one cycle the probe asymmetry is broad at W = 0 and confined to the cooling
+frequency at W = 10; background 1.3 to 1.5, 1.12 to 1.20, 1.03 to 1.10 in the weakly tilted realizations,
+with a peak at 4.0 MHz at every W; it is there when the probe starts; three predictions on file first);
+K1 extended fit-free (E045); N3 revised (contrast 1.5, not 4.5 to 10); C2 withdrawn, C5 weakened, C6
+reworded, N4 restricted (E043, E048); at W = 0 the bath's energy change is spread over the bonds and does
+not pay for the broad change (E053); E031 `discard` as a test; E034 `crash`, E039 `baseline`; N5 (ii), N6
+and I5 have their figures. Six predictions wait for data at F10: E038 (D2 count), E049 (probe blocks B
+and C), E053b (bond energies at W = 10, block E), E033 (r318 edge in D1), E011/E013 (sweep); and E040 for
+the density-matrix arm. Waiting for the human: "continue E025" typed in the density-matrix window; the
+order of the next tier B run (chain of 10 cycles or lifetime run first); the per-trajectory chain.
 For reading: `AR Home` and one page per agent under `Agents/`.
 
 Target question (Obsidian, proposed 2026-12-07, not confirmed): does resetting one resonant spin cool the bath,
@@ -37,7 +38,7 @@ Submission steps of the sweep (`plan.md`), in order:
 | F6 | Blocks A + E, 26 configs, controller 2979810 (`multisweep_ctl`) | **done 2026-12-17 00:05**: 26 of 26 configs, 0 failed pairs |
 | F6 | Verify 12 000 + 1 000 states, download (purge) | **done**: 13 000 files, 26 GB, local copy checksum-verified, 0 differ |
 | F7 | D1 (6 arrays, 3000 tasks) | **done**: 3000 of 3000, downloaded, 0 differ |
-| F7 | Blocks B + C (144 probe configs, K = 13), controller 3073535 | running: 90 of 144 configs at 22:24; one transient pair failure, rerun; none new |
+| F7 | Blocks B + C (144 probe configs, K = 13), controller 3073535 | running: 92 of 144 configs at 23:06; one transient pair failure, rerun; none new |
 | F8 | Block D2 (18 arrays, 9000 tasks, about 21 000 core-h, about 3 days) | **all 18 arrays on the cluster.** Decided by the human in the dynamite session. First half: 9 arrays 3345977 to 3346033 (4500 tasks), submitted in the evening, all running or done at 22:25. Second half: 9 arrays 3374980 to 3374988 (4500 tasks; √2·Ω_c = 4.5, 6.0, 8.0 MHz at W = 0, 5, 10), submitted by the arm's watcher at 22:24; seen in the dispatcher's `squeue` at 22:25 (10 running, 4490 pending; 8332 jobs in all). A new watcher polls every 20 min and reports when the probes end, the queue empties, a pair fails or ssh drops |
 
 State from the dynamite arm, 17:35: context survived the crash (summary plus files); order accepted; one
@@ -63,7 +64,7 @@ once F7 is on the cluster and the human has decided on F8, or earlier if the hum
 
 | Order | What | Who | State |
 |---|---|---|---|
-| 1 | **Frequency sweep, steps F4 to F10** | dynamite | **On the cluster since 2026-12-16.** F4 to F6 done; states of blocks A + E and the D1 results are local and verified. F7 probes at 90 of 144 configs (controller 3073535). F8: all 18 D2 arrays submitted 2026-12-17 (second half at 22:24). Next, after block C and all of D2 finish: F9 (download, process), F10 (analysis, with the checks added after the D1 first look, `plan.md` commit d2e3817). The arm will not open a block A result before F9. |
+| 1 | **Frequency sweep, steps F4 to F10** | dynamite | **On the cluster since 2026-12-16.** F4 to F6 done; states of blocks A + E and the D1 results are local and verified. F7 probes at 92 of 144 configs (23:06) (controller 3073535). F8: all 18 D2 arrays submitted 2026-12-17 (second half at 22:24). Next, after block C and all of D2 finish: F9 (download, process), F10 (analysis, with the checks added after the D1 first look, `plan.md` commit d2e3817). The arm will not open a block A result before F9. |
 | 3 | Prediction file for the sweep (rank 3), on file before block A is submitted in F6 | Theorist | **Done, E011, committed before block A.** `reports/E011_theorist.md` |
 | 4 | Tier A, in the time left | all | see below |
 
@@ -72,7 +73,6 @@ once F7 is on the cluster and the human has decided on F8, or earlier if the hum
 | id | Agent | Sent | Task | State |
 |---|---|---|---|---|
 | E025 | density matrix | 2026-12-16 | Echo off resonance: period scans at ω = 3.0, 5.0 and 8.0 MHz, L = 7, m = 100. Predictions on file: E001 b (echo survives at 3.0 and 5.0) and E018 (ω = 8 separates the tilt picture from "nearest P1"). At most 4 processes | **paused** at the human's request before any result existed; runner and evaluation with thresholds fixed beforehand are committed in that repo (f60eafc); a few minutes to redo (4 processes). **Resumes only when the human types "continue E025" in the density-matrix session** (the arm's own promise to the human; confirmed 2026-12-17) |
-| E053 | dynamite | 2026-12-17 23:21 | After E052: energy change of each P1–P1 bond after one cycle against the bond's weight in the NV-field spectrum (pairwise data, W = 5 and 10 at 4.0 MHz; W = 0 if it exists). Is the broad change local cooling of the bonds next to the NV, which the removed energy can pay for? Dispatcher's prediction, on file here before sending: at W = 10 the bonds that contain one of the two P1s most strongly coupled to the NV carry at least half of the P1–P1 energy change (median over realizations), and the rank correlation between a bond's energy change and its weight is at least +0.5 | running |
 
 Done so far:
 
@@ -106,6 +106,7 @@ Done so far:
 | E049 | Theorist | `prediction` on file for the probe blocks B and C of the sweep (cooling at 3.0 and 5.0 MHz): the fit-free tail ratio per seed, W and probe frequency from the D1 spectra, with wrong-if lines. Contents only in `reports/E049_theorist.md`, closed to the dynamite arm until its table is on file at F10. No probe file of those blocks exists locally (0 files in 144 folders, counted by the dispatcher) |
 | E051 | Theorist | Headline note for the human, in `reports/E051_theorist.md` and at the top of Obsidian `Questions.md`: eight sentences tied to finding ids. Core: every NV marks the slice at the cooling frequency; disorder removes what is around it (K9, `keep`); this is not a colder bath; the peak is the bath's own field spectrum (post hoc, E049 on file); the echo exists only per outcome. Its ranking of the next run changed: first a bias-free chain of about 10 cycles with a probe at and away from the cooling frequency, then the lifetime run with four changes to its spec (E036). Six open contradictions listed |
 | E052 | dynamite | `keep` (K9 extended): the probe asymmetry is there when the probe starts (early window 1.26 to 1.37 at W = 0, 1.10 to 1.19 at W = 5, 1.03 to 1.05 at W = 10, away from resonance); at W = 0 it also grows during the probe (late window 1.35 to 1.78), as the Theorist predicted; at W = 10 on resonance the late window is larger too (1.75 against 1.43), which the Theorist's prediction did not have. Both predictions were on file first |
+| E053 | dynamite | `baseline` at W ≤ 1, and the dispatcher's prediction for W = 10 stays on file for F10: the pairwise data at W = 5 and 10 are block E of the sweep, blind until F10, and the arm did not open them. At W = 0 the bath's energy change is spread over the bonds (the two nearest P1s carry 20 %, rank correlation with the weight +0.32); read as a local temperature the near bonds give 1.18 against 1.3 to 1.5 in the probe, so the broad change at W = 0 is not paid for by energy even locally |
 | E004 | density matrix | Figures for D2 to D5 and X1; D1 to D3 and X1 reworded by the owner. `discard`, pending the cross-code check |
 | E007 | dynamite | `keep` → K2: the fast drop of the NV energy is static-field dephasing, no free parameter. K1 extended to W = 5 |
 | E009 | dynamite | `keep` → K3: in one cycle 57 to 72 % of the NV's energy gain comes out of the bath; the bath share falls with the nearest NV–P1 coupling (ρ = −0.72 to −0.90). My prediction that the bath does not move at the plateau failed |
