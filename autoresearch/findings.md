@@ -350,7 +350,25 @@ flat in time, seven orders below the change that cooling makes to the correlator
 realization and one W. Check (ii) has no figure: the owner has not located the July GPU data, so the 1e-8 is
 still a number without evidence here.
 
-**Status.** Owner-confirmed (dynamite). Figure for (i) only.
+**Check (ii) now has its evidence (E050, 2026-12-17).** CPU run
+`results/detect_cycle1_W10_Omega2.828_reset{p,m}X_val` (2026-12-08, 50 per-init files) against the GPU file
+`prod_reset_L17_Omega2.828_W10_reset{p,m}X/r309.h5` (the "July" run; the file is dated 2026-05-26).
+Init-averaged NV energy over the 101 time points, relative to its value at t = 0: +X max 5.4e-11, rms
+2.1e-11; −X max 3.6e-11, rms 1.6e-11. The "1e-8" above is the worst observable (P1–P1 energy, 1.03e-8), not
+the NV energy. The total energy differs only by the P1 on-site term that the CPU run adds (5e-10 after
+subtracting it). The pair that E041 found equal to 7.5e-15 (fine-scan +X against coarse +X) is GPU against
+GPU: the same file for r309, byte-identical in 5 of 10 seeds.
+
+![N5_cpu_gpu_check](figures/N5_cpu_gpu_check.png)
+*(a) Init-averaged NV energy after one cycle, +X and −X probe, GPU (lines) and CPU (points). (b) Their
+relative difference.*
+
+**Dispatcher's reading.** (a): points on lines for both probes over the full 200 μs. (b): the difference
+stays between 1e-13 and 1e-10, flat in time, no drift. One realization, one W, the probe step only. The
+splitting between the two curves in (a), 0.83 against 0.75 at 200 μs, is the probe asymmetry that K9 is
+about; it is seven orders above the CPU–GPU difference.
+
+**Status.** Owner-confirmed (dynamite). Figures for (i) and (ii). Report `reports/E050_dynamite.md`.
 
 ### N6 · A reused reset draw biases chained cycles from cycle 3 on
 
