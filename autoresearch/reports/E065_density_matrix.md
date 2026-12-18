@@ -66,4 +66,24 @@ After the fact (not fixed statistics):
 
 ## Comparison with the dispatcher's prediction (E065p) and the Theorist's lines
 
-(After this table is committed.)
+Written after the table was committed (`b996c19`, 17:02:56; one seed name corrected in `3bd2dd7`, no number
+changed). Predictions: `results.tsv` row E065p (dispatcher) and `E060_theorist.md`, rank 1, "Click record" and
+"Erasure". The Theorist's message of today was not available to me; it is not scored here.
+
+| line | predicted | found (W = 10, T = 200, m = 10) | verdict |
+|---|---|---|---|
+| E065p: \|C(1)\| < 0.02 in ≥ 4 of 309, 310, 312, 315, 317 | ≥ 4 of 5 | 0 of 5 (0.047, 0.075, 0.089, 0.066, 0.085) | **wrong** (wrong-if: two or more reach 0.02) |
+| E065p: C(1) > +0.05 in 311 and 314 | both | 0.090, 0.121 | holds |
+| E060: weak five, P(+\|+) < P(+\|−) at lag 1 | C(1) < 0 | C(1) > 0 in all five, every m and T | **wrong**: the weak five show the L = 7 sign. The result is exact, so its error is zero |
+| E060: 311, 314 opposite sign to the weak five | C > 0 | C > 0 | holds (and so do the weak five) |
+| E060 erasure: in 311 and 314, C falls 0.65–0.95 per lag, faster at W = 0; wrong if no fall over four lags | | per-lag factor (C(4)/C(1))^{1/3}: 311 0.84, 314 0.93 at W = 10; 0.78, 0.90 at W = 0 | holds |
+
+**What does not fit:**
+- The sign is the same in every seed: a + click is followed by more + clicks, at every W, m and T. The size
+  separates W (W = 10 > W = 0 in 10 of 10, after the fact) more than it separates the seed groups. The weak five
+  are not near zero. 313 and 318, which are in neither group, have the largest C.
+- A + click marks a cycle after which the bath gives *more* energy (9 of 10 at every W and T). The exception,
+  314, is the seed whose W = 0 chain stopped in E061. The "+ is a quantum taken from a finite slice" picture
+  expects the opposite.
+- N3 for a trajectory run: about 2 000 click pairs per seed at W = 10 (250–7 700) and 7 000 at W = 0 (500–25 000),
+  at L = 12. This is for C(1; 10) alone, at 3 binomial errors.
