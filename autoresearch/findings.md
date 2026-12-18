@@ -1455,7 +1455,7 @@ coherences in the bath eigenbasis, in the z basis, and earlier resets at T ± 40
 
 ### K8 · At L = 17 a trajectory shows the echo at t = T with the sign of its preceding reset outcome; the mean over outcomes is zero within 1 kHz
 
-**Owner.** Numerics (dynamite). Experiments: E029, E028. Prediction: Theorist (E013b, E014).
+**Owner.** Numerics (dynamite). Experiments: E029, E028, E030. Prediction: Theorist (E013b, E014).
 
 **Claim (E029, dynamite, 2026-12-17; sampled trajectories, L = 17, W = 10, 4.0 MHz, chained cycles of the
 traj_conv run, two blocks of 500 initial states, dt = 2 μs).** In every cycle that follows a reset, the NV
@@ -1533,6 +1533,45 @@ The reused-draw column is visibly larger than the fresh one in both seeds, as th
 the figure cannot show is the size of the mean over outcomes: that rests on the arithmetic above, with an
 error of 0.25 kHz, and it is the number that matters for whether a reset without read-out shows an echo at
 this size.
+
+**E030 (dynamite, 2026-12-17, `keep` for the cancellation; the growth with the number of resets is seen in
+one seed only): what is left when the outcome is not read.** Net s(T) = mean over outcome histories with
+their Born probabilities, minus the cycle 1 level. Cycle 2: two groups. Cycle 3 with fresh draws: four
+groups. Errors from the group means, the weights and the cycle 1 level; the weights add at most 0.05 kHz.
+Report `reports/E030_dynamite.md`, numbers `reports/E030_numbers.json`, script `scripts/ar_E030_unread_echo.py`.
+
+| Seed (blocks pooled) | after one reset | share of the outcome split | after two resets | change | nets at the control times, 160–190 μs |
+|---|---|---|---|---|---|
+| r312 | +0.18 ± 0.17 | 0.4 % | −0.10 ± 0.17 | −0.28 ± 0.24 | −0.28 to +0.65 |
+| r313 | −0.10 ± 0.60 | 0.02 % | −2.11 ± 0.60 | −2.0 ± 0.85 | −0.51 to +0.82 |
+
+kHz. r313 per block after two resets: −2.55 ± 0.85 and −1.71 ± 0.86.
+
+Against the prediction on file first (`queue.md`, commit 7027667, from K6 at L = 7: net ≤ 0; after one
+reset below 2 % of the split; more negative after two resets than after one, in both seeds):
+- **Net ≤ 0: holds.** Nothing is positive beyond 2 errors.
+- **Below 2 % after one reset: holds, with room.** 0.4 % and 0.02 %; at two errors above, 1.0 % and 0.2 %.
+- **Growth from one reset to two: not met as written.** r313 moves by −2.0 ± 0.85 (2.4 errors) and ends
+  3.5 errors below zero, in both blocks, outside its control band. r312 moves by −0.28 ± 0.24, inside its
+  band. The rule said "in either seed", so by the letter this clause fails; what the data say is one seed
+  yes at modest significance, one seed not resolved.
+
+![I4_unread_echo_net](figures/I4_unread_echo_net.png)
+*Net s(T), Born-weighted over outcome histories, minus the cycle 1 level, against the number of resets
+before the cycle. Red: blocks pooled. Open: block 1 and block 2. Grey: range of the same quantity at 160,
+170, 180, 190 μs.*
+
+**Dispatcher's reading.** Supported as stated, and no more. After one reset every point of both seeds lies
+inside its grey band and within one error of zero: an echo of ±40 and ±290 kHz per outcome leaves nothing
+when the outcome is not read. After two resets the three r313 points sit at −1.7 to −2.6 with the band at
+−0.5 to +0.8; the r312 blocks straddle zero (−0.38 and +0.19). So "the remainder grows with the number of
+resets" at L = 17 rests on one seed, 0.4 % of its split, with a null band made of four control times. It
+agrees in sign with K6 and D2 and is not yet a result. Two limits on what "nothing" means: s is a second
+difference on a 2 μs grid, so it sees a displacement confined to the last sample and is blind to an echo
+wider than a few μs (the broad echo of D1 would not show here); and the bound is for one W, one cooling
+frequency, two seeds. What would settle the growth: chains with more cycles, where K6 expects the remainder
+to keep growing. The cool_cycle chains exist; the Theorist is writing the prediction per outcome history
+(E032).
 
 ---
 
