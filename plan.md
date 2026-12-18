@@ -272,10 +272,14 @@ By-product of E: the W = 10 cycle-1 states at ω_c = 4.0 for r314–318, which a
     table and figure, then open the prediction file, then report.
     - [ ] a. Notebook raw section: every recorded observable, blocks A (cooling traces), B + C (probe traces),
       D1 + D2 (S₁/S₀ per ω_c), E (collective energies and the bond sums).
-    - [ ] b. E038 on D2: `scripts/ar_E038_d2_on_off.py`, exactly the note at b3b8182, committed before its first run.
-    - [ ] c. E053b: `scripts/ar_E053b_bond_energy_blockE.py`, a copy of the E053 script in which only the data
+    - [x] b. E038 on D2: `scripts/ar_E038_d2_on_off.py`, exactly the note at b3b8182, committed before its first run.
+    - [x] c. E053b: `scripts/ar_E053b_bond_energy_blockE.py`, a copy of the E053 script in which only the data
       source and job list change (block E is per-init: inits are averaged first, which is linear, as July's
       batched files; 10 realizations, 50 inits). Diff against E053 committed with it. Then open queue.md at 50bb151.
+      - b done (a6ac63a script, d7fa543 result): C6 groups hold at all six D2 frequencies (W10 the five, W5 four,
+        W0 r309); the low-frequency (tilt) prediction fails, all five pass at 1.0 and 2.0 MHz.
+      - c done (5027b1f own table, dd77c87 comparison): at W10 near-2 share 0.13, rho +0.10; prediction (≥ 0.5,
+        ≥ +0.5) fails.
     - [ ] d. E049: tail ratio at 3.0 and 5.0 (blocks B + C), E041 definitions. Block C has 4 off points
       (δ = ±0.25, ±0.5), not 8; K uses their median, null = each as pseudo-resonance. Then open E049_theorist.*.
     - [ ] e. E033: E028 edge statistic in D1 (3.0, 5.0) at the E028 centres for r318, r311, r314 with E028's
