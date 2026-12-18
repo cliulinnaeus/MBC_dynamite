@@ -1,14 +1,14 @@
 # Queue
 
 Ranked experiments. The dispatcher re-ranks after every result; the human may reorder or delete anything.
-Status of this file: **2026-12-17 22:52, every submission of the sweep is on the cluster; the machine is on
+Status of this file: **2026-12-17 22:55, every submission of the sweep is on the cluster; the machine is on
 power; the dynamite arm works on tier A, one task at a time.** Tonight: E031 `discard` as a test (post hoc
 the Theorist's five seeds stand out at W = 10), E038 a prediction on file for the count on D2 at F10, E034
 `crash`, E039 `baseline` (N6 has its figure: reused reset draws lock the outcome history), E041 `discard`
 of the dispatcher's prediction and a revision of N3 (the probe resonance is in the tail, at a contrast of
-1.5, not 4.5 to 10). In flight: E044 (dynamite: how wide the probe asymmetry is at each W), E040 (Theorist:
-prediction for an exact L = 7 test of the echo against the outcome history). Queued for the Theorist:
-E043 (C2, C5, N4 with the tail-only numbers). Waiting for the human: "continue E025" typed in the
+1.5, not 4.5 to 10). In flight: E044 (dynamite: how wide the probe asymmetry is at each W), E043 (Theorist:
+C2, C5, N4 with the tail-only numbers). On file: E040, the Theorist's prediction for an exact L = 7 test of
+the echo against the outcome history (E042, density matrix). Waiting for the human: "continue E025" typed in the
 density-matrix window; the headline; the lifetime-run spec; the per-trajectory chain.
 For reading: `AR Home` and one page per agent under `Agents/`.
 
@@ -69,7 +69,7 @@ once F7 is on the cluster and the human has decided on F8, or earlier if the hum
 |---|---|---|---|---|
 | E025 | density matrix | 2026-12-16 | Echo off resonance: period scans at ω = 3.0, 5.0 and 8.0 MHz, L = 7, m = 100. Predictions on file: E001 b (echo survives at 3.0 and 5.0) and E018 (ω = 8 separates the tilt picture from "nearest P1"). At most 4 processes | **paused** at the human's request before any result existed; runner and evaluation with thresholds fixed beforehand are committed in that repo (f60eafc); a few minutes to redo (4 processes). **Resumes only when the human types "continue E025" in the density-matrix session** (the arm's own promise to the human; confirmed 2026-12-17) |
 | E044 | dynamite | 2026-12-17 22:52 | Width of the probe asymmetry: tail ratio and plateau ratio on the coarse probe scans over the widest frequency range on file, per seed and W, with the no-cooling control if one exists. Is the asymmetry at W = 0 broad over MHz, and at W = 10 confined to ω_c? Dispatcher's prediction on file in this row before sending: at W = 0 the seed-mean tail ratio stays above 1.5 over at least ±1 MHz around ω_c; at W = 10 it is below 1.2 everywhere more than 0.25 MHz from ω_c; without a cooling cycle it is 1 within errors at every W. Tier A, existing data, one process | running since 22:54, on the July `prod_reset` scans (W = 0: 1.0 to 8.0 MHz; W = 5, 10: 2.0 to 6.0 MHz). The arm stopped first, as told, because no run without a cooling cycle exists; the control clause is dropped as a data test (for a maximally mixed bath the two probe curves are equal by linearity, so it predicts nothing). Blocks B and C of the sweep would not answer this: B is on resonance only, C covers ±0.5 MHz |
-| E040 | Theorist | 2026-12-17 22:47 | Prediction for the exact density-matrix test of the echo against the outcome history at L = 7 (up to four resets, 16 histories), including the step of the + probability after each outcome. On file before the density-matrix arm runs it (E042) | sent |
+| E043 | Theorist | 2026-12-17 22:55 | C2, C5 and N4 rest on fitted T₋/T₊; redo their arguments with the tail-only numbers of E041 and say which claims survive; why is c₋/c₊ above 1 only in the tilted seeds; does r318 fit | sent |
 
 Done so far:
 
@@ -92,6 +92,7 @@ Done so far:
 | E034 | dynamite | `crash`: the `cool_cycle` chains hold only init-averaged curves, so there is no outcome history to sort; the dispatcher had not checked. E032 stays untested at cycles 4 and 5. Side result, under N6: with the reused reset draw the mixed outcome histories do not exist at all (0 of 500), because the probability of + steps towards the last outcome by far more than its spread; the chains from cycle 3 on are a mixture of two locked histories with wrong weights |
 | E039 | dynamite | `baseline`: the outcome rebuild is exact (0 mislabelled of 2000; code lines checked); the low + counts were one unlucky set of 500 random numbers shared by both seeds. N6 has its figure. A small-L per-trajectory chain with fresh draws needs config only but costs 1.7 h (L = 9) to 7.5 h (L = 11) in one process: not tier A; configs in `sim_configs/local_e039/`, not run |
 | E041 | dynamite | `discard` of the dispatcher's prediction, and a revision of N3: fit-free, the probe resonance is in the tail rate and not in the plateau, but its contrast is 1.35 to 1.57 at W = 10, not 4.5 to 10 (that size came from a fit without a plateau). r318 joins the five seeds; a peak of 1.24 exists at W = 0 in three seeds. Tail-only N2: the on-resonance ratio is 2.0 / 1.6 / 1.6 at W = 0 / 5 / 10, and what changes with W is that the wings fall to 1 |
+| E040 | Theorist | `prediction` on file for the exact L = 7 test of the echo against the outcome history (30 histories up to four resets, eight wrong-if lines). Contents only in `reports/E040_theorist.md`, closed to both numerics arms until the density-matrix table exists (E042, behind "continue E025") |
 | E004 | density matrix | Figures for D2 to D5 and X1; D1 to D3 and X1 reworded by the owner. `discard`, pending the cross-code check |
 | E007 | dynamite | `keep` → K2: the fast drop of the NV energy is static-field dephasing, no free parameter. K1 extended to W = 5 |
 | E009 | dynamite | `keep` → K3: in one cycle 57 to 72 % of the NV's energy gain comes out of the bath; the bath share falls with the nearest NV–P1 coupling (ρ = −0.72 to −0.90). My prediction that the bath does not move at the plateau failed |
@@ -129,11 +130,11 @@ Waiting to be sent, in this order per agent:
   cooled window ("on") against the same window of the same seed under the two other cooling frequencies
   ("off"). Calibration fixed before the run: the same on/off difference in windows that were never cooled
   (±2.0, ±6.0, ±7.0 MHz). Question: how many seeds carry a feature that follows ω_c, 2 (E005) or 5 (E027)?
-- density matrix, after E025 and once E040 is on file (E042, analysis on saved branch states as in E017 and
+- density matrix, after E025; E040 is on file, `reports/E040_theorist.*` closed to both numerics arms (E042, analysis on saved branch states as in E017 and
   E023, no source change): echo at t = T per outcome history up to four resets at L = 7, the Born weight of
   each history, the + probability after each history, and the non-selective mean. Blind against
   `reports/E040_theorist.md`.
-- Theorist, after E040 (E043): C2, C5 and N4 rest on fitted T₋/T₊; redo their arguments with the tail-only
+- Theorist, **sent 2026-12-17 22:55** (E043): C2, C5 and N4 rest on fitted T₋/T₊; redo their arguments with the tail-only
   numbers of E041 (contrast 1.35 to 1.57; plateau ratio flat but not 1 in the tilted seeds; r318 with the
   five; tail ratio 2.0 across the scan at W = 0) and say which of the three claims survive. Also: why is
   c₋/c₊ above 1 only in the tilted seeds?
