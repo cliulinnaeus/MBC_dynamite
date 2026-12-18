@@ -185,9 +185,13 @@ By-product of E: the W = 10 cycle-1 states at ω_c = 4.0 for r314–318, which a
   - D1 submitted 2026-12-16 22:50, before the end of F6: it reads only the states at Ω_c = 2.121 and 3.536, whose
     six configs were done and checked (500 pairs, 3 files each, uniform sizes). Arrays 3056790, 3056792, 3056799
     (W = 0, 5, 10 at 2.121), 3056826, 3056834, 3056838 (W = 0, 5, 10 at 3.536).
+  - D1 done 2026-12-17: 6 × 500 tasks COMPLETED, 500 result files per array.
   - Probes submitted 2026-12-17 00:15: controller 3073535 on `probes.txt`, K = 13. The empty `results/` and `log/`
     folders of `detect_W10_Oc2.121_Od2.121_resetpX` and `nv_field_autocorr_L17_W10_Oc2.121_s1` were made by the
     F4 `--test-only` run (2026-12-16 17:17:58); no collision.
+  - Probes at 2026-12-17 19:51: 78 of 144 configs done. One pair failed (task 3293584_42, r313_i24) in
+    dynamite's `check_version` (`could not convert string to float: ''`, an empty version-check cache file, likely
+    two tasks touching it at once); `chunk_sweep.sh` reran the chunk and the config is complete, 500/500.
 - [ ] **F8 Block D2** (18 arrays), if still wanted after a first look at D1.
 - [ ] **F9 Download, verify (md5, never overwrite), process** with `process_results.py`. BENCHMARKS rows.
 - [ ] **F10 Analysis.** New notebook: hole and fine-scan line shape at 3.0 / 4.0 / 5.0 per W; diagonal versus
