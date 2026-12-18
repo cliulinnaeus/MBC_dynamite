@@ -204,6 +204,11 @@ By-product of E: the W = 10 cycle-1 states at ω_c = 4.0 for r314–318, which a
   - **User chose 2026-12-17: submit D2 now**, in two halves because of the 10 100-job queue limit. First half
     (ω_c = 1.0, 2.0, 3.5 MHz × 3 W) submitted 20:04: arrays 3345977, 3345980, 3345982, 3345997, 3346015, 3346017,
     3346018, 3346019, 3346033. Second half (4.5, 6.0, 8.0 MHz) goes in when our queue is ≤ 4 200 jobs.
+  - D2 finished by 2026-12-18 09:00: 8 998 / 9 000 tasks COMPLETED, 500 result files in 16 of 18 folders. Two tasks
+    FAILED in 2–4 s on node faults: 3374985_271 (`nv_field_autocorr_L17_W10_Oc4.243_s1`, r314_i35, `libhwloc.so.15:
+    cannot read file data: Input/output error`, holy7c12103) and 3374987_379 (`nv_field_autocorr_L17_W5_Oc5.657_s1`,
+    r316_i43, OpenMPI `PML ob1 cannot be selected`, holy7c06507). Rerun: `sbatch --array=<idx>` on the generated
+    jobfile (pattern of `chunk_sweep.sh`); the jobfile is not edited and existing outputs are skipped.
 - [ ] **F9 Download, verify (md5, never overwrite), process** with `process_results.py`. BENCHMARKS rows.
 - [ ] **F10 Analysis.** New notebook: hole and fine-scan line shape at 3.0 / 4.0 / 5.0 per W; diagonal versus
   off-diagonal T₋/T₊ against frequency; T₋/T₊ against S₁(+)/S₁(−); bond energies against W.
