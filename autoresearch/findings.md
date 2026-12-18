@@ -1077,6 +1077,13 @@ So K1 survives, and extends to W = 5. On resonance the tail ranks only weakly wi
 |J₀ᵢ|max +0.22 ± 0.10, η +0.31 ± 0.08; W = 5: +0.33 ± 0.10, η +0.01), so the η signal that the fitted T showed
 there in E002 (+0.48 to +0.56) came largely from the fit model.
 
+**Extended by E045 (2026-12-17, `keep`): fit-free and on 150 realizations.** With the tail ratio κ₊/κ₋ in
+place of the fitted T₋/T₊, the off-resonance level (median of the points 0.5 MHz or more from 4.0 MHz) ranks
+with the nearest NV–P1 coupling: Spearman ρ = +0.65 [+0.52, +0.75] at W = 10 (n = 148) and +0.47 [+0.32,
++0.59] at W = 5 (n = 147); +0.17 [−0.01, +0.34] at W = 0. Dispatcher's prediction on file first (ρ ≥ +0.4,
+commit 8d01d2a); it holds at W = 10 and 5 and fails at W = 0, where K1 made no claim. The tilt ⟨sin²θ⟩ ranks
+the same to 0.02, so "nearest coupling" and "tilt" are not separated. Figure and table under K9.
+
 ### K2 · The fast drop of the NV energy is static-field dephasing, fixed by the couplings with no free parameter
 
 **Owner.** Numerics (dynamite). Experiments: E007, E012. Prediction: Theorist (E006).
@@ -1831,6 +1838,48 @@ error over realizations (red). Realizations with an undefined tail rate are left
 
 Report `reports/E044_dynamite.md`, numbers `reports/E044_numbers.json`, script
 `scripts/ar_E044_tail_ratio_width.py`.
+
+**Added by E045 (2026-12-17): per realization, the background follows the couplings and the peak does not.**
+Same 150 realizations and tail ratios; couplings rebuilt from the point seeds (the tilt ⟨sin²θ⟩ of r309 to
+r318 reproduces E027's values). Background B = median tail ratio of the points 0.5 MHz or more from 4.0 MHz;
+peak contrast K = tail ratio at 4.0 MHz over B. Dispatcher's prediction on file first (commit 8d01d2a).
+
+| Spearman ρ [95 % interval] | W = 10 | W = 5 | W = 0 |
+|---|---|---|---|
+| B against the nearest coupling | +0.65 [+0.52, +0.75] | +0.47 [+0.32, +0.59] | +0.17 [−0.01, +0.34] |
+| K against the tilt | +0.15 [−0.03, +0.33] | −0.07 [−0.25, +0.12] | +0.08 [−0.11, +0.26] |
+| plateau ratio c₋/c₊ against the tilt | +0.73 [+0.62, +0.81] | +0.53 [+0.37, +0.67] | +0.37 [+0.20, +0.52] |
+| median K (quartiles) | 1.47 (1.36 to 1.62) | 1.22 (1.15 to 1.34) | 1.15 (1.09 to 1.23) |
+| median B | 1.10 | 1.28 | 1.64 |
+
+- *Clause (i), B ranks with the nearest coupling, ρ ≥ +0.4:* holds at W = 10 and W = 5, fails at W = 0.
+  This is K1 in fit-free form on 15 times the sample; logged as `keep` under K1.
+- *Clause (ii), the peak falls with the tilt, ρ ≤ −0.3:* **fails at every W**; every interval excludes −0.3.
+  At W = 10 the median K is 1.48 for the 32 realizations with tilt below 0.1 and 1.60 for the 25 with tilt
+  above 0.5. Logged as `discard`.
+- *Clause (iii), the realizations with no decaying tail on resonance are the strongly tilted ones:* holds,
+  median tilt 0.92 against 0.24 for the rest (12, 11, 9 realizations).
+- Tilt and nearest coupling give the same ρ to 0.02 in every row; this sample cannot tell them apart.
+
+![K9_peak_vs_couplings](figures/K9_peak_vs_couplings.png)
+*Per realization, three W: peak contrast K (top), background tail ratio (middle) and plateau ratio at
+4.0 MHz (bottom), against the tilt (left) and the nearest NV–P1 coupling (right).*
+
+**Dispatcher's reading.**
+- *Top row: a flat band.* The red points (W = 10) lie between 1.2 and 2 at every tilt from 0 to 0.9, above
+  the blue ones (W = 0, 5) which lie between 1.0 and 1.4. No slope in either panel. A handful of values of 3
+  to 9 sit at large coupling where the background is near 1.
+- *Middle row: this is where the couplings act.* At W = 10 the background hugs 1.0 to 1.2 for couplings
+  below 3 MHz and reaches 1.3 to 1.8 above 10 MHz. At W = 0 it is a wide cloud from 1 to 3.5 with little
+  order.
+- *Bottom row:* the plateau ratio is 1.00 within the symbol size for tilt below 0.1 and for couplings below
+  2 MHz, and fans out above. E041's exception to "c₋/c₊ = 1" is general.
+- *So the peak at the cooling frequency is nearly universal at W = 10:* contrast 1.47, quartiles 1.36 to
+  1.62, in 138 of 150 realizations, whatever the NV's neighbourhood. I predicted the opposite, from C6.
+- *This is in tension with C6 and E031.* There the spectrum S₁/S₀ shows a slice at ω_c in the five weakly
+  tilted seeds and none in the tilted ones. Here the probe shows a peak at ω_c in both kinds. Either the
+  spectral statistic loses the slice under the broad tilt, or the probe peak is not the same thing as the
+  spectral slice. Put to the Theorist (E046).
 
 ---
 

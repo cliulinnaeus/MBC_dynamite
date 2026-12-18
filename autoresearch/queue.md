@@ -1,15 +1,17 @@
 # Queue
 
 Ranked experiments. The dispatcher re-ranks after every result; the human may reorder or delete anything.
-Status of this file: **2026-12-17 22:57, every submission of the sweep is on the cluster; the machine is on
-power; the dynamite arm works on tier A, one task at a time.** Tonight: E044 `keep` → K9 (after one cycle
-the probe asymmetry is broad at W = 0 and confined to the cooling frequency at W = 10, 150 realizations,
-prediction on file first); E041 revised N3 (the probe resonance is in the tail, contrast 1.5, not 4.5 to
-10); E031 `discard` as a test (post hoc the Theorist's five seeds stand out at W = 10), E038 and E040
-predictions on file; E034 `crash`; E039 `baseline` (N6 has its figure). In flight: E045 (dynamite: is the
-peak per realization set by the couplings), E043 (Theorist: C2, C5, N4 with the tail-only numbers; it has
-not seen E044). Waiting for the human: "continue E025" typed in the density-matrix window; the headline;
-the lifetime-run spec; the per-trajectory chain.
+Status of this file: **2026-12-17 23:00, every submission of the sweep is on the cluster; the machine is on
+power; the dynamite arm works on tier A, one task at a time.** Tonight, from the probe side: K9 (E044,
+`keep`: after one cycle the probe asymmetry is broad at W = 0 and confined to the cooling frequency at
+W = 10, 150 realizations); K1 extended (E045: the background follows the nearest coupling, fit-free); the
+peak at the cooling frequency is nearly universal at W = 10 and does not follow the couplings (E045,
+against the dispatcher's prediction and in tension with C6); N3 revised (E041: contrast 1.5, not 4.5 to
+10). From the spectrum side: E031 `discard` as a test (post hoc the Theorist's five seeds stand out), E038
+on file for the count on D2. Echo: E034 `crash`, E039 `baseline` (N6 figure), E040 on file. In flight:
+I5 figure (dynamite), E043 (Theorist; it has not seen E044 or E045). Queued for the Theorist: E046 (probe
+peak in every seed against spectral slice in five). Waiting for the human: "continue E025" typed in the
+density-matrix window; the headline; the lifetime-run spec; the per-trajectory chain.
 For reading: `AR Home` and one page per agent under `Agents/`.
 
 Target question (Obsidian, proposed 2026-12-07, not confirmed): does resetting one resonant spin cool the bath,
@@ -68,7 +70,7 @@ once F7 is on the cluster and the human has decided on F8, or earlier if the hum
 | id | Agent | Sent | Task | State |
 |---|---|---|---|---|
 | E025 | density matrix | 2026-12-16 | Echo off resonance: period scans at ω = 3.0, 5.0 and 8.0 MHz, L = 7, m = 100. Predictions on file: E001 b (echo survives at 3.0 and 5.0) and E018 (ω = 8 separates the tilt picture from "nearest P1"). At most 4 processes | **paused** at the human's request before any result existed; runner and evaluation with thresholds fixed beforehand are committed in that repo (f60eafc); a few minutes to redo (4 processes). **Resumes only when the human types "continue E025" in the density-matrix session** (the arm's own promise to the human; confirmed 2026-12-17) |
-| E045 | dynamite | 2026-12-17 22:57 | Per realization at W = 10 (150 realizations): is the tail-ratio peak at 4.0 MHz set by the NV–P1 couplings? Peak contrast and background against the nearest coupling and against the tilt ⟨sin²θ⟩; Dispatcher's prediction, on file here before sending: (i) the off-resonance tail ratio ranks with the nearest NV–P1 coupling, Spearman ρ ≥ +0.4 (K1 in fit-free form, on 15 times the sample); (ii) the peak contrast at 4.0 MHz falls with the tilt ⟨sin²θ⟩ at 4.0 MHz, ρ ≤ −0.3; (iii) realizations with an undefined tail rate are the strongly tilted ones, median ⟨sin²θ⟩ above 0.8. Then the I5 figure. Tier A, existing data, one process | sent |
+| I5 figure | dynamite | 2026-12-17 22:57 | The figure for I5 left over from E005, from existing notebook data | running |
 | E043 | Theorist | 2026-12-17 22:55 | C2, C5 and N4 rest on fitted T₋/T₊; redo their arguments with the tail-only numbers of E041 and say which claims survive; why is c₋/c₊ above 1 only in the tilted seeds; does r318 fit | sent |
 
 Done so far:
@@ -94,6 +96,7 @@ Done so far:
 | E041 | dynamite | `discard` of the dispatcher's prediction, and a revision of N3: fit-free, the probe resonance is in the tail rate and not in the plateau, but its contrast is 1.35 to 1.57 at W = 10, not 4.5 to 10 (that size came from a fit without a plateau). r318 joins the five seeds; a peak of 1.24 exists at W = 0 in three seeds. Tail-only N2: the on-resonance ratio is 2.0 / 1.6 / 1.6 at W = 0 / 5 / 10, and what changes with W is that the wings fall to 1 |
 | E040 | Theorist | `prediction` on file for the exact L = 7 test of the echo against the outcome history (30 histories up to four resets, eight wrong-if lines). Contents only in `reports/E040_theorist.md`, closed to both numerics arms until the density-matrix table exists (E042, behind "continue E025") |
 | E044 | dynamite | `keep` → K9: after one cycle the probe tail asymmetry is broad at W = 0 (1.55 to 2.26 from 1 to 8 MHz) and confined to the cooling frequency at W = 10 (1.80 at 4.0 MHz, 1.12 to 1.19 elsewhere), 150 realizations; the dispatcher's prediction was on file first. The on-resonance value does not grow with W; the background falls |
+| E045 | dynamite | Two entries. `keep` (K1 extended): fit-free and on 150 realizations the off-resonance probe asymmetry ranks with the nearest NV–P1 coupling, ρ = +0.65 at W = 10 and +0.47 at W = 5; prediction on file first. `discard`: the dispatcher's prediction that the peak at 4.0 MHz falls with the tilt fails at every W; the peak contrast at W = 10 is 1.47 (quartiles 1.36 to 1.62) whatever the couplings. That is in tension with C6's two groups |
 | E004 | density matrix | Figures for D2 to D5 and X1; D1 to D3 and X1 reworded by the owner. `discard`, pending the cross-code check |
 | E007 | dynamite | `keep` → K2: the fast drop of the NV energy is static-field dephasing, no free parameter. K1 extended to W = 5 |
 | E009 | dynamite | `keep` → K3: in one cycle 57 to 72 % of the NV's energy gain comes out of the bath; the bath share falls with the nearest NV–P1 coupling (ρ = −0.72 to −0.90). My prediction that the bath does not move at the plateau failed |
@@ -139,7 +142,10 @@ Waiting to be sent, in this order per agent:
   numbers of E041 (contrast 1.35 to 1.57; plateau ratio flat but not 1 in the tilted seeds; r318 with the
   five; tail ratio 2.0 across the scan at W = 0) and say which of the three claims survive. Also: why is
   c₋/c₊ above 1 only in the tilted seeds?
-- dynamite, after E045: figure for I5 (left over from E005); N5 part (ii).
+- Theorist, after E043 (E046): the probe peak at ω_c is in nearly every realization at W = 10 (K9, E045),
+  the spectral slice only in the five weakly tilted seeds (C6, E031). Same thing or not? What does each
+  observable weight, and what single analysis on existing data would decide?
+- dynamite, after the I5 figure: N5 part (ii) (left over from E005); N5 part (ii).
 - density matrix: E008 is done (K5); what follows in this entry is kept for the record (the ten new seeds 314–323, as an out-of-sample test of the Theorist's
   tilt picture; prediction on file: seed 320 largest at about −150 kHz, 322 and 323 near zero, rank correlation
   with the tilt amplitude at least 0.6), then rank 6 (echo off resonance) and rank 7 (where the cold sits), whose
