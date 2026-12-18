@@ -1,17 +1,18 @@
 # Queue
 
 Ranked experiments. The dispatcher re-ranks after every result; the human may reorder or delete anything.
-Status of this file: **2026-12-17 23:06, every submission of the sweep is on the cluster; the machine is on
-power; the dynamite arm works on tier A, one task at a time.** Tonight, from the probe side: K9 (E044,
-`keep`: after one cycle the probe asymmetry is broad at W = 0 and confined to the cooling frequency at
-W = 10; two predictions on file first, the dispatcher's and the Theorist's); K1 extended fit-free (E045);
-the peak at the cooling frequency is nearly universal at W = 10 (E045); N3 revised (E041: contrast 1.5,
-not 4.5 to 10). The Theorist withdrew C2, weakened C5 and reworded C6 (E043): fit-free, the golden rule
-from the bare spectrum gives the on-resonance value at W = 5 and 10. From the spectrum side: E031
-`discard` as a test, E038 on file for D2. Echo: E034 `crash`, E039 `baseline`, E040 on file. I5 has its
-figure (no threshold). E047 `discard` (the plateau ratio has no peak at the cooling frequency). In flight: E048 (dynamite
-reproduces E043). Waiting for the human: "continue E025" typed in the density-matrix window; the headline; the
-lifetime-run spec; the per-trajectory chain.
+Status of this file: **2026-12-17 23:11, every submission of the sweep is on the cluster; the machine is on
+power; the dynamite arm works on tier A, one task at a time.** Tonight, from the probe side: K9 (`keep`:
+after one cycle the probe asymmetry is broad at W = 0 and confined to the cooling frequency at W = 10; in
+the 32 weakly tilted realizations the background is 1.3 to 1.5, 1.12 to 1.20, 1.03 to 1.10 at W = 0, 5,
+10, with a peak at 4.0 MHz at every W; two predictions on file first); K1 extended fit-free (E045); N3
+revised (contrast 1.5, not 4.5 to 10); C2 withdrawn, C5 weakened, C6 reworded by the Theorist (E043) and
+N4 restricted by its owner, all reproduced by the dynamite arm (E048): fit-free, the bare spectrum gives
+the on-resonance tail ratio at W = 5 and 10. From the spectrum side: E031 `discard` as a test, E038 on
+file for D2. Echo: E034 `crash`, E039 `baseline`, E040 on file. I5 has its figure (no threshold). In
+flight: E049 (Theorist: blind golden-rule prediction for block C), E050 (dynamite: N5 part (ii)). Waiting
+for the human: "continue E025" typed in the density-matrix window; the headline; the lifetime-run spec;
+the per-trajectory chain.
 For reading: `AR Home` and one page per agent under `Agents/`.
 
 Target question (Obsidian, proposed 2026-12-07, not confirmed): does resetting one resonant spin cool the bath,
@@ -70,7 +71,8 @@ once F7 is on the cluster and the human has decided on F8, or earlier if the hum
 | id | Agent | Sent | Task | State |
 |---|---|---|---|---|
 | E025 | density matrix | 2026-12-16 | Echo off resonance: period scans at ω = 3.0, 5.0 and 8.0 MHz, L = 7, m = 100. Predictions on file: E001 b (echo survives at 3.0 and 5.0) and E018 (ω = 8 separates the tilt picture from "nearest P1"). At most 4 processes | **paused** at the human's request before any result existed; runner and evaluation with thresholds fixed beforehand are committed in that repo (f60eafc); a few minutes to redo (4 processes). **Resumes only when the human types "continue E025" in the density-matrix session** (the arm's own promise to the human; confirmed 2026-12-17) |
-| E048 | dynamite | 2026-12-17 23:06 | Reproduce the Theorist's E043 with its own scripts: (1) the weak-tilt subset of K9 per frequency and W, against E043 section 6; (2) tail ratio against the single-frequency spectral ratio per seed, on and off resonance, with the null from the uncooled spectra; (3) spectral contrast next to tail contrast per seed (N4). Tier A, existing data, one process | sent |
+| E049 | Theorist | 2026-12-17 23:11 | Blind test of the fit-free golden rule: from the D1 spectra (cooled at 3.0 and 5.0 MHz, already local), predict per seed and W the tail ratio on resonance and across the block C probe frequencies, before any block C probe file is opened. On file before F9 | sent |
+| E050 | dynamite | 2026-12-17 23:11 | N5 part (ii), the last item left over from E005; then idle for tier A until the watcher reports or the dispatcher sends | sent |
 
 Done so far:
 
@@ -99,6 +101,7 @@ Done so far:
 | I5 figure | dynamite | `baseline`: figure for I5 made from 200 seeds at W = 0. The bond correlation over its thermal value rises smoothly with the isolation η, with no threshold at 2 to 3; isolated bonds hold 8 to 60 times the thermal value, not less. The threshold wording of I5 is not supported; it stays a working hypothesis |
 | E043 | Theorist | Post hoc: **C2 withdrawn** (fit-free, the golden rule from each seed's bare spectrum gives the on-resonance tail ratio at W = 10 to 4 % in the median; the factor 3.7 was the fit), **C5 weakened** (no threshold; the frozen field removes the broad part, it does not make the peak), **N4 holds for the tilted seeds only**, **C6 reworded** (two groups by where the slice sits in the bare spectrum, not seeds with and without a slice). One blind part: its expected probe width per W for the weak-tilt seeds; checked against E044 by the dispatcher, it holds (under K9). To be reproduced by the dynamite arm: E048 |
 | E047 | dynamite | `discard` for the Theorist's call on its own checks S2 and S3 (on file since E006): the plateau ratio has no peak at the cooling frequency (median difference 0.0002 in 150 realizations), which rules out early exchange with a cooled bath as the main cause of c₋/c₊ ≠ 1; 3.5 MHz lies above 4.5 MHz as the other reading wants, but a static tilt gives that too. S2 undecided with 20 points. I5 reworded by its owner |
+| E048 | dynamite | `baseline`: the Theorist's E043 reproduced with the arm's own script. K9 in its cleanest form (32 weakly tilted realizations): background 1.30 to 1.50 at W = 0, 1.12 to 1.20 at W = 5, 1.03 to 1.10 at W = 10, each with a peak at 4.0 MHz (1.65, 1.45, 1.56). Golden rule fit-free: tail ratio over spectral ratio on resonance 1.34 / 1.06 / 1.04. N4 restricted by its owner to the tilted seeds. Post hoc; the blind version is E049 at F10 |
 | E004 | density matrix | Figures for D2 to D5 and X1; D1 to D3 and X1 reworded by the owner. `discard`, pending the cross-code check |
 | E007 | dynamite | `keep` → K2: the fast drop of the NV energy is static-field dephasing, no free parameter. K1 extended to W = 5 |
 | E009 | dynamite | `keep` → K3: in one cycle 57 to 72 % of the NV's energy gain comes out of the bath; the bath share falls with the nearest NV–P1 coupling (ρ = −0.72 to −0.90). My prediction that the bath does not move at the plateau failed |
@@ -144,15 +147,9 @@ Waiting to be sent, in this order per agent:
   numbers of E041 (contrast 1.35 to 1.57; plateau ratio flat but not 1 in the tilted seeds; r318 with the
   five; tail ratio 2.0 across the scan at W = 0) and say which of the three claims survive. Also: why is
   c₋/c₊ above 1 only in the tilted seeds?
-- dynamite, **sent 2026-12-17 23:06** (E048): reproduce E043 with its own scripts. (1) The weak-tilt subset of K9: median
-  tail ratio per frequency for tilt below 0.1, 0.1 to 0.5 and above 0.5, 150 realizations, three W, with
-  bootstrap intervals, against section 6 of `reports/E043_theorist.md`. (2) Tail ratio against the
-  single-frequency spectral ratio S₁(+ω)/S₁(−ω) per seed, r309 to r318, on and off resonance, with the null
-  from the uncooled spectra. (3) The spectral contrast per seed next to the tail contrast (N4, owner's
-  confirmation).
 - E046 (Theorist: probe peak in every seed against spectral slice in five) is dropped: answered in E043,
   section 5 (b); the direct test is E033 at F10.
-- dynamite, after E048: N5 part (ii) (left over from E005).
+- dynamite, **sent 2026-12-17 23:11** (E050): N5 part (ii) (left over from E005).
 - density matrix: E008 is done (K5); what follows in this entry is kept for the record (the ten new seeds 314–323, as an out-of-sample test of the Theorist's
   tilt picture; prediction on file: seed 320 largest at about −150 kHz, 322 and 323 near zero, rank correlation
   with the tilt amplitude at least 0.6), then rank 6 (echo off resonance) and rank 7 (where the cold sits), whose

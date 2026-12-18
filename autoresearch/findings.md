@@ -317,7 +317,11 @@ and 4 of the first figure under N3.
 **Dispatcher's reading.** Supported for the disorder average. Per realization it is less clean: in r309 and
 r310 the spectral ratio does have a bump of 2 to 3.5 near 4.0–4.1 MHz, at every W.
 
-**Re-read by the Theorist (E043, 2026-12-17); the owner has not yet confirmed (E048).** N4 is a statement about
+**Restricted by its owner (E048, 2026-12-17), after the Theorist's re-reading (E043).** New wording by the
+owner: "In strongly tilted realizations (311, 314, 318) the bare spectrum at ±ω_d has no peak at the cooling
+frequency, while the tail ratio does; in weakly tilted ones the per-seed spectrum accounts for the peak." The
+arm's own numbers agree with the Theorist's within 0.04 in every cell (W = 10: 1.30 to 1.77 in the five,
+0.96 to 0.98 in the three). The Theorist's reason for the three is untested. The re-reading: N4 is a statement about
 a ±0.10 MHz band of the disorder-summed spectrum, and that ratio is flat (recomputed 1.26, 1.19, 1.20). Per
 seed and at the single probe frequency it reads differently. Contrast of the spectral ratio (4.0 MHz over the
 mean of 3.5 and 4.5) next to the tail contrast of E041, at W = 10: r309 1.78 / 1.57, r310 1.57 / 1.54, r312
@@ -446,7 +450,15 @@ over S₁(+ω)/S₁(−ω) at 4.0 MHz has a median of 1.04 at W = 10 (range 0.89
 spectrum: 1.62 against 1.52 (W = 10), 1.62 against 1.48 (W = 5), 2.02 against 1.35 (W = 0). So the golden rule
 from the bare spectrum now gives the on-resonance value at W = 5 and 10, and falls short at W = 0. Post hoc,
 from the Theorist's own script on the stored correlators; the noise of a single-seed spectral ratio is 0.06 to
-0.08. Not a result of this loop until a numerics arm has reproduced it (E048). Unexplained by its author: at
+0.08. **Reproduced by the dynamite arm with its own script and estimator (E048):** median 1.34 / 1.06 / 1.04
+at W = 0 / 5 / 10 with a Blackman and with a Hann window; null rms of the spectral ratio 0.088 / 0.065 / 0.066.
+One correction: off resonance at W = 10 the range is 0.69 to 1.19 (median 0.92), not 0.76 to 1.06. Both
+computations are post hoc on the same data; the blind test is the same comparison at the cooling frequencies
+3.0 and 5.0 MHz, whose probe scans (block C) nobody has opened (E049, prediction requested). Not explained:
+at W = 0 the tilted seeds have a tail asymmetry 1.4 to 2.4 times the spectral ratio (r311: 2.40 against
+1.17). About a third of the lopsidedness noted below is shared with the uncooled spectra of the same seeds
+(1.04 at 3.5 MHz, 0.96 at 4.5 MHz); the rest, 0.16 against a null spread of 0.09, remains. Figure under K9,
+panel (b). Unexplained by its author: at
 W = 10 the spectral ratio of the weak-tilt seeds is 1.13 to 1.29 at 3.5 MHz and below 1 at 4.5 MHz in 4 of 5,
 while the tail ratio reads 1.03 to 1.08 at both. Report `reports/E043_theorist.md`.
 
@@ -1957,7 +1969,7 @@ Theorist's files are dated 23:00 to 23:02. Asked afterwards, the Theorist states
 before, while or after writing the section; its only contact was a listing of `reports/` at the start of the
 task, which showed no E044 file. It predicts the median tail ratio of the weakly tilted seeds
 r309, r310, r315, r317 outside 4.0 ± 0.25 MHz. Checked by the dispatcher from `reports/E044_numbers.json`
-(medians only; to be redone by the arm, E048):
+(medians only; redone by the arm in E048, see below):
 
 | Median of the four seeds | W = 0 | W = 5 | W = 10 |
 |---|---|---|---|
@@ -1973,6 +1985,37 @@ sub-clause fails: the W = 0 level was predicted to fall to half by 1.5 to 3.5 MH
 still 1.16 at 1.0 MHz. The same check on all 32 realizations with a tilt below 0.1: median 1.30 to 1.50 at
 W = 0 (17 to 27 of them above 1.2 at each frequency), 1.12 to 1.20 at W = 5, 1.03 to 1.10 at W = 10 with
 none above 1.2 (largest 1.14) and 1.56 on resonance.
+
+**Confirmed by the arm (E048, 2026-12-17, own script).** The medians above are reproduced; the Theorist's table
+holds in 9 of 10 cells. Median tail ratio of the 32 realizations with a tilt below 0.1, with 95 % intervals
+where given:
+
+| ω_d (MHz) | 1 | 2 | 3 | 3.5 | 3.75 | 4.0 | 4.25 | 4.5 | 5 | 6 | 8 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| W = 0 | 1.31 [1.16, 1.52] | 1.50 | 1.39 | 1.42 | | **1.65** [1.54, 1.74] | | 1.39 | 1.41 | 1.32 | 1.30 [1.24, 1.41] |
+| W = 5 | | 1.12 [1.09, 1.15] | 1.14 | 1.17 | 1.20 | **1.45** [1.42, 1.52] | 1.19 | 1.18 | 1.19 | 1.16 | |
+| W = 10 | | 1.03 [1.02, 1.04] | 1.04 | 1.06 | 1.10 | **1.56** [1.51, 1.62] | 1.07 | 1.05 | 1.06 | 1.04 | |
+
+The background rises with the tilt at every W (W = 10: 1.03 to 1.10, 1.09 to 1.15, 1.16 to 1.43 for tilt
+below 0.1, 0.1 to 0.5, above 0.5), and the peak at 4.0 MHz stands in every bin. At W = 0 the weak-tilt bin
+has a peak too, 1.65 on a background of 1.30 to 1.50 that is flat from 1 to 8 MHz: a broad change with a
+resonance on top, not a broad change only.
+
+![K9_C2_reproduction](figures/K9_C2_reproduction.png)
+*(a) Median tail ratio against probe frequency for realizations with tilt below 0.1 (filled, solid) and above
+0.5 (open, dashed), three W. (b) Tail ratio against the spectral ratio S₁(+ω_d)/S₁(−ω_d) of the same seed,
+r309 to r318; filled: on resonance; triangles: 3.5 and 4.5 MHz; dashed: equality.*
+
+**Dispatcher's reading of the figure.**
+- *(a), filled symbols:* three nearly flat lines at 1.03 to 1.06 (W = 10), 1.12 to 1.20 (W = 5) and 1.3 to
+  1.5 (W = 0), each with a peak at 4.0 MHz of about the same height above 1. This is K9 in its cleanest
+  form: the order of the three backgrounds is unambiguous and the intervals do not overlap.
+- *(a), open symbols:* the tilted realizations sit higher at every W and fall with frequency at W = 0 (2.1
+  at 1 MHz, 1.4 at 8 MHz). They carry the seed mean of 2. The W = 10 tilted line is at 1.2 to 1.3 with the
+  peak at 1.9, so the confinement to ω_c is there too, on a larger background.
+- *(b):* the filled red and light-blue points (on resonance, W = 10 and 5) lie along the dashed line between
+  1.3 and 2. The filled dark points (W = 0) lie above it, up to 3.4 against 1.4. The red triangles lie to
+  the right of the line: off resonance at W = 10 the spectrum shows more asymmetry than the tail.
 
 *Why this subset matters (the Theorist's point):* in tilted realizations the tail ratio is not a clean
 thermometer; the seed mean of 2 at W = 0 is carried by them. The weakly tilted ones give the cleaner
