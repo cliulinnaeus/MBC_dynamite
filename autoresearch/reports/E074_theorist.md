@@ -124,3 +124,40 @@ No line of section 3 changes. Three statements of fact do.
   within its error.
 - **E067.** My line for the stopped chains failed: "used up" holds in 311 only. It touches no line of
   this proposal. The hypothesis of E064, section 3, is withdrawn for 314 and 316.
+
+### Added 2026-12-18, after E079 and E080
+
+- **L1 is changed. It now reads: 313, W = 10: P at least 0.65. Wrong if below 0.5.** (Section 3 has the
+  old line: at least 0.75, wrong below 0.6.)
+  - Ground of the change: the old line rested on "lag 2 keeps 0.95 at L = 17, so even if every further
+    lag lost as much, P = 0.86". The exact chain refutes that for this seed (E079): at L = 14 lag 2 keeps
+    0.957 and lag 4 only 0.744; at L = 13, 0.999 and 0.794. The loss comes after lag 2. L = 17 has the
+    same lag-2 value as L = 14, and L = 13, 14 are the only exact sizes with the surroundings 313 has at
+    L = 17 (table below). 0.79 and 0.74, falling 0.05 per spin, put L = 17 at 0.6 to 0.75.
+  - L2 to L6 are unchanged.
+- **Correction of a factor.** The n-spin system of a seed is the first n P1 of its L = 17 draw with every
+  coupling multiplied by 16/n, not 17/L as I wrote in L1's ground and in E069. Checked against the
+  realization files for n = 7 to 13 to 3e-14 MHz (E080). At L = 12 the factor is 1.45, not 1.42.
+- **Which exact sizes show a seed as it is at L = 17** (E080, couplings only). A seed's click
+  correlation at L = 17 is largest where one P1 dominates the field at the NV; that P1 is the k-th draw
+  and is absent from every system with fewer than k P1.
+
+| seed | largest \|J₀ᵢ\|/4 at L = 17 (index of the P1) | enters at | mean tilt click probability before → after | exact sizes with the L = 17 surroundings |
+|---|---|---|---|---|
+| 313 | 8.13 MHz (12) | n = 12, L = 13 | 0.235 → 0.480 | L = 13, 14 |
+| **316** | 5.94 MHz (15) | **n = 15, L = 16** | 0.101 → 0.451 | **none** |
+| **318** | 3.12 MHz (16) | **n = 16, L = 17** | 0.139 → 0.322 | **none** (a first step at n = 12: 0.061 → 0.179) |
+| 311 | 1.63 MHz (1) | from the start | smooth, 0.377 → 0.191 over n = 7 to 16 | all |
+| 312 | 0.39 MHz (9) | n = 9 | smooth | all from L = 10 |
+| 309 | 0.31 MHz (8) | n = 8 | smooth | all from L = 9 |
+
+- **What this does to the proposal.**
+  - The lines for 313, 316 and 318 (L1, L2, and 318's part of L3 and L4) rest on L = 17 data: lag 1 for
+    all three, lag 2 for 313 only. The exact size series cannot check 316 or 318 at any size reached.
+  - These are the three seeds with the largest click correlation at L = 17, and three of the five that
+    L4 counts on at W = 0. For them only the run can answer.
+  - **A size series for one seed is also a coupling series** (its couplings fall by 16/n as P1 are
+    added, 2.3 times from L = 8 to 17, until a near P1 arrives and they jump). **For a median over seeds
+    this evens out:** the n-spin systems are draws at one density, so the medians of E071 and E076 to
+    E078 are a fair size trend. I wrote this too broadly in E080; the dispatcher's reading is right. The
+    caveat that remains: with six to ten seeds it matters which seed changes kind at which size.
