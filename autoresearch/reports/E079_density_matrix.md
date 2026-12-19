@@ -48,16 +48,16 @@ a later commit.
   line from 10 is too shallow, because R rises from 10 to 12.
 - **313, W = 10:** the points are not on a line (0.867, 0.920, 0.999, 0.957). The line goes above 1 at L = 17, but
   **the L = 14 value itself, 0.957, is within 0.007 of E070's 0.95**, and so is L = 13 (0.999, within 2 errors).
-- **313 changes at L = 13.** p₊(1) jumps from 0.29 to 0.48 at both W and stays there at L = 14. E070's 313 has
+- **313 changes at L = 13.** p₊(1) jumps from about 0.3 (0.29 at W = 10, 0.31 at W = 0) to 0.48–0.49 and stays there at L = 14. E070's 313 has
   461 + outcomes in 1000 at reset 1, about 0.46. So from L = 13 on, the 313 cluster has the NV tilt of the L = 17
   system; below L = 13 it does not. This is a hypothesis: a strongly coupled P1 enters as the 12th spin, which I have
   not checked from the couplings. A straight line through L = 10 and 12 mixes the two regimes and is not a sound
   extrapolation for 313.
 - **312: p₊(1) at L = 14 is 0.117 against E070's 138/1000 = 0.138.** C(1; 1) is 0.039 against 0.0326, and C(2; 1)
-  0.027 against 0.0185. The L = 14 values are 15–45 % above L = 17 and still falling with L.
+  0.027 against 0.0185. The L = 14 values are 20–45 % above L = 17 and still falling with L.
 - **313: C(1; 1) at L = 14 is 0.203 against 0.1375 at L = 17, and C(2; 1) 0.195 against 0.131.** Both are about
   48 % higher, while their ratio agrees. The amplitude does not converge by L = 14; the ratio does.
-- **W = 0:** 313 stays at R ≈ 0.93. 312's R falls through 0 at L = 13 and is unusable at L = 14, because C(1; 1) =
+- **W = 0:** 313 is between 0.75 and 0.95 (0.93 at L = 14). 312's R falls through 0 at L = 13 and is unusable at L = 14, because C(1; 1) =
   0.0035 and C(2; 1) is negative. E070 has W = 0 only in the sweep, which has one reset, so there is no lag 2 at
   L = 17 to compare.
 
