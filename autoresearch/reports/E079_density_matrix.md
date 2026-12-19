@@ -91,4 +91,21 @@ value written beside it.
 
 ## Comparison with E079p (dispatcher)
 
-(Later step, after this table is committed.)
+**Prediction first opened at 19:08:25** (by `date`). That was after the table commit `a5ab334` (19:08:08) and its
+fix `cc5fed1` (19:08:23). Prediction: `results.tsv` row E079p and `queue.md` row E079 (commit `b893f80`).
+
+| line | predicted | found | verdict |
+|---|---|---|---|
+| (a) 313: R(L = 14) ≥ 0.85 | ≥ 0.85 | 0.957 | holds |
+| (b) 312: R(L = 14) in 0.62–0.80 and below R(L = 12) | 0.62–0.80, < 0.826 | 0.683 | holds |
+| (c) 312: line through L = 10–14 at L = 17 | 0.42–0.72 | 0.635 | holds |
+
+All three lines hold, so the prediction stands.
+
+**Not in the prediction:**
+- **The m = 1 ratios are close to the m = 10 ratios the prediction was built on.** 313 is within 0.03 at every L.
+  312 is 0.03–0.06 lower at m = 1 (0.811, 0.826, 0.775, 0.683 against 0.86, 0.85, 0.81, 0.74 at L = 10–14).
+- **313's line goes past E070 (1.07 against 0.95).** The single L = 14 point matches E070 better than any
+  extrapolation does. The jump in p₊ at L = 13 points to a change of cluster, not a trend.
+- **The amplitudes C(1; 1) and C(2; 1) at L = 14 are 20–50 % above L = 17 in both seeds**; only the ratio is close.
+  An extrapolation of R says nothing about whether C itself has converged.
