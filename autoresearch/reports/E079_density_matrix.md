@@ -103,8 +103,8 @@ fix `cc5fed1` (19:08:23). Prediction: `results.tsv` row E079p and `queue.md` row
 All three lines hold, so the prediction stands.
 
 **Not in the prediction:**
-- **The m = 1 ratios are close to the m = 10 ratios the prediction was built on.** 313 is within 0.03 at every L.
-  312 is 0.03–0.06 lower at m = 1 (0.811, 0.826, 0.775, 0.683 against 0.86, 0.85, 0.81, 0.74 at L = 10–14).
+- **The m = 1 ratios are close to the m = 10 ratios the prediction was built on.** 313 differs by 0.03 or less at every L (to the two decimals of the m = 10 values).
+  312 is 0.02–0.06 lower at m = 1 (0.811, 0.826, 0.775, 0.683 against 0.86, 0.85, 0.81, 0.74 at L = 10–14).
 - **313's line goes past E070 (1.07 against 0.95).** The single L = 14 point matches E070 better than any
   extrapolation does. The jump in p₊ at L = 13 points to a change of cluster, not a trend.
 - **The amplitudes C(1; 1) and C(2; 1) at L = 14 are 20–50 % above L = 17 in both seeds**; only the ratio is close.
