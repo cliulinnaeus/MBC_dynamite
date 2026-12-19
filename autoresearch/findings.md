@@ -3583,6 +3583,41 @@ seeds; the L = 17 values are for the first reset, not for cycle 10. Not checked:
 changes at L = 13 (click probability 0.3 to 0.48) because a strongly coupled spin enters; asked of the
 Theorist as E080.
 
+**Added by E080 (Theorist, 2026-12-18 19:13; `reports/E080_theorist.md`, script `E080_theorist_sizes.py`): the small exact
+systems are not the L = 17 seeds with spins removed, and for three of the six seeds proposed for the L = 17 run
+the spin that dominates the NV at L = 17 is missing from every exact size.** No figure, arithmetic on the
+couplings only, so this is logged as `baseline` and not as a keep. The n-spin system is the first n P1 of the
+L = 17 draw with every coupling multiplied by 16/n; the Theorist checked this against the density-matrix
+realization files to 3e-14 MHz. The hypothesis was the density-matrix arm's (E079); the Theorist wrote what
+would count before computing (its section 0).
+
+| seed | largest NV–P1 field at L = 17, MHz (which P1) | enters at | mean tilt click probability, before → after | exact sizes with the L = 17 surroundings |
+|---|---|---|---|---|
+| 313 | 8.1 (12th) | L = 13 | 0.235 → 0.480 | L = 13, 14 |
+| 316 | 5.9 (15th) | L = 16 | 0.101 → 0.451 | none |
+| 318 | 3.1 (16th) | L = 17 | 0.139 → 0.322 | none |
+| 311 | 1.6 (1st) | from the start | smooth | all |
+| 312 | 0.39 (9th) | L = 10 | smooth | all from L = 10 |
+| 309 | 0.31 (8th) | L = 9 | smooth | all from L = 9 |
+
+For 313 the tilt from the couplings alone gives the exact click probability of E079 to 0.01 from L = 13 on
+(0.480 against 0.480, 0.477 against 0.483) and falls 0.04 to 0.07 short below.
+
+**Dispatcher's reading.** I reran the script: the output is identical to the stored one, and the rows above
+are in it. The arm's guess holds by both of the Theorist's marks. Three consequences. (1) The per-seed curves
+under E071 and E076 to E079 are not one system growing: every coupling of a seed shrinks by n/(n+1) per added
+spin, and a spin that dominates can enter late. The medians over seeds are still a fair size trend, because
+the n-spin systems are draws at the same density; but with six to ten seeds, which seed changes kind at
+which size matters. (2) 316 and 318 are in the "new four" of E076, the group with the larger gap; their
+exact curves describe seeds without their dominant spin. (3) For 313, 316 and 318, the three seeds with the
+largest click correlation at L = 17, the exact arm cannot stand in for L = 17; what is known about them at
+L = 17 is the first reset (E070) and, for 313, lag 2. **What fails:** the Theorist's Q10 falls at this step
+(0.173 to 0.093) while the exact C(1; 1) at W = 10 rises (0.166 to 0.217); logged as `discard` for Q10 across
+a change of dominant spin. **Changed line:** the Theorist lowered its line for 313 at L = 17 from "P at least
+0.75, wrong below 0.6" to "at least 0.65, wrong below 0.5", because lag 4 loses more than lag 2 squared
+(E079: 0.957 at lag 2, 0.744 at lag 4 at L = 14). The change was made with the exact L = 13 and 14 values
+(0.79, 0.74) in hand and before any L = 17 chain exists; both versions are on record.
+
 **The Theorist's proposal after E076 (2026-12-18 18:18; `reports/E074_theorist.md`, section 5).** No line it filed for
 the L = 17 chain is changed; the grounds are. Its extrapolation of the W = 10 persistence to L = 17 is now
 0.33 to 0.52, where it wrote 0.45 to 0.57 from six seeds. Its line for the four weaker seeds (median at least
