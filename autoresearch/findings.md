@@ -3546,6 +3546,43 @@ stays at 0.29. This is one of the three seeds whose W = 0 chain stops (K16). A W
 unusable for this statistic at a larger size, which is the weak point the Theorist named for the L = 17 run;
 314 is not among its six seeds.
 
+**Added by E079 (density matrix, 2026-12-18 19:09; `reports/E079_density_matrix.md`): the exact sizes against the L = 17
+value on disk. The ratio of the lag-2 to the lag-1 click correlation at the first reset agrees with dynamite's
+L = 17 value in seed 313 and heads towards it in seed 312; the correlations themselves are 20 to 50 % larger
+at L = 14 than at L = 17.** R = C(2; 1)/C(1; 1), W = 10, T = 200 μs, 4.0 MHz. The L = 17 values are E070's
+(traj_conv, 1000 trajectories per seed). The dispatcher's prediction was on file first (row E079p, commit
+b893f80 18:57:15; runner 584f034; table a5ab334 19:08:08; the arm states it opened the prediction at
+19:08:25; comparison 798392a). All three lines hold; the window of line (c) was wide (0.42 to 0.72).
+
+| seed, W = 10 | L = 8 | 10 | 12 | 13 | 14 | line through 10 to 14, at 17 | L = 17, dynamite |
+|---|---|---|---|---|---|---|---|
+| 312 | 0.764 | 0.811 | 0.826 | 0.775 | 0.683 | 0.635 | 0.57 ± 0.03 |
+| 313 | 0.914 | 0.867 | 0.920 | 0.999 | 0.957 | 1.067 | 0.95 ± 0.03 |
+
+C(1; 1) at L = 14 against L = 17: 0.039 against 0.033 in 312, 0.203 against 0.138 in 313. Same cycle length,
+drive, reset state and read-out in both codes; the arm lists the differences (pure random states against the
+mixed state, sampled against exact outcomes, and the small systems being the first n spins of the same draw
+in a rescaled box) and finds none that makes the comparison unsound.
+
+![E079 lag-2 ratio against size, with the L = 17 values](figures/E079_lag2_ratio_vs_L.png)
+
+*R against L for 312 (circles) and 313 (squares); crimson W = 10, navy W = 0; dashed: straight lines through
+L = 10 to 14; grey stars: dynamite at L = 17.*
+
+**Dispatcher's reading.** Supported, with limits. Crimson squares (313) sit between 0.87 and 1.00 at every
+size and the star lies among them; the dashed line that rises above 1 is not a description of those points,
+and the arm says so. Crimson circles (312) turn down from L = 12, by 0.05 and then 0.09 per spin, and the star
+lies below the dashed line by 0.065, two of its errors: the fall steepens, and a straight line from the small
+sizes ends too high. I refitted both lines from the table and get the same 0.635 and 1.067. This is the one
+place where a small-size trend of the click statistic can be set against an L = 17 number, and it says two
+things for the L = 17 run: the direction read off the exact sizes is right, and a straight-line extrapolation
+errs on the high side. So my "about 0.44 at L = 17" for the W = 10 persistence under E078 is more likely too
+high than too low. The navy circles (312 at W = 0) fall through zero at L = 13: at W = 0 this seed has almost
+no correlation at the first reset by L = 14 (0.0035), although at cycle 10 it still has 0.031 (E077). Two
+seeds; the L = 17 values are for the first reset, not for cycle 10. Not checked: the arm's guess that 313
+changes at L = 13 (click probability 0.3 to 0.48) because a strongly coupled spin enters; asked of the
+Theorist as E080.
+
 **The Theorist's proposal after E076 (2026-12-18 18:18; `reports/E074_theorist.md`, section 5).** No line it filed for
 the L = 17 chain is changed; the grounds are. Its extrapolation of the W = 10 persistence to L = 17 is now
 0.33 to 0.52, where it wrote 0.45 to 0.57 from six seeds. Its line for the four weaker seeds (median at least
