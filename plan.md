@@ -451,7 +451,7 @@ tested in H2.
     E_NV(0) = ±Ω/√2 = ±2.000 in every probe run.
   - Reset before or after the wait gives the same probe curve to 2e-8 (reset commutes with the bath-only wait).
   - The wait changes C(τ) by up to 0.076, so the measurement sees the relaxation.
-- [ ] **H3 Dry runs** of every config (task counts, use of the time limit, partitions).
+- [x] **H3 Dry runs** of every config (task counts, use of the time limit, partitions). All 408 pass: waits 125 tasks at 50 % of 240 min, spectra 500 tasks at 56 % of 480, probes 100 tasks at 76 % of 360; `-mfn_max_it 10000` reaches the CPU path.
 - [ ] **H4 Push, pull on the cluster**; check that the 9 cycle-1 state dirs (500 pairs each) are there, else
   upload them by rsync; `squeue`; no old directories with these names.
 - [ ] **H5 Submit the waits** (9 × 0 → 100, then 9 × 100 → 200 when each finishes); monitor; download the states.
