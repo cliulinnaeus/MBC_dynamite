@@ -452,9 +452,12 @@ tested in H2.
   - Reset before or after the wait gives the same probe curve to 2e-8 (reset commutes with the bath-only wait).
   - The wait changes C(τ) by up to 0.076, so the measurement sees the relaxation.
 - [x] **H3 Dry runs** of every config (task counts, use of the time limit, partitions). All 408 pass: waits 125 tasks at 50 % of 240 min, spectra 500 tasks at 56 % of 480, probes 100 tasks at 76 % of 360; `-mfn_max_it 10000` reaches the CPU path.
-- [ ] **H4 Push, pull on the cluster**; check that the 9 cycle-1 state dirs (500 pairs each) are there, else
-  upload them by rsync; `squeue`; no old directories with these names.
+- [x] **H4 Push, pull on the cluster** (2edaa99, then 5e6d84d with per-t_w spectrum lists). All 9 cycle-1 state dirs
+  complete on the cluster (500 vec + metadata + weight each, none empty); no old `hr_*` dirs; queue empty.
 - [ ] **H5 Submit the waits** (9 × 0 → 100, then 9 × 100 → 200 when each finishes); monitor; download the states.
+  Submitted 2026-12-22 as dependent multi-sweep controllers (`shared`): w100 4418097 (K 9); after it w200 4418101
+  (K 9), spec_t100 4418104 (K 5), probes_t100 4418106 (K 20); after w200 spec_t200 4418109 (K 5), probes_t200
+  4418112 (K 20). `afterok`: a controller that ends with failures blocks its dependants.
 - [ ] **H6 Submit spectra and probes** on each waited state as soon as it exists (controller); monitor; rerun
   failed tasks.
 - [ ] **H7 Download** the results (rsync, new local names); process.
