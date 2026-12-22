@@ -122,7 +122,7 @@ By-product of E: the W = 10 cycle-1 states at ω_c = 4.0 for r314–318, which a
   cost is small. Tell me if you want bond energies in the detection cycle or at other ω_c as well.
 - **D6 Platform: CPU chunk mode**, as December. The GPU cluster directory was purged.
 
-## Steps (each needs your go-ahead)
+## Steps (go-ahead for H1–H8 given 2026-12-22)
 
 - [x] **F1 Configs.** New `scripts/make_freq_sweep_configs.py` → `sim_configs/freq_sweep/` with the lists
   `cool.txt`, `probes.txt`, `autocorr_d1.txt`, `autocorr_d2.txt`, `pairwise.txt`, plus L = 9 local configs.
@@ -312,10 +312,9 @@ By-product of E: the W = 10 cycle-1 states at ω_c = 4.0 for r314–318, which a
 
 ---
 
-# Plan: hole relaxation at L = 17 (H1–H8) — drafted 2026-12-22, awaiting your approval
+# Plan: hole relaxation at L = 17 (H1–H8) — drafted 2026-12-22, approved 2026-12-22
 
-Status: **draft, not approved.** Nothing submitted, nothing pushed, no core file changed. Each step below waits
-for your go-ahead (CLAUDE.md). Asked by you via the dispatcher (E088), with your specifications of 2026-12-22:
+Status: **approved by you on 2026-12-22 with the full probe grid; go-ahead given for H1 to H8.** Asked by you via the dispatcher (E088), with your specifications of 2026-12-22:
 cooling at 4.0, 3.0 and 5.0 MHz; a full probe scan; no NV reset before the wait, NV reset for the probe;
 50 initial states per seed.
 
@@ -434,10 +433,11 @@ tested in H2.
   results after each block (rsync, new local names, never over existing data).
 - Cheaper variants: common 9-point grid −7 200; on resonance only (18 points) −50 400 (total ~26 600).
 
-## Steps (each needs your go-ahead)
+## Steps (go-ahead for H1–H8 given 2026-12-22)
 
-- [ ] **H1 Configs.** Generator `scripts/make_hole_relax_configs.py` → `sim_configs/hole_relax/`: 18 wait,
-  18 spectrum and 372 probe configs, plus controller lists. Names: `hr_wait{100,200}_L17_W{W}_Oc{Ω_c}`,
+- [x] **H1 Configs.** Generator `scripts/make_hole_relax_configs.py` → `sim_configs/hole_relax/`: 18 wait,
+  18 spectrum and 372 probe configs (408), plus lists wait100/wait200/spec/probes_t100/probes_t200.txt.
+  Waits: 4 pairs/task, est 1800 s per 100 μs step, 240 min. 4.0 MHz probes use the December Ω_d values exactly. Names: `hr_wait{100,200}_L17_W{W}_Oc{Ω_c}`,
   `hr_spec_t{100,200}_L17_W{W}_Oc{Ω_c}`, `hr_detect_t{100,200}_W{W}_Oc{Ω_c}_Od{Ω_d}_reset{p,m}X`.
 - [x] **H2 Local test (L = 9, Docker; tier A, done before approval).** Chain run at L = 9, W = 10, Ω_c = 2.828,
   r309–310 × i14–15, 15 configs in `sim_configs/hole_relax/local_hr_*` (`local_*` prefix, not for the cluster),

@@ -1,0 +1,9 @@
+sim_configs/hole_relax/hr_wait100_L17_W0_Oc2.121.yaml
+sim_configs/hole_relax/hr_wait100_L17_W5_Oc2.121.yaml
+sim_configs/hole_relax/hr_wait100_L17_W10_Oc2.121.yaml
+sim_configs/hole_relax/hr_wait100_L17_W0_Oc2.828.yaml
+sim_configs/hole_relax/hr_wait100_L17_W5_Oc2.828.yaml
+sim_configs/hole_relax/hr_wait100_L17_W10_Oc2.828.yaml
+sim_configs/hole_relax/hr_wait100_L17_W0_Oc3.536.yaml
+sim_configs/hole_relax/hr_wait100_L17_W5_Oc3.536.yaml
+sim_configs/hole_relax/hr_wait100_L17_W10_Oc3.536.yaml
