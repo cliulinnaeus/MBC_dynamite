@@ -86,6 +86,34 @@ def fit_T(t: np.ndarray, e: np.ndarray, rel_err_max: float = 0.5) -> dict:
     return out
 
 
+T_LOWER_BOUND = 1e-3      # lower bound of T in fit_T (us)
+
+FIT_RULES = """Three marks on a fit (the same rules in notebooks 01 and 03):
+  not usable (red):  sigma_T > 0.5 T (E002 rule); the ratio is left out.
+  fast (orange):     usable, but T is shorter than the sampling step (2 us) or at the lower bound T = 0.001 us:
+                     T is then fixed by x(0) = 1 and the first sample alone (the fast drop), not by the tail.
+  beyond (purple):   usable, but T is longer than the fitted window (200 us): the ratio is an extrapolation.
+A ratio is "suspect" if either of its two fits is fast or beyond."""
+
+
+def fit_flag(f: dict, t: np.ndarray) -> str:
+    """'failed', 'not usable', 'fast', 'beyond' or 'ok' for one fit_T result on the time grid t."""
+    if not f["ok"]:
+        return "failed"
+    if not f["usable"]:
+        return "not usable"
+    if f["T"] < (t[1] - t[0]) or f["T"] <= 1.001 * T_LOWER_BOUND:
+        return "fast"
+    if f["T"] > t[-1] - t[0]:
+        return "beyond"
+    return "ok"
+
+
+def ratio_suspect(fp: dict, fm: dict, t: np.ndarray) -> bool:
+    """True if the ratio of these two (usable) fits rests on a fast or beyond fit."""
+    return any(fit_flag(f, t) in ("fast", "beyond") for f in (fp, fm))
+
+
 def fit_ratio(t: np.ndarray, e_p: np.ndarray, e_m: np.ndarray, rel_err_max: float = 0.5) -> tuple[float, dict, dict]:
     """Fitted cooling ratio T-/T+ of one pair of probe curves; NaN if either fit is not usable."""
     fp, fm = fit_T(t, e_p, rel_err_max), fit_T(t, e_m, rel_err_max)
@@ -216,31 +244,37 @@ def restrict(e: dict, seeds: list[int] | None) -> tuple[np.ndarray, np.ndarray, 
 
 
 def disorder_ratio(t: np.ndarray, Ep: np.ndarray, Em: np.ndarray, mode: str = "ratio_of_means",
-                   rel_err_max: float = 0.5) -> dict:
+                   rel_err_max: float = 0.5, drop_suspect: bool = False) -> dict:
     """Disorder-averaged fitted ratio T-/T+ over the realizations in Ep, Em (n_s, n_t).
 
     mode "ratio_of_means": fit the realization-averaged curves, error by jackknife over realizations.
-    mode "mean_of_ratios": mean of the per-realization ratios (usable fits only), error std/sqrt(n).
-    Returns dict(r, err, n_used, n).
+    mode "mean_of_ratios": mean of the per-realization ratios (usable fits only), error std/sqrt(n);
+        drop_suspect=True also leaves out ratios resting on a fast or beyond fit (see FIT_RULES).
+    Returns dict(r, err, n_used, n, suspect, n_suspect): suspect = the averaged-curve ratio is suspect
+    (ratio_of_means) or n_suspect > 0 of the realization ratios are (mean_of_ratios).
     """
     n = len(Ep)
     if n == 0:
-        return dict(r=np.nan, err=np.nan, n_used=0, n=0)
+        return dict(r=np.nan, err=np.nan, n_used=0, n=0, suspect=False, n_suspect=0)
     if mode == "ratio_of_means":
-        r = fit_ratio(t, Ep.mean(0), Em.mean(0), rel_err_max)[0]
+        r, fp, fm = fit_ratio(t, Ep.mean(0), Em.mean(0), rel_err_max)
+        sus = bool(np.isfinite(r) and ratio_suspect(fp, fm, t))
         if n < 3:
-            return dict(r=r, err=np.nan, n_used=n, n=n)
+            return dict(r=r, err=np.nan, n_used=n, n=n, suspect=sus, n_suspect=int(sus))
         jk = np.array([fit_ratio(t, np.delete(Ep, k, 0).mean(0), np.delete(Em, k, 0).mean(0), rel_err_max)[0]
                        for k in range(n)])
         jk = jk[np.isfinite(jk)]
         err = np.sqrt((len(jk) - 1) / len(jk) * np.sum((jk - jk.mean()) ** 2)) if len(jk) > 2 else np.nan
-        return dict(r=r, err=err, n_used=n, n=n)
+        return dict(r=r, err=err, n_used=n, n=n, suspect=sus, n_suspect=int(sus))
     if mode == "mean_of_ratios":
-        rs = np.array([fit_ratio(t, Ep[k], Em[k], rel_err_max)[0] for k in range(n)])
-        ok = np.isfinite(rs)
+        res = [fit_ratio(t, Ep[k], Em[k], rel_err_max) for k in range(n)]
+        rs = np.array([q[0] for q in res])
+        sus = np.array([np.isfinite(q[0]) and ratio_suspect(q[1], q[2], t) for q in res])
+        ok = np.isfinite(rs) & ~(sus & drop_suspect)
         m = int(ok.sum())
         return dict(r=float(rs[ok].mean()) if m else np.nan,
-                    err=float(rs[ok].std(ddof=1) / np.sqrt(m)) if m > 1 else np.nan, n_used=m, n=n)
+                    err=float(rs[ok].std(ddof=1) / np.sqrt(m)) if m > 1 else np.nan, n_used=m, n=n,
+                    suspect=bool(sus.any()), n_suspect=int(sus.sum()))
     raise ValueError(mode)
 
 
