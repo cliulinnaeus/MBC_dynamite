@@ -27,7 +27,7 @@ Sizing (BENCHMARKS.md, L = 17 CPU noshell + prune_zeros, packed nodes):
          MaxRSS 1.43 GB -> 3072. Not checkpointed -> non-preemptible "sapphire,shared".
   PROBE  as freq-sweep B/C: est_s_per_step 33 (packed tail), 5 pairs/task = 276 min = 77 % of 360; 2048 MB.
 
-Lists for scripts/multi_chunk_sweep.sh: wait100.txt, wait200.txt, spec.txt, probes_t100.txt, probes_t200.txt.
+Lists for scripts/multi_chunk_sweep.sh: wait100.txt, wait200.txt, spec_t100.txt, spec_t200.txt (spec.txt = both),\nprobes_t100.txt, probes_t200.txt. Each t_w = 200 list may start only after wait200 is complete (sbatch dependency).
 The local L = 9 test configs (local_hr_*) of step H2 were written by hand and are not touched here.
 
 Run locally, commit the output:
@@ -214,14 +214,16 @@ def main() -> None:
     lists: dict[str, list[tuple[str, str]]] = {}
     for tw in WAITS:
         lists[f"wait{tw}.txt"] = [wait_config(W, m, tw, args.partition) for m in COOL_MHZ for W in WS]
-    lists["spec.txt"] = [spec_config(W, m, tw, args.autocorr_partition) for tw in WAITS for m in COOL_MHZ for W in WS]
+    for tw in WAITS:
+        lists[f"spec_t{tw}.txt"] = [spec_config(W, m, tw, args.autocorr_partition) for m in COOL_MHZ for W in WS]
+    lists["spec.txt"] = lists["spec_t100.txt"] + lists["spec_t200.txt"]
     for tw in WAITS:
         grid = [(W, m, od, s) for m in COOL_MHZ for W in WS for od in probe_omegas(m) for s in ("+X", "-X")]
         # interleave so the centre points of every (W, omega_c) come first
         grid.sort(key=lambda g: abs(g[2] - omega_of(g[1])))
         lists[f"probes_t{tw}.txt"] = [probe_config(W, m, tw, od, s, args.partition) for W, m, od, s in grid]
 
-    everything = [x for v in lists.values() for x in v]
+    everything = [x for k, v in lists.items() if k != "spec.txt" for x in v]
     names = [n for n, _ in everything]
     assert len(set(names)) == len(names), "job_name collision"
     assert len(lists["probes_t100.txt"]) == 186 and len(lists["spec.txt"]) == 18
