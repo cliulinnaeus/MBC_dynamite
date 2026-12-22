@@ -307,3 +307,157 @@ By-product of E: the W = 10 cycle-1 states at ω_c = 4.0 for r314–318, which a
 
 **Resource estimate:** about 28 000 core-h without D2 (range 20 000–45 000), 49 000 with it; 25 GB of states;
 3–4 days of wall time without D2, about a week with it, queue permitting.
+
+
+
+---
+
+# Plan: hole relaxation at L = 17 (H1–H8) — drafted 2026-12-22, awaiting your approval
+
+Status: **draft, not approved.** Nothing submitted, nothing pushed, no core file changed. Each step below waits
+for your go-ahead (CLAUDE.md). Asked by you via the dispatcher (E088), with your specifications of 2026-12-22:
+cooling at 4.0, 3.0 and 5.0 MHz; a full probe scan; no NV reset before the wait, NV reset for the probe;
+50 initial states per seed.
+
+## What you asked, and the protocol this plan runs
+
+Your words: "run the hole relax run on dynamite, for W = 0, W = 5, and W = 10 with the 10 disorder realizations
+seeds we are currently using. use two time points, one at 200 us, one at 100 us after the first cooling cycle.
+don't reset the NV, and then decouple NV and P1 bath (you can set NV-P1 interaction to 0). for probing, reinstate
+the NV-P1 interaction and probe with NV to extract the cooling ratio. also directly compute the spectrum of the P1
+as well".
+
+Protocol (L = 17, r309–318 × i14–63, W = 0, 5, 10, ω_c = 3.0, 4.0, 5.0 MHz):
+
+1. **Cycle 1** at ω_c: 200 μs from |−X⟩ ⊗ Haar. **Not rerun**: the saved end states are used (see a). No reset at
+   its end.
+2. **Wait** t_w = 100 μs and 200 μs, **no reset**, NV decoupled: `hamiltonian.type: P1_only` (H = H_P1: P1–P1
+   Ising + flip-flop + onsite, unchanged; NV–P1 coupling and NV drive off), `NV_state: "same"`. Chained:
+   0 → 100 μs, then 100 → 200 μs from the saved 100 μs state; both states saved.
+3. **Measurements** on each waited state, each a separate run that loads it:
+   - (i) **±X probe**: NV **reset** at the start (X measurement, then flipped to +X, or to −X, as in the detect
+     runs), NV–P1 interaction and drive back on (`full_H`) at the probe frequency ω_d, 200 μs at dt = 2. Gives
+     the cooling ratio (fitted T₋/T₊ as in notebook 01, and the fit-free tail ratio κ₊/κ₋).
+   - (ii) **P1 spectrum** directly: C(τ) = ⟨B_loc(τ) B_loc(0)⟩ of the waited state, B_loc = Σ_i J_0i σᶻ_i/2 (the field
+     the P1 make at the NV), τ ≤ 200 μs, 2001 points, evolved with the bath Hamiltonian H_P1 (the D1/D2 runs
+     exactly). **No reset and nothing else is done to the NV** (`NV_state: "same"`): the NV stays as cycle 1 left
+     it, and C(τ) contains only bath operators evolved by the bath, so the NV state does not enter. S(t_w)/S₀
+     against the Haar spectrum S₀ on disk.
+4. **Reference at t_w = 0**: on disk, not rerun (see b).
+
+Where this reading may differ from what you meant:
+- For (ii) the NV–P1 interaction is **not** switched back on. The spectrum code always evolves B_loc with H_P1, as
+  in every spectrum so far; with the coupling on it would not be the spectrum of the P1 alone. A coupled version
+  would be a code change (tier B, own approval).
+
+## Points settled by you, and what they mean
+
+**a. Cooling frequencies 3.0, 4.0, 5.0 MHz. Cycle-1 states: all on local disk, none to regenerate.**
+
+| ω_c | W = 0 | W = 5 | W = 10 |
+|---|---|---|---|
+| 3.0 | `cool1_L17_W0_Oc2.121` (sweep A, 12-16) | `cool1_L17_W5_Oc2.121` | `cool1_L17_W10_Oc2.121` |
+| 4.0 | `cycle1_state_L17_W0_Omega2.828` (12-08) | `cool1_pairwise_L17_W5_Oc2.828` (block E, 12-16) | `cool1_pairwise_L17_W10_Oc2.828` |
+| 5.0 | `cool1_L17_W0_Oc3.536` | `cool1_L17_W5_Oc3.536` | `cool1_L17_W10_Oc3.536` |
+
+Each 500 pairs (r309–318 × i14–63), 1 GB. Block E states equal December's (no pairwise) to 1e-13 (F2). The
+December `cycle1_state_L17_W10_Omega2.828` has only 250 pairs, hence block E for W = 10. On the cluster they
+should still exist (written 12-08 / 12-16, purge at 90 days); checked in H4, uploaded by rsync if not.
+
+**b. Full probe scan: the zero-wait grid of each cooling frequency, so every waited point has its t_w = 0 partner.**
+
+| ω_c | Probe ω_d (MHz) | Points | t_w = 0 partner on disk |
+|---|---|---|---|
+| 3.0 | 2.5, 2.75, 2.9625, 2.9875, **3.0**, 3.0125, 3.0375, 3.25, 3.5 | 9 | sweep block C, all W, per initial state |
+| 4.0 | 3.5, 3.75, 3.875, 3.9375, 3.9625, 3.9875, **4.0**, 4.0125, 4.0375, 4.0625, 4.125, 4.25, 4.5 | 13 | W = 0, 5: December scan (per initial state); W = 10: July scan (init-averaged files, same seeds and reset draws) |
+| 5.0 | 4.5, 4.75, 4.9625, 4.9875, **5.0**, 5.0125, 5.0375, 5.25, 5.5 | 9 | sweep block C, all W |
+
+31 points per W, two signs, two waits, three W: **372 probe configs, 186 000 pairs.**
+
+Options:
+- **Recommended: the grid above** (~55 800 core-h for the probes).
+- Common 9-point grid for all three (ω_c + −0.5, −0.25, −0.0375, −0.0125, 0, +0.0125, +0.0375, +0.25, +0.5; at
+  4.0 a subset of the December/July grid, so still paired): 27 points per W, **−7 200 core-h**.
+- Add the July coarse points at ω_c = 4.0 (W = 0: 1, 2, 3, 5, 6, 8; W = 5 and 10: 2, 3, 5, 6 MHz): +14 points,
+  **+8 400 core-h**. Their t_w = 0 files are init-averaged; at W = 0 they averaged 150 other initial states, so
+  W = 0 there would not be paired.
+
+**c. NV: no reset at the end of cycle 1 or during the wait; reset at the start of each probe.**
+- The wait is 1_NV ⊗ U_P1 (`P1_only`). The probe's reset acts on the NV only: projector (1 ± σˣ)/2 and σᶻ. The two
+  commute, the reset probability ⟨(1 + σˣ)/2⟩ is the same before and after the wait, and the random number is the
+  same (legacy policy: seed = initial-state seed). So resetting at the probe after the wait (this plan) gives the
+  same state, trajectory by trajectory, as resetting before it. The probe at t_w uses the same reset outcome as the
+  t_w = 0 probe on disk: the comparison is paired. Checked at L = 9 (H2).
+- Spectrum (ii): no reset at any point (see protocol).
+
+**d. NV during the wait; code path.** `P1_only` drops the NV drive and the NV–P1 coupling together; the NV does
+nothing. A "drive on, coupling 0" Hamiltonian would leave the bath state identical (the drive (Ω/√2)σˣ also commutes
+with the bath evolution and with the X reset) and does not exist as an option. **No change to the four core
+files.** `P1_only` + `NV_state: "same"` ran in E075; `P1_only` + `save_final_state` and chained loading are new and
+tested in H2.
+
+**e. 50 initial states per seed. Expected errors at 50** (10 realizations):
+- Probe, t_w = 0, on resonance, error = jackknife over realizations:
+
+  | ω_c | tail ratio κ₊/κ₋, W = 0 / 5 / 10 | fitted T₋/T₊, W = 0 / 5 / 10 |
+  |---|---|---|
+  | 3.0 | 1.73 ± 0.16 / 1.45 ± 0.05 / 1.59 ± 0.05 | 1.9 ± 0.4 / 1.8 ± 0.3 / 4.7 ± 2.4 |
+  | 4.0 | 1.72 ± 0.14 / 1.50 ± 0.04 / 1.54 ± 0.05 | 2.9 ± 0.5 / 2.6 ± 0.4 / 8 ± 5 |
+  | 5.0 | 1.69 ± 0.12 / 1.56 ± 0.05 / 1.65 ± 0.09 | 5.1 ± 1.1 / 3.8 ± 0.7 / 12 ± 9 |
+
+  The waited values carry about the same error; the change from t_w = 0 is paired (same realizations, states and
+  reset draws), so its error is smaller. The fitted ratio is a tail extrapolation in most realizations (notebook
+  03); the tail ratio is the robust number.
+- Spectrum (E075's projection, 4.0 MHz, ratio of the hole statistic after/before, the five weakly coupled
+  realizations): **0.28–0.34 at W = 0** (above E075's 0.2 limit: W = 0 will not be readable at 50 states),
+  0.06–0.08 at W = 5 and 10.
+
+**f. Chained waits** (0 → 100 → 200 μs), both states saved (18 × 1 GB), so later probes need no new wait. The chained
+200 μs state is checked against an in-run 0 → 200 μs evolution in H2.
+
+## Resources (BENCHMARKS.md, packed-node numbers)
+
+| Block | Configs | Tasks × pairs per config | Per pair | `--time` | `--mem` | Partition | Core-h |
+|---|---|---|---|---|---|---|---|
+| W wait (one dt = 100 μs step, `P1_only`, `-mfn_max_it 10000`) | 18 (3 ω_c × 3 W × 2 segments, chained) | 100 × 5 | 5–12 min (one 200 μs full-H step: 10–25 min) | 4 h | 2048 MB | `serial_requeue,sapphire,shared` | ~1 500 |
+| S spectrum from state (D1/D2 pattern) | 18 (3 ω_c × 3 W × 2 t_w) | 500 × 1 | median 119 min, p90 195, max 298 (≈ 2.2 core-h) | 8 h | 3072 MB | `sapphire,shared` | ~19 800 |
+| P probe ±X, full scan | 372 | 100 × 5 | median 17 min, max 42 (≈ 0.30 core-h) | 6 h | 2048 MB | `serial_requeue,sapphire,shared` | ~55 800 |
+| **Total** | **408** | **~46 200 tasks** | | | | | **~77 000** (range 60 000–110 000) |
+
+- **Wall time:** the waits take 2 × 3–6 h (chained). Then S and P run together, driven by the multi-config
+  controller (K configs at a time, the 10 100-job queue limit). For scale, the sweep ran 72 000 probe pairs in 34 h
+  with D1/D2 (12 000 spectra) alongside. Here there are 186 000 probe pairs and 9 000 spectra: **about 4–6 days**.
+  The run is 2.7× the sweep's probe block, which itself took 21 500 core-h.
+- **Disk on the cluster:** 18 GB of waited states, plus up to 9 GB of cycle-1 states if the purge took them;
+  ~1 GB of results.
+- **Purge and download:** netscratch purges files after 90 days. Download the states after each wait and the
+  results after each block (rsync, new local names, never over existing data).
+- Cheaper variants: common 9-point grid −7 200; on resonance only (18 points) −50 400 (total ~26 600).
+
+## Steps (each needs your go-ahead)
+
+- [ ] **H1 Configs.** Generator `scripts/make_hole_relax_configs.py` → `sim_configs/hole_relax/`: 18 wait,
+  18 spectrum and 372 probe configs, plus controller lists. Names: `hr_wait{100,200}_L17_W{W}_Oc{Ω_c}`,
+  `hr_spec_t{100,200}_L17_W{W}_Oc{Ω_c}`, `hr_detect_t{100,200}_W{W}_Oc{Ω_c}_Od{Ω_d}_reset{p,m}X`.
+- [x] **H2 Local test (L = 9, Docker; tier A, done before approval).** Chain run at L = 9, W = 10, Ω_c = 2.828,
+  r309–310 × i14–15, 15 configs in `sim_configs/hole_relax/local_hr_*` (`local_*` prefix, not for the cluster),
+  0 failures. Checks in `scripts/ar_E088_local_check.py`, all pass:
+  - Wait (`P1_only`): P1–P1 + onsite energy conserved to 1e-13 (the two terms trade up to 0.26 MHz with each
+    other); ⟨σˣ₀⟩ constant to 6e-9 (Krylov error); wait starts exactly at the end of cycle 1.
+  - Saved 100 → 200 μs chain = one in-run evolution: the C(τ) from the saved states equals the in-run
+    snapshots at 100 and 200 μs exactly (difference 0).
+  - t_w = 0 spectrum config (`P1_only`) = D1 pattern (`full_H`) exactly.
+  - Probe reset: same outcome for every trajectory at t_w = 0, 100, 200; reset probability equal to within 3e-9.
+    E_NV(0) = ±Ω/√2 = ±2.000 in every probe run.
+  - Reset before or after the wait gives the same probe curve to 2e-8 (reset commutes with the bath-only wait).
+  - The wait changes C(τ) by up to 0.076, so the measurement sees the relaxation.
+- [ ] **H3 Dry runs** of every config (task counts, use of the time limit, partitions).
+- [ ] **H4 Push, pull on the cluster**; check that the 9 cycle-1 state dirs (500 pairs each) are there, else
+  upload them by rsync; `squeue`; no old directories with these names.
+- [ ] **H5 Submit the waits** (9 × 0 → 100, then 9 × 100 → 200 when each finishes); monitor; download the states.
+- [ ] **H6 Submit spectra and probes** on each waited state as soon as it exists (controller); monitor; rerun
+  failed tasks.
+- [ ] **H7 Download** the results (rsync, new local names); process.
+- [ ] **H8 Analysis** (tier A): S(t_w)/S₀ and the hole statistic against t_w; T₋/T₊ and κ₊/κ₋ against ω_d and t_w,
+  paired with t_w = 0; notebooks; report to you and the dispatcher. The Theorist's E089 is opened only after my
+  results table is committed.

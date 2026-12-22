@@ -1,0 +1,58 @@
+# E088 (tier A, local only): L = 9 test of the hole-relaxation chain. P1 spectrum at t_w = 0 us.
+physical:
+  N_p1: 8
+  Omega: 2.82842712474619
+  number_density_ppm: 100
+  d_min: 1.0e-09
+prunning:
+  dimer_cutoff_ratio: 1.33
+  include_single_cutoff: null
+  truncate_ensemble: null
+sampling:
+  n_realizations: 2
+  n_init_states: 2
+  point_seed: 309
+  init_state_seed: 14
+  use_Haar: true
+  pairs_per_task: 4
+observables:
+  pairwise: false
+disorder:
+  onsite_enabled: true
+  W: 10.0
+output:
+  output_dir: ./results
+  output_filename: simulation_results.h5
+  save_final_state: false
+hpc:
+  partition: test
+  account: yao_lab
+  gpu: false
+  use_shell: false
+  prune_zeros: true
+  slepc_args:
+  - -mfn_max_it
+  - '10000'
+  time_minutes: 30
+  est_s_per_step: 2.0
+  est_s_per_tprime_call: 0.01
+  est_setup_s: 3
+  mem_mb: 1024
+  job_name: local_hr_spec_t0_L9_W10
+hamiltonian:
+  type: P1_only
+simulation:
+  NV_state: same
+  total_time: 2.0
+  dt: 2.0
+input:
+  state_input_dir: ./final_state/local_cool1_pairwise_L9_W10_Oc2.828
+  use_saved_state: true
+autocorr:
+  enabled: true
+  observable:
+    default: B_loc
+  tprime_max: 200.0
+  n_tprime: 2001
+  snapshot_times:
+  - 0.0
