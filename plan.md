@@ -458,6 +458,10 @@ tested in H2.
   Submitted 2026-12-22 as dependent multi-sweep controllers (`shared`): w100 4418097 (K 9); after it w200 4418101
   (K 9), spec_t100 4418104 (K 5), probes_t100 4418106 (K 20); after w200 spec_t200 4418109 (K 5), probes_t200
   4418112 (K 20). `afterok`: a controller that ends with failures blocks its dependants.
+  **0 → 100 μs done 2026-12-22 17:46** (2 h 53 min): 9 × 500 pairs, pair median 6.9 min (p90 11.8, max 18.6); 2 tasks
+  failed at Python import with `OSError: [Errno 5]` (node I/O), rerun by the controller. States and results
+  downloaded (`final_state/` and `results/hr_wait100_*`); bath energy conserved to 2e-12, NV energy to 3.5e-9, start =
+  end of cycle 1 exactly. Dependants started.
 - [ ] **H6 Submit spectra and probes** on each waited state as soon as it exists (controller); monitor; rerun
   failed tasks.
 - [ ] **H7 Download** the results (rsync, new local names); process.
