@@ -75,7 +75,7 @@ once F7 is on the cluster and the human has decided on F8, or earlier if the hum
 
 | id | Agent | Sent | Task | State |
 |---|---|---|---|---|
-| E088 | dynamite | 2026-12-22 10:51 | **Tier B, asked for by the human on 2026-12-22 10:51: the hole-relaxation run at L = 17.** One cooling cycle, no reset, NV–P1 interaction set to 0, wait 100 and 200 μs, then the interaction back on and the ±X probe for the cooling ratio, and the P1 spectrum computed directly; W = 0, 5, 10; seeds 309 to 318. **Fixed by the human, 2026-12-22 10:54:** cooling at 4.0, 3.0 and 5.0 MHz; probe a full scan; no reset before or during the wait, reset at the start of the probe; 50 initial states per seed. The arm writes the plan in `plan.md` and the human approves it step by step in the arm's window; the dispatcher starts nothing | plan asked for |
+| E088 | dynamite | 2026-12-22 10:51 | **Tier B, asked for by the human on 2026-12-22 10:51: the hole-relaxation run at L = 17.** One cooling cycle, no reset, NV–P1 interaction set to 0, wait 100 and 200 μs, then the interaction back on and the ±X probe for the cooling ratio, and the P1 spectrum computed directly; W = 0, 5, 10; seeds 309 to 318. **Fixed by the human, 2026-12-22 10:54:** cooling at 4.0, 3.0 and 5.0 MHz; probe a full scan; no reset before or during the wait, reset at the start of the probe; 50 initial states per seed. The arm writes the plan in `plan.md` and the human approves it step by step in the arm's window; the dispatcher starts nothing | **plan in `plan.md` (H1 to H8, commit c51859b, 2026-12-22 11:02); waits for the human's approval in the arm's window** |
 
 Done so far:
 
@@ -350,12 +350,23 @@ Raised by E002: every fitted T₋/T₊ (N2, N3, C2, C5) mixes a fast plateau wit
 
 ## Needs the human now
 
-- **2026-12-22 10:51, the hole-relaxation run you asked for (E088, tier B).** Your request has gone to the dynamite arm
-  as a request for a plan. The arm writes the plan as a new section of `plan.md`, with the open choices
-  (cooling frequency, probe frequencies, number of initial states, how the wait and the probe are chained)
-  and the cost of each. **Approval is yours, step by step, in the dynamite arm's window**; nothing is
-  submitted before that. The Theorist files a prediction first (E089). Known from E075: with 50 states per
-  seed the spectrum at W = 0 has an error of about 0.3 on the ratio.
+- **2026-12-22 11:02, the hole-relaxation run you asked for (E088, tier B): the plan is ready, `plan.md` section "hole
+  relaxation at L = 17 (H1 to H8)". It waits for your approval in the dynamite arm's window.**
+  - Protocol: cycle-1 states on disk (all nine, 3.0 / 4.0 / 5.0 MHz × W = 0, 5, 10; 500 pairs each) → wait
+    100 and 200 μs with `P1_only`, NV not reset → ±X probe with the NV reset and the full Hamiltonian, and
+    the P1 spectrum from the waited state. No change to the four core files.
+  - Cost: waits 1 500, spectra 19 800, probes 55 800: **about 77 000 core-hours (60 000 to 110 000), 4 to 6
+    days**. That is 2.7 times the probe block of the frequency sweep.
+  - Cheaper: a common 9-point probe grid, −7 200; probes on resonance only, about 26 600 in all.
+  - One point of your request it does not do as written: for the spectrum the NV–P1 interaction is not
+    switched back on (the spectrum code evolves the bath field with the bath Hamiltonian alone, as in every
+    spectrum so far); a coupled version would be a change to a core file.
+  - Expected errors at 50 states: tail ratio 0.04 to 0.16; spectrum ratio 0.06 to 0.08 at W = 5 and 10,
+    0.28 to 0.34 at W = 0 (not readable).
+  - Local test at L = 9: six checks pass (bath energy conserved to 1e-13; reset before or after the wait
+    agree to 2e-8; chained states equal the in-run evolution).
+  - The Theorist's prediction is on file (E089): the run measures a share, not a lifetime; 100 and 200 μs
+    will not differ.
 
 - **2026-12-18 17:59, THE OPEN DECISION: the next cluster run. Everything asked for beforehand is in.** The Theorist's
   final proposal is one page, `reports/E074_theorist.md`; feasibility and cost are the dynamite arm's,
