@@ -75,7 +75,7 @@ once F7 is on the cluster and the human has decided on F8, or earlier if the hum
 
 | id | Agent | Sent | Task | State |
 |---|---|---|---|---|
-| E088 | dynamite | 2026-12-22 10:51 | **Tier B, asked for by the human on 2026-12-22 10:51: the hole-relaxation run at L = 17.** One cooling cycle, no reset, NV–P1 interaction set to 0, wait 100 and 200 μs, then the interaction back on and the ±X probe for the cooling ratio, and the P1 spectrum computed directly; W = 0, 5, 10; seeds 309 to 318. The arm writes the plan in `plan.md` and the human approves it step by step in the arm's window; the dispatcher starts nothing | plan asked for |
+| E088 | dynamite | 2026-12-22 10:51 | **Tier B, asked for by the human on 2026-12-22 10:51: the hole-relaxation run at L = 17.** One cooling cycle, no reset, NV–P1 interaction set to 0, wait 100 and 200 μs, then the interaction back on and the ±X probe for the cooling ratio, and the P1 spectrum computed directly; W = 0, 5, 10; seeds 309 to 318. **Fixed by the human, 2026-12-22 10:54:** cooling at 4.0, 3.0 and 5.0 MHz; probe a full scan; no reset before or during the wait, reset at the start of the probe; 50 initial states per seed. The arm writes the plan in `plan.md` and the human approves it step by step in the arm's window; the dispatcher starts nothing | plan asked for |
 | E089 | Theorist | 2026-12-22 10:51 | Prediction for E088, to be on file before any of its data exists: the hole and the cooling ratio after 100 and 200 μs of decoupled waiting against zero wait, per W, with wrong-if lines | sent |
 
 Done so far:
