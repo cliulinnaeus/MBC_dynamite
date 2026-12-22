@@ -318,3 +318,102 @@ def spectrum(C: np.ndarray, tau: np.ndarray, omega: np.ndarray, t_window: float 
 
 def band_mask(om: np.ndarray, centre: float, half: float) -> np.ndarray:
     return (om >= centre - half - 1e-9) & (om <= centre + half + 1e-9)
+
+
+# --------------------------------------------------------------------------------------------------------------
+# Bond-resolved energies after one cycle at 4.0 MHz (notebook 02)
+# --------------------------------------------------------------------------------------------------------------
+
+BOND_DIRS = {0: os.path.join(RES, "prod_L17_pairwise_t200_Omega2.828"),        # times 0, 100, 200 us
+             5: os.path.join(RES, "cool1_pairwise_L17_W5_Oc2.828"),            # times every 2 us
+             10: os.path.join(RES, "cool1_pairwise_L17_W10_Oc2.828")}
+
+
+def load_bonds(seeds: list[int] = SWEEP_SEEDS, recompute: bool = False) -> dict:
+    """Init-averaged bond energies per realization, cached in cache/bonds.npz.
+
+    Returns {W: dict(times (n_t,), seeds (n_s,), n_init (n_s,), nv_pairs (16, 2), p1_pairs (120, 2),
+    nv_zz (n_s, 16, n_t), p1_zz (n_s, 120, n_t), p1_pm (n_s, 120, n_t))} for W in BOND_DIRS.
+    """
+    path = os.path.join(CACHE, "bonds.npz")
+    if os.path.exists(path) and not recompute:
+        out = np.load(path, allow_pickle=True)["data"].item()
+        if all(set(seeds) <= set(out[W]["seeds"].tolist()) for W in out):
+            return out
+    os.makedirs(CACHE, exist_ok=True)
+    out = {}
+    for W, d in BOND_DIRS.items():
+        acc, cnt, t, pairs = {}, {}, None, None
+        for f in glob.glob(os.path.join(d, "r*_i*.h5")):
+            m = re.match(r"r(\d+)_i(\d+)\.h5$", os.path.basename(f))
+            if not m or int(m[1]) not in seeds:
+                continue
+            r = int(m[1])
+            with h5py.File(f, "r") as h:
+                g = h["pairwise"]
+                v = np.stack([np.concatenate([g["NV-P1/ZZ"][()], np.zeros_like(g["P1-P1/ZZ"][()])]),
+                              np.concatenate([np.zeros_like(g["NV-P1/ZZ"][()]), g["P1-P1/ZZ"][()]]),
+                              np.concatenate([np.zeros_like(g["NV-P1/ZZ"][()]), g["P1-P1/pm"][()]])])
+                tt = h["times"][()]
+                pp = (g["NV-P1"].attrs["pairs"], g["P1-P1"].attrs["pairs_ZZ"], g["P1-P1"].attrs["pairs_pm"])
+            assert np.array_equal(pp[1], pp[2])
+            assert t is None or np.array_equal(tt, t), f
+            assert pairs is None or all(np.array_equal(a, b) for a, b in zip(pp, pairs)), f
+            t, pairs = tt, pp
+            acc[r] = acc.get(r, 0) + v
+            cnt[r] = cnt.get(r, 0) + 1
+        s = np.array(sorted(acc))
+        V = np.array([acc[r] / cnt[r] for r in s])                     # (n_s, 3, 136, n_t)
+        n_nv = len(pairs[0])
+        out[W] = dict(times=t, seeds=s, n_init=np.array([cnt[r] for r in s]), nv_pairs=pairs[0], p1_pairs=pairs[1],
+                      nv_zz=V[:, 0, :n_nv], p1_zz=V[:, 1, n_nv:], p1_pm=V[:, 2, n_nv:])
+    np.savez(path, data=np.array(out, dtype=object))
+    return out
+
+
+def geometry(seed: int, n_p1: int = 16, density_ppm: float = 100.0, d_min: float = 1.0e-9):
+    """Positions (L, 3), Jzz and Jpm (L, L) in MHz, box size; same construction as the simulation and as
+    notebooks/analysis/thermalization_and_isolated_spins.ipynb (spin 0 = NV)."""
+    import sys
+    if REPO not in sys.path:
+        sys.path.insert(0, REPO)
+    from EDevolution_selectedcluster import MakeInteractionMatrices, density_conversion, place_points_M_samples
+    box = (n_p1 / (density_ppm * density_conversion)) ** (1 / 3)
+    pts = place_points_M_samples(n_p1, box, d_min=d_min, M=1, seed=int(seed))[0]
+    Jpm, Jzz = MakeInteractionMatrices(pts, box)
+    return pts, Jzz * 1e-6, Jpm * 1e-6, box
+
+
+def onsite_fields(seed: int, W: float, n_p1: int = 16) -> np.ndarray:
+    """P1 onsite fields h_i (MHz), H_onsite = sum_i h_i sigma^z_i / 2; copy of
+    dynamite_simulation.generate_onsite_disorders (that module needs dynamite to import)."""
+    return np.random.default_rng(seed=seed).uniform(-W, W, size=n_p1)
+
+
+def spin_layout(seed: int, n_iter: int = 300) -> np.ndarray:
+    """2D positions (L, 2) whose distances best match the real minimum-image 3D distances (weighted SMACOF from
+    classical MDS, weights 1/r^2). Copied from spin_layout in thermalization_and_isolated_spins.ipynb."""
+    import sys
+    if REPO not in sys.path:
+        sys.path.insert(0, REPO)
+    from EDevolution_selectedcluster import min_image_displacements
+    pts, _, _, box = geometry(seed)
+    r = np.linalg.norm(min_image_displacements(pts, box), axis=-1)
+    r = r / r[r > 0].mean()
+    L = len(r)
+    J = np.eye(L) - 1.0 / L
+    vals, vecs = np.linalg.eigh(-0.5 * J @ (r ** 2) @ J)
+    X = vecs[:, -2:] * np.sqrt(np.maximum(vals[-2:], 0))
+    Wt = np.zeros_like(r)
+    off = ~np.eye(L, dtype=bool)
+    Wt[off] = r[off] ** -2
+    V = -Wt.copy()
+    V[np.diag_indices(L)] = Wt.sum(axis=1)
+    V_pinv = np.linalg.pinv(V)
+    for _ in range(n_iter):
+        D = np.linalg.norm(X[:, None] - X[None], axis=-1)
+        B = np.zeros_like(r)
+        B[off] = -Wt[off] * r[off] / np.maximum(D[off], 1e-12)
+        B[np.diag_indices(L)] = -B.sum(axis=1)
+        X = V_pinv @ B @ X
+    return X - X[0]
