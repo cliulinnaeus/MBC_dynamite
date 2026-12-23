@@ -462,8 +462,12 @@ tested in H2.
   failed at Python import with `OSError: [Errno 5]` (node I/O), rerun by the controller. States and results
   downloaded (`final_state/` and `results/hr_wait100_*`); bath energy conserved to 2e-12, NV energy to 3.5e-9, start =
   end of cycle 1 exactly. Dependants started.
+  **100 → 200 μs done 2026-12-22 20:29** (2 h 43 min): 9 × 500, 0 failed; download started 12-23.
 - [ ] **H6 Submit spectra and probes** on each waited state as soon as it exists (controller); monitor; rerun
   failed tasks.
+  Status 2026-12-23 13:37: spectra t100 7/9, t200 5/9 configs done (pair median 107 min, p90 189, max 315 of 480);
+  probes t100 100/186, t200 73/186 (~2 000 tasks running). 36 tasks failed at start with node I/O errors reading
+  the container (`cannot read file data: Input/output error`); all rerun by the controllers. ETA ~1 day.
 - [ ] **H7 Download** the results (rsync, new local names); process.
 - [ ] **H8 Analysis** (tier A): S(t_w)/S₀ and the hole statistic against t_w; T₋/T₊ and κ₊/κ₋ against ω_d and t_w,
   paired with t_w = 0; notebooks; report to you and the dispatcher. The Theorist's E089 is opened only after my
