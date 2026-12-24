@@ -468,6 +468,8 @@ tested in H2.
   Status 2026-12-23 13:37: spectra t100 7/9, t200 5/9 configs done (pair median 107 min, p90 189, max 315 of 480);
   probes t100 100/186, t200 73/186 (~2 000 tasks running). 36 tasks failed at start with node I/O errors reading
   the container (`cannot read file data: Input/output error`); all rerun by the controllers. ETA ~1 day.
+  2026-12-23 22:40: **spectra done** (18 × 500, 0 failed; downloaded to `results/hr_spec_t*`, all C finite, 2001 lags).
+  Probes t100 161/186, t200 128/186 (probe pair median 18 min, max 52).
 - [ ] **H7 Download** the results (rsync, new local names); process.
 - [ ] **H8 Analysis** (tier A): S(t_w)/S₀ and the hole statistic against t_w; T₋/T₊ and κ₊/κ₋ against ω_d and t_w,
   paired with t_w = 0; notebooks; report to you and the dispatcher. The Theorist's E089 is opened only after my
