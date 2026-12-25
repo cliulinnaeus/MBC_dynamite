@@ -60,7 +60,7 @@ comparison, a later commit. Only the `results.tsv` row E095p will be read for it
 W 10 − W 0 of the thermal (ii) share, paired: −0.000 ± 0.019, 0.024 ± 0.021, −0.007 ± 0.009, 0.009 ± 0.011,
 0.007 ± 0.008 (L = 9–13).
 
-- **The thermal states carry no narrow excess.** Their share is −0.03 to +0.01 at W = 0 and within ±0.002 at
+- **The thermal states carry no narrow excess.** Their share is −0.03 to +0.01 at W = 0 and within ±0.003 at
   W = 10, at every size, for both (i) and (ii). The infinite-wait state keeps 0.51–1.06.
 - **What the probe keeps is therefore memory beyond energy (and S_z) conservation.** None of it is the thermal
   value of the conserved quantities. The infinite-wait state differs from the thermal state only in how the
@@ -81,10 +81,10 @@ W 10 − W 0 of the thermal (ii) share, paired: −0.000 ± 0.019, 0.024 ± 0.02
 | 13 | 0 | 0.497 | 0.490 | 0.316 | 0.321 ± 0.161 | 2.23 | 1.86 | 1.31 | 1.31 |
 | 13 | 10 | 0.126 | 0.127 | 0.021 | 0.022 ± 0.006 | 1.94 | 1.72 | 1.02 | 1.02 |
 
-- **The background does not move with the wait.** Zero wait and infinite wait agree within 0.02.
+- **The background does not move with the wait.** Zero wait and infinite wait agree within 0.022.
 - **The thermal state keeps part of the background:**
   - at W = 0, about 0.5–0.7 of it (0.23–0.32 against 0.37–0.50);
-  - at W = 10, about 0.1–0.3 (0.013–0.022 against 0.06–0.15).
+  - at W = 10, about 0.1–0.2 (0.013–0.022 against 0.06–0.15).
 - K(4.0) of the thermal states is 1.21–1.31 (W 0) and 1.01–1.02 (W 10), all background.
 
 **β** (1/MHz; H in MHz as in the code), over the ten seeds:
@@ -98,7 +98,7 @@ W 10 − W 0 of the thermal (ii) share, paired: −0.000 ± 0.019, 0.024 ± 0.02
 | 13 | 0.017 (0.001–0.121) | 0.013 | 0.0022 (0.0004–0.0060) | 0.0017 |
 
 The cycle leaves the bath near infinite temperature: β ≈ 0.01–0.03 /MHz at W = 0 and 0.002 /MHz at W = 10. The
-one-temperature β at W = 0 is about 7× that at W = 10.
+one-temperature β at W = 0 is 4–10× that at W = 10 (medians).
 
 **Frobenius ratio ‖ρ_∞ − ρ_(ii)‖ / ‖ρ_∞ − 1/2ⁿ‖** over seeds:
 - W = 0: median 0.82–0.95 (range 0.32–0.996).
