@@ -65,10 +65,10 @@ Per-seed t½ of X (seeds with X(0) > 0):
     trend. By 100 µs, X is at its infinite-time value within those fluctuations (±0.1).
 - **Probe narrow excess:** falls smoothly, with **t½ = 5–7 µs at both W**.
   - 64–76 % of the fall is done by 10 µs, and 91–97 % by 30 µs.
-  - It sits at its infinite-time value by about 40 µs: f(100) − f(∞) is between −0.005 and +0.010.
+  - It sits at its infinite-time value by about 40 µs: f(100) − f(∞) is between −0.006 and +0.010.
   - **The time does not depend on W; the level does.** The probe keeps 0.50–0.53 of its zero-wait excess at
     W = 0 and 0.74–0.77 at W = 10.
-- **Probe against spectrum:** the probe keeps more and falls 10–20× more slowly than X. The probe's K(4.0) itself
+- **Probe against spectrum:** the probe keeps more and falls at least 5× more slowly than X (t½ 5–7 µs against below 1 µs). The probe's K(4.0) itself
   moves little: 2.23 → 1.86 (W 0, ten) and 1.94 → 1.72 (W 10, ten).
 - **Against E088 (L = 17, dynamite, 100 µs):** E088's probe keeps 0.44 ± 0.09 (W 0) and 0.60 ± 0.05 (W 10). The
   exact L = 13 levels (0.50, 0.74) have the same order in W and are somewhat higher at W = 10. The exact curves put
