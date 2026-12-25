@@ -87,4 +87,21 @@ and W = 10 crimson.
 
 ## Comparison with E094p (dispatcher)
 
-(Later step, after this table is committed.)
+**Prediction first opened at 18:37:02** (by `date`). That was after the table commit `7984195` (18:36:48) and its fix
+`688a1ca` (18:37:02). Prediction: `results.tsv` row E094p and `queue.md` row E094 (commit `d12f570`), for L = 9, 11,
+12, 13. L = 10 was run in addition.
+
+| line | predicted | found | verdict |
+|---|---|---|---|
+| (a) W 10 above W 0 at every size, by 0.12–0.35 | 0.12–0.35 | 0.319, 0.225, 0.266, 0.218 (L = 9, 11, 12, 13); L = 10 0.307 | holds |
+| (b) L = 13 the lowest share, or within 0.05 of it, at both W | as stated | lowest at both W (0.508, 0.727) | holds |
+| (c) the difference at L = 13 not the smallest by more than 0.05 | as stated | it is the smallest (0.218), by 0.007 below L = 11's 0.225 | holds, barely |
+
+All three lines hold, so the prediction stands.
+
+**What the lines do not show:**
+- **The difference does drift down:** 0.32 (L = 9) to 0.22 (L = 13), and 0.16 at L = 17 in dynamite. The step is
+  within the jackknife errors (0.14 at L = 9, about 0.05 from L = 11). (c) holds because L = 11 and 13 are
+  nearly equal, not because the difference is flat.
+- From L = 11 the difference is 0.22–0.27 with errors of 0.04–0.06, so flat within errors over L = 11–13. Whether
+  it shrinks toward L = 17's 0.16 cannot be told from these sizes.
