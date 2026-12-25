@@ -92,4 +92,31 @@ comparison, a later commit.
 
 ## Comparison with E096p (Theorist)
 
-(Later step, after this table is committed.)
+**Prediction first opened at 19:13:20** (by `date`). That was after the table commit `facedec` (19:13:06) and its fix
+`4cfde4b` (19:13:20). Read: `results.tsv` row E096p and `E096_theorist.md` section 4 (commit `274f33b`).
+
+| line | predicted | found | verdict |
+|---|---|---|---|
+| A, W 10: Z between K and K + 0.15 at each L; refuted if Z < 2K/3 | 0.73–0.88 at L = 13 | Z/K = 0.51, 0.51, 0.45, 0.47, 0.40 (L = 9–13); L = 13: Z = 0.29 ± 0.04 | **refuted at every L** |
+| A, W 0: Z below K; guess 0.1–0.35 at L = 13; refuted if Z ≥ K at L = 11–13 | below K | Z = 0.11, 0.11, 0.07 at L = 11–13 (K 0.61, 0.53, 0.51) | holds (below K); the guess range is missed at L = 13 (0.068 < 0.1) |
+| A: Z(W 0)/Z(W 10) < 0.5 | < 0.5 | 0.36, 0.32, 0.30, 0.29, 0.23 | holds |
+| B: t½ 3.5 µs (L = 9), 4.3 µs (L = 11); refuted if L = 9 within 15 % of L = 13 or longer | as stated | W 0: 2.9 ± 1.3, 3.5 ± 0.9 (L = 13: 5.6 ± 0.7); W 10: L = 9 not usable, L = 11 2.5 ± 1.2 (L = 13: 4.8 ± 1.6) | holds at W 0 (L = 9 is 48 % shorter than L = 13; within 0.5σ and 0.9σ of 3.5 and 4.3); not testable at W 10, L = 9 |
+
+**Reading:**
+- The mechanism "single-spin σ_z populations hold the mark at W = 10" is refuted:
+  - the configuration-diagonal state keeps only 0.40–0.51 of K at W = 10;
+  - after the wait it keeps 0.32–0.44.
+- At W = 0 the configuration populations hold about a tenth of K.
+- At both W, most of the kept level sits in coherences between configurations that the bath's own eigenstates
+  conserve: the populations of the H_B eigenstates.
+- The time line (B) agrees at W = 0, within errors too large to separate "∝ n" from other slow growth. W = 10 is
+  too noisy at L ≤ 11 to test.
+
+**The Theorist's E095 line**, read now (it is in the same section; I had kept it closed so E097 stayed blind; E095's
+table was committed at `acca808`):
+- "The thermal state carries at most 0.05 of the zero-wait narrow excess at both W and every size": **holds.**
+  Found |share| ≤ 0.028 (W = 0, L = 10, thermal (i)), and ≤ 0.003 at W = 10.
+- "… and 0.1 to 0.3 of the background excess (ln) at W = 0": **fails.**
+  - In ln terms, ln(1 + B_th)/ln(1 + B_∞) for thermal (ii) is 0.76, 0.58, 0.70, 0.62, 0.70 at L = 9–13.
+  - Taking B itself, the fraction is 0.52–0.73.
+  - The thermal state carries well over 0.3 of the W = 0 background.
