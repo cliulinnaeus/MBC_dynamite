@@ -116,4 +116,25 @@ of it is.
 
 ## Comparison with E095p
 
-(Later step, after this table is committed.)
+**Prediction first opened at 18:55:51** (by `date`). That was after the table commit `acca808` (18:55:33) and its fix
+`3eb25d2` (18:55:51). Read: `results.tsv` row E095p (dispatcher, commit `e94f845`).
+
+The Theorist's line for E095 in `E096_theorist.md` was **not read**: that file also holds the E097 prediction,
+which must stay closed until the E097 table is committed. That line is left for the dispatcher to compare.
+
+| line | predicted | found (thermal (ii); (i) the same within 0.01) | verdict |
+|---|---|---|---|
+| (a) \|thermal share\| ≤ 0.15 at L = 11, 12, 13, both W | ≤ 0.15 | ≤ 0.011 everywhere (W 0: 0.006, −0.011, −0.009; W 10: −0.001, −0.002, −0.002) | holds |
+| (b) W 0, L = 12 and 13: thermal background within 25 % of the infinite-wait background | within 25 % | L 12: 0.248 vs 0.431 (−42 %); L 13: 0.321 vs 0.490 (−34 %) | **fails** |
+| (c) W 10 agreement worse than W 0 at L = 13 | worse | W 10: 0.022 vs 0.127 (−82 %); W 0: −34 % | holds |
+
+The prediction is **wrong** on (b). The thermal state carries none of the narrow excess, as (a) said. But it also
+carries only 0.57–0.66 of the broad background at W = 0, and 0.1–0.2 at W = 10. The broad asymmetry is not all
+thermal: at W = 0 a third to two fifths of it is also memory beyond the conserved quantities, and at W = 10 most
+of it. (c) holds in the sense that the thermal part of the background is smaller at W = 10 than at W = 0.
+
+**Not foreseen:**
+- The thermal narrow excess is not merely small but zero within errors (|share| ≤ 0.03 at every size, jackknife
+  0.001–0.02).
+- The background of the infinite-wait state equals that of the zero-wait state (within 0.022). The wait removes
+  only the narrow excess and leaves the broad part.
