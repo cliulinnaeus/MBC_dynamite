@@ -121,3 +121,23 @@ at t_w = 100 μs). At 5.0 MHz the W = 0 errors are 0.11–0.18.
 - The per-seed table shows that the window dependence comes from the strongly coupled seeds, whose zero-wait excess is
   small. The weak five do not move.
 - At 3.0 MHz, W = 0 rises steadily (0.26 → 0.40). This is the only case with a steady trend, and the least precise one.
+
+## Against the dispatcher's prediction (E103p, queue.md row E103)
+
+- The table was committed as 0d1e7d7 at 2026-12-24 19:49:54.
+- queue.md row E103 and results.tsv row E103p were first opened at 19:49:57.
+- Nothing was computed after opening them. The numbers are the table's, at t_w = 100 μs.
+
+| line | prediction | found (4.0 MHz; 3.0, 5.0, mean over ω_c) | verdict |
+|---|---|---|---|
+| (a) | \|f(4–100) − f(4–200)\| ≤ 0.10 at each W | 4.0: 0.047 / 0.049 / 0.066 (W0/5/10), paired errors about 0.03–0.05. 3.0: 0.092 / 0.061 / 0.047. 5.0: 0.045 / 0.048 / 0.067. Mean over ω_c: 0.062 / 0.053 / 0.060 | **held** (3.0 MHz W = 0 is at 0.092, near the edge) |
+| (b) | W0 < W5 < W10 at windows ending at 100, 150, 200 μs | holds in the central values at all three windows and all three ω_c. W10 > W5 is resolved (2–3σ), W5 > W0 is not (difference 0.02–0.11 against errors 0.06–0.12) | **held** in the central values; the lower half is not resolved |
+| (c) | W10 − W0 in [0.08, 0.25] at 100, 150, 200 | 4.0: +0.147 ± 0.097, +0.123 ± 0.082, +0.166 ± 0.068. 3.0: +0.240, +0.189, +0.195. 5.0: +0.101, +0.091, +0.123. Mean over ω_c: +0.163, +0.134, +0.161 | **held**. The band is only about one error wide on each side, so the test is weak |
+
+**Notes.**
+- None of the three lines tests the question behind E103, i.e. whether f grows with the window. The answer to that is
+  in section 2 above: flat from 50 to 150 μs, then +0.04 to +0.06 in the last step, carried by the strongly coupled
+  seeds.
+- That is consistent with (a) but would not have been caught by it. A steady rise of 0.05 per 50 μs would also pass (a).
+- The Theorist's caution in E102 (the 100 μs shares are upper bounds on the infinite-wait level) concerns t_w, not the
+  window. E103 does not test it: f at t_w = 200 μs lies 0.01–0.05 below t_w = 100 μs at every window.
