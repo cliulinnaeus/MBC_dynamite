@@ -4129,6 +4129,96 @@ file's own stamp and are not from `date`; the stamps above are what counts.)
 - *Withdrawn:* E096's "σz holds the mark at W = 10"; its background line for E095; with it "this is not a
   colder bath" (E060, E091) is too strong at W = 0 for the background, where over half is thermal.
 
+**Added by E098 (density matrix, 2026-12-24 19:42; `reports/E098_density_matrix.md`): single pairs do not hold the kept
+level at W = 0. Populations plus one-pair exchange coherences keep 0.73 to 0.87 of it at W = 10 but only
+0.35 to 0.55 at W = 0, less at each larger size; three tight pairs add almost nothing. Removing all
+coherences between configurations lowers the kept share by the same amount at both W.** Exact, L = 9 to 13,
+ten seeds. Two predictions on file first: mine (row E098p, commit 33beeb6 19:15:33) and the Theorist's (row
+E099p, commit 85ac403 19:20:10); table fb8027f 19:39:30; mine opened 19:39:46, the Theorist's not opened by
+the arm (I compare it below).
+
+| L | K, W = 0 | Z∞ (σz only) | Z2∞ (σz + one-pair) | Z2∞/K | K, W = 10 | Z∞ | Z2∞ | Z2∞/K | (K − Z∞), W = 10 minus W = 0, paired |
+|---|---|---|---|---|---|---|---|---|---|
+| 9 | 0.740 | 0.104 | 0.360 ± 0.049 | 0.49 | 1.059 | 0.413 | 0.921 ± 0.128 | 0.87 | +0.010 ± 0.133 |
+| 10 | 0.617 | 0.076 | 0.337 ± 0.042 | 0.55 | 0.924 | 0.402 | 0.789 ± 0.059 | 0.85 | −0.019 ± 0.063 |
+| 11 | 0.612 | 0.073 | 0.258 ± 0.035 | 0.42 | 0.837 | 0.303 | 0.688 ± 0.026 | 0.82 | −0.004 ± 0.037 |
+| 12 | 0.531 | 0.066 | 0.241 ± 0.034 | 0.45 | 0.797 | 0.306 | 0.644 ± 0.039 | 0.81 | +0.025 ± 0.030 |
+| 13 | 0.508 | 0.043 | 0.180 ± 0.035 | 0.35 | 0.727 | 0.235 | 0.530 ± 0.035 | 0.73 | +0.026 ± 0.043 |
+
+Only the three pairs of largest |Jpm| kept, L = 13: 0.085 (W = 0) and 0.336 (W = 10), against Z∞ of 0.043
+and 0.235. The off-diagonal part probed on its own (identity/2ⁿ + O∞): 0.34 to 0.44, which is 0.12 to
+0.29 below K − Z∞ at 4 to 12 paired errors.
+
+![E098 which coherences](figures/E098_coherences.png)
+
+*Left: K (filled), Z∞ (crosses), Z2∞ (open squares) against L. Right: K − Z∞ (filled) and the off-diagonal
+part probed on its own (open diamonds). Navy W = 0, crimson W = 10; ten seeds pooled, jackknife error bars.*
+
+**Dispatcher's reading.** Supported; two of my three lines and the Theorist's main line fail.
+- Left panel: the crimson squares run 0.14 to 0.20 under the crimson filled curve. The navy squares lie far under the navy filled curve, less than half way up from
+  the crosses, and the gap does not close with size (K − Z2∞ = 0.29 to 0.38, 6 to 14 paired errors). **At
+  W = 0 more than half of the kept level sits in coherences between configurations that differ on four or
+  more spins**, and that share grows with size (Z2∞/K 0.49, 0.55, 0.42, 0.45, 0.35). **My line (c), "at
+  least 0.75 K at both W", fails** (all of W = 0; W = 10 at L = 13 by 0.02). **The Theorist's line (c),
+  "at least 0.8 K, refuted below 0.65 K at two of three sizes", is refuted at W = 0** at all three sizes.
+  Logged `discard`.
+- Few tight pairs: in the Theorist's statistic the three pairs of largest |Jpm| give 0.09 (W = 0) and
+  0.21 (W = 10) of K − Z∞ at L = 13 (0.1 and 0.27 at L = 11). Its line (d), "at most half",
+  holds, but for a reason it did not give: all pairs together give only 0.29 (W = 0) and 0.6
+  (W = 10) of it at L = 13.
+- Right panel: the two filled curves lie on each other at every size (paired difference within one error,
+  at most 0.026): **my line (a) holds**. The diamonds lie below them by 0.12 to 0.29: **my line (b),
+  additivity, fails at every point.** So "kept level = a W-blind part + a σz part" is not a decomposition
+  of the probe signal; the narrow excess is a ratio of rates and the two parts of the state interact in
+  it. What stands is the operational statement: cutting the coherences between configurations lowers the
+  kept share by the same amount with and without disorder, and the disorder's extra kept share is all in
+  the σz populations. The diamonds themselves agree between the two W from L = 12 (0.34, 0.35; 0.34, 0.37).
+
+**Where this leaves the mechanism.** Not thermal (E095), not σz populations (E097), not single pairs at
+W = 0 and not a few tight pairs at either W (E098). At W = 10, σz populations plus one-pair coherences
+carry three quarters or more. At W = 0 the holder is many-spin and gets more so with size. **Limits:**
+L ≤ 13; shares of cut states do not add; the sizes share their seeds.
+
+**Added by E100 (dynamite, 2026-12-24 19:42; `reports/E100_dynamite.md`; notebook
+`notebooks/analysis/master_data_analysis/05_bond_exchange_after_cycle.ipynb`): at L = 17 one cooling cycle
+marks the same P1 bonds whether it runs at 3.0, 4.0 or 5.0 MHz; there is no switch-on where a bond's
+exchange splitting crosses the cooling frequency.** Exchange correlation c_ij = ⟨σxσx + σyσy⟩/2 of all 120
+P1 bonds on saved states after one cycle, ten seeds × 20 states, W = 0, 5, 10; weight (bᵢ − bⱼ)² from the
+Theorist's matrix element. The Theorist's lines were on file first (commit 85ac403 19:20:10; table e667a7e
+19:35:27; opened 19:39:01; comparison ce54b5f). Noise floor per bond and seed 5.5 × 10⁻⁴; marked bonds
+reach 0.01 to 0.15.
+
+| group by 2\|J±\| | weighted sum at 5.0 MHz over 3.0 MHz, W = 0 | W = 5 | W = 10 |
+|---|---|---|---|
+| below 2.5 MHz | 1.33 ± 0.12 | 1.46 ± 0.23 | 1.35 ± 0.02 |
+| 3 to 5 MHz (predicted: at least 2) | 1.19 ± 0.31 | 1.41 ± 0.47 | 1.26 ± 0.17 |
+| above 5 MHz | 3.1 ± 2.1 | 2.39 ± 0.66 | 2.82 ± 0.89 |
+
+![E100 bond exchange correlation against exchange splitting](figures/E100_bond_exchange.png)
+
+*Every P1 bond of every seed: weighted exchange correlation (bᵢ − bⱼ)²|c_ij| against the bond's exchange
+splitting 2|J±|. Large navy: cooled at 3.0 MHz; crimson: 4.0; small blue: 5.0. Dashed lines at 3, 4,
+5 MHz; grey band: the same quantity on the initial states (10th to 90th percentile).*
+
+**Dispatcher's reading.** Supported for what it denies; it does not say what holds the kept level.
+- In both panels the three colours sit inside one another, bond by bond: a bond high for one cooling
+  frequency is high for the others. Nothing changes at the dashed lines: bonds to their right are not
+  lower for the navy points (3.0 MHz) than for the blue ones. The largest values sit at splittings of 0.3
+  to 1 MHz, far below the cooling frequency. Most of the cloud is inside the grey band, so only the upper
+  few tens of bonds carry information.
+- Numbers: the 3 to 5 MHz group rises by 1.2 to 1.4 from 3.0 to 5.0 MHz, no more than the weak bonds; a
+  factor 2 is excluded at 2.6 errors (W = 0) and 4.4 (W = 10). Two bonds at 3.8 and 4.0 MHz hold 60 to
+  70 % of their 5.0 MHz value already at 3.0 MHz, where the Theorist's rule says they cannot be burned.
+  **The Theorist's two lines are refuted** (logged `discard`); its line "bonds above 5 MHz carry less than
+  a quarter at 4.0 MHz" holds (0.07 to 0.25 %), because close pairs have a small weight, not a small c.
+- Added by the arm after it opened the prediction, so not blind: the same bond is the largest at 3.0 and
+  5.0 MHz in 7 to 9 of 10 seeds, rank correlation 0.85 to 0.92. One bond behaves as the pair rule says:
+  seed 315, 5.07 MHz, c = 0.014, 0.049, 0.151 at 3, 4, 5 MHz.
+- **Limits:** the weighted sums are carried by two seeds with a P1 next to the NV (313, 316: 74 to 85 % of
+  the weak-bond sum); 20 of 50 states per seed; the state is taken at the end of the cycle with the NV
+  still attached, and c_ij is not the quantity the probe reads. It refutes "a cycle writes pair states
+  selected by resonance with the cooling frequency", which E098 refutes from the other side at L ≤ 13.
+
 ## Prior work: what is already known (Theorist, E015 and E016, 2026-12-16)
 
 Reading, not a test. Four papers read in full by the Theorist from the arXiv versions; eleven more references
