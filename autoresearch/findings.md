@@ -3974,6 +3974,30 @@ out moves the pooled share by at most 0.03 from L = 10. The share at W = 10, L =
 error. The spectral mark's share is noisy and shows no trend with size. Whether the kept level is what
 energy conservation alone would leave, or memory beyond it, is asked in E095.
 
+**The Theorist's proposal after E094 (E096, 2026-12-24 18:44; `reports/E096_theorist.md`; a guess with tests, not a
+finding).** Written without any E095 output (file stamp 18:44:18, no E095 file on disk then).
+- *What holds the kept level:* the cycle moves population on local two-level transitions at the cooling
+  frequency; the probe keeps the part of those populations that the bath alone conserves: single-spin σz
+  populations at W = 10; at W = 0 either σz populations in the frozen fields of neighbours or the internal
+  states of tight pairs.
+- *The time:* 5 to 7 μs is the inverse of the probe peak's own width (0.03 to 0.04 MHz, set by the NV–P1
+  coupling), so it belongs to the read-out and not to the bath; that is why it does not depend on W.
+- *Size:* not the 16/n rescaling of the couplings (K19 and K15 go the other way), so the number of spins.
+  A fit, not derived: share = c_W (n/12)^(−γ), γ = 0.90 ± 0.32 and 0.82 ± 0.19; at L = 19 and 21 it gives
+  0.35, 0.31 (W = 0) and 0.52, 0.48 (W = 10). Infinite size: zero at W = 0 if the bath thermalizes; zero
+  at W = 10 "two to one", a floor up to 0.3 not excluded. **From L = 17 to 21 the share would move by about
+  one error bar, so a larger cluster size will not decide it.**
+- *The constant ratio 0.7:* the Theorist states that its mechanism does not give it (it predicts a ratio
+  falling with size) and reads the constancy as the size loss sitting on the NV side, the same at both W.
+- *Lines that can fail, on file before data (row E096p):* **Test A**, zero the off-diagonal elements of the
+  bath state in the σz configuration basis in place of the wait, share Z of the narrow excess: at W = 10
+  between K and K + 0.15 at each size (refuted below 2K/3); at W = 0 below K, guess 0.1 to 0.35 at L = 13
+  (refuted if Z ≥ K at L = 11 to 13). **Test B**, half-time of the probe's fall 3.5 μs at L = 9 and 4.3 μs
+  at L = 11 (refuted if L = 9 is within 15 % of L = 13 or longer). **For E095:** the thermal state carries
+  at most 0.05 of the narrow excess at both W and every size.
+- *Withdrawn by the Theorist:* E091's slow 1/t tail, "half by 3 μs", the conversion bet, the second
+  candidate for the uniform probe share; E089's "same share at W = 5 and 10" for the probe.
+
 ## Prior work: what is already known (Theorist, E015 and E016, 2026-12-16)
 
 Reading, not a test. Four papers read in full by the Theorist from the arXiv versions; eleven more references
