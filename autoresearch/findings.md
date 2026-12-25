@@ -3929,6 +3929,51 @@ both W" holds. **Limits:** one size; L = 14 does not fit 30 minutes and W = 5 ha
 The level is lower at L = 17 than at L = 13 at both W (0.44 against 0.51, 0.60 against 0.74), in line with
 K15's fall with size; how the level and its W difference move with size is asked in E094.
 
+**Added by E094 (density matrix, 2026-12-24 18:39; `reports/E094_density_matrix.md`): the level the probe keeps falls
+with size at both W, and W = 0 keeps 0.7 of what W = 10 keeps at every size from L = 9 to L = 17.** Exact,
+the E092 run with waits 0, 100 μs and infinity, L = 9 to 13, ten seeds, errors by jackknife over the seeds
+(paired for the difference). My prediction was on file first (row E094p, commit d12f570 18:33:23; table
+7984195 18:36:48; the arm states it opened the prediction at 18:37:02; comparison f1d5487).
+
+| L | share kept at infinite wait, W = 0 | W = 10 | W = 10 minus W = 0 (paired) | W = 0 over W = 10 |
+|---|---|---|---|---|
+| 9 | 0.740 ± 0.076 | 1.059 ± 0.140 | 0.319 ± 0.138 | 0.70 |
+| 10 | 0.617 ± 0.058 | 0.924 ± 0.041 | 0.307 ± 0.085 | 0.67 |
+| 11 | 0.612 ± 0.075 | 0.837 ± 0.030 | 0.225 ± 0.060 | 0.73 |
+| 12 | 0.531 ± 0.046 | 0.797 ± 0.036 | 0.266 ± 0.043 | 0.67 |
+| 13 | 0.508 ± 0.056 | 0.727 ± 0.032 | 0.218 ± 0.056 | 0.70 |
+| 17 (E090, dynamite, 100 μs) | 0.44 ± 0.09 | 0.60 ± 0.05 | 0.16 ± 0.07 | 0.73 |
+
+![E094 share kept against size](figures/E094_level_vs_L.png)
+
+*Share of the probe's narrow excess kept at infinite wait against L. Navy W = 0, crimson W = 10; thick with
+dots: ten seeds pooled, jackknife error bars; thin: the five weakly coupled seeds; open diamonds: the
+L = 17 cluster run at 100 μs (E090).*
+
+**Dispatcher's reading.** Supported, with one line of my prediction holding only by 0.007. Both thick
+curves go down at every step but one (navy, 10 to 11, flat), the crimson curve stays above the navy one by
+more than the error bars from L = 10 on, and the diamonds at L = 17 lie below the L = 13 points at both W.
+The thin lines follow the thick ones, so the fall is not carried by the strongly coupled seeds.
+What I computed from the table (not in the report):
+- **The ratio of the two shares does not move:** 0.70, 0.67, 0.73, 0.67, 0.70 at L = 9 to 13 and 0.73 at
+  L = 17. So the difference shrinks (0.32 to 0.22 to 0.16) only because both shares shrink; disorder
+  multiplies the kept level by a fixed factor of about 1.4. My line (c), "the difference does not shrink
+  with size", holds by its letter (L = 13 is the smallest difference by 0.007, allowed 0.05) and is wrong
+  in spirit; the statement that survives is the constant ratio.
+- **The fall slows.** A straight line in L through L = 9 to 13 gives 0.28 ± 0.12 and 0.47 ± 0.08 at L = 17;
+  found 0.44 ± 0.09 and 0.60 ± 0.05, above the line at both W. A straight line in 1/L gives 0.38 ± 0.08
+  and 0.58 ± 0.06, in agreement. Its value at infinite size is 0.01 ± 0.21 (W = 0) and 0.08 ± 0.17
+  (W = 10): **these sizes cannot tell a level that goes to zero from one that stops at 0.2.** (The fit
+  errors treat the sizes as independent, and they share seeds.)
+- 100 μs equals infinite wait from L = 10 on (within 0.03), so the L = 17 value at 100 μs can be set beside
+  the infinite-wait values.
+
+**Limits.** The L = 17 points come from the other code with 50 random initial states and a wait of 100 μs,
+not infinity. Nine of 100 per-seed shares are undefined (zero-wait excess below 0.02); leaving those seeds
+out moves the pooled share by at most 0.03 from L = 10. The share at W = 10, L = 9 is above 1 within its
+error. The spectral mark's share is noisy and shows no trend with size. Whether the kept level is what
+energy conservation alone would leave, or memory beyond it, is asked in E095.
+
 ## Prior work: what is already known (Theorist, E015 and E016, 2026-12-16)
 
 Reading, not a test. Four papers read in full by the Theorist from the arXiv versions; eleven more references
