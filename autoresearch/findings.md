@@ -3844,6 +3844,52 @@ is nearly the same from seed to seed and the spectral share is not, as it said; 
 is asked of the arm in E093. Per seed the share rises with W in each of the five (309: 0.64, 0.72, 0.80;
 310: 0.44, 0.51, 0.68; 312: 0.29, 0.44, 0.64; 315: 0.40, 0.49, 0.66; 317: 0.32, 0.45, 0.66 at W = 0, 5, 10).
 
+**Added by E093 (dynamite, 2026-12-24 18:26; `reports/E093_dynamite.md`): three checks on the run's data. The probe share
+is the same from seed to seed at W = 10 and the spectral share is not; nearer control windows do not close
+the gap between the two; the bath's energy terms hardly move during the wait.** The Theorist's lines were on
+file first (row E091p, commit 2c3bc87 18:07; table ec32589 18:24:37; the arm states it opened them at
+18:24:40; comparison 9a59ff8).
+
+1. *Per seed, W = 10, five weakly coupled seeds, 100 μs.* Probe share ln K(t_w)/ln K(0): 0.67 to 0.88,
+   standard deviation 0.06 at each cooling frequency (310 and 317 at 4.0 MHz: 0.73 and 0.70). Spectral share
+   of the same seeds: 0.14 to 0.76, standard deviation 0.19 to 0.27. Correlation between the two +0.27 to
+   +0.53. The Theorist's line (at least 0.6 in both 310 and 317) holds. The sameness is a W = 10 property:
+   the probe share runs from 0.06 to 0.72 at W = 0 and from −0.24 to 0.79 at W = 5.
+2. *Control windows nearer the mark.* At W = 10 and 100 μs the spectral share is 0.45 to 0.51 with controls
+   at ±1 MHz, 0.38 to 0.42 at ±0.5 and 0.35 to 0.40 at ±0.3. It falls as the controls move in; it does not
+   rise to the probe's 0.6 to 0.75. The Theorist's second candidate (the tilt leaking into the statistic)
+   is refuted.
+3. *Energies across the wait* (the wait recorded one step of 100 μs, so values at 0, 100, 200 μs only, and
+   no bond-resolved energies). Change from 0 to 200 μs at 4.0 MHz, next to what the cycle removed:
+
+| W | flip-flop: cycle, then wait | Ising: cycle, then wait | onsite: cycle, then wait |
+|---|---|---|---|
+| 0 | −0.222, +0.0066 ± 0.0031 | −0.806, −0.0066 ± 0.0031 | none |
+| 5 | −0.156, +0.0141 ± 0.0066 | −0.380, −0.0170 ± 0.0082 | −0.431, +0.0029 ± 0.0055 |
+| 10 | −0.068, +0.0023 ± 0.0041 | −0.136, +0.0023 ± 0.0049 | −0.440, −0.0046 ± 0.0030 |
+
+   (MHz, mean over ten seeds.) At W = 0 and 5 the flip-flop term gets back 2 to 8 % of what the cycle took,
+   within the first 100 μs, out of the Ising term. At W = 10 no term moves beyond its error.
+
+![E093 three checks](figures/E093_checks.png)
+
+*(a) Probe share against spectral share per seed, W = 10, 100 μs, three cooling frequencies; the diagonal
+is equality. (b) Spectral share against the distance of the control windows, 4.0 MHz; grey band: the probe
+share at W = 10. (c) Change of the three bath energy terms over the 200 μs wait, 4.0 MHz.*
+
+**Dispatcher's reading.** Supported, each panel for one statement. (a) The points form a flat band at 0.7
+to 0.9 across spectral shares from 0.15 to 0.75; all but two lie above the diagonal. Five seeds, three
+frequencies that share them. (b) The crimson line stays below the grey band at every control distance and
+slopes down to the left; at W = 0 and 5 the error bars at ±0.3 MHz are as long as the values. (c) Bars of
+0.005 to 0.017 MHz where the cycle removed 0.07 to 0.8 MHz: over 200 μs with the NV detached the bath does
+not move its energy back between its terms by more than a few percent. **What this does to the Theorist's
+account:** its bet that the fall of the spectral tilt is flip-flop energy being paid back from the onsite
+or Ising terms fails where the tilt falls most, at W = 10 (tilt down to 0.13 to 0.56 of its size, total
+flip-flop energy unmoved); logged as `discard`. Whether the flip-flop energy moves away from the bonds next
+to the NV at fixed total cannot be said from this run: no bond-resolved energies were recorded in the wait.
+The gap between what the probe keeps and what the spectrum keeps stands and is not a matter of where the
+control windows sit.
+
 ## Prior work: what is already known (Theorist, E015 and E016, 2026-12-16)
 
 Reading, not a test. Four papers read in full by the Theorist from the arXiv versions; eleven more references
