@@ -86,3 +86,37 @@ W = 0: 1.88 / 1.70 / 1.69 (3.0), 2.94 / 2.50 / 2.48 (4.0), 5.1 / 4.0 / 4.0* (5.0
   sweep block-E states (equal to the December states to 1e-13, F2). The July W = 10 states were not compared with
   them state by state here; the paired change at that point assumes they are the same trajectories (same seeds,
   protocol and reset policy). Its Δ (−0.183 ± 0.013) is in line with 3.0 and 5.0 at W = 10.
+
+## Comparison with the Theorist's prediction (E089), written after the table above was committed (211e1da)
+
+Computed with E089's own statistics (weak five 309, 310, 312, 315, 317 pooled; control windows ±1 MHz; K = tail
+ratio on resonance over the median at |ω_d − ω_c| ≥ 0.06 MHz). Script `scripts/ar_E088_vs_E089.py`, numbers
+`E088_vs_E089_numbers.json`. Errors: jackknife over seeds, paired across t_w.
+
+**Exact statements:** bath energy constant in the wait — **held** (to 2e-12).
+
+| Line | Predicted | Found (W = 10; W = 5 where read) | Verdict |
+|---|---|---|---|
+| S1 P(t_w) | 0.25–0.6 at W = 5, 10 | W = 10: 0.51, 0.45, 0.47 (t_w = 100; ω_c = 3, 4, 5), 0.43, 0.39, 0.39 (200), errors 0.04–0.12; W = 5: 0.34, 0.38, 0.31 / 0.30, 0.40, 0.19 ± 0.06 | **held** (one W = 5 value below the range, above the 0.15 refutation) |
+| S2 n₋, n₊ fall alike | each 0.25–0.6 | W = 10: 0.58/0.49, 0.40/0.48, 0.77±0.34/0.18±0.11 (100); none differ by 3 errors. W = 5, 5.0: n₋(0) ≈ 0, not readable | **held** |
+| S3 mark stays in place, same sign | dip −ω_c, peak +ω_c | signs kept at W = 5, 10 except W = 5, 5.0 (n₋(0) = −0.017) | **held** |
+| S4 P(100) − P(200) | 0, below 0.05 | W = 10: +0.081 ± 0.024 (3.0), +0.06 ± 0.06, +0.08 ± 0.11 | **held by its wrong-if (< 0.15)**, but one 3.4σ fall at W = 10, 3.0 |
+| S5 P(W10) − P(W5) | 0 within 0.25 | −0.01 to +0.21 | **held** |
+| S6 broad tilt relative to zero wait | 0.85–1.1, wrong if < 0.7 | W = 0: 0.49–0.66; W = 5: 0.23–0.33; W = 10: 0.13–0.56 | **wrong.** The tilt read at the control windows falls by a third to nearly all, although the bath energy is conserved exactly |
+| T1 peak survives | W = 5, 10 yes; W = 0 no peak before or after | yes at every ω_c (K = 1.31–1.47 at W = 10, 1.11–1.15 at W = 5). **W = 0 has a peak at zero wait** (ten-seed narrow excess 0.20–0.22 ± 0.04; weak-five K₀ = 1.12–1.15), and it falls as the others (ln K ratio 0.44–0.60) | **held at W = 5, 10; premise wrong at W = 0** |
+| T2 ln K(t_w)/ln K(0) | 0.25–0.6, wrong if ≥ 0.85 | W = 10: 0.71, 0.73, 0.76 (100), 0.68, 0.71, 0.74 (200), ± 0.02–0.03; W = 5: 0.50–0.61 | **outside the range at W = 10, not refuted** |
+| T3 [ln K ratio]/P | 1 ± 0.35, wrong if outside 0.5–1.6 by 3 errors | 1.39, 1.60, 1.63 (100), 1.58, 1.79, 1.87 (200), errors ≈ 0.3–0.4 | **missed (all above 1.35), not refuted**: the probe keeps more of its mark than the bare spectrum |
+| T4 off-resonance level, Δ ln | 0 within 0.1 (0.2 at W = 0) | −0.023 to +0.004 | **held** |
+| T5 peak position and width | at ω_c, width unchanged | at ω_c; 3 points above half height before and after, every case | **held** |
+| T6 Δ ln K, 100 vs 200 μs | 0, wrong if > 3 errors at W = 10 | +0.010 ± 0.001, +0.008 ± 0.002, +0.014 ± 0.003 (paired) | **wrong by its criterion**; small (2–4 % of ln K(0)): a slow part keeps falling |
+| T7 plateau ratio, strong five | flat in ω_d; excess keeps ≥ 2/3 | flat (on − off ≤ 0.013 after the wait); excess kept 0.78–0.97 (W = 0), 0.52–0.68 (W = 5), 0.48–0.60 (W = 10) | **flatness held; size wrong at W = 5, 10** (one value, W = 10, 3.0, 200 μs, below the even-odds half line) |
+| Order P(3.0) ≤ P(4.0) ≤ P(5.0) | 0.3, 0.4, 0.5 | flat: 0.51, 0.45, 0.47 (W = 10, 100) | **not seen; not refuted** |
+| Seed 318 peak falls as the five | guess | K 1.45 → 1.22 (4.0), 1.97 → 1.43 (5.0); 3.0 undefined at zero wait | **held** |
+| Share of 315 above 312 | weak guess | 0.63 vs 0.44 (4.0), 0.71 vs 0.22 (3.0), 0.76 vs 0.14 (5.0) | **held** |
+
+**The surprise of section 4** (probe peak whole at W = 10, T2 ≥ 0.85) **did not happen**, but the probe sits between
+the two readings of section 2: it keeps 0.68–0.76 of ln K where the spectrum keeps 0.39–0.51.
+
+**Section 2's central number held:** the share of the narrow spectral mark that survives is 0.4–0.5 at W = 10 and
+0.3–0.4 at W = 5, the same at both waits within 0.1. Not predicted: the broad tilt does not survive (S6), the probe
+peak keeps more than the spectrum (T3), and a small slow decline continues from 100 to 200 μs (T6, S4 at 3.0).
