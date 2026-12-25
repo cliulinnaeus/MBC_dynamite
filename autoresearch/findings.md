@@ -4290,6 +4290,71 @@ Navy W = 0, green W = 5, crimson W = 10; filled: wait of 100 μs; open: 200 μs;
   Heisenberg time at L = 17, so a flat answer is expected under both readings of the kept level; E101
   makes that test at L ≤ 13.
 
+**Added by E101 (density matrix, 2026-12-24 20:12; `reports/E101_density_matrix.md`): every share kept quoted so far
+was measured where the probe's tail window ends at the cycle length, and there the narrow excess has a
+bump. Away from that match the kept level at L = 13 is 0.40 to 0.45 (W = 0) and 0.61 to 0.63 (W = 10), does
+not depend on the probe window (25 to 800 μs) or the cycle length (50 to 400 μs), and does not follow the
+bath's level spacing.** Exact, L = 11 to 13, ten seeds; every cycle length probed at every window end.
+Predictions on file first: mine (row E101p, commit f7f7e72 19:43:13) and the Theorist's (row E102p, commit
+acdce99 19:48:14); table 45ec576 20:10:43; both opened 20:10:45; comparison 42fbe49.
+
+| L = 13, cycle 200 μs, window ends at | 25 | 50 | 100 | **200** | 400 | 800 μs |
+|---|---|---|---|---|---|---|
+| K, W = 0 | 0.40 ± 0.11 | 0.45 ± 0.07 | 0.45 ± 0.06 | **0.51 ± 0.06** | 0.42 ± 0.06 | 0.40 ± 0.06 |
+| K, W = 10 | 0.62 ± 0.06 | 0.63 ± 0.05 | 0.62 ± 0.05 | **0.73 ± 0.03** | 0.61 ± 0.05 | 0.62 ± 0.05 |
+| zero-wait narrow excess, W = 0 / W = 10 | 0.19 / 0.33 | 0.32 / 0.44 | 0.45 / 0.49 | **0.73 / 0.81** | 0.47 / 0.47 | 0.46 / 0.48 |
+
+| L = 13, K where the window ends at the cycle length T | T = 50 | 100 | 200 | 400 μs | off the match |
+|---|---|---|---|---|---|
+| W = 0 | 0.67 ± 0.04 | 0.57 ± 0.05 | 0.51 ± 0.06 | 0.49 ± 0.05 | 0.40 to 0.46 |
+| W = 10 | 0.82 ± 0.03 | 0.76 ± 0.04 | 0.73 ± 0.03 | 0.72 ± 0.03 | 0.61 to 0.63 |
+
+![E101 kept level against the probe window and the cycle length](figures/E101_times.png)
+
+*Left: K against the end of the probe's tail window for a cycle of 200 μs. Right: K against the cycle
+length with the window ending at 200 μs. Navy W = 0, crimson W = 10; dotted triangles L = 11, dashed
+squares L = 12, solid dots L = 13 (jackknife error bars). Ticks at the bottom left: the Heisenberg time
+1/Δ at L = 13.*
+
+**Dispatcher's reading.** Supported, and it changes how K19 and its additions must be read.
+- Both panels show the same thing: all six curves are flat except for one peak at 200 μs, where the
+  window end and the cycle length coincide. The peak is in every curve, both W, all three sizes. The arm's
+  table shows it moves with the cycle length (at 50 μs for a 50 μs cycle, and so on), so it is tied to the
+  match and not to 200 μs. The zero-wait excess rises there by 1.5 to 2.3 and K by 0.09 to 0.24. Nobody
+  predicted it. **The other code saw the same step at L = 17 before this result:** in E103 the share was
+  flat for windows ending at 50 to 150 μs and stepped up by 0.04 to 0.06 at 200 μs (W = 5, 10), which the
+  dynamite arm listed under "does not fit". That is the independent check. It is probably the echo at
+  t = T known from the reset-echo runs; that identification is mine and untested.
+- **What must be corrected.** K19's 0.44, 0.49, 0.60 at L = 17 and every exact K of E092 to E098 are
+  matched-window values. Off the match:
+
+  | | L = 11 | L = 12 | L = 13 | L = 17 (E103, windows to 100, 150 μs; wait 100 μs) |
+  |---|---|---|---|---|
+  | W = 0 | 0.47 to 0.52 | 0.41 to 0.42 | 0.40 to 0.45 | 0.39 to 0.43 (± 0.09 to 0.11) |
+  | W = 10 | 0.62 to 0.70 | 0.64 to 0.66 | 0.61 to 0.63 | 0.54 to 0.55 (± 0.07) |
+
+  **Off the match the kept level at W = 0 is about 0.4 from L = 12 to L = 17, with no fall inside the
+  errors; at W = 10 it goes from about 0.65 to 0.55.** The fall with size of E094 (0.61 to 0.51 from L = 11
+  to 13, then 0.44 at L = 17) was in good part the bump getting smaller with size (about +0.14 at L = 11,
+  +0.10 at L = 13, +0.01 to +0.06 at L = 17). The "1/L" fit and the constant ratio 0.7 of my E094 reading
+  were made on matched values and must be redone off the match with L = 9 and 10 (asked of the arm). The
+  order in W and the statements "not thermal", "not σz populations", "not single pairs at W = 0" were all
+  made at the match; they need the same check before they are carried over (E105).
+- **The level-resolution reading is not supported.** Off the match K does not rise with the window from
+  25 to 800 μs (my line (a) holds: 0.035 and 0.012 between 100 and 400 μs) and does not move with the
+  cycle length; the Heisenberg time grows fourfold from L = 11 to 13 while the wait at which the fall is
+  90 % done goes from 17 to 21 μs (W = 0) and 50 to 40 μs (W = 10). The kept level behaves as local
+  structure. The Theorist's Heisenberg times (300 and 157 μs at L = 13) are confirmed in its 2π convention.
+- **Lines that fail (logged `discard`):** my (b), "K falls by 0.05 to 0.30 from a 100 to a 400 μs cycle"
+  (found 0.046 and 0.008); my (c) as written, with the Heisenberg time as 1/spacing in the code's units
+  (21 μs against 15.8, 40 against 8.3; it holds with 2π, so the line was badly posed). The Theorist's
+  cycle-length range is missed in the same way, and its 90 % time fails at W = 10 (40 to 50 μs against 12
+  to 30).
+
+**Limits.** L ≤ 13 for the exact part. The L = 17 off-match values come from the other code at a wait of
+100 μs, with errors of 0.07 to 0.11. At W = 0 off the match there is a drift down with size (0.47, 0.42,
+0.40 at the 800 μs window) of less than one error per step.
+
 ## Prior work: what is already known (Theorist, E015 and E016, 2026-12-16)
 
 Reading, not a test. Four papers read in full by the Theorist from the arXiv versions; eleven more references
