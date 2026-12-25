@@ -160,3 +160,33 @@ S = Σ (b_i − b_j)² |c_ij| (MHz²), pooled over 10 seeds. S_signed uses c_ij 
 - In the pooled sums, two seeds with a P1 next to the NV (313, 316) carry most of S.
 - Not resolved: the unweighted Σ|c| in the < 2.5 MHz group at W = 10 is within two noise floors. With 20 states per
   seed the per-bond floor (5.5 × 10⁻⁴) is comparable to |c| for most of the 113–119 weak bonds.
+
+## Against the Theorist's prediction (E099p, `E099_theorist.md` section 5)
+
+- The table was committed as e667a7e at 2026-12-24 19:35:27.
+- `E099_theorist.md` and results.tsv row E099p were first opened at 19:39:01.
+- One check was added afterwards, for the prediction's own refutation clause: whether the same bonds carry S at 3.0
+  and at 5.0 MHz. It is `overlap_3_5` in `ar_E100_bonds.py` / `E100_numbers.json`.
+
+| E099p line | prediction | found | verdict |
+|---|---|---|---|
+| 3 < 2\|J±\| < 5 MHz | weighted Σ(b_i − b_j)²\|c_ij\| at least 2× larger at 5.0 than at 3.0, most clearly at W = 0 | S(5.0)/S(3.0) = 1.19 ± 0.31 (W0), 1.41 ± 0.47 (W5), 1.26 ± 0.17 (W10). Per-seed medians 1.28–1.42; no seed group reaches 2 in the median. 2 is excluded at 2.6σ (W0) and 4.4σ (W10). W0 is the least clear, not the most | **refuted** |
+| same group, "cannot be burned at 3.0" | bonds above ω_c are not burned | at 3.0 MHz the 3.8–4.0 MHz bonds (311 (1, 15), 314 (7, 9)) hold 60–70 % of their 5.0 MHz c_ij | **refuted** |
+| 2\|J±\| < 2.5 MHz | change < 30 % between 3.0 and 5.0 | S5/S3 = 1.33 ± 0.12 (W0), 1.46 ± 0.23 (W5), 1.35 ± 0.02 (W10). Per-seed medians 1.18–1.30; unweighted Σ\|c\| 0.96 ± 0.15 and 1.20 ± 0.09 | **borderline**: inside within 1σ at W0 and W5; outside at W10 (2.5σ above 1.30) |
+| at 4.0: 2\|J±\| > 5 MHz | < 1/4 of Σ(b_i − b_j)²\|c_ij\| | 0.25 %, 0.25 %, 0.07 % pooled; one seed (315) reaches 0.35–0.42 | **held**, by a factor of 100. The cause is the small weight (b_i − b_j)² of close pairs, not a small c |
+| refutation clause (a) | "the same bonds carry the change at 3.0 and at 5.0" refutes | the same bond has the largest S at both ω_c in 8/10 (W0), 9/10 (W5), 7/10 (W10) seeds. The top five overlap in 2–5 bonds (median 4). The rank correlation of the bonds' S between 3.0 and 5.0 is 0.85–0.92 (median per seed) | **met: by its own clause, the mechanism is refuted** |
+| refutation clause (b) | the strongest bond of each seed carries most of S at 4.0 | ≤ 0.07 % | not met |
+
+**Notes.**
+- **What the data show instead.** Cooling at any of the three frequencies marks mostly the same bonds: low-splitting
+  bonds (< 1.1 MHz) with a spin next to the NV, plus a few 3.8–5.1 MHz bonds. A higher ω_c raises their |c_ij| by
+  20–50 % rather than switching new bonds on.
+- **The one bond that behaves like the mechanism.** Seed 315 (7, 10) at 5.07 MHz: c = 0.014 → 0.049 → 0.151 as ω_c goes
+  3 → 4 → 5 MHz at W = 0, i.e. ×11 as ω_c approaches its splitting. Its weight is small, so it does not move the
+  group sums. It is the only bond resonant within 0.1 MHz of a cooling frequency.
+- **Limit of this test.** Per bond and seed, the noise floor of c (5.5 × 10⁻⁴ at 20 states) hides any change in most
+  of the 113–119 weak bonds. The verdicts above rest on the weighted sums and the few strong bonds, which are 20–190
+  floors.
+- **The statistic is not the one the probe reads.** The test measures exchange correlations c_ij on the cycle-1 state
+  at t = 200 μs, not the level the probe keeps after the wait. The Theorist's claim is that the kept level sits in
+  these exchange states, so it stands or falls with c_ij only as far as that link holds.

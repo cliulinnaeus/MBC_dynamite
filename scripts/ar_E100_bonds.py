@@ -152,6 +152,15 @@ def main() -> None:
             median_largest_contrib=float(np.median(top / tot)),
             strongest_bond_J2=[float(J2[a].max()) for a in range(len(SEEDS))],
             floor_total_over_total=float((w * np.abs(cbar[W]["init"])).sum() / tot.sum()))
+    # same bonds at 3.0 and 5.0? (added for the comparison with E099p, after the table commit e667a7e)
+    from scipy.stats import spearmanr
+    out["overlap_3_5"] = {}
+    for W in WS:
+        S3, S5 = w * np.abs(cbar[W][3.0]), w * np.abs(cbar[W][5.0])
+        out["overlap_3_5"][f"W{W}"] = dict(
+            same_top_bond=int(sum(np.argmax(S3[a]) == np.argmax(S5[a]) for a in range(len(SEEDS)))),
+            top5_overlap=[len(set(np.argsort(S3[a])[-5:]) & set(np.argsort(S5[a])[-5:])) for a in range(len(SEEDS))],
+            spearman=[float(spearmanr(S3[a], S5[a])[0]) for a in range(len(SEEDS))])
     out["J2"], out["w"] = J2.tolist(), w.tolist()
     with open(os.path.join(REPO, "autoresearch", "reports", "E100_numbers.json"), "w") as f:
         json.dump(out, f, indent=1)
