@@ -60,7 +60,7 @@ comparison, a later commit.
 - **The difference W 10 − W 0 shrinks slowly:** 0.32 ± 0.14, 0.31 ± 0.09, 0.23 ± 0.06, 0.27 ± 0.04, 0.22 ± 0.06.
   From L = 11 it is 0.22–0.27, against 0.16 at L = 17. It stays positive at every size, by 2.3σ at L = 9 and by
   3.6σ or more from L = 10.
-- **100 µs equals ∞ from L = 10 on**, within 0.03 (and within 0.013 from L = 11). At L = 9 they differ by 0.08 at
+- **100 µs equals ∞ from L = 10 on**, within 0.031 (and within 0.013 from L = 11). At L = 9 they differ by 0.08 at
   both W, about one jackknife error.
 - **Undefined per-seed shares** (zero-wait excess < 0.02 or negative): 9 of the 100 jobs.
   - W = 0: 311 at L = 9 and 10, 314 at L = 9, 313 at L = 13.
@@ -75,7 +75,7 @@ comparison, a later commit.
 - 313's enters at L = 13.
 - 316's enters at L = 16 and 318's at L = 17, so neither is present at any size here.
 - 309, 311 and 312 are smooth.
-- The pooled W = 10 share shows no jump at L = 13 (0.80 → 0.73, the same step as 11 → 12). At L = 13, 313's
+- The pooled W = 10 share shows no jump at L = 13 (0.80 → 0.73, a step of −0.07, against −0.09 from 10 to 11 and −0.04 from 11 to 12). At L = 13, 313's
   zero-wait excess at W = 10 drops to 0.137 (1.77 at L = 12), so 313 carries little weight in the pooled excess
   there. At W = 0 its share is undefined at L = 13.
 
