@@ -1,0 +1,22 @@
+W=0 seed 309: n=12 spacing 0.0614, t_H    102.3 us, exact/Gauss 1.03, onsite rms 0.00, n=16 t_H est      1678 us
+W=0 seed 310: n=12 spacing 0.0217, t_H    289.0 us, exact/Gauss 0.80, onsite rms 0.00, n=16 t_H est       991 us
+W=0 seed 311: n=12 spacing 0.0190, t_H    330.2 us, exact/Gauss 0.83, onsite rms 0.00, n=16 t_H est      2970 us
+W=0 seed 312: n=12 spacing 0.0278, t_H    226.2 us, exact/Gauss 1.01, onsite rms 0.00, n=16 t_H est      3862 us
+W=0 seed 313: n=12 spacing 0.0402, t_H    156.4 us, exact/Gauss 0.90, onsite rms 0.00, n=16 t_H est      2722 us
+W=0 seed 314: n=12 spacing 0.0141, t_H    444.3 us, exact/Gauss 0.93, onsite rms 0.00, n=16 t_H est      4916 us
+W=0 seed 315: n=12 spacing 0.0165, t_H    381.8 us, exact/Gauss 0.78, onsite rms 0.00, n=16 t_H est      4594 us
+W=0 seed 316: n=12 spacing 0.0099, t_H    636.6 us, exact/Gauss 0.82, onsite rms 0.00, n=16 t_H est      2125 us
+W=0 seed 317: n=12 spacing 0.0205, t_H    306.0 us, exact/Gauss 0.82, onsite rms 0.00, n=16 t_H est      5413 us
+W=0 seed 318: n=12 spacing 0.0470, t_H    133.5 us, exact/Gauss 0.85, onsite rms 0.00, n=16 t_H est      2413 us
+W=0: median t_H n=12 297 us (range 102-637); n=16 est median 2846 us (range 991-5413)
+W=10 seed 309: n=12 spacing 0.0604, t_H    104.1 us, exact/Gauss 0.91, onsite rms 5.91, n=16 t_H est      1592 us
+W=10 seed 310: n=12 spacing 0.0337, t_H    186.3 us, exact/Gauss 0.95, onsite rms 4.90, n=16 t_H est       818 us
+W=10 seed 311: n=12 spacing 0.0407, t_H    154.2 us, exact/Gauss 1.05, onsite rms 6.65, n=16 t_H est      1644 us
+W=10 seed 312: n=12 spacing 0.0400, t_H    157.1 us, exact/Gauss 1.00, onsite rms 6.15, n=16 t_H est      2164 us
+W=10 seed 313: n=12 spacing 0.0463, t_H    135.6 us, exact/Gauss 0.92, onsite rms 4.90, n=16 t_H est      2130 us
+W=10 seed 314: n=12 spacing 0.0310, t_H    202.6 us, exact/Gauss 1.08, onsite rms 5.15, n=16 t_H est      2383 us
+W=10 seed 315: n=12 spacing 0.0354, t_H    177.4 us, exact/Gauss 1.00, onsite rms 5.82, n=16 t_H est      2138 us
+W=10 seed 316: n=12 spacing 0.0369, t_H    170.3 us, exact/Gauss 1.04, onsite rms 6.59, n=16 t_H est      1335 us
+W=10 seed 317: n=12 spacing 0.0402, t_H    156.2 us, exact/Gauss 1.00, onsite rms 6.72, n=16 t_H est      2115 us
+W=10 seed 318: n=12 spacing 0.0553, t_H    113.6 us, exact/Gauss 0.90, onsite rms 4.78, n=16 t_H est      1844 us
+W=10: median t_H n=12 157 us (range 104-203); n=16 est median 1980 us (range 818-2383)
