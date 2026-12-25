@@ -1,4 +1,5 @@
-"""Helpers for the master data analysis notebooks (01 cooling ratio and spectral hole, 02 bonds, 03 fit quality).
+"""Helpers for the master data analysis notebooks (01 cooling ratio and spectral hole, 02 bonds, 03 fit quality,
+04 hole relaxation).
 
 One place for: where the data lives, the W colours, the loaders (with an on-disk cache of the numbers), and the
 fit that turns a +-X probe curve into a time T, so notebooks 01 and 03 use exactly the same fit.
@@ -451,3 +452,87 @@ def spin_layout(seed: int, n_iter: int = 300) -> np.ndarray:
         B[np.diag_indices(L)] = -B.sum(axis=1)
         X = V_pinv @ B @ X
     return X - X[0]
+
+
+# --------------------------------------------------------------------------------------------------------------
+# Hole relaxation (notebook 04, plan.md H1-H8, AR E088): bath-only wait t_w after cycle 1, then probe / spectrum
+# --------------------------------------------------------------------------------------------------------------
+
+HR_TW = [0, 100, 200]          # wait after the end of cycle 1 (us); t_w = 0 is the data of notebook 01
+HR_WC = [3.0, 4.0, 5.0]        # cooling frequencies of the run (MHz)
+
+
+def hr_probe_catalogue() -> list[dict]:
+    """+-X probes after a wait: results/hr_detect_t{tw}_W{W}_Oc{c}_Od{d}_reset{p,m}X (r309-318 x i14-63, per init).
+
+    Each entry: W, wc, wd, tw, source "hr", dir_p, dir_m, per_init True.
+    """
+    cat = []
+    for dp in sorted(glob.glob(os.path.join(RES, "hr_detect_t*_W*_Oc*_Od*_resetpX"))):
+        m = re.match(r"hr_detect_t(\d+)_W(\d+)_Oc([\d.]+)_Od([\d.]+)_resetpX$", os.path.basename(dp))
+        dm = dp[:-2] + "mX"
+        if m and os.path.isdir(dm):
+            cat.append(dict(W=int(m[2]), wc=om_of(m[3]), wd=om_of(m[4]), tw=int(m[1]), source="hr", dir_p=dp,
+                            dir_m=dm, per_init=True))
+    return cat
+
+
+def load_hr_probes(recompute: bool = False) -> dict:
+    """NV energy of every waited probe, init-averaged per realization, cached in cache/hr_probes.npz.
+
+    Returns {"t": (n_t,), "probes": {(W, wc, wd, tw): entry}} for tw = 0, 100, 200. tw = 0 entries are the
+    notebook-01 data (`select_probes`, sources sweep / dec_fine / jul_fine) restricted to the probe points of the
+    waited runs; entries carry seeds (n_s,), Ep, Em (n_s, n_t), n_init (n_s,), source.
+    """
+    path = os.path.join(CACHE, "hr_probes.npz")
+    if os.path.exists(path) and not recompute:
+        z = np.load(path, allow_pickle=True)
+        return z["data"].item()
+    os.makedirs(CACHE, exist_ok=True)
+    out, t0 = {}, None
+    for e in hr_probe_catalogue():
+        tp, P, nP = _read_nv(e["dir_p"], True)
+        tm, M, nM = _read_nv(e["dir_m"], True)
+        assert np.array_equal(tp, tm)
+        t0 = tp if t0 is None else t0
+        assert np.array_equal(tp, t0), e["dir_p"]
+        seeds = np.array(sorted(set(P) & set(M)))
+        out[e["W"], e["wc"], e["wd"], e["tw"]] = dict(e, seeds=seeds, Ep=np.array([P[r] for r in seeds]),
+                                                      Em=np.array([M[r] for r in seeds]),
+                                                      n_init=np.array([min(nP[r], nM[r]) for r in seeds]))
+    base = load_probes()
+    assert np.array_equal(base["t"], t0)
+    zero = select_probes(base["entries"], sources=("sweep", "dec_fine", "jul_fine"))
+    for (W, wc, wd, tw) in list(out):
+        if tw == 100 and (W, wc, wd) in zero:
+            out[W, wc, wd, 0] = dict(zero[W, wc, wd], tw=0)
+    data = {"t": t0, "probes": out}
+    np.savez(path, data=np.array(data, dtype=object))
+    return data
+
+
+def load_hr_autocorr(recompute: bool = False) -> dict:
+    """Init-averaged C(tau) per realization of the waited states, cached in cache/hr_autocorr.npz.
+
+    Returns {"tau": (n_tau,), "haar": {W: ...}, "cooled": {(W, wc, tw): (seeds, C, n_init)}}; tw = 0 and the Haar
+    reference come from `load_autocorr` (notebook 01), tw = 100, 200 from results/hr_spec_t{tw}_L17_W{W}_Oc{c}.
+    """
+    path = os.path.join(CACHE, "hr_autocorr.npz")
+    if os.path.exists(path) and not recompute:
+        z = np.load(path, allow_pickle=True)
+        return z["data"].item()
+    os.makedirs(CACHE, exist_ok=True)
+    base = load_autocorr()
+    out = {"tau": base["tau"], "haar": base["haar"], "cooled": {}}
+    for d in sorted(glob.glob(os.path.join(RES, "hr_spec_t*_L17_W*_Oc*"))):
+        m = re.match(r"hr_spec_t(\d+)_L17_W(\d+)_Oc([\d.]+)$", os.path.basename(d))
+        if not m:
+            continue
+        tau, seeds, C, n = _read_C(d, 0)
+        assert np.array_equal(tau, base["tau"]), d
+        W, wc, tw = int(m[2]), om_of(m[3]), int(m[1])
+        out["cooled"][W, wc, tw] = (seeds, C, n)
+        if (W, wc) in base["cooled"]:
+            out["cooled"][W, wc, 0] = base["cooled"][W, wc]
+    np.savez(path, data=np.array(out, dtype=object))
+    return out
