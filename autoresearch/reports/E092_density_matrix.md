@@ -278,11 +278,11 @@ spectral X is given alongside.
 | ≥ half of the 0–100 µs fall done by 3 µs, both W; wrong if < 1/4 at W 10 | ≥ 0.5 | W 0: 0.29 / 0.21; W 10: 0.29 / **0.22** | W 0: 0.76 / 0.62; W 10: 0.79 / 0.51 | **fails for the probe**; refuted on the weak five (0.22 < 0.25), not on the ten (0.29) |
 | at 10 µs the peak keeps 0.65–0.95 (W 10), 0.45–0.80 (W 0) | as stated | W 10: 0.80 / 0.86; W 0: 0.65 / 0.68 | — | holds |
 | at 30 µs, 0.08–0.17 above the 100 µs value; wrong if within 0.04 | 0.08–0.17 | W 0: 0.023 / 0.015; W 10: 0.024 / 0.018 | (fluctuates, −0.12 to +0.07) | **refuted**: within 0.04 in all four |
-| fraction done equal at W 0 and 10 within 0.2 | ≤ 0.2 | differences at 3 / 10 / 30 µs ≤ 0.05 (ten), ≤ 0.05 (weak five) | — | holds |
+| fraction done equal at W 0 and 10 within 0.2 | ≤ 0.2 | differences at 3 / 10 / 30 µs ≤ 0.06 (ten), ≤ 0.05 (weak five) | — | holds |
 
 **Reading:**
 - The Theorist's picture of the time course is half right. **There is no W dependence of the time**, at L = 13:
-  the probe's t½ is 5–7 µs at both W, and the fractions done agree within 0.05.
+  the probe's t½ is 5–7 µs at both W, and the fractions done agree within 0.06.
 - **The time scale is wrong for the probe.** Its loss is not done by 3 µs: about a quarter is done by then, and
   t½ is 5–7 µs.
 - **It is wrong for the slow tail.** No 1/t tail is left at 30 µs: 91–97 % of the fall is done.
@@ -292,6 +292,6 @@ spectral X is given alongside.
   computed. (4) needs t_w = 400 µs, which was not sampled. (2) needs per-seed K at 100 µs, which the runner did
   not print, and computing it now would be after reading the prediction.
 - **For the human's L = 17 short-wait decision:**
-  - The exact L = 13 time course says t_w = 3, 10, 30 µs would see the probe at about 0.85–0.92, 0.65–0.86 and
+  - The exact L = 13 time course says t_w = 3, 10, 30 µs would see the probe at about 0.86–0.95, 0.65–0.86 and
     0.53–0.79 of its zero-wait excess. That is a readable fall, not three copies of the 100 µs value.
   - It also says the time does not separate W at L = 13.
