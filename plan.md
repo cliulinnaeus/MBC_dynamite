@@ -454,7 +454,7 @@ tested in H2.
 - [x] **H3 Dry runs** of every config (task counts, use of the time limit, partitions). All 408 pass: waits 125 tasks at 50 % of 240 min, spectra 500 tasks at 56 % of 480, probes 100 tasks at 76 % of 360; `-mfn_max_it 10000` reaches the CPU path.
 - [x] **H4 Push, pull on the cluster** (2edaa99, then 5e6d84d with per-t_w spectrum lists). All 9 cycle-1 state dirs
   complete on the cluster (500 vec + metadata + weight each, none empty); no old `hr_*` dirs; queue empty.
-- [ ] **H5 Submit the waits** (9 × 0 → 100, then 9 × 100 → 200 when each finishes); monitor; download the states.
+- [x] **H5 Submit the waits** (9 × 0 → 100, then 9 × 100 → 200 when each finishes); monitor; download the states.
   Submitted 2026-12-22 as dependent multi-sweep controllers (`shared`): w100 4418097 (K 9); after it w200 4418101
   (K 9), spec_t100 4418104 (K 5), probes_t100 4418106 (K 20); after w200 spec_t200 4418109 (K 5), probes_t200
   4418112 (K 20). `afterok`: a controller that ends with failures blocks its dependants.
@@ -463,13 +463,15 @@ tested in H2.
   downloaded (`final_state/` and `results/hr_wait100_*`); bath energy conserved to 2e-12, NV energy to 3.5e-9, start =
   end of cycle 1 exactly. Dependants started.
   **100 → 200 μs done 2026-12-22 20:29** (2 h 43 min): 9 × 500, 0 failed; download started 12-23.
-- [ ] **H6 Submit spectra and probes** on each waited state as soon as it exists (controller); monitor; rerun
+- [x] **H6 Submit spectra and probes** on each waited state as soon as it exists (controller); monitor; rerun
   failed tasks.
   Status 2026-12-23 13:37: spectra t100 7/9, t200 5/9 configs done (pair median 107 min, p90 189, max 315 of 480);
   probes t100 100/186, t200 73/186 (~2 000 tasks running). 36 tasks failed at start with node I/O errors reading
   the container (`cannot read file data: Input/output error`); all rerun by the controllers. ETA ~1 day.
   2026-12-23 22:40: **spectra done** (18 × 500, 0 failed; downloaded to `results/hr_spec_t*`, all C finite, 2001 lags).
   Probes t100 161/186, t200 128/186 (probe pair median 18 min, max 52).
+  **H6 done 2026-12-24 08:26**: probes t100 186/186 (controller end 03:42), t200 186/186 (08:26), 0 failed, 0 handed
+  off; every probe dir 500/500 on the cluster.
 - [ ] **H7 Download** the results (rsync, new local names); process.
 - [ ] **H8 Analysis** (tier A): S(t_w)/S₀ and the hole statistic against t_w; T₋/T₊ and κ₊/κ₋ against ω_d and t_w,
   paired with t_w = 0; notebooks; report to you and the dispatcher. The Theorist's E089 is opened only after my
