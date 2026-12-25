@@ -134,3 +134,33 @@ From L = 11 to 13, t_H grows 4× (W = 0) and 3.3× (W = 10). t90 grows 1.2× (W 
 3. **What does not fit either reading cleanly:**
    - the matched-window bump;
    - a slow drift down with L at W = 0 off the match, which is not significant per step.
+
+## Comparison with the predictions (written after the table, 45ec576 at 20:10:43)
+
+The predictions were first opened at 20:10:45 (`date`): queue.md row E101, results.tsv rows E101p and E102p. The E104 lines in E102p were read with them; E104 has not started. reports/E102_theorist.md stays closed.
+
+All comparisons are at L = 13.
+
+**Dispatcher, E101p: (a) holds, (b) fails, (c) depends on the 2π convention.**
+- (a) Holds. |K(t_end 100) − K(400)| is 0.035 at W = 0 (0.452 against 0.417) and 0.012 at W = 10 (0.624 against 0.612), against < 0.10.
+- (b) Fails. The fall from a 100 µs to a 400 µs cycle should be 0.05–0.30. It is 0.046 at W = 0 (0.455 → 0.409), just under the range and within one error. It is 0.008 at W = 10 (0.621 → 0.613).
+- (c) Depends on the 2π convention:
+  - With t_H = 1/Δ (Δ in the code's rad/µs, the "MHz" of the task), it fails at both W. The 90 % time is 21 µs at W = 0 against t_H/3 = 15.8, and 40 µs at W = 10 against 8.3.
+  - With t_H = 2π/Δ (297 and 157 µs), it holds: 21 ≤ 99 and 40 ≤ 52.
+  - Read literally, Heisenberg time = 1/(mean spacing) with the spacing in the code's units, so **(c) fails**.
+- By its own rule ("wrong if any fails"), E101p is wrong.
+
+**Theorist, E102p (E101 lines): the window line holds at W = 0 only, the cycle line misses its range, the 90 % line holds at W = 0 only.**
+- Window, "K within 0.10 for t_end 50–400 at each W" (t_end 25 within 0.20):
+  - W = 0: spread 0.091. Holds.
+  - W = 10: spread 0.115, all of it from the matched point t_end = 200 (0.727 against 0.612–0.626). Fails.
+  - At 25 µs: holds at both W.
+  - Its refutation clause (K rises by more than 0.20 at W = 0) is not met.
+- Cycle, "K falls by 0.08–0.25 (W = 0) and 0.05–0.20 (W = 10) from 100 to 400 µs": the falls are 0.046 and 0.008, so the predicted range is missed at both W. Its refutation clause (a rise of more than 0.05) is not met.
+- 90 % wait, "12–30 µs at L = 11 to 13, grows by less than 2× from L = 11 to 13":
+  - W = 0: 17 and 21 µs. Holds.
+  - W = 10: 50 and 40 µs. Fails.
+  - Growth: 1.24× (W = 0) and 0.8× (W = 10). Holds.
+- Its Heisenberg times at L = 13, 300 µs (W = 0) and 157 µs (W = 10), match this run's medians in the 2π convention (297 and 157 µs).
+
+**Neither prediction anticipated the matched-window bump.** K and the zero-wait excess rise where t_end = T. It is what makes the W = 10 window line fail, and every earlier K was measured at that match.
