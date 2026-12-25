@@ -4219,6 +4219,37 @@ splitting 2|J±|. Large navy: cooled at 3.0 MHz; crimson: 4.0; small blue: 5.0. 
   still attached, and c_ij is not the quantity the probe reads. It refutes "a cycle writes pair states
   selected by resonance with the cooling frequency", which E098 refutes from the other side at L ≤ 13.
 
+**The Theorist after E098 and E100 (E102, 2026-12-24 19:48; `reports/E102_theorist.md`; guesses and lines, not a
+finding).** Committed acdce99 19:48:14, file stamp 19:47:49. No E101 output existed then, so its E101 lines
+are blind by the stamps. **E103's numbers file was on disk from 19:45:06 and its figure from 19:46:45,
+before the note; the Theorist states it did not open them, so its E103 lines are blind on its word only**
+(they also repeat mine).
+- *Withdrawn by the Theorist:* the pair mechanism of E099 at W = 0; "a pair above the cooling frequency
+  cannot be burned"; the (bᵢ − bⱼ)² weighting of its L = 17 check, which handed the sum to seeds 313 and 316;
+  the split of the kept level into two parts with their own size laws.
+- *The assumption it names as broken:* it took the NV's energy quantum to be ω_c. The NV's splitting is
+  √(ω_c² + 4b²) in the field b of the P1 configuration and moves by megahertz when a near P1 flips (2b =
+  16 and 12 MHz in 313 and 316), so low-splitting bonds next to the NV are on resonance with no NV flip.
+- *Heisenberg time of the bath (its script, exact S_z = 0 sector at 12 P1; "illustration grade"):* L = 13:
+  300 μs (100 to 640) at W = 0, 157 μs (104 to 203) at W = 10; L = 17, estimated: 2 800 μs and 2 000 μs.
+  At L = 17 the 200 μs probe has 10 to 14 levels of a sector inside its resolution; at L = 13, 0.3 to 2.
+- *Its reading (guess, "three to one"):* the kept level is local in origin, not the probe resolving single
+  levels: the fall ends at 0.06 to 0.4 of the Heisenberg time at L = 13, and the level falls smoothly from
+  L = 9 to 17 with no step where the probe stops resolving levels. Fixed small clusters do not fit E098, so
+  it proposes a local population tied to the configuration of all n spins through the NV's splitting.
+  It notes this is its third mechanism for this number and has no test on file.
+- **Its caution for L = 17 (derived):** a wait of 100 to 200 μs is 10 to 25 times shorter than the
+  Heisenberg time there, so coherence among 10 to 30 neighbouring levels is still intact. **The L = 17
+  shares 0.44 and 0.60 are then upper bounds on the infinite-wait level**, unlike at L = 13 where 100 μs is
+  already infinite time; its guess for infinite wait is 0.35 to 0.40 and 0.50 to 0.56.
+- *Lines on file (row E102p):* E101: K flat within 0.10 for windows ending at 50 to 400 μs; K falls by
+  0.08 to 0.25 (W = 0) and 0.05 to 0.20 (W = 10) from a 100 to a 400 μs cycle; the 90 % wait is 12 to 30 μs
+  and grows by less than 2 from L = 11 to 13. E104 (nearest-n series): K falls by 0.02 to 0.06 from n = 10
+  to 12, "even odds".
+- *Its answer on a large bath:* nothing short of a cluster run can tell, and a larger size would not
+  either. The exact run that says most: K for the n P1 nearest the NV with the L = 17 couplings unscaled
+  (E104). The cluster run it names, for the human only: longer waits at L = 17 (see the queue).
+
 ## Prior work: what is already known (Theorist, E015 and E016, 2026-12-16)
 
 Reading, not a test. Four papers read in full by the Theorist from the arXiv versions; eleven more references
