@@ -75,6 +75,8 @@ once F7 is on the cluster and the human has decided on F8, or earlier if the hum
 
 | id | Agent | Sent | Task | State |
 |---|---|---|---|---|
+| E105 | density matrix | 2026-12-24 20:13 | Redo the statements of E094 to E098 off the matched window (tail windows ending at 100 and 400 μs): size series L = 9 to 13, thermal reference, σz populations, one-pair coherences. **Dispatcher's prediction, on file before sending:** (a) K at L = 9, 10 within 0.15 (W = 0) and 0.20 (W = 10) of L = 13; (b) thermal share at most 0.05; (c) Z∞/K at most 0.25 (W = 0), 0.25 to 0.60 (W = 10); (d) Z2∞/K below 0.65 (W = 0), above 0.65 (W = 10); (e) K − Z∞ equal at both W within 0.08. Wrong if any fails | sent, after E104 |
+| E106 | Theorist | 2026-12-24 20:13 | The bump at window end = cycle length (E101, E103): is it the echo of D1, why is the share kept larger on it, which earlier statements change off the match; own lines for E105 | sent |
 | E104 | density matrix | 2026-12-24 19:48 | Do far spins lower the kept level? Exact: K for the n P1 nearest the NV with the L = 17 couplings unscaled, n = 8 to 12, both W, beside the rescaled series of E094. **Prediction on file: the Theorist's, row E102p** (falls by 0.02 to 0.06 from n = 10 to 12, against 0.11 in the rescaled series) | sent; addendum: also off the matched window |
 
 Done so far:
