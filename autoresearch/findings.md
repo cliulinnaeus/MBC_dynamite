@@ -6,7 +6,7 @@ experiment is logged as `keep` in `results.tsv`, or when an owner corrects its o
 How to read an entry:
 
 - **Status** says who stands behind the claim and whether a second arm has checked it. Only the entries under
-  "Established by this loop" at the end are `keep` (so far: K1 to K18), together with the E005 block under N1.
+  "Established by this loop" at the end are `keep` (so far: K1 to K19), together with the E005 block under N1.
 - **Owner** names the arm that produced the numbers, the experiments behind the entry, and the prediction
   that was on file first. Entries without this line belong to the arm named in their section heading. The
   Obsidian page of each agent is built from these lines.
@@ -3690,6 +3690,102 @@ not be run for its energy record: at L = 17 that record would show about 0.3 of 
 ten, at both W. Whether its click record can carry it is open (K17, E069, E070).
 
 ---
+
+### K19 · At L = 17 the narrow cooling mark loses about half its size within 100 μs with the NV detached and then stays; the broad cooling asymmetry does not move
+
+**Owner.** Numerics (dynamite), E088, 2026-12-24, cluster run asked for and approved by the human
+(`plan.md`, steps H1 to H8). Report `reports/E088_dynamite.md`; notebook
+`notebooks/analysis/master_data_analysis/04_hole_relaxation.ipynb`. The Theorist's prediction was on file
+two days before any data (`reports/E089_theorist.md`, commit a6a8f2f, 2026-12-22 10:58). Results table
+211e1da (12-24 17:52:55) before the comparison c0e1c13 (17:55:35).
+
+**Claim.** One cooling cycle of 200 μs at 3.0, 4.0 or 5.0 MHz; then the NV–P1 interaction is off for
+t_w = 100 or 200 μs with no reset; then the ±X probe (NV reset, interaction on) and the P1 spectrum. Seeds
+309 to 318 × 50 states, W = 0, 5, 10; 408 configs, none failed; the bath energy is constant to 2e-12 during
+the wait. The fit-free tail ratio κ₊/κ₋ against probe frequency is a narrow peak at the cooling frequency
+(about ±0.04 MHz) on a broad background. The peak keeps the share below of its zero-wait height; the
+background changes by 2 % at most.
+
+| W (MHz) | narrow excess at t_w = 0 (3.0 / 4.0 / 5.0 MHz) | share kept at 100 μs | share kept at 200 μs | background at 0 → 200 μs (4.0 MHz) |
+|---|---|---|---|---|
+| 0 | 0.217 / 0.204 / 0.208 | 0.40 / 0.44 / 0.48 | 0.38 / 0.42 / 0.47 | 1.512 → 1.492 |
+| 5 | 0.269 / 0.265 / 0.284 | 0.48 / 0.49 / 0.51 | 0.45 / 0.45 / 0.48 | 1.237 → 1.214 |
+| 10 | 0.488 / 0.441 / 0.542 | 0.59 / 0.61 / 0.60 | 0.57 / 0.59 / 0.57 | 1.102 → 1.089 |
+
+The paired change of κ₊/κ₋ on resonance at 100 μs is 4 to 14 errors in all nine cases (for example
+W = 10 at 4.0 MHz: −0.183 ± 0.013). In the spectrum at W = 5 and 10 the dip at −ω_c and the peak at +ω_c
+shrink within 100 μs as well (dip at W = 10, 4.0 MHz: 0.128 → 0.080 → 0.051), and with the Theorist's
+statistic the narrow spectral mark keeps 0.39 to 0.51 at W = 10 and 0.19 to 0.40 at W = 5.
+
+![E088 tail ratio against probe frequency for the three waits](figures/E088_tail_ratio_vs_probe.png)
+
+*κ₊/κ₋ against probe frequency; rows W = 0, 5, 10, columns cooling at 3.0, 4.0, 5.0 MHz; navy zero wait,
+crimson 100 μs, pink 200 μs. Output of cell 14 of the arm's notebook 04, copied by the dispatcher.*
+
+**Dispatcher's reading.** Supported. In every panel the navy peak stands above the crimson and pink ones,
+which lie on each other; away from the peak the three colours coincide. The peak is tallest and sharpest
+in the bottom row (W = 10) and sits on a level of 1.1 there against 1.5 in the top row.
+
+![E088 narrow part and background against the wait](figures/E088_narrow_and_background_vs_tw.png)
+
+*Top: narrow excess of κ₊/κ₋ against t_w; bottom: the background at ω_c ± 0.25 MHz. Cell 20 of notebook 04.*
+
+**Dispatcher's reading.** Supported. Top row: a drop from 0 to 100 μs and then a flat line, in all nine
+curves. Bottom row: flat. I recomputed the shares in the table from the arm's numbers; they agree.
+
+![E088 hole depth and peak height in the spectrum against the wait](figures/E088_band_depth_vs_tw.png)
+
+*Band of ±0.1 MHz at −ω_c (top, depth) and +ω_c (bottom, height) of S(t_w)/S₀. Cell 12 of notebook 04.*
+
+**Dispatcher's reading.** Supported at W = 5 and 10, with large error bars: both marks fall between 0 and
+100 μs; the peak at +ω_c at W = 10 falls to zero within its error, the dip does not. At W = 0 the dip at
+4.0 and 5.0 MHz hardly moves, and its error bar at 4.0 MHz is as large as the dip. It sits on the notch near
+−4.2 MHz that every W = 0 curve with ω_c of 3 MHz or more has (E087), so it is not a cooling hole at the
+cooling frequency.
+
+![E088 spectral hole for the three waits](figures/E088_spectral_hole.png)
+
+*S(t_w)/S₀ against ω, same layout and colours as the first figure. Cell 10 of notebook 04.*
+
+**Dispatcher's reading.** Supported for the broad part at W = 5 and 10: the navy curve is tilted (below 1
+at negative ω, above at positive ω) and the crimson and pink ones are flatter. A narrow mark at ±ω_c cannot
+be picked out by eye in these panels; it exists only in the band statistic above. At W = 0 the notch near
+−4.2 MHz is the same in all three colours.
+
+**Against the prediction (E089, sixteen lines).** Held: the size of what survives in the spectrum (0.4
+predicted, 0.39 to 0.51 found at W = 10), dip and peak falling alike, the mark staying in place, no
+difference between W = 5 and W = 10 beyond 0.25 in the spectrum, the probe peak surviving with its position
+and width, the off-resonance level not moving. **Wrong:** the broad tilt of the spectrum was predicted to
+stay at 0.85 to 1.1 of its zero-wait size because the bath energy is conserved; it falls to 0.13 to 0.66.
+"No change between 100 and 200 μs" fails by its own criterion in the probe (ln K falls by 0.008 to 0.014,
+5 to 9 paired errors), though the change is 2 to 4 % of the mark. "No probe peak at W = 0" was wrong before
+any wait: W = 0 has a narrow excess of 0.20 to 0.22 ± 0.04. Outside its range but not refuted: the probe
+peak at W = 10 keeps 0.68 to 0.76 of its logarithm where 0.25 to 0.6 was predicted, 1.4 to 1.9 times what
+the spectrum keeps.
+
+**What is and is not shown.**
+- Shown: the loss happens before 100 μs and nearly nothing follows up to 200 μs. With the interaction off,
+  the bath populations in its own eigenbasis cannot change (E062), so what is left at 100 to 200 μs is close
+  to what stays for good in this closed system of 17 spins. The run measures a share; the time of the loss
+  is below 100 μs and not resolved. The exact sizes put it below 20 μs (K15).
+- The share that stays in the spectrum, 0.4 to 0.5, is what K15 found for the population share at
+  L = 11 to 14 (0.3 to 0.5). K15 also has the share falling with size. So this result does not say that a
+  large bath would keep half the mark.
+- **Not shown: that disorder protects the mark.** The share kept by the probe peak rises with W (0.42, 0.49,
+  0.60), the same at the three cooling frequencies; but the three frequencies use the same ten seeds, and
+  the report gives no error for the share or for its difference between W. Asked of the arm as E090. In the
+  spectrum the Theorist's line "W = 10 minus W = 5 is zero within 0.25" held.
+- The probe and the spectrum disagree on how much is kept (0.6 to 0.75 against 0.4 to 0.5 at W = 10). Not
+  explained; the probe reattaches the NV, the spectrum does not.
+- The fitted T₋/T₊ falls with the wait too (W = 10, 4.0 MHz: 8.2 → 3.8) but rests on flagged fits (E083).
+
+**Does not fit, not explained.** Why the broad tilt of the spectrum relaxes while the broad background of
+the probe ratio does not; why the probe keeps more than the spectrum; the small further fall from 100 to
+200 μs.
+
+**Cost and scope.** About 77 000 core-hours planned, 4 to 6 days planned, 2 days elapsed. L = 17, ten
+seeds, one cooling cycle, two waits. The zero-wait partner at W = 10, 4.0 MHz is the July scan; the arm did
+not compare those states with the December ones state by state.
 
 ## Prior work: what is already known (Theorist, E015 and E016, 2026-12-16)
 
