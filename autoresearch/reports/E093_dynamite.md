@@ -142,3 +142,45 @@ cycle 1 (t = 0 → 200 μs), i.e. what the cooling removed from that term.
 - At W = 10 the energies show no flip-flop relaxation at all, while the probe share still loses 12–33 % of ln K over
   the wait. At this resolution, whatever empties the narrow mark at W = 10 does not move energy between the three P1
   terms.
+
+## Against the Theorist's prediction (E091p, `E091_theorist.md`)
+
+- The table was committed as ec32589 at 2026-12-24 18:24:37.
+- `E091_theorist.md` and results.tsv row E091p were first opened at 18:24:40. They had not been opened before.
+- Only the lines E093 measures are scored here. E091p (1) (short-wait time course) and (4) (200 → 400 μs) are not
+  touched. (5) was scored in E090.
+
+| E091p line | prediction | found (E093) | verdict |
+|---|---|---|---|
+| (2) main | per-seed probe share of 310 and 317 (W = 10, 4.0 MHz, 100 μs) ≥ 0.6 in both; nearly equal over the five seeds | 310: 0.73, 317: 0.70. Five seeds 0.68–0.84, std 0.06, against spectral std 0.19. Same at 3.0 and 5.0 MHz and at 200 μs | **held** |
+| (2) second candidate | P with controls at ±0.3 MHz rises to ≥ 0.6 at W = 10 | P falls: 0.35–0.40 at ±0.3 MHz against 0.45–0.51 at ±1 MHz (100 μs) | **refuted** (as the Theorist expected, 3 in 10) |
+| (3) O1 test | O1(t_w)/O1(0) equals the tilt ratio per W, from "the bond energies of block E and of the wait segments" | not formed: the wait has no bond energies (`pairwise: false`) | **not testable on disk** |
+| (3) conversion vs spreading | conversion at W = 5, 10 (2:1): the total flip-flop energy relaxes toward zero, and the onsite (W = 5, 10) or Ising (W = 0) energy falls by the same amount | W = 0: flip-flop rises 2–5 % of the cycle deficit, Ising pays exactly. W = 5: flip-flop rises 7–8 %, but **Ising** pays and onsite is flat. W = 10: flip-flop flat (≤ 0.004 ± 0.005 against a deficit of 0.06–0.10) | **wrong in its stated form at W = 10**, wrong partner at W = 5, the W = 0 sign fits but the size is small |
+| (3) "most of it inside the first 20 μs" | — | the wait has no time grid | not testable |
+
+**Notes.**
+
+- **Two premises of E091 about the data are false.**
+  - Section 1 step 3 and section 6 say that "the wait segments have a time grid" and that "the time course of the
+    tilt inside the wait is already recorded". In fact each wait segment is one 100 μs step, recorded at its two ends
+    only, so the time course inside 0–100 μs needs a new run.
+  - Pairwise energies exist only at the end of cycle 1 at 4.0 MHz (block E). They do not exist during the wait.
+  - The run in section 3 above (a P1_only wait with a 10 μs grid and `pairwise: true`, ~400 core-h at 4.0 MHz) would
+    give both O1(t) and the time course.
+- **The conversion test fails at W = 10, where the Theorist's post-hoc argument was strongest** ("the tilt falls most
+  where there is most onsite energy to share it").
+  - At W = 10 the tilt keeps only 0.13–0.56, but the total flip-flop energy does not move. Onsite and Ising swap
+    ≤ 0.005 MHz, which is 1–2σ and not paired with the flip-flop.
+  - By the Theorist's own criteria this is the spreading signature: total flip-flop flat while the tilt falls. Since
+    O1 is missing, it is consistent with spreading but does not show it.
+  - Caveat: O1 weighs the bonds next to the NV as (b_i − b_j)². If those bonds hold a small part of the total
+    flip-flop deficit, conversion confined to them could hide inside the ±0.005 error. Only O1 can tell.
+- **At W = 5 the energy goes the "wrong" way for the Theorist's picture.** The flip-flop gain is paid from Ising
+  (−0.012 to −0.014), not from onsite (+0.004 to −0.001 ± 0.004). So "more onsite energy to share it with" is not the
+  channel at W = 5.
+- **The main line of (2) held on every case measured.** The probe share is nearly seed-independent at W = 10, while
+  the spectral share varies 3–4× more and correlates only +0.3 to +0.5 with it.
+  - This supports the Theorist's mechanism (the spectrum counts a coherence term that the attached NV absorbs as a
+    shift) over "the probe follows the spectrum with a constant factor".
+  - One residue: 309 has the highest probe share at every ω_c and t_w (0.79–0.88 against 0.64–0.77). It is the
+    seed the Theorist names as most weakly coupled.
