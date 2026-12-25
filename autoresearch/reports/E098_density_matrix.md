@@ -115,4 +115,24 @@ size.
 
 ## Comparison with E098p (dispatcher)
 
-(Later step, after this table is committed.)
+**Prediction first opened at 19:39:46** (by `date`). That was after the table commit `fb8027f` (19:39:30). Three typed
+ranges in the table were corrected before that time, but their commit (`9f7b2c0`, 19:39:59) landed after it: the
+first attempt failed on an index lock held by another session. Read: `results.tsv` row E098p (commit `33beeb6`), for
+L = 11, 12, 13.
+
+| line | predicted | found | verdict |
+|---|---|---|---|
+| (a) \|C(W 10) − C(W 0)\| ≤ 0.06 (paired) | ≤ 0.06 | −0.004 ± 0.037, +0.025 ± 0.030, +0.026 ± 0.043 | holds |
+| (b) share of 1/2ⁿ + O_∞ equals C within 0.05, each size and W | within 0.05 | O_∞ − C = −0.151, −0.196 (L 11); −0.126, −0.138 (12); −0.128, −0.124 (13); ± 0.01–0.03 | **fails at every point** |
+| (c) Z2_∞ ≥ 0.75 K, each size and both W | ≥ 0.75 | W 0: 0.42, 0.45, 0.35; W 10: 0.82, 0.81, 0.73 | **fails** (all of W 0; W 10 at L 13 by 0.02) |
+
+The prediction is **wrong** on (b) and (c). (a) holds: the part of K beyond the configuration populations is the
+same at both W.
+
+**Reading:**
+- **The W difference of K lies wholly in Z_∞** (item 1, paired), as the dispatcher read it. But the split
+  K = Z_∞ + C is not an additive decomposition of the probe: probed alone, the off-diagonal part carries only
+  0.56–0.75 of C.
+- **Exchange coherences of single pairs** carry most of the kept level at W = 10, but under half at W = 0. There
+  higher-order coherences matter, and their share grows with L.
+- **A few tight pairs are not enough at either W:** three pairs add at most 0.14.
