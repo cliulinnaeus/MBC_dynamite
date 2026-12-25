@@ -4099,6 +4099,36 @@ crimson W = 10; ten seeds pooled, jackknife error bars.*
 says the kept level needs the coherences between configurations, not yet which ones (pairs of spins
 exchanging a flip, or many-spin ones): E098.
 
+**The Theorist's revised proposal after E097 (E099, 2026-12-24 19:20; `reports/E099_theorist.md`; a guess with tests,
+not a finding).** On file before any E098 output: file stamp 19:19:47, commit 85ac403 19:20:10, no E098 file
+on disk at either time. (The clock times the Theorist states in the note, "19:19 to 19:24", run past the
+file's own stamp and are not from `date`; the stamps above are what counts.)
+- *Read from the code and checked by me:* the NV couples to the P1 by Ising terms only
+  (`dynamite_simulation.py`, `Jzz[0, i] σz₀σzᵢ/4`); the P1 couple by Ising plus exchange, and in
+  `MakeInteractionMatrices` Jpm = −Jzz/4 for every pair. So the NV can change the bath only on transitions
+  that the P1–P1 exchange opens.
+- *Derived by the Theorist for one pair in a frozen neighbourhood:* a pair with detuning Δ and exchange Jpm
+  has two states split by √(Δ² + 4Jpm²); the NV's matrix element on it is (bᵢ − bⱼ) sin φ, and at resonance
+  sin φ = 2|Jpm|/ω_c whatever supplied the detuning; a pair with 2|Jpm| above ω_c cannot be burned.
+- *Proposal (guess):* the kept level is mostly the population difference between the two exchange
+  eigenstates of a few pairs whose 2|Jpm| is a good fraction of ω_c but below it; this is a coherence
+  between two configurations differing by one up-down exchange, conserved because it is a population of
+  the bath's own pair states. The same pairs with the same weight at both W. Disorder adds many weakly
+  coupled pairs brought to resonance by onsite detuning, whose marks are nearly pure σz: that is Z∞.
+- *Stated as not explained:* why the pair part is the same share at both W (to 0.03); why the loss takes
+  5 μs.
+- *Lines that can fail (row E099p):* **E098 (c)** populations plus one-pair exchange coherences keep at
+  least 0.8 K at both W, L = 11 to 13 (refuted below 0.65 K at two of three sizes). **E098 (d)** the three
+  pairs with the largest |Jpm| give at most half of the pair part (one 0.2, two 0.35), because their
+  2|Jpm| is 8 to 24 MHz, above ω_c (refuted at 0.7 or more). **L = 17, states on disk:** bonds with
+  3 < 2|Jpm| < 5 MHz carry at least twice the (bᵢ − bⱼ)²-weighted exchange correlation after cooling at
+  5.0 MHz as at 3.0; bonds with 2|Jpm| above 5 MHz carry less than a quarter of the total at 4.0 (E100).
+- *Additive form against constant ratio:* expects the additive form; fits give the σz part falling faster
+  with size (n^−1.4) than the pair part (n^−0.76); at L = 17: 0.40 and 0.54 (found 0.44, 0.60). Size
+  cannot separate the two forms.
+- *Withdrawn:* E096's "σz holds the mark at W = 10"; its background line for E095; with it "this is not a
+  colder bath" (E060, E091) is too strong at W = 0 for the background, where over half is thermal.
+
 ## Prior work: what is already known (Theorist, E015 and E016, 2026-12-16)
 
 Reading, not a test. Four papers read in full by the Theorist from the arXiv versions; eleven more references
