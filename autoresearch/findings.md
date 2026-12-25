@@ -4081,7 +4081,7 @@ crimson W = 10; ten seeds pooled, jackknife error bars.*
   below its guessed range at L = 13 (0.068 against 0.1 to 0.35).
 - **What I computed from the table (not in the report): the part not held by σz populations, K − Z∞, is
   the same at W = 0 and W = 10 at every size:** 0.64, 0.54, 0.54, 0.47, 0.47 against 0.65, 0.52, 0.53,
-  0.49, 0.49 (differences at most 0.025, each number ± 0.03 to 0.13). The whole difference between the two
+  0.49, 0.49 (differences at most 0.03, each number ± 0.03 to 0.13). The whole difference between the two
   W sits in the σz part: K(W = 10) − K(W = 0) = 0.32, 0.31, 0.23, 0.27, 0.22 and Z∞(W = 10) − Z∞(W = 0) =
   0.31, 0.33, 0.23, 0.24, 0.19. So the table reads as **kept level = a part held in coherences between
   configurations, which does not know the disorder, plus a part held in σz populations, which is small
