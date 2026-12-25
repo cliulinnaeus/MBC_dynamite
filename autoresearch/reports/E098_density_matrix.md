@@ -63,7 +63,7 @@ size.
 | 13 | 0 | 0.466 | 0.337 ± 0.046 | −0.128 ± 0.032 |
 | 13 | 10 | 0.491 | 0.367 ± 0.037 | −0.124 ± 0.010 |
 
-- **The narrow excess does not add.** The off-diagonal part probed alone gives 0.56–0.79 of C, and is 0.12–0.29
+- **The narrow excess does not add.** The off-diagonal part probed alone gives 0.56–0.75 of C, and is 0.12–0.29
   below C at 4–12 paired errors (2.7 at W = 10, L = 9).
 - K is a ratio of decay rates: the narrow excess is not linear in the state, and the diagonal and off-diagonal
   parts interact in it.
@@ -103,8 +103,8 @@ size.
 
 (L = 10 and 12 are in the output.)
 - **A few tight pairs do not hold it.**
-  - Three pairs add 0.04–0.10 above Z_∞ at L = 11–13 (0.10–0.22 at L = 9). All pairs add 0.19–0.51.
-  - The top pair's |J_pm| at L = 13 ranges from 2.6 to 11.9 MHz over the seeds (output).
+  - Three pairs add 0.04–0.14 above Z_∞ at L = 11–13 (0.10–0.22 at L = 9). All pairs add 0.14–0.51.
+  - The top pair's |J_pm| at L = 13 ranges from 1.6 to 11.9 MHz over the seeds (output).
 
 ## Figure
 
