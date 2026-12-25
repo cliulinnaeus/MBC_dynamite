@@ -4355,6 +4355,38 @@ squares L = 12, solid dots L = 13 (jackknife error bars). Ticks at the bottom le
 100 μs, with errors of 0.07 to 0.11. At W = 0 off the match there is a drift down with size (0.47, 0.42,
 0.40 at the 800 μs window) of less than one error per step.
 
+**The Theorist on the bump (E106, 2026-12-24 20:18; `reports/E106_theorist.md`; argument and lines, not a finding).**
+Blind by the stamps for E105: file 20:17:21, commit a66909a 20:17:49, no E104 or E105 file on disk.
+- *Is it the echo of D1?* Yes for the −X probe, by construction: cycle, NV traced out and set to −X, the
+  same Hamiltonian again is D1's protocol with one exact reset. A dip of the NV energy at t = T is a raised
+  x₋(T), which lowers κ₋ only when the window ends at T. Argued to second order: the cycle writes a phase
+  e^(ixT) on every bath transition of detuning x; a second evolution of length t multiplies by e^(−ixt);
+  the sum over x survives only at t = T. It needs the same drive frequency, so it is narrow in probe
+  frequency and adds to the narrow excess, not to the background.
+- *Why the share kept is larger on it (its arithmetic, assuming shares add):* the echo part alone keeps
+  0.58 to 0.69 (W = 0) and 0.81 to 0.95 (W = 10), against 0.42 and 0.62 off the match. So the echo is read
+  mostly from populations of the bath's eigenstates: the fringe pattern of the burned line, period 2π/T
+  in detuning, which a wait cannot touch and only a probe of the same length reads. Why it is more
+  population-like than the rest: not derived.
+- *Which number to quote:* the off-match share for "how much of the mark survives" (it does not depend on
+  window or cycle length), with the echo's share beside it as a second number.
+- **A flag beyond K19, to be checked:** the fit-free tail ratio ends at 200 μs (E041) and every L = 17
+  cycle is 200 μs, so the probe peaks of K9, K13 and N3 are matched-window numbers. From E103's table I
+  can say this much now: at L = 17 the zero-wait narrow excess with the window ended at 150 μs is 0.82 to
+  0.86 of its value at 200 μs, and at W = 0 it grows smoothly with the window with no visible step, so the
+  echo's part of the peak height at L = 17 is far smaller than the factor 1.5 to 2.3 of L ≤ 13. E107
+  looks at the curves directly.
+- *Lines on file (row E106p):* at least two thirds of the bump comes from κ₋. For E105 off the match:
+  K(L = 9) above K(L = 13) by 0.02 to 0.17 (W = 0) and 0.03 to 0.23 (W = 10); thermal share at most 0.05;
+  Z∞/K higher than matched (0.12 to 0.28 and 0.35 to 0.70); Z2∞/K at W = 0 at least 0.55 ("the
+  coherences of four or more spins of E098 are the echo"); K − Z∞ not equal across W.
+- *Withdrawn:* its size law and values at L = 17 to 21, "zero at infinite size at W = 10", the constant
+  ratio and part exponents, the W = 5 numbers, its L = 17 infinite-wait guess, "the time belongs to the
+  read-out". *Kept:* local structure over single eigenstates.
+- **Its restatement of the open question, which I adopt:** off the match the level does not fall at W = 0
+  from L = 12 to 17; that removes the evidence that it dies in a large bath, and is not evidence that it
+  lives.
+
 ## Prior work: what is already known (Theorist, E015 and E016, 2026-12-16)
 
 Reading, not a test. Four papers read in full by the Theorist from the arXiv versions; eleven more references
