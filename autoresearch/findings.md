@@ -3998,6 +3998,57 @@ finding).** Written without any E095 output (file stamp 18:44:18, no E095 file o
 - *Withdrawn by the Theorist:* E091's slow 1/t tail, "half by 3 μs", the conversion bet, the second
   candidate for the uniform probe share; E089's "same share at W = 5 and 10" for the probe.
 
+**Added by E095 (density matrix, 2026-12-24 18:57; `reports/E095_density_matrix.md`): a thermal bath with the same
+energy and the same S_z weights carries none of the probe's narrow peak. All of the kept level is memory
+beyond the conserved quantities, at W = 0 as much as at W = 10.** Exact, L = 9 to 13, ten seeds. The bath
+state after the cycle is replaced by (i) exp(−βH_B)/Z at the same energy, (ii) the same sector by sector in
+the P1's total S_z with the sector weights kept, and probed as before. Two predictions were on file first:
+mine (row E095p, commit e94f845 18:39:36) and the Theorist's (row E096p, commit 274f33b 18:45:11); table
+acca808 18:55:33; the arm opened mine at 18:55:51 and did not read the Theorist's.
+
+| L | share of the narrow excess, infinite wait, W = 0 / W = 10 | thermal (ii), W = 0 | thermal (ii), W = 10 | background B: zero wait / infinite wait / thermal (ii), W = 0 | same, W = 10 |
+|---|---|---|---|---|---|
+| 9 | 0.740 / 1.059 | 0.002 ± 0.018 | 0.002 ± 0.002 | 0.367 / 0.366 / 0.268 | 0.061 / 0.083 / 0.019 |
+| 10 | 0.617 / 0.924 | −0.025 ± 0.021 | −0.001 ± 0.001 | 0.458 / 0.448 / 0.241 | 0.146 / 0.140 / 0.014 |
+| 11 | 0.612 / 0.837 | 0.006 ± 0.009 | −0.001 ± 0.000 | 0.375 / 0.396 / 0.261 | 0.131 / 0.145 / 0.019 |
+| 12 | 0.531 / 0.797 | −0.011 ± 0.011 | −0.002 ± 0.001 | 0.435 / 0.431 / 0.248 | 0.083 / 0.095 / 0.019 |
+| 13 | 0.508 / 0.727 | −0.009 ± 0.008 | −0.002 ± 0.001 | 0.497 / 0.490 / 0.321 | 0.126 / 0.127 / 0.022 |
+
+B = [K(3.75) + K(4.25)]/2 − 1, the probe ratio away from the cooling frequency. Thermal (i) agrees with
+(ii) within 0.01. β after one cycle: 0.01 to 0.03 per MHz at W = 0, 0.002 per MHz at W = 10.
+
+![E095 thermal reference](figures/E095_thermal_reference.png)
+
+*Left: share of the zero-wait narrow excess against L for the infinite-wait state (filled) and the thermal
+state (ii) (open). Right: background B for zero wait (dotted), infinite wait (filled) and thermal (ii)
+(open). Navy W = 0, crimson W = 10; ten seeds pooled, jackknife error bars.*
+
+**Dispatcher's reading.** Supported for the narrow peak; the background needs care.
+- Left panel: the open points sit on the zero line at every size and both W, with error bars smaller than
+  the markers, while the filled curves are at 0.5 to 1.06. The gap is more than nine errors at every size.
+  So the kept level is not "the bath is a little colder": a bath that only has the right energy and S_z
+  shows no peak at the cooling frequency at all. This is the same at W = 0, where one might have expected
+  thermal behaviour. **Both predictions hold on this line** (mine: at most 0.15; the Theorist's: at most
+  0.05; found at most 0.028 ± 0.020).
+- Right panel: dotted and filled lines lie on each other (within 0.022): **the wait does not touch the
+  background**, as at L = 17 (K19). The open points lie below: the thermal state carries 0.73, 0.54, 0.66,
+  0.58, 0.66 of the background at W = 0 (L = 9 to 13) and 0.23, 0.10, 0.13, 0.20, 0.17 at W = 10. **Both
+  predictions fail here, on opposite sides:** I said within 25 % of the infinite-wait value at W = 0
+  (found 34 to 42 % below; logged `discard`), the Theorist said 0.1 to 0.3 of it (found 0.54 to 0.73). The
+  jackknife error of the thermal background at W = 0 is 0.09 to 0.16 on 0.24 to 0.32, because β varies a
+  hundredfold between seeds, so "about two thirds is thermal at W = 0" is good to one digit only; "almost
+  none is thermal at W = 10" (0.02 against 0.13, error 0.006) is firm.
+- So after one cycle the probe sees three parts: a narrow peak that is not thermal and loses a quarter to
+  a half in 5 to 7 μs; a broad part that is not thermal either and does not relax at all in a closed bath
+  of this size (a third of the background at W = 0, more than four fifths at W = 10); and a thermal part,
+  sizeable only at W = 0. By the Frobenius norm 82 to 95 % (W = 0) and 98.5 to 98.9 % (W = 10) of what the
+  cycle leaves after dephasing is not thermal.
+
+**Limits.** L ≤ 13, one cycle, one cooling frequency. The five sizes share their seeds, so the agreement
+across sizes is not five independent confirmations. At W = 0 the global spin flip is one more conserved
+quantity (a parity in the S_z = 0 sector at L = 11, 13) that reference (ii) does not resolve. What holds the
+non-thermal part (σz populations or not) is E097.
+
 ## Prior work: what is already known (Theorist, E015 and E016, 2026-12-16)
 
 Reading, not a test. Four papers read in full by the Theorist from the arXiv versions; eleven more references
