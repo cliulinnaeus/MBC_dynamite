@@ -167,3 +167,42 @@ The infinite-wait state gives the same split within 0.03. The reference t_end = 
    - The L = 9 W difference depends strongly on the window (0.15 against 0.41).
    - The L = 11 K − Z_inf difference at 400 µs is 2σ.
    - The bump has a broad hump (about 20 µs) and a sub-µs spike on top. Neither shows in x± by eye beyond about 1 %.
+
+## Comparison with the predictions (written after the table, 57e6538 at 20:41:40)
+
+The predictions were first opened at 20:41:42 (`date`): queue.md row E105, results.tsv rows E105p and E106p. reports/E106_theorist.md stays closed.
+
+**Dispatcher, E105p ("wrong if any fails at either window"): wrong; (a) and (e) fail, (b), (c) and (d) hold.**
+- (a) |K(L) − K(13)| for L = 9 and 10 should be ≤ 0.15 (W = 0) and ≤ 0.20 (W = 10). **Fails at L = 9.**
+  - W = 0: L = 9 differs by 0.17 to 400 µs; 0.04 to 100 µs.
+  - W = 10: L = 9 differs by 0.28 to 100 µs; 0.12 to 400 µs.
+  - L = 10 holds everywhere (≤ 0.14).
+- (b) Holds: |thermal share| ≤ 0.027.
+- (c) Holds: Z_inf/K is 0.11–0.17 (W = 0) and 0.35–0.45 (W = 10).
+- (d) Holds: Z2_inf/K is 0.41–0.51 (W = 0) and 0.75–0.86 (W = 10).
+- (e) The W difference of K − Z_inf should be ≤ 0.08. **Fails by 0.006** at L = 11, 400 µs (−0.086 ± 0.044, within one error). Elsewhere it is ≤ 0.024.
+
+**Theorist, E106p: half of its lines hold or are not refuted; the Z2 line at W = 0 is refuted.**
+- Bump from κ−, "at least two thirds".
+  - Excess over the mean of the off-resonant drives, zero wait, reference 400 µs. The κ− part of the change in ln(κ+/κ−) is:
+
+    | | W = 0 | W = 10 |
+    |---|---|---|
+    | L = 11 | 0.66 | above 1 (κ+ part −0.02) |
+    | L = 12 | 0.57 | 0.51 |
+    | L = 13 | 0.58 | 0.55 |
+
+  - So the "≥ 2/3" line fails at L = 12 and 13. It is **not refuted**: κ+ carries less than half, at L = 12 W = 10 just under (0.49).
+- K(L = 9) above K(L = 13):
+  - W = 0: 0.04 and 0.17. Inside its 0.02–0.17.
+  - W = 10: 0.28 (to 100 µs) and 0.12. The 0.28 is outside 0.03–0.23, but not over its refutation bound 0.28 (0.279).
+- Thermal ≤ 0.05: holds.
+- Z_inf/K:
+  - W = 0, 0.12–0.28: L = 13 gives 0.11, marginally below.
+  - W = 10, 0.35–0.70: holds.
+  - Not refuted: it is not lower than matched.
+- Z2_inf/K:
+  - W = 0, "at least 0.55": 0.51, 0.47, 0.42. **Refuted** by its own clause (below 0.50 at two of three).
+  - W = 10, 0.80–1.0: L = 13 gives 0.75, below.
+- K − Z_inf, W = 10 minus W = 0, in −0.15 to +0.05: holds (−0.086 to +0.024).
+- Its "echo part keeps 0.58–0.69 / 0.81–0.95" was not tested here.
