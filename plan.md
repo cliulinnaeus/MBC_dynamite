@@ -472,7 +472,13 @@ tested in H2.
   Probes t100 161/186, t200 128/186 (probe pair median 18 min, max 52).
   **H6 done 2026-12-24 08:26**: probes t100 186/186 (controller end 03:42), t200 186/186 (08:26), 0 failed, 0 handed
   off; every probe dir 500/500 on the cluster.
-- [ ] **H7 Download** the results (rsync, new local names); process.
-- [ ] **H8 Analysis** (tier A): S(t_w)/S₀ and the hole statistic against t_w; T₋/T₊ and κ₊/κ₋ against ω_d and t_w,
+- [x] **H7 Download** the results (rsync, new local names); process. Done 2026-12-24/25: 18 waited states, 18 spectrum
+  and 372 probe dirs, all 500/500 locally (one rsync cut by a dropped ssh master, resumed). Processing in notebook 04
+  (cache `hr_probes.npz`, `hr_autocorr.npz`, `hr_raw.npz`).
+- [x] **H8 Analysis** (tier A): S(t_w)/S₀ and the hole statistic against t_w; T₋/T₊ and κ₊/κ₋ against ω_d and t_w,
   paired with t_w = 0; notebooks; report to you and the dispatcher. The Theorist's E089 is opened only after my
   results table is committed.
+  Done: notebook `04_hole_relaxation.ipynb` (457ff86), results table `autoresearch/reports/E088_dynamite.md` (211e1da),
+  comparison with E089 (c0e1c13). Narrow tail-ratio resonance keeps 40–48 % (W = 0), 48–51 % (W = 5), 59–61 % (W = 10)
+  after 100 μs, little more change by 200 μs; broad background unchanged; spectral marks at ±ω_c and the broad tilt
+  shrink at W = 5, 10.
