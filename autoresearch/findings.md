@@ -4387,6 +4387,51 @@ Blind by the stamps for E105: file 20:17:21, commit a66909a 20:17:49, no E104 or
   from L = 12 to 17; that removes the evidence that it dies in a large bath, and is not evidence that it
   lives.
 
+**Added by E104 (density matrix, 2026-12-24 20:24; `reports/E104_density_matrix.md`; logged `baseline`, not `keep`):
+the size series off the matched window, and a series that keeps the NV's neighbourhood fixed.** Exact; (i)
+the rescaled series of E094, L = 9 to 13, now also with the tail window ending at 800 μs; (ii) for each
+seed the n P1 most strongly coupled to the NV out of the L = 17 realization, couplings unscaled, n = 8 to
+12. **Not blind, through my doing:** the Theorist's line for E104 sat in the same `results.tsv` row as its
+E101 lines, which I told the arm to open for E101's comparison at 20:10:45; the run started at 20:13:18.
+The arm disclosed it. Table and comparison are one commit (1bd9fe1 20:23:02).
+
+| number of P1 | 8 | 9 | 10 | 11 | 12 | 16 (L = 17, E103, windows to 100, 150 μs) |
+|---|---|---|---|---|---|---|
+| rescaled series, off the match (800 μs), W = 0 | 0.53 ± 0.06 | 0.49 ± 0.05 | 0.47 ± 0.09 | 0.42 ± 0.06 | 0.40 ± 0.06 | 0.39 to 0.43 (± 0.10) |
+| rescaled series, off the match, W = 10 | 0.75 ± 0.07 | 0.72 ± 0.05 | 0.70 ± 0.04 | 0.65 ± 0.06 | 0.62 ± 0.05 | 0.54 to 0.55 (± 0.07) |
+| rescaled series, matched (E094), W = 0 / W = 10 | 0.74 / 1.06 | 0.62 / 0.92 | 0.61 / 0.84 | 0.53 / 0.80 | 0.51 / 0.73 | 0.44 / 0.61 |
+| nearest n, off the match (800 μs), W = 0 | unusable | 0.56 ± 0.20 | 0.58 ± 0.08 | 0.48 ± 0.07 | 0.46 ± 0.07 | |
+| nearest n, off the match, W = 10 | 0.80 ± 0.19 | 0.70 ± 0.09 | 0.62 ± 0.10 | 0.65 ± 0.08 | 0.62 ± 0.09 | |
+
+![E104 nearest-n series against the rescaled series](figures/E104_nearest_n.png)
+
+*K against the number of P1. Left: tail window ending at 200 μs (matched); right: at 800 μs. Filled, solid:
+the n P1 most strongly coupled to the NV, couplings unscaled; open, dashed: the rescaled series. Navy
+W = 0, crimson W = 10; ten seeds pooled, jackknife error bars; points with an error above 0.3 dropped.*
+
+**Dispatcher's reading.** Useful, not decisive; and it corrects what I wrote under E101.
+- **Off the match the fall with size is halved, not gone.** Right panel, dashed curves: both still slope
+  down, 0.53 to 0.40 (W = 0) and 0.75 to 0.62 (W = 10) from 8 to 12 P1, about 0.03 per spin, against 0.06
+  and 0.08 per spin at the match (left panel). With the L = 17 values: at W = 0 the level stops falling
+  (0.42, 0.40, then 0.39 to 0.43 at 16 P1); at W = 10 it keeps going down slowly (0.65, 0.62, then 0.55).
+  Under E101 I wrote "no fall" from the three sizes I had; with L = 9 and 10 the statement is: **a fall of
+  about 0.03 per spin up to L = 13 at both W, flat from there to L = 17 at W = 0, about 0.02 per spin at
+  W = 10.** The ratio W = 0 over W = 10 off the match is 0.71, 0.68, 0.67, 0.65, 0.65 and 0.72 to 0.78 at L = 17:
+  the "0.7" survives the correction, the "1/L" law does not need to.
+- **Nearest-n series.** At W = 10 the solid crimson curve in the right panel is flat from 10 to 12 P1
+  (0.62, 0.65, 0.62; paired step −0.006 ± 0.031) while it falls by 0.12 ± 0.04 in the left panel: there
+  the dependence on the number of spins is in the bump. At W = 0 the solid navy curve falls in both panels,
+  by 0.11 to 0.13 off the match, which is 1.8 to 2.3 errors: far spins seem to lower the kept level
+  without disorder, not shown beyond doubt. The nearest-n values lie 0.03 to 0.11 above the rescaled ones
+  at W = 0 and on them at W = 10.
+- The Theorist's line (a fall of 0.02 to 0.06 at the match) fails at W = 10 (0.119 ± 0.039) and is met
+  within one error at W = 0. Not counted either way, since the run was not blind.
+- How the E094 sizes were built (asked): each size is its own draw in a box sized for n P1; in 41 of 50
+  cases it is the first n P1 of the L = 17 draw with couplings times 16/n, in 9 a different set.
+
+**Limits.** Small systems lose the mark: at 8 P1 and W = 0 four seeds have none and the pooled value is
+unusable; errors at 9 P1 are 0.15 to 0.20.
+
 ## Prior work: what is already known (Theorist, E015 and E016, 2026-12-16)
 
 Reading, not a test. Four papers read in full by the Theorist from the arXiv versions; eleven more references
