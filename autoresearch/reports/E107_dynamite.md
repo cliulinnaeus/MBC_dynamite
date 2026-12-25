@@ -185,3 +185,42 @@ Values are from the pooled curves.
 - The pooled one-point step is not resolved (1–1.5σ), because it rests on two seeds.
 - The step is equal in x− and x+, yet the narrow excess moves through κ₋. That is because κ₋ < κ₊ on resonance: the
   same shift of ln x(T) moves ln κ₋ more.
+
+## Against the Theorist's prediction (E106p, `E106_theorist.md` section 1)
+
+- The table was committed as 8bc09d2 at 2026-12-24 20:28:51.
+- `E106_theorist.md` and results.tsv row E106p were first opened at 20:28:56.
+- **Added after opening:** item 8 in `ar_E107_echo.py` / `E107_numbers.json`. It splits the last-point step (windows
+  4–198 → 4–200 μs) into κ₊ and κ₋, because the 150 → 200 split of item 2 is dominated by the smooth curvature,
+  which is not the echo.
+
+Item 8 (4.0 MHz):
+
+| W | t_w | Δ ln κ₊ | Δ ln κ₋ | Δ ln(κ₊/κ₋) | −Δ ln κ₋ / Δ ln(κ₊/κ₋) |
+|---|---|---|---|---|---|
+| 0 | 0 | −0.009 ± 0.003 | −0.013 ± 0.005 | +0.004 ± 0.002 | 3.2 |
+| 0 | 100 | −0.007 ± 0.002 | −0.010 ± 0.003 | +0.003 ± 0.002 | 3.6 |
+| 5 | 0 | −0.016 ± 0.008 | −0.019 ± 0.009 | +0.003 ± 0.001 | 7.3 |
+| 5 | 100 | −0.013 ± 0.006 | −0.016 ± 0.007 | +0.004 ± 0.002 | 4.4 |
+| 10 | 0 | −0.028 ± 0.013 | −0.039 ± 0.018 | +0.011 ± 0.006 | 3.5 |
+| 10 | 100 | −0.021 ± 0.009 | −0.032 ± 0.014 | +0.012 ± 0.006 | 2.7 |
+
+| E106 claim | found | verdict |
+|---|---|---|
+| The bump is the echo of D1 for x₋: a raised x₋(T), narrow in t | a one-point step at t = T on resonance (item 1b), < 2 μs wide (one sample) | **held** for x₋, but see the next row |
+| x₊(T) moves little; the bump is not symmetric in the probe's sign | the step in ln x is the same in x₊ as in x₋: +0.0084 against +0.0075 (W10), +0.0079 against +0.0062 (W5); in seeds 313/316, x₊ +0.29/+0.16 against x₋ +0.25/+0.14. \|Δ ln κ₊\| is 0.64–0.86 of \|Δ ln κ₋\| | **refuted**: x₊(T) is raised as much as x₋(T) |
+| Line: ≥ 2/3 of Δ ln(κ₊/κ₋) at t_end = T from κ₋; refuted if κ₊ carries half or more | all of the rise of ln(κ₊/κ₋) comes from κ₋ (2.7–7.3 times the net). κ₊ moves the other way and cancels 64–86 % of κ₋'s change. On 150 → 200 (item 2) likewise: κ₋ part +0.05 to +0.20 of the excess, κ₊ part −0.01 to −0.08 | **held in its letter**. The reason is not the one argued: both curves are raised by the same Δ ln x, and κ₋ < κ₊ makes ln κ₋ move more |
+| Narrow in probe frequency: adds to the narrow excess, not to the background | the step is absent at 3.75 and 4.25 MHz (−0.002 to +0.000), in both curves, every W and t_w. The predicted scale of 0.05–0.1 MHz is not tested (no probe between 4.0 and ±0.25 is used here) | **held** at ±0.25 MHz |
+| The echo stays at t = T after a detached wait | at t_w = 100 μs the step is at t = 200 μs, of similar size (W10: +0.0065 against +0.0075 in x₋) | **held** |
+| A weaker second echo at 2T | in the cycle-15 run (item 5), a single point at t = 400 = 2T is +0.22 (8.6σ), while t = T shows a ±12 μs bump without a resolved spike (+0.010 ± 0.007) | **not as predicted**: at 2T it is stronger, not weaker, in the one run that reaches 2T. That run starts after cycle 14, not cycle 1 |
+
+**Notes.**
+- **What is the echo's share of the peak?** The one-point step is 2–4 % of the zero-wait narrow excess (hole-relaxation
+  probes) and 4–7 % at W = 10 in the K13 sweep data.
+- The rest of the change between the 150 μs and 200 μs windows (10–20 % of the excess) is not the echo:
+  - it is smooth curvature, mostly present by 198 μs;
+  - in x₋ at W = 10 it comes with an on-resonance excess from about 188 μs.
+  - Whether that broader x₋ part belongs to the echo at L = 17 (an echo a few μs wide, with D1's "few μs") cannot be
+    told from a 2 μs grid. It is about 10 μs wide here.
+- **The echo rests on the two seeds with a P1 next to the NV (313, 316).** This fits a refocusing whose detuning range
+  is set by the strongest NV–P1 coupling. It also means that the pooled step at L = 17 is not resolved (1–1.5σ).

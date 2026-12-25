@@ -264,10 +264,31 @@ def item7() -> dict:
     return out
 
 
+def item8() -> dict:
+    """Added after opening E106p (Theorist's line on kappa-): split of the last-point step, windows 4-198 -> 4-200 us,
+    at 4.0 MHz: d ln kappa+, d ln kappa-, d ln(kappa+/kappa-), share of the latter from kappa- (= -d ln kappa- / d ln TR)."""
+    out = {}
+    A, B = (4.0, 198.0), (4.0, 200.0)
+
+    def parts(W, tw, seeds):
+        xp, xm = curves(HR["probes"][W, 4.0, 4.0, tw], seeds)
+        dp = np.log(kappa(xp, B) / kappa(xp, A))
+        dm = np.log(kappa(xm, B) / kappa(xm, A))
+        return dp, dm, dp - dm
+
+    for W in WS:
+        for tw in TWS:
+            dp, dm, dtr = parts(W, tw, SEEDS)
+            j = np.array([parts(W, tw, drop(k)) for k in SEEDS])
+            out[f"W{W}_tw{tw}"] = dict(dlnk_plus=(float(dp), jk_err(j[:, 0])), dlnk_minus=(float(dm), jk_err(j[:, 1])),
+                                       dlnTR=(float(dtr), jk_err(j[:, 2])), share_kminus=float(-dm / dtr))
+    return out
+
+
 def main() -> None:
     assert abs(t[1] - t[0] - 2.0) < 1e-9
     out = dict(grid_step_us=float(t[1] - t[0]), fit=FIT, item1=item1(), item2=item2(), item3=item3(), item4=item4(),
-               item5=item5(), item6=item6(), item7=item7())
+               item5=item5(), item6=item6(), item7=item7(), item8=item8())
     with open(os.path.join(REPO, "autoresearch", "reports", "E107_numbers.json"), "w") as fh:
         json.dump(out, fh, indent=1, default=float)
     print(f"grid step {out['grid_step_us']} us, fit {FIT}")
@@ -308,6 +329,10 @@ def main() -> None:
     for k, v in out["item7"].items():
         print(f"  {k:18s} x- {v['minus'][0]:+.4f}±{v['minus'][1]:.4f} ({v['minus'][0] / v['minus'][1]:+.1f}σ)"
               f" | x+ {v['plus'][0]:+.4f}±{v['plus'][1]:.4f} ({v['plus'][0] / v['plus'][1]:+.1f}σ)")
+    print("ITEM 8 (after opening E106p): step 4-198 -> 4-200 us at 4.0 MHz")
+    for k, v in out["item8"].items():
+        print(f"  {k:9s} dln k+ {v['dlnk_plus'][0]:+.4f}±{v['dlnk_plus'][1]:.4f}  dln k- {v['dlnk_minus'][0]:+.4f}±{v['dlnk_minus'][1]:.4f}"
+              f"  dln TR {v['dlnTR'][0]:+.4f}±{v['dlnTR'][1]:.4f}  share from k- {v['share_kminus']:.2f}")
     print("ITEM 5:")
     for job, v in out["item5"].items():
         print(f"  {job}: n {v['n_real']}, t_max {v['t_max']}")
