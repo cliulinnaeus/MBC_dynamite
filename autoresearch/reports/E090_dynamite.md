@@ -95,3 +95,17 @@ grows with W" is supported at about 2.5–3σ for W = 5 → 10, not beyond 3σ, 
 - The spectral W5 − W0 is 0 (−0.01) where the probe's is +0.04 to +0.06; both are within their errors.
 - The five-seed spectral jackknife gives errors that change by a factor of 3 between t_w = 100 and 200 μs for the
   same difference; its pooled errors should not be trusted below about 0.05.
+
+## Comparison with the dispatcher's prediction (queue.md E090, results.tsv E090p)
+
+Table committed 2026-12-24 18:02:37 PST (1196106); prediction opened 18:02:40 PST.
+
+| Part | Predicted | Found | Verdict |
+|---|---|---|---|
+| Size | f(W10) − f(W0) at 100 μs = 0.10 to 0.28 at each ω_c | +0.195, +0.166, +0.123 (3.0, 4.0, 5.0) | **held** |
+| (a) | ≥ 2 paired errors at two of the three ω_c | 3.0σ (3.0), 2.4σ (4.0), 1.4σ (5.0) | **held** (two of three) |
+| (b) | f(W10) > f(W0) in ≥ 6 of the defined seeds (two thirds if fewer than 9) | 3.0: 6 of 7; 5.0: 8 of 8; 4.0: none defined by the rule (W = 10 files init-averaged), 8 of 8 without the W = 10 error | **held** |
+
+The prediction holds in all parts. It does not cover W = 5 → 10 (2.7–2.9σ pooled, the best-measured step) or
+W = 0 → 5 (not resolved). It speaks of the difference at each frequency, but those differences are not three
+independent tests; pooled with the shared seeds counted once, W10 − W0 is 2.3σ.
