@@ -3787,6 +3787,39 @@ the probe ratio does not; why the probe keeps more than the spectrum; the small 
 seeds, one cooling cycle, two waits. The zero-wait partner at W = 10, 4.0 MHz is the July scan; the arm did
 not compare those states with the December ones state by state.
 
+**Added by E090 (dynamite, 2026-12-24 18:03; `reports/E090_dynamite.md`): the share kept is larger at W = 10 than at
+W = 5 and W = 0 at 2 to 3 errors; W = 0 and W = 5 are not told apart.** Paired jackknife over the ten
+realizations, the same realization deleted at both waits and at both W; pooled over the three cooling
+frequencies with a seed deleted at all three at once. The dispatcher's prediction was on file first (row
+E090p, commit 481b978; table 1196106 18:02:37; the arm states it opened the prediction at 18:02:40;
+comparison 734c08d). It held: the difference W = 10 minus W = 0 is 3.0, 2.4 and 1.4 errors at 3.0, 4.0 and
+5.0 MHz (predicted: at least 2 at two of the three), and the W = 10 share is the larger in 14 of 15 defined
+seed and frequency cases (predicted: at least two thirds).
+
+| share of the narrow probe excess kept | W = 0 | W = 5 | W = 10 | W 10 − W 0 | W 10 − W 5 | W 5 − W 0 |
+|---|---|---|---|---|---|---|
+| at 100 μs, pooled | 0.44 ± 0.09 | 0.49 ± 0.06 | 0.60 ± 0.05 | +0.16 ± 0.07 | +0.11 ± 0.04 | +0.06 ± 0.04 |
+| at 200 μs, pooled | 0.42 ± 0.08 | 0.46 ± 0.05 | 0.58 ± 0.05 | +0.15 ± 0.07 | +0.12 ± 0.04 | +0.04 ± 0.03 |
+
+Spectral share (the Theorist's statistic, five weakly coupled seeds): W = 10 minus W = 5 is +0.14 ± 0.05 at
+100 μs and +0.11 ± 0.04 at 200 μs; W = 0 is not readable (only 9 of 15 zero-wait values above 2 errors).
+With the background taken at ±0.5 MHz in place of ±0.25 the differences change by 0.007 at most.
+
+![E090 share kept against W, and per seed](figures/E090_share_kept_vs_W.png)
+
+*Left: share of the narrow excess kept at 100 μs against W for the three cooling frequencies, paired
+errors. Right: per seed, the share at W = 10 against the share at W = 0; filled where the zero-wait excess
+is above 2 errors at both W; the diagonal is equality.*
+
+**Dispatcher's reading.** Supported as far as it goes. Left: the three lines rise together from W = 0 to
+W = 10, and the error bars at W = 0 reach up to the W = 5 points; the three lines are the same ten seeds and
+count as one measurement, which the pooled error shows (0.07, no smaller than a single frequency). Right:
+all filled points but one lie above the diagonal, most of them by 0.2 to 0.4; the exception is seed 314 at
+3.0 MHz. So the sign is the same seed by seed, and the size is 0.16 ± 0.07. That is 2.3 errors for W = 10
+against W = 0 and 2.7 to 2.9 for W = 10 against W = 5: an indication, below three errors, from ten seeds.
+It replaces "not shown" above by "indicated at 2 to 3 errors". It does not show that disorder protects the
+mark at larger sizes: K15 has the share itself falling with size at both W.
+
 ## Prior work: what is already known (Theorist, E015 and E016, 2026-12-16)
 
 Reading, not a test. Four papers read in full by the Theorist from the arXiv versions; eleven more references
