@@ -4049,6 +4049,56 @@ across sizes is not five independent confirmations. At W = 0 the global spin fli
 quantity (a parity in the S_z = 0 sector at L = 11, 13) that reference (ii) does not resolve. What holds the
 non-thermal part (σz populations or not) is E097.
 
+**Added by E097 (density matrix, 2026-12-24 19:15; `reports/E097_density_matrix.md`): the σz populations of the P1 do
+not hold the kept level. They carry a tenth of it at W = 0 and a third to two fifths at W = 10; the rest
+sits in coherences between spin configurations that the bath's own eigenstates conserve.** Exact, L = 9 to
+13, ten seeds. Test A of the Theorist: in place of the wait, every element of the bath state that is
+off-diagonal in the σz configuration basis is set to zero (share Z), and that state is then also left for an
+infinite wait (share Z∞). K is the infinite-wait share of the full state (E094). The Theorist's lines were on
+file first (row E096p, commit 274f33b 18:45:11; table facedec 19:13:06; opened 19:13:20; comparison bd589d1).
+
+| L | K, W = 0 | Z∞, W = 0 | K − Z∞, W = 0 | K, W = 10 | Z∞, W = 10 | K − Z∞, W = 10 |
+|---|---|---|---|---|---|---|
+| 9 | 0.740 ± 0.076 | 0.104 ± 0.021 | 0.636 ± 0.072 | 1.059 ± 0.140 | 0.413 ± 0.085 | 0.646 ± 0.127 |
+| 10 | 0.617 ± 0.058 | 0.076 ± 0.016 | 0.541 ± 0.046 | 0.924 ± 0.041 | 0.402 ± 0.042 | 0.522 ± 0.034 |
+| 11 | 0.612 ± 0.075 | 0.073 ± 0.011 | 0.538 ± 0.067 | 0.837 ± 0.030 | 0.303 ± 0.027 | 0.534 ± 0.046 |
+| 12 | 0.531 ± 0.046 | 0.066 ± 0.016 | 0.466 ± 0.034 | 0.797 ± 0.036 | 0.306 ± 0.032 | 0.491 ± 0.032 |
+| 13 | 0.508 ± 0.056 | 0.043 ± 0.014 | 0.466 ± 0.044 | 0.727 ± 0.032 | 0.235 ± 0.031 | 0.491 ± 0.039 |
+
+Z before the wait is 0.19 to 0.07 (W = 0) and 0.54 to 0.29 (W = 10), above Z∞ at every point.
+
+![E097 tests A and B](figures/E097_tests.png)
+
+*Left: K (filled), Z (open) and Z∞ (crosses) against L. Right: the probe's narrow excess over its zero-wait
+value against the wait at L = 9 (dotted), 11 (dashed), 13 (solid), dots at the half-times. Navy W = 0,
+crimson W = 10; ten seeds pooled, jackknife error bars.*
+
+**Dispatcher's reading.** Test A supported and decisive; test B only suggestive.
+- Left panel: at each W the crosses and open points lie far below the filled curve of the same colour, by
+  0.43 to 0.65, which is 5 to 15 paired errors. At W = 0 the crosses are close to the zero line. **The
+  Theorist's line for W = 10, "single-spin σz populations hold the mark, Z at least 2K/3", is refuted at
+  every size** (Z/K = 0.40 to 0.51; logged `discard`). Its W = 0 line (Z below K) holds, with Z even
+  below its guessed range at L = 13 (0.068 against 0.1 to 0.35).
+- **What I computed from the table (not in the report): the part not held by σz populations, K − Z∞, is
+  the same at W = 0 and W = 10 at every size:** 0.64, 0.54, 0.54, 0.47, 0.47 against 0.65, 0.52, 0.53,
+  0.49, 0.49 (differences at most 0.025, each number ± 0.03 to 0.13). The whole difference between the two
+  W sits in the σz part: K(W = 10) − K(W = 0) = 0.32, 0.31, 0.23, 0.27, 0.22 and Z∞(W = 10) − Z∞(W = 0) =
+  0.31, 0.33, 0.23, 0.24, 0.19. So the table reads as **kept level = a part held in coherences between
+  configurations, which does not know the disorder, plus a part held in σz populations, which is small
+  without disorder and 0.24 to 0.41 with it.** This competes with the E094 reading "W = 0 keeps 0.7 of
+  W = 10 at every size"; over L = 9 to 13 the numbers allow both. It assumes the narrow excess adds over
+  the two parts of the state, which is not exact (it is a ratio of rates). Both points are put to the test
+  in E098, with my prediction on file.
+- Right panel (test B): only the two solid curves (L = 13) are smooth. The dashed and dotted ones jump by
+  0.1 to 0.3 from point to point, and the dotted crimson one (L = 9, W = 10) never falls. The half-times at
+  W = 0 are 2.9 ± 1.3, 3.5 ± 0.9, 5.6 ± 0.7 μs at L = 9, 11, 13: longer at the larger size by 1.8 errors
+  between the ends. The Theorist's 3.5 and 4.3 μs are met within one error, but so would a constant 4 μs
+  be within two. **Logged `baseline`: in line with a time that grows with size, not shown.**
+
+**Limits.** L ≤ 13; the sizes share their seeds. Setting elements to zero is a cut in one chosen basis; it
+says the kept level needs the coherences between configurations, not yet which ones (pairs of spins
+exchanging a flip, or many-spin ones): E098.
+
 ## Prior work: what is already known (Theorist, E015 and E016, 2026-12-16)
 
 Reading, not a test. Four papers read in full by the Theorist from the arXiv versions; eleven more references
