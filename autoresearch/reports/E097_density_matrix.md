@@ -53,7 +53,7 @@ comparison, a later commit.
 
 - **The σ_z configuration populations do not hold the kept level.**
   - Z_∞/K is 0.08–0.14 at W = 0 and 0.32–0.44 at W = 10.
-  - Z_∞ − K is −0.47 to −0.65, at 7–17 paired jackknife errors (5.1 at W = 10, L = 9).
+  - Z_∞ − K is −0.47 to −0.65, at 8–15 paired jackknife errors (5.1 at W = 10, L = 9).
 - **The kept level is mostly in the coherences between configurations** that survive the dephasing in the H_B
   eigenbasis, i.e. in the populations of the H_B eigenstates. The configuration populations carry about a tenth of
   K at W = 0 and a third to two fifths at W = 10.
@@ -74,7 +74,7 @@ comparison, a later commit.
 
 - **At W = 0 the half-time grows with size:** 2.9 ± 1.3, 3.5 ± 0.9, 5.6 ± 0.7 µs at L = 9, 11, 13.
   - A time proportional to n (the inverse of couplings × 16/n) would give 3.7 and 4.7 µs at L = 9 and 11 from L = 13's
-    5.6. The measured values are below that by 0.6σ and 1.3σ; consistent, but not a test with these errors.
+    5.6. The measured values are below that by 0.6σ and 1.2σ; consistent, but not a test with these errors.
 - **At W = 10 the small sizes do not give a clean fall.**
   - L = 9 has no fall: the share at 100 µs is above 1, and the curve beats between 0.9 and 1.4.
   - L = 11 falls by only 0.17 and is noisy, so its half-time (2.5 ± 1.2) is weak.
