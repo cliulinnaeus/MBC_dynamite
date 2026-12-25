@@ -4250,6 +4250,46 @@ before the note; the Theorist states it did not open them, so its E103 lines are
   either. The exact run that says most: K for the n P1 nearest the NV with the L = 17 couplings unscaled
   (E104). The cluster run it names, for the human only: longer waits at L = 17 (see the queue).
 
+**Added by E103 (dynamite, 2026-12-24 19:51; `reports/E103_dynamite.md`; notebook 04 section 11): at L = 17 the share
+kept does not depend on the tail window of the probe's rates beyond 0.03 to 0.07, and its order and
+differences in W do not depend on it at all.** Hole-relaxation data on disk, cooling and probe as in E090,
+κ taken over 4 to 50, 100, 150, 200 μs and over 20 to 200 μs. My prediction was on file first (row E103p,
+commit f7f7e72 19:43:13; table 0d1e7d7 19:49:54; opened 19:49:57; comparison 6bf32b8). The 4 to 200 μs row
+reproduces E090 to every digit.
+
+| window (μs), wait 100 μs, 4.0 MHz | W = 0 | W = 5 | W = 10 | W = 10 minus W = 0 | W = 10 minus W = 5 |
+|---|---|---|---|---|---|
+| 4 to 50 | 0.413 ± 0.119 | 0.426 ± 0.071 | 0.539 ± 0.078 | +0.126 ± 0.099 | +0.113 ± 0.040 |
+| 4 to 100 | 0.394 ± 0.113 | 0.443 ± 0.060 | 0.541 ± 0.071 | +0.147 ± 0.097 | +0.098 ± 0.046 |
+| 4 to 150 | 0.428 ± 0.092 | 0.454 ± 0.063 | 0.551 ± 0.067 | +0.123 ± 0.082 | +0.097 ± 0.049 |
+| 4 to 200 | 0.441 ± 0.081 | 0.492 ± 0.057 | 0.607 ± 0.052 | +0.166 ± 0.068 | +0.115 ± 0.039 |
+| 20 to 200 | 0.450 ± 0.070 | 0.497 ± 0.056 | 0.619 ± 0.044 | +0.169 ± 0.056 | +0.123 ± 0.036 |
+
+![E103 share kept against the tail window](figures/E103_share_vs_window.png)
+
+*Share of the narrow excess kept against the end of the tail window, for cooling at 3.0, 4.0, 5.0 MHz.
+Navy W = 0, green W = 5, crimson W = 10; filled: wait of 100 μs; open: 200 μs; squares: window 20 to
+200 μs. Jackknife error bars over the ten seeds.*
+
+**Dispatcher's reading.** Supported; K19's shares are not an artefact of the window.
+- In the middle and right panels every curve is flat from 50 to 150 μs and steps up a little at 200 μs;
+  the crimson curve stays above the green and navy ones at every window; open points sit just under filled
+  ones. In the left panel (3.0 MHz) the navy curve climbs steadily from 0.26 to 0.40, the one case with a
+  trend, and the one with the largest error bars.
+- Numbers at 4.0 MHz: paired change from the 50 μs to the 200 μs window +0.03 ± 0.05, +0.07 ± 0.03,
+  +0.07 ± 0.03 (W = 0, 5, 10). **My three lines hold** (window to 100 μs within 0.05 to 0.07 of window to
+  200 μs; order kept in the central values, W = 5 above W = 0 not resolved; W = 10 minus W = 0 = 0.12 to
+  0.17). The zero-wait excess itself grows by 1.65 to 2.2 from the short to the long window and the waited
+  excess grows with it, which is why the share holds still.
+- **A correction to E093 that this run brings:** "the probe share is uniform across seeds at W = 10" is
+  true of the five weakly coupled seeds only (0.62 to 0.80, moved by at most 0.02 by the window). The
+  other five keep less, 0.09 to 0.45, two are undefined at the long window, and they carry the whole
+  window dependence (311 +0.08, 314 +0.09, 318 +0.19). The pooled 0.60 is an average over two kinds of
+  seed.
+- What it does not test: every window here is 10 to 50 times shorter than the Theorist's estimate of the
+  Heisenberg time at L = 17, so a flat answer is expected under both readings of the kept level; E101
+  makes that test at L ≤ 13.
+
 ## Prior work: what is already known (Theorist, E015 and E016, 2026-12-16)
 
 Reading, not a test. Four papers read in full by the Theorist from the arXiv versions; eleven more references
