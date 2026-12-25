@@ -3890,6 +3890,45 @@ to the NV at fixed total cannot be said from this run: no bond-resolved energies
 The gap between what the probe keeps and what the spectrum keeps stands and is not a matter of where the
 control windows sit.
 
+**Added by E092 (density matrix, 2026-12-24 18:33; `reports/E092_density_matrix.md`): the exact time course at L = 13.
+With the NV detached the probe's narrow peak falls smoothly with a half-time of 5 to 7 μs at both W and is
+at its final level by about 40 μs; the time does not depend on W, the level does.** One cycle of 200 μs at
+4.0 MHz, ten seeds, W = 0 and 10, the bath evolved alone and sampled every 1 μs to 30 μs and at 40, 50, 75,
+100, 200 μs and infinite time; at every wait the exact ±X probe at 3.75, 4.0, 4.25 MHz with E088's
+definitions. The Theorist's lines were on file first (row E091p, commit 2c3bc87 18:07; table 41c96a4
+18:31:34; the arm states it opened them at 18:31:49; comparison 46711fd).
+
+| pooled over ten seeds | half-time of the fall | fall done at 3 / 10 / 30 μs | kept at 100 μs | kept at infinite time | L = 17, 100 μs (E090) |
+|---|---|---|---|---|---|
+| probe narrow excess, W = 0 | 5.6 μs | 0.29 / 0.71 / 0.95 | 0.50 | 0.51 | 0.44 ± 0.09 |
+| probe narrow excess, W = 10 | 4.8 μs | 0.29 / 0.76 / 0.91 | 0.74 | 0.73 | 0.60 ± 0.05 |
+| spectral mark X, W = 0 | below 1 μs | not smooth | 0.18 | 0.19 | not readable |
+| spectral mark X, W = 10 | below 1 μs | not smooth | 0.30 | 0.28 | 0.39 to 0.51 (five seeds) |
+
+Over the five weakly coupled seeds the probe's half-time is 6.7 μs at both W and it keeps 0.53 and 0.77.
+
+![E092 the mark against the wait, exact, L = 13](figures/E092_mark_vs_wait.png)
+
+*Left: spectral mark X(t_w)/X(0); right: narrow excess of the probe ratio over its zero-wait value. Navy
+W = 0, crimson W = 10; thick with dots: ten seeds pooled; thick without: five weakly coupled seeds; thin:
+single seeds; dashed: infinite time. Time axis logarithmic from 1 μs, zero drawn at the left edge.*
+
+**Dispatcher's reading.** Supported. Right panel: both thick curves leave 1 together, bend at 3 to 10 μs
+and are flat on their dashed lines from about 40 μs; the crimson one ends at 0.73 and the navy one at 0.51.
+The shapes are the same and only the end level differs, which is what "the time does not depend on W, the
+level does" says. Left panel: the pooled curves drop to 0 to 0.2 at the first sampled point and then jump
+between 0 and 0.6 around their dashed lines; the thin single-seed lines swing far outside the frame. So the
+spectral mark is gone within the first microsecond, unresolved by the 1 μs grid, and what follows is
+beating, not decay. **This is the independent check of K19 by the second code:** the same protocol, exact,
+at a smaller size gives the same order in W (0.51 against 0.73, where L = 17 has 0.44 against 0.60), the
+same "nothing after 100 μs", and a probe that keeps more than the spectrum. It adds what the cluster run
+could not: the loss takes 5 to 7 μs in the probe, and the same at W = 0 and W = 10. Two of the Theorist's
+lines fail (logged `discard`): "half of the fall by 3 μs" (0.21 to 0.29 found) and "at 30 μs still 0.08 to
+0.17 above the 100 μs value" (0.015 to 0.024 found: no slow tail at L = 13). Its line "the same time at
+both W" holds. **Limits:** one size; L = 14 does not fit 30 minutes and W = 5 has no exported realization.
+The level is lower at L = 17 than at L = 13 at both W (0.44 against 0.51, 0.60 against 0.74), in line with
+K15's fall with size; how the level and its W difference move with size is asked in E094.
+
 ## Prior work: what is already known (Theorist, E015 and E016, 2026-12-16)
 
 Reading, not a test. Four papers read in full by the Theorist from the arXiv versions; eleven more references
