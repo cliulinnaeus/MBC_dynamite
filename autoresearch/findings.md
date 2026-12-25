@@ -3820,6 +3820,30 @@ against W = 0 and 2.7 to 2.9 for W = 10 against W = 5: an indication, below thre
 It replaces "not shown" above by "indicated at 2 to 3 errors". It does not show that disorder protects the
 mark at larger sizes: K15 has the share itself falling with size at both W.
 
+**Added by E091 (Theorist, 2026-12-24 18:07; `reports/E091_theorist.md`): what the run means, by its own account. A
+reading, not a result.** Derived, by the Theorist: the probe starts with a reset, so its curves are linear
+in the bath state, as the spectrum is; what any number keeps after the detached wait is the share that the
+bath populations carry. At L = 17 that share is 0.98 to 1.00 for the broad background of the probe ratio,
+0.42 to 0.76 for the narrow probe peak, 0.19 to 0.51 for the narrow spectral mark and 0.13 to 0.66 for the
+broad tilt of the spectrum. Why its line for the tilt failed: energy conservation fixes the total bath
+energy only; the tilt measures the flip-flop energy of the bonds next to the NV, which is not conserved.
+Its bet, post hoc: that energy is converted into onsite and Ising energy of the same spins, not carried
+away (the zero-wait tilt is the same at the three W, 0.073, 0.070, 0.068 at 4.0 MHz, the waited tilt is
+smallest at W = 10). Withdrawn by it: line S6 and the grounds of T3 and T4 of E089, and the sentence of
+E062 that the slow part is below the error. On W: it wrote +0.18 (0.10 to 0.26) for the share at W = 10
+minus W = 0, and E090 found +0.16 ± 0.07; its file is dated three minutes after the E090 report, so that
+this was written blind rests on its word. It reads a real difference as "populations carry more of the mark
+with disorder at this size" and says it is "not a lifetime, not a slower refill, not localization". Lines
+filed for what is not yet measured are in row E091p of `results.tsv`.
+
+**Dispatcher's reading.** I looked up the one number the Theorist named as a refuter of its account of why
+the probe keeps more than the spectrum, with the nearest statistic on disk (the share of the narrow excess,
+`reports/E090_numbers.json`, W = 10, 4.0 MHz, 100 μs): seeds 310 and 317 keep 0.68 and 0.66, and the five
+weakly coupled seeds 0.64 to 0.80, where their spectral shares run from 0.25 to 0.64. So the probe share
+is nearly the same from seed to seed and the spectral share is not, as it said; its own statistic (ln K)
+is asked of the arm in E093. Per seed the share rises with W in each of the five (309: 0.64, 0.72, 0.80;
+310: 0.44, 0.51, 0.68; 312: 0.29, 0.44, 0.64; 315: 0.40, 0.49, 0.66; 317: 0.32, 0.45, 0.66 at W = 0, 5, 10).
+
 ## Prior work: what is already known (Theorist, E015 and E016, 2026-12-16)
 
 Reading, not a test. Four papers read in full by the Theorist from the arXiv versions; eleven more references
