@@ -4432,6 +4432,99 @@ W = 0, crimson W = 10; ten seeds pooled, jackknife error bars; points with an er
 **Limits.** Small systems lose the mark: at 8 P1 and W = 0 four seeds have none and the pooled value is
 unusable; errors at 9 P1 are 0.15 to 0.20.
 
+**Added by E105 (density matrix, run 2026-12-24, logged 2026-12-26 14:14; `reports/E105_density_matrix.md`): off the
+matched window the statements about what holds the kept level all stand; only the numbers of the level
+itself and of its fall with size change. The bump exists only when the probe is at the cooling frequency.**
+Exact, cycle 200 μs, shares formed with the tail window ending at 100 and at 400 μs, L = 9 to 13, ten seeds.
+Predictions on file first: mine (row E105p, commit cec4f5a 20:13:14) and the Theorist's (row E106p, commit
+a66909a 20:17:49); table 57e6538 20:41:40; opened 20:41:42; comparison 954da33.
+
+| L | K off the match (window to 400 μs), W = 0 | W = 10 | W = 10 minus W = 0 (paired) | K matched, W = 0 / W = 10 |
+|---|---|---|---|---|
+| 9 | 0.58 ± 0.11 | 0.73 ± 0.07 | 0.15 ± 0.11 | 0.74 / 1.06 |
+| 10 | 0.50 ± 0.06 | 0.69 ± 0.06 | 0.18 ± 0.06 | 0.62 / 0.92 |
+| 11 | 0.52 ± 0.07 | 0.62 ± 0.05 | 0.10 ± 0.07 | 0.61 / 0.84 |
+| 12 | 0.42 ± 0.06 | 0.64 ± 0.05 | 0.22 ± 0.05 | 0.53 / 0.80 |
+| 13 | 0.42 ± 0.06 | 0.61 ± 0.05 | 0.19 ± 0.07 | 0.51 / 0.73 |
+| 17 (E103, window to 150 μs, wait 100 μs) | 0.43 ± 0.09 | 0.55 ± 0.07 | 0.12 ± 0.08 | 0.44 / 0.61 |
+
+| L = 11, 12, 13, share of K | off the match (to 400 μs) | matched |
+|---|---|---|
+| thermal state | within 0.027 of zero, both W | within 0.011 |
+| σz populations, Z∞/K, W = 0 | 0.17, 0.14, 0.11 | 0.12, 0.12, 0.08 |
+| σz populations, W = 10 | 0.45, 0.44, 0.35 | 0.36, 0.38, 0.32 |
+| plus one-pair coherences, Z2∞/K, W = 0 | 0.51, 0.47, 0.42 | 0.42, 0.45, 0.35 |
+| plus one-pair coherences, W = 10 | 0.86, 0.84, 0.75 | 0.82, 0.81, 0.73 |
+
+![E105 off the matched window](figures/E105_off_match.png)
+
+*Left: K against L at the matched window (open, dashed) and with the window to 400 μs (filled, solid);
+diamonds: L = 17 from E103 (open matched, filled window to 150 μs). Right: at L = 13 the shares of the full
+state (K), of populations plus one-pair coherences (Z2∞), of σz populations (Z∞) and of the thermal state,
+matched (open) and off the match (filled). Navy W = 0, crimson W = 10; jackknife error bars.*
+
+**Dispatcher's reading.** Supported.
+- Right panel: going from open to filled, only the two K points move down (by about 0.1); Z2∞, Z∞ and the
+  thermal share stay where they were. So the order "full state > populations plus one-pair coherences >
+  σz populations > thermal, which is zero" is the same off the match, and the shares of K rise a little
+  because K lost its bump. **K19's additions E095, E097 and E098 stand off the match:** not thermal; σz
+  populations a tenth to a sixth (W = 0) and a third to under a half (W = 10); single pairs under half at
+  W = 0, three quarters or more at W = 10. My lines (b), (c), (d) hold.
+- Left panel: the solid curves lie well below the dashed ones and are flatter; the filled diamonds at
+  L = 17 continue the solid curves. Off the match the level at W = 0 is 0.42 at L = 12, 13 and 0.43 at
+  L = 17; at W = 10 it is 0.64, 0.61 and 0.55. The difference between the two W stays (0.10 to 0.22, and
+  0.12 at L = 17).
+- **Lines that fail (logged `discard`).** Mine: (a) "L = 9 within 0.15 (W = 0) and 0.20 (W = 10) of
+  L = 13" fails at L = 9 (0.17 with the 400 μs window at W = 0; 0.28 with the 100 μs window at W = 10; the
+  two windows disagree at L = 9, where errors are 0.07 to 0.12); (e) "K − Z∞ equal across W within 0.08"
+  fails by 0.006 at one point (L = 11, 400 μs: −0.086 ± 0.044), elsewhere within 0.024. The Theorist's:
+  "Z2∞/K at least 0.55 at W = 0 off the match, the four-or-more-spin coherences are the echo" is refuted
+  (0.51, 0.47, 0.42): **the many-spin holder at W = 0 is not the echo.**
+- **The bump itself.** It is there only on resonance: at L = 13 the change of ln(κ₊/κ₋) between windows
+  ending at 400 and 200 μs is 0.13 (W = 0) and 0.20 (W = 10) at 4.0 MHz and at most 0.014 at 3.75 and
+  4.25 MHz. Both rates take part (κ₋ gives 0.51 to 0.66 of it; the Theorist's "at least two thirds" is
+  missed, not refuted). It shrinks slowly with size (K at 200 minus K at 400 μs: 0.095, 0.116, 0.092 at
+  W = 0; 0.215, 0.157, 0.115 at W = 10 for L = 11, 12, 13). On a fine grid at L = 12 it has two scales: a
+  hump about 20 μs wide and a spike narrower than 0.5 μs exactly at t = T.
+- Off the match the fall after the NV is detached is somewhat faster: half-time 4.6 ± 0.6 μs (W = 0) and
+  2.8 ± 1.5 μs (W = 10); 90 % done by about 20 and 25 to 30 μs.
+
+**Added by E107 (dynamite, run 2026-12-24, logged 2026-12-26 14:14; `reports/E107_dynamite.md`; notebook 04 section 12;
+logged `baseline`): at L = 17 the spike at t = T is visible on resonance but small in the pooled probe
+curves, and is carried by the two seeds with a P1 next to the NV.** Hole-relaxation probe curves, 2 μs
+grid, t = T is the last stored point. The Theorist's line was on file first (row E106p; table 8bc09d2
+20:28:51; opened 20:28:56); the split of the last step was added after opening.
+
+![E107 probe curves near t = T at L = 17](figures/E107_echo_L17.png)
+
+*Probe curves x₋(t) (top) and x₊(t) (bottom) divided by a straight line fitted to ln x over 100 to 180 μs
+(shaded), for cooling and probe at 4.0 MHz. Filled: no wait; open: 100 μs wait; grey: probe at 4.25 MHz,
+no wait. Columns W = 0, 5, 10; ten seeds pooled, jackknife error bars; dotted line at t = T = 200 μs.*
+
+**Dispatcher's reading.** Partly supported.
+- Every panel shows a smooth U: the curves bend away from a single exponential, and the grey off-resonance
+  points bend the same way at W = 0 and 5. That curvature is not the echo. What is special to the probe at
+  the cooling frequency is the last point: in the W = 10 column it jumps from about 1.008 to 1.015 in both
+  rows while the grey points stay at 1.005; at W = 5 it jumps by a similar amount; at W = 0 there is no
+  jump outside the error bar. Against a parabola through 100 to 198 μs the last point is high by 0.002,
+  0.006, 0.008 (x₋) and 0.003, 0.008, 0.008 (x₊) at W = 0, 5, 10, which is 1 to 1.5 errors: **in the
+  pooled L = 17 curves the spike is at the edge of detection.** Filled and open points coincide: the wait
+  does not move or remove it.
+- Per seed it is unmistakable in two: 313 and 316 jump by 0.14 to 0.29 at t = T (0.04 at 198 μs), in both
+  curves; 311, 314, 318 by 0.02 to 0.03; the five weakly coupled seeds by 0.005 to 0.008.
+- **The Theorist's "x₊ moves little" is refuted** (x₊ rises as much as x₋; logged `discard`); its "narrow
+  in probe frequency" holds at ±0.25 MHz.
+- **What it means for K19 and for K9, K13, N3:** at L = 17 the last point adds only 2 to 4 % to the
+  zero-wait narrow excess and 0.01 to the share kept; most of the rise of the share between the windows
+  ending at 150 and 200 μs is already there at 198 μs (W = 10: 0.551, 0.595, 0.607), so it belongs to the
+  20 μs hump, not the spike. With the window ended at 150 μs the probe peaks of K9, K13 and N3 are 0.80 to
+  0.90 of their stored values, and part of that is the ordinary growth of the excess with window length
+  (E103). **Those findings stand; their peak heights carry a window-dependent factor of 0.8 to 0.9.**
+- A stored probe that runs past the cycle length exists (GPU runs `cool_cycle15_t400`, `_t600`, W = 10,
+  x₋ only, after cycle 14): a bump of ±12 μs around 200 μs (+0.005 to +0.013) and a single-point spike at
+  t = 400 μs = 2T of +0.22 (8.6 errors). The echo at 2T after many cycles is stronger than at T, which
+  nobody predicted.
+
 ## Prior work: what is already known (Theorist, E015 and E016, 2026-12-16)
 
 Reading, not a test. Four papers read in full by the Theorist from the arXiv versions; eleven more references
