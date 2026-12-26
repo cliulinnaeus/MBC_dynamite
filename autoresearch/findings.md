@@ -4525,6 +4525,80 @@ no wait. Columns W = 0, 5, 10; ten seeds pooled, jackknife error bars; dotted li
   t = 400 μs = 2T of +0.22 (8.6 errors). The echo at 2T after many cycles is stronger than at T, which
   nobody predicted.
 
+#### Added by E108 (2026-12-26, `baseline`, asked by the human): bond energies after one cycle against the cooling frequency, all 50 states
+
+Not a kept finding: no prediction was on file, and the cross-check is the same code on the same states. It is
+the measured table the human asked for ("do we have any data of the individual bond energy for cooling at
+different frequencies"; then "use all 50 states. always use all states available").
+
+**What was measured.** With dynamite, no time evolution, on the saved states at the end of cycle 1 (before any
+reset): ZZ and flip-flop energy of each of the 120 P1–P1 bonds, ZZ of the 16 NV–P1 bonds, onsite energy.
+Cooling at 1, 2, 3, 3.5, 4, 4.5, 5, 6, 8 MHz; W = 0, 5, 10; seeds 309 to 318 × all 50 states (13,500 states).
+10 MHz exists at W = 0 only, from a stored run. Change = value after the cycle minus the same states' value at
+t = 0. Check: on the states of the stored W = 5 and 10 runs at 4 MHz the measurement returns the stored
+numbers to 1e-14 per state; against the separate W = 0 runs at 1, 2, 4, 6 MHz to 2e-8.
+
+**Numbers (mean over the ten seeds ± error over seeds, MHz).**
+
+| change | W | 1 | 2 | 3 | 4 | 5 | 6 | 8 | 10 |
+|---|---|---|---|---|---|---|---|---|---|
+| P1–P1, ZZ + flip-flop | 0 | −0.35 ± 0.04 | −0.66 ± 0.08 | −0.90 ± 0.11 | −1.03 ± 0.13 | −1.11 ± 0.16 | −1.20 ± 0.20 | −1.30 ± 0.21 | −0.97 ± 0.24 |
+| | 5 | −0.16 ± 0.02 | −0.30 ± 0.04 | −0.43 ± 0.06 | −0.54 ± 0.09 | −0.62 ± 0.11 | −0.68 ± 0.14 | −0.75 ± 0.16 | no data |
+| | 10 | −0.05 ± 0.01 | −0.11 ± 0.02 | −0.16 ± 0.03 | −0.20 ± 0.04 | −0.25 ± 0.06 | −0.31 ± 0.07 | −0.33 ± 0.10 | no data |
+| NV–P1 ZZ | 0 | −0.13 ± 0.05 | −0.24 ± 0.09 | −0.33 ± 0.13 | −0.41 ± 0.17 | −0.48 ± 0.20 | −0.54 ± 0.23 | −0.65 ± 0.29 | −0.72 ± 0.33 |
+| | 5 | −0.16 ± 0.05 | −0.27 ± 0.10 | −0.36 ± 0.15 | −0.44 ± 0.19 | −0.51 ± 0.22 | −0.57 ± 0.26 | −0.66 ± 0.31 | no data |
+| | 10 | −0.21 ± 0.04 | −0.33 ± 0.09 | −0.41 ± 0.14 | −0.48 ± 0.18 | −0.54 ± 0.22 | −0.60 ± 0.25 | −0.69 ± 0.31 | no data |
+| onsite | 5 | −0.14 ± 0.03 | −0.26 ± 0.06 | −0.36 ± 0.08 | −0.43 ± 0.09 | −0.46 ± 0.10 | −0.48 ± 0.10 | −0.46 ± 0.11 | no data |
+| | 10 | −0.14 ± 0.02 | −0.26 ± 0.04 | −0.38 ± 0.06 | −0.44 ± 0.08 | −0.51 ± 0.10 | −0.58 ± 0.12 | −0.58 ± 0.13 | no data |
+
+(P1–P1 row recomputed by the dispatcher from the arm's table `cache/e108_bond_table.npz`; it equals the sum of
+the arm's ZZ and flip-flop rows. NV–P1 and onsite rows are the arm's.) Of the P1–P1 change at W = 0 the ZZ
+part is −0.29 to −0.88 and the flip-flop part −0.06 to −0.42 (1 to 8 MHz).
+
+Per bond: the five bonds with the largest change hold 0.78, 0.79, 0.76 (median, W = 0, 5, 10) of the summed
+|change| of the 120 bonds, and the five bonds with the largest |J±| hold 0.78, 0.79, 0.74. The most-changed
+bond is the same at all nine measured frequencies in 7, 8, 6 of the ten seeds. The frequency at which a bond
+changes most does not follow that bond's exchange splitting 2|J±| (rank correlation 0.06, 0.17, 0.14).
+E100's statistics redone on 50 states move within their errors; no verdict of E100 changes.
+
+![E108 bond energy change per bond against cooling frequency, seed 309](figures/E108_bond_energy_vs_wc.png)
+
+*Seed 309. Change of the bond energy (ZZ + flip-flop) after cycle 1, one row per P1–P1 bond sorted by
+2|J±| (strongest at the top, the 30 strongest shown), one column per cooling frequency; panels W = 0, 5, 10,
+each with its own colour scale (±0.45, ±0.25, ±0.13 MHz). Grey: no data. 10 MHz at W = 0 is from the stored
+run. Record figure of the arm's notebook 06; the other nine seeds are in the notebook.*
+
+**Dispatcher's reading.**
+- *The colour is in the top five rows and nowhere else,* at every W: a few strongly coupled bonds take the
+  change, the other hundred-odd stay white. The same rows are coloured in every column, so the same bonds
+  give up energy whatever the cooling frequency.
+- *The strongest bond is not the one that changes most.* In this seed the 17.8 MHz bond (top row) stays pale
+  and the second and third rows (7.85 and 4.75 MHz) carry the change. From the table: the most-changed bond
+  at 4 MHz is the strongest-coupled one in 5, 5, 6 of ten seeds and the second or third in all the rest
+  but one (rank 6 in seed 310 at W = 0).
+- *Along a row the colour is not uniform:* in the left panel the second and third rows are darkest at 6 MHz
+  and fade at 10 MHz; at W = 5 the second row is darkest at 8 MHz. So single bonds have a preferred
+  cooling frequency, which the arm finds unrelated to the bond's own splitting.
+- *The sums in the table are seed averages, and single seeds do not follow them.* Recomputed from the
+  table at W = 0: the P1–P1 change is largest at 3 MHz in seed 310 (−0.86, then −0.21 at 8 MHz) and at
+  3.5 MHz in seed 312 (−1.22, then −0.32 at 6 and −1.04 at 8 MHz); the change at 8 MHz exceeds the one
+  at 4 MHz in 8, 7, 6 of ten seeds (W = 0, 5, 10). "Grows with the cooling frequency up to 8 MHz" holds
+  for the mean and for most seeds, not for all.
+- *The weight moves to the stronger bonds as the cooling frequency rises:* bonds with 2|J±| above 5 MHz
+  hold 0.40 of the summed |change| at 1 MHz and 0.60 at 8 MHz at W = 0 (0.45 → 0.56 at W = 5,
+  0.37 → 0.63 at W = 10); bonds below 2.5 MHz fall from 0.36 to 0.18.
+- *Disorder protects the bonds, not the NV's own energy:* from W = 0 to 10 the P1–P1 change at 4 MHz falls
+  five-fold (−1.03 → −0.20) while the NV–P1 change stays (−0.41 → −0.48), and at W = 5 and 10 the onsite
+  term takes as much as or more than the bonds.
+- *Limits.* Ten seeds; the errors over seeds are 15 to 45 % of the values, and the NV–P1 mean is carried
+  by three seeds (the arm's note). One cycle only. No 10 MHz at W = 5 and 10. The 10 MHz point at W = 0
+  (−0.97, below 8 MHz) is one stored run and is within one error of the 6 MHz value.
+
+Report `autoresearch/reports/E108_dynamite.md`; notebook
+`notebooks/analysis/master_data_analysis/06_bond_energy_vs_cooling_frequency.ipynb` (executed, 0 errors,
+heat maps and graph plots for every seed); scripts `scripts/ar_E108_measure_bonds.py`,
+`scripts/ar_E108_bonds.py`, `scripts/ar_E108_e100_refresh.py`.
+
 ## Prior work: what is already known (Theorist, E015 and E016, 2026-12-16)
 
 Reading, not a test. Four papers read in full by the Theorist from the arXiv versions; eleven more references
