@@ -484,13 +484,12 @@ tested in H2.
   shrink at W = 5, 10.
 
 
-# Plan: hole relaxation on a fine grid of waits at L = 17 (R1–R8, AR E109) — drafted 2026-12-26, NOT approved
+# Plan: hole relaxation on a fine grid of waits at L = 17 (R1–R8, AR E109) — drafted 2026-12-26, approved 2026-12-26
 
-Status: **plan complete, your four choices made (2026-12-26): wait ratio 2; waits in parallel from the cycle-1 states;
-waited states kept on the cluster; probe length 200 μs. It now waits for your approval of the plan, then for your
-approval of each step.** Nothing has been submitted, no config written, nothing pushed. Asked by you via the
-dispatcher (E109), 2026-12-26; revised after your answers (3 probe points; no baseline: fitted ratio at each
-measured point).
+Status: **approved by you on 2026-12-26** (with your four choices: wait ratio 2; waits in parallel from the cycle-1
+states; waited states kept on the cluster; probe length 200 μs). **Go-ahead given for R1 only**; each later step
+waits for your approval. Asked by you via the dispatcher (E109), 2026-12-26; revised after your answers (3 probe
+points; no baseline: fitted ratio at each measured point).
 
 ## What you asked
 
@@ -577,13 +576,17 @@ run used ~77 000 core-h, the sweep's probe block 21 500.
 43 200 probe tasks plus 9 000 wait tasks, driven by the multi-sweep controller (`chunk_sweep.sh`, K configs at a
 time) inside the 10 100-job queue limit; probes of a wait start as soon as its state set is complete.
 
-## Steps (none approved)
+## Steps (plan approved 2026-12-26; go-ahead given for R1)
 
-- [ ] **R1 Configs.** Extend `scripts/make_hole_relax_configs.py` (new wait list, 3-point probe list, no spectra) →
-  `sim_configs/hole_relax_fine/`: 72 wait configs (`hr_wait{tw}_L17_W{W}_Oc{Ω_c}`, `input.state_input_dir` = the
-  cycle-1 state, `P1_only`, `NV_state: "same"`, one step of t_w, `save_final_state: true`) and 432 probe configs
-  (`hr_detect_t{tw}_W{W}_Oc{Ω_c}_Od{Ω_d}_reset{p,m}X`, loading `final_state/hr_wait{tw}_…`), plus per-wait lists.
-  Check: no new name equals an existing one; Ω_d identical to the t_w = 0, 100, 200 configs to the last digit.
+- [x] **R1 Configs.** New generator `scripts/make_hole_relax_fine_configs.py` (imports the H1 helpers and
+  `STATE_DIRS` from `make_hole_relax_configs.py`, which is left unchanged, so the H1 configs cannot move) →
+  `sim_configs/hole_relax_fine/`: 72 wait configs (`hr_wait{tw}_L17_W{W}_Oc{Ω_c}`, cycle-1 state loaded directly,
+  `P1_only`, `NV_state: "same"`, one step of t_w, `save_final_state: true`, 4 pairs/task, 120 min, est 60–900 s/step,
+  2048 MB) and 432 probe configs (`hr_detect_t{tw}_W{W}_Oc{Ω_c}_Od{Ω_d}_reset{p,m}X`, 5 pairs/task, 360 min, 2048 MB),
+  lists `wait.txt`, `probes_t{tw}.txt` (54 each), `probes.txt`. Generator checks, all pass: no job-name collision,
+  no new name equal to an existing config / `results` / `final_state` / `log` name, every Ω_d equal to the existing
+  t_w = 100 value of its cell to the last digit, every source state dir present. A new probe config differs from its
+  t_w = 100 twin only in names and the loaded state.
 - [ ] **R2 Local test** (L = 9, Docker; tier A): the shortest and longest new waits (0.390625 and 50 μs) on the local
   L = 9 cycle-1 states, one probe each at ω_c; checks as H2 (bath energy conserved in the wait, ⟨σˣ₀⟩ constant, probe
   reset outcome equal to the t_w = 0 probe, E_NV(0) = ±2). Grep for `PAIR FAILED` / `Traceback` (the `--local` exit
