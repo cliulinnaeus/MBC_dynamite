@@ -610,8 +610,16 @@ time) inside the 10 100-job queue limit; probes of a wait start as soon as its s
   (`run_single_job.py:771`, `dnm_config.initialize(slepc_args=...)`). 1008 empty dirs made by the dry runs (504 each
   in `results/` and `log/`, 0 files) removed with `rmdir`; counts back to 804 / 773. Total 52 200 array tasks
   (9 000 wait + 43 200 probe): probes go in waves per wait (R6), not all at once.
-- [ ] **R4 Push, pull on the cluster.** Check the 9 cycle-1 state dirs are still complete (500 vec + metadata each;
+- [x] **R4 Push, pull on the cluster.** Check the 9 cycle-1 state dirs are still complete (500 vec + metadata each;
   purge), no `hr_*` dir with a new name exists, queue state (`squeue -u cheliu`).
+  **Done 2026-12-26 15:47.** Pushed 88 commits; cluster at 373928a (= local). All 9 state dirs complete: 500 `.vec` +
+  500 `.metadata` + 500 `.weight.json`, 1001 MB each; oldest file 2026-12-08 (purge date about 2027-03-08). 0 of the
+  504 new names exist in `results/`, `log/` or `final_state/`. Queue empty.
+  Added by the human: check the `yao` partition. 12 sapphirerapids nodes × 112 cores, 1 TB each; 4 drained/down, 8 up
+  (896 cores). AllowGroups yao_lab, MaxTime 60 d, PriorityTier 4, PreemptMode OFF (jobs there are not preempted).
+  At 15:46 about 620 of the 896 cores were busy, almost all with other users' `serial_requeue` jobs, which a `yao` job
+  preempts; 1 lab job pending (2 cores). The configs do not list `yao` yet (`serial_requeue,sapphire,shared`):
+  adding it is a config change (R1 generator), for the human to decide.
 - [ ] **R5 Submit the 72 waits** (direct from cycle-1, in parallel); monitor; check bath energy conservation in the
   wait results.
 - [ ] **R6 Submit the 432 probes** per wait as each wait's 9 sets complete (dependent controllers, as H5/H6); monitor;
