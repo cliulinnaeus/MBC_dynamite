@@ -75,6 +75,7 @@ once F7 is on the cluster and the human has decided on F8, or earlier if the hum
 
 | id | Agent | Sent | Task | State |
 |---|---|---|---|---|
+| E108 | dynamite | 2026-12-26 14:12 | **Asked by the human (2026-12-26 14:12):** bond energies (ZZ and flip-flop, every P1 bond; NV–P1 ZZ) after one cycle at every cooling frequency with saved states (1.0 to 8.0 MHz, W = 0, 5, 10), joined with the stored bond data (W = 0 at 1, 2, 4, 6, 10 MHz; W = 5, 10 at 4.0 MHz); notebook 06 with generating code. No prediction: a data task | sent |
 | E105 | density matrix | 2026-12-24 20:13 | Redo the statements of E094 to E098 off the matched window (tail windows ending at 100 and 400 μs): size series L = 9 to 13, thermal reference, σz populations, one-pair coherences. **Dispatcher's prediction, on file before sending:** (a) K at L = 9, 10 within 0.15 (W = 0) and 0.20 (W = 10) of L = 13; (b) thermal share at most 0.05; (c) Z∞/K at most 0.25 (W = 0), 0.25 to 0.60 (W = 10); (d) Z2∞/K below 0.65 (W = 0), above 0.65 (W = 10); (e) K − Z∞ equal at both W within 0.08. Wrong if any fails | sent |
 | E107 | dynamite | 2026-12-24 20:18 | The echo at L = 17, seen directly: probe curves x₊(t), x₋(t) around t = T = 200 μs from the hole-relaxation data; how much of the step at the 200 μs window comes from κ₋; what the probe peaks of K9 and K13 become with the window ended at 150 μs. **Prediction on file: the Theorist's, row E106p** (at least two thirds from κ₋) | sent |
 
