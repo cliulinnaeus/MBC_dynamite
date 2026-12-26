@@ -622,6 +622,11 @@ time) inside the 10 100-job queue limit; probes of a wait start as soon as its s
   adding it is a config change (R1 generator), for the human to decide.
 - [ ] **R5 Submit the 72 waits** (direct from cycle-1, in parallel); monitor; check bath energy conservation in the
   wait results.
+  Before submitting, the human asked to add `yao`: generator default now `yao,serial_requeue,sapphire,shared` (as
+  `sim_configs/probe_scan/`), 504 configs regenerated (one line each), 1f3a70f pushed and pulled. Limits: per-user
+  MaxSubmit 10 100 tasks, MaxArraySize 10 000, so the 9 000 wait tasks go at once and the probes must go in waves.
+  **Submitted 2026-12-26 15:52–15:53**: 72 arrays, job ids 5505496–5505679, 0 submit failures. 15:57: 1 922 of
+  36 000 pairs done (t_w = 0.391 first), 0 failed logs; ~105 tasks running, all on `yao`.
 - [ ] **R6 Submit the 432 probes** per wait as each wait's 9 sets complete (dependent controllers, as H5/H6); monitor;
   rerun failed tasks (node I/O faults expected at ~0.1 %).
 - [ ] **R7 Download results only** (rsync, ~3.4 GB: 432 dirs × ~7.8 MB, new local names, never over existing data).
