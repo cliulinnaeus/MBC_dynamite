@@ -482,3 +482,141 @@ tested in H2.
   comparison with E089 (c0e1c13). Narrow tail-ratio resonance keeps 40–48 % (W = 0), 48–51 % (W = 5), 59–61 % (W = 10)
   after 100 μs, little more change by 200 μs; broad background unchanged; spectral marks at ±ω_c and the broad tilt
   shrink at W = 5, 10.
+
+
+# Plan: hole relaxation on a fine grid of waits at L = 17 (R1–R8, AR E109) — drafted 2026-12-26, NOT approved
+
+Status: **draft for your decision. Nothing has been submitted, no config written, nothing pushed.** Each step waits
+for your go-ahead. Asked by you via the dispatcher (E109), 2026-12-26.
+
+## What you asked
+
+Your words: "i want to have more points in the wait time. do it on log scale for a total of 11 points, including the
+currently available 0, 100, and 200 us. use 200 us as the largest point. run the simulation at the current set of
+omega_d, and for all omega_c. also, don't run autocorr this time for time saving". Then (14:43): "only omega_c and
+omega_c \pm something is good, we should do this. however, your suggestion of 0.25 MHz is too large, it needs to be
+aroudn the center of the hole. maybe 0.05 MHz? you can decide and tell me. it should over lap with existing data."
+
+Confirmed first (your question "is that for one single cooling frequency?"): **no, the first run (H1–H8) used three
+cooling frequencies, 3.0, 4.0, 5.0 MHz**; W = 0, 5, 10; r309–318 × i14–63; waits 100 and 200 μs; probe grids of 9, 13,
+9 points; spectra at both waits.
+
+## The specification this plan runs (assumptions marked; correct any)
+
+- **Protocol as H1–H8:** cycle-1 states (not rerun) → wait t_w with `P1_only` (NV decoupled, no reset,
+  `NV_state: "same"`) → ±X probe: NV reset at the start (legacy seed = init seed, paired with the zero-wait probes),
+  `full_H` at ω_d, 200 μs at dt = 2 μs, full curves stored. **No spectra / autocorrelation.**
+- **Cooling frequencies** ω_c = 3.0, 4.0, 5.0 MHz; **W = 0, 5, 10**; **r309–318 × i14–63 (all 50 states)** —
+  *assumed the same as the first run.*
+- **Probe points: ω_c and ω_c ± δ with δ = 0.0375 MHz** (dispatcher's choice, reported to you; you may change it):
+  0.05 MHz is on no existing grid; ±0.0375 is the nearest offset paired at every ω_c, every W and all three existing
+  waits (on disk: ±0.0125, ±0.0375, ±0.25, ±0.5 MHz everywhere; ±0.0625, ±0.125 at 4.0 only). At zero wait 0.24–0.29
+  of the peak height is left at ±0.0375 in the weakly coupled realizations, 0.36–0.52 in 311 and 314: the points sit
+  on the wing of the hole. Ω_d exactly as the existing configs, so the new waits pair with the files on disk:
+
+  | ω_c (MHz) | Ω_c | Ω_d for ω_c − 0.0375, ω_c, ω_c + 0.0375 |
+  |---|---|---|
+  | 3.0 | 2.121 | 2.094803839265147, 2.1213203435596424, 2.147836847854138 |
+  | 4.0 | 2.828 | 2.80184389376925, 2.8284271247461903, 2.854943078622481 |
+  | 5.0 | 3.536 | 3.5090174016382423, 3.5355339059327373, 3.562050410227233 |
+
+- **Waits: 11 on a log scale, 0 and 200 μs the ends, 100 μs included** (point 1 below).
+
+## Decisions for you (recommendation first)
+
+**1. Wait grid.** 100 and 200 μs differ by a factor of 2, so an evenly log-spaced grid through both has ratio
+2^(1/k). With 11 points in all only k = 1 reaches short waits:
+- **Recommended: halving down from 200 μs:** 0, **0.390625, 0.78125, 1.5625, 3.125, 6.25, 12.5, 25, 50**, 100, 200 μs
+  (8 new). It brackets what the exact code found at L = 13: the spectral mark gone below 1 μs, the probe's fall with a
+  half-time of 3–6 μs, 90 % done by 20–30 μs.
+- Alternative, ratio √2 (k = 2): 8.84, 12.5, 17.7, 25, 35.4, 50, 70.7, 141 μs. Finer where L = 13 shows the end of the
+  fall, but nothing below 9 μs, where the fall starts. Not recommended.
+- Alternative, not evenly spaced, denser in 1–30 μs: 0.5, 1, 2, 3, 5, 8, 13, 25 → drops 50 μs. Only if you want more
+  points on the fall at the cost of the log spacing you asked for.
+
+**2. How the waited states are made.**
+- **Recommended: each wait directly from the cycle-1 state** (one `P1_only` step of length t_w), all 8 in parallel.
+  Evolution per pair Σ t_w = 98.4 μs; waits are done in ~2–3 h wall, and a failed wait blocks only its own probes.
+- Alternative: chained 0 → 0.39 → … → 50 μs, each from the previous saved state (50 μs of evolution per pair, the H5
+  pattern). About 270 core-h cheaper (0.4 % of the probes) but 8 dependent segments: ~8–16 h before the last probes can
+  start. The two give the same states to Krylov tolerance (H2: chained = in-run evolution exactly).
+- The existing `hr_wait100_*`, `hr_wait200_*` states and every `hr_detect_t100_*`, `hr_detect_t200_*` result are
+  reused untouched: all new runs get new job names (`hr_wait{tw}_…`, `hr_detect_t{tw}_…` with tw = 0.391, 0.781,
+  1.562, 3.125, 6.25, 12.5, 25, 50; total_time in the yaml exact).
+- **Disk:** each waited set is 500 states = 1 GB → **72 GB on netscratch** (8 waits × 3 ω_c × 3 W). Kept there until
+  the probes finish, then left to the 90-day purge. **Not downloaded** (local disk has 93 GB free; any set can be
+  regenerated for ~100 core-h). If you want some kept, name them; the 4.0 MHz sets (24 GB) would be the choice.
+
+**3. Probe points.** Main specification (asked): 3 points. Options not asked for, for comparison:
+- **+±0.25 MHz** (off-hole baseline at every wait): 5 points.
+- **+±0.0125 MHz** (half-height points): 5 points.
+- Both: 7 points. The full existing grids (31 points, what you first asked): see the cost table.
+
+What the 3-point design gives up: there is **no off-hole baseline (±0.25 MHz) at the new waits.** The statistic
+used so far, centre minus the mean at ±0.25, would take its baseline from the existing waits, where it moved by 2 % at
+most between 0 and 200 μs (1.512 → 1.492 at W = 0, 4.0 MHz): at most about 10 % of the narrow excess at W = 0 and 3 %
+at W = 10 if the baseline sat anywhere in that range at the new waits. The self-contained statistic is **centre minus
+the mean at ±0.0375**, available at every wait.
+
+**4. Probe length.** The probe is 200 μs, equal to the cycle, so the standard tail window ends on the t = T echo
+(E101/E103/E107). **Recommended: keep 200 μs** and end the window at 100 or 150 μs in analysis, at no cost (full curves
+are stored). A longer probe (e.g. 400 μs, windows past the echo on the far side) costs in proportion to its length:
+×2 for 400 μs on every option below. Not changed unless you ask.
+
+## Cost (measured)
+
+- **Per probe pair 0.30 core-h** — measured: sweep blocks B + C, 21 500 core-h for 72 000 probe pairs
+  (BENCHMARKS.md 2026-12-17); the first hole-relaxation probes ran at a pair median of 18 min (max 52) on the same
+  partitions (plan H6). The dispatcher's 0.30 is therefore the measured figure.
+- **Throughput** — measured: the first hole-relaxation run finished **186 000 probe pairs in 38.7 h** (12-22 17:46 →
+  12-24 08:26, two controllers at K = 20, spectra alongside) = 4 800 pairs/h. The sweep, with D1/D2 alongside, managed
+  2 100 pairs/h; that rate is the slow case.
+- **Waits** — measured: a 100 μs `P1_only` step took a pair median of 6.9 min (max 18.6). Direct waits: ~11 min per
+  pair for all 8 waits including load/save → **~800 core-h**; chained ~560.
+
+| Option | Points per ω_c | Probe configs | Pairs | Core-h (probes) | + waits | Wall (4 800 / 2 100 pairs/h) |
+|---|---|---|---|---|---|---|
+| **Asked: ω_c, ±0.0375** | **3** | **432** | **216 000** | **~65 000** | ~800 | **~45 h (2 days) / ~4.3 days** |
+| not asked: + ±0.25 | 5 | 720 | 360 000 | ~108 000 | ~800 | ~3.1 / 7.1 days |
+| not asked: + ±0.0125 | 5 | 720 | 360 000 | ~108 000 | ~800 | ~3.1 / 7.1 days |
+| not asked: + both | 7 | 1 008 | 504 000 | ~151 000 | ~800 | ~4.4 / 10 days |
+| your first request: full grids | 9 / 13 / 9 | 1 488 | 744 000 | ~223 000 | ~800 | ~6.5 / 15 days |
+
+Pairs = configs × 500; configs = points × 3 ω_c (31 for the full grids) × 2 signs × 3 W × 8 waits. Range on core-h:
+±25 % (node mix and packing). For scale, the first hole-relaxation run used ~77 000 core-h, the sweep's probe block
+21 500.
+
+## Resources per config (worst-case timing rule, BENCHMARKS.md)
+
+| Block | Configs | Tasks × pairs | Worst measured per pair | `--time` | `--mem` | Partition |
+|---|---|---|---|---|---|---|
+| Wait (one `P1_only` step of t_w ≤ 50 μs, `-mfn_max_it 10000`) | 72 | 125 × 4 | ≤ 10 min (half the 100 μs max of 18.6) | 120 min (4 × 10 = 40 min, 3×) | 2048 MB | `serial_requeue,sapphire,shared` |
+| Probe ±X, 200 μs, dt = 2, 25-step checkpoints | 432 | 100 × 5 | 52 min | 360 min (5 × 52 = 260, 72 %) | 2048 MB (max RSS 1.29 GB) | `serial_requeue,sapphire,shared` |
+
+43 200 probe tasks plus 9 000 wait tasks, driven by the multi-sweep controller (`chunk_sweep.sh`, K configs at a
+time) inside the 10 100-job queue limit; probes of a wait start as soon as its state set is complete.
+
+## Steps (none approved)
+
+- [ ] **R1 Configs.** Extend `scripts/make_hole_relax_configs.py` (new wait list, 3-point probe list, no spectra) →
+  `sim_configs/hole_relax_fine/`: 72 wait configs (`hr_wait{tw}_L17_W{W}_Oc{Ω_c}`, `input.state_input_dir` = the
+  cycle-1 state, `P1_only`, `NV_state: "same"`, one step of t_w, `save_final_state: true`) and 432 probe configs
+  (`hr_detect_t{tw}_W{W}_Oc{Ω_c}_Od{Ω_d}_reset{p,m}X`, loading `final_state/hr_wait{tw}_…`), plus per-wait lists.
+  Check: no new name equals an existing one; Ω_d identical to the t_w = 0, 100, 200 configs to the last digit.
+- [ ] **R2 Local test** (L = 9, Docker; tier A): the shortest and longest new waits (0.390625 and 50 μs) on the local
+  L = 9 cycle-1 states, one probe each at ω_c; checks as H2 (bath energy conserved in the wait, ⟨σˣ₀⟩ constant, probe
+  reset outcome equal to the t_w = 0 probe, E_NV(0) = ±2). Grep for `PAIR FAILED` / `Traceback` (the `--local` exit
+  code is not propagated).
+- [ ] **R3 Dry runs** of all 504 configs: task counts, use of the time limit, partitions, `-mfn_max_it` on the CPU path.
+  Then remove the empty local `results/`/`log/` dirs the dry runs create.
+- [ ] **R4 Push, pull on the cluster.** Check the 9 cycle-1 state dirs are still complete (500 vec + metadata each;
+  purge), no `hr_*` dir with a new name exists, queue state (`squeue -u cheliu`).
+- [ ] **R5 Submit the 72 waits** (direct from cycle-1, in parallel); monitor; check bath energy conservation in the
+  wait results.
+- [ ] **R6 Submit the 432 probes** per wait as each wait's 9 sets complete (dependent controllers, as H5/H6); monitor;
+  rerun failed tasks (node I/O faults expected at ~0.1 %).
+- [ ] **R7 Download results only** (rsync, ~3.4 GB: 432 dirs × ~7.8 MB, new local names, never over existing data).
+  Waited states stay on the cluster (decision 2).
+- [ ] **R8 Analysis** (tier A, notebook 04, all 50 states): share kept against t_w (11 points), on resonance minus the
+  mean at ±0.0375 (self-contained) and against the ±0.25 baseline of the existing waits; windows ending at 100, 150,
+  200 μs; per W and ω_c; jackknife over realizations, paired with t_w = 0; κ₋ / κ₊ separately.
