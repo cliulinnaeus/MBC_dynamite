@@ -587,7 +587,7 @@ time) inside the 10 100-job queue limit; probes of a wait start as soon as its s
   no new name equal to an existing config / `results` / `final_state` / `log` name, every Ω_d equal to the existing
   t_w = 100 value of its cell to the last digit, every source state dir present. A new probe config differs from its
   t_w = 100 twin only in names and the loaded state.
-- [ ] **R2 Local test** (L = 9, Docker; tier A): the shortest and longest new waits (0.390625 and 50 μs) on the local
+- [x] **R2 Local test** (L = 9, Docker; tier A): the shortest and longest new waits (0.390625 and 50 μs) on the local
   L = 9 cycle-1 states, one probe each at ω_c; checks as H2 (bath energy conserved in the wait, ⟨σˣ₀⟩ constant, probe
   reset outcome equal to the t_w = 0 probe, E_NV(0) = ±2). Grep for `PAIR FAILED` / `Traceback` (the `--local` exit
   code is not propagated).
@@ -601,8 +601,15 @@ time) inside the 10 100-job queue limit; probes of a wait start as soon as its s
   start with the wait end directly was wrong: the X reset projects an NV entangled with the bath, so the bath energy
   jumps, here by up to 0.5.) For information: max |E_NV(t; t_w) − E_NV(t; 0)| is 0.13–0.16 for every t_w, already at
   0.391 μs (4-pair mean curves differ by 0.03–0.05).
-- [ ] **R3 Dry runs** of all 504 configs: task counts, use of the time limit, partitions, `-mfn_max_it` on the CPU path.
+- [x] **R3 Dry runs** of all 504 configs: task counts, use of the time limit, partitions, `-mfn_max_it` on the CPU path.
   Then remove the empty local `results/`/`log/` dirs the dry runs create.
+  **Done 2026-12-26 15:44.** All 504 pass (exit 0, no error or warning). Waits: 72 × 125 tasks of 4 pairs, 120 min,
+  2048 MB, one evolve step of t_w, estimate 4 % (t_w ≤ 3.125) to 50 % (t_w = 50) of the limit. Probes: 432 × 100 tasks
+  of 5 pairs, 360 min, 2048 MB, 100 steps of 2 μs, 76 % of the limit. Partitions `serial_requeue,sapphire,shared`
+  everywhere. `hpc.slepc_args` `-mfn_max_it 10000` is in every config and reaches the CPU path
+  (`run_single_job.py:771`, `dnm_config.initialize(slepc_args=...)`). 1008 empty dirs made by the dry runs (504 each
+  in `results/` and `log/`, 0 files) removed with `rmdir`; counts back to 804 / 773. Total 52 200 array tasks
+  (9 000 wait + 43 200 probe): probes go in waves per wait (R6), not all at once.
 - [ ] **R4 Push, pull on the cluster.** Check the 9 cycle-1 state dirs are still complete (500 vec + metadata each;
   purge), no `hr_*` dir with a new name exists, queue state (`squeue -u cheliu`).
 - [ ] **R5 Submit the 72 waits** (direct from cycle-1, in parallel); monitor; check bath energy conservation in the
