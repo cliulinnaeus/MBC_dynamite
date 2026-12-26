@@ -486,7 +486,7 @@ tested in H2.
 
 # Plan: hole relaxation on a fine grid of waits at L = 17 (R1–R8, AR E109) — drafted 2026-12-26, NOT approved
 
-Status: **draft for your decision. Nothing has been submitted, no config written, nothing pushed.** Each step waits
+Status: **draft for your decision, revised 2026-12-26 after your answers (3 probe points; no baseline: fitted ratio at each measured point). Nothing has been submitted, no config written, nothing pushed.** Each step waits
 for your go-ahead. Asked by you via the dispatcher (E109), 2026-12-26.
 
 ## What you asked
@@ -547,21 +547,13 @@ cooling frequencies, 3.0, 4.0, 5.0 MHz**; W = 0, 5, 10; r309–318 × i14–63; 
   the probes finish, then left to the 90-day purge. **Not downloaded** (local disk has 93 GB free; any set can be
   regenerated for ~100 core-h). If you want some kept, name them; the 4.0 MHz sets (24 GB) would be the choice.
 
-**3. Probe points.** Main specification (asked): 3 points. Options not asked for, for comparison:
-- **+±0.25 MHz** (off-hole baseline at every wait): 5 points.
-- **+±0.0125 MHz** (half-height points): 5 points.
-- Both: 7 points. The full existing grids (31 points, what you first asked): see the cost table.
+**3. Probe points: ω_c and ω_c ± 0.0375 MHz, nothing else** (settled by you). The analysis uses only what is
+measured at each wait and each probe frequency: no baseline, no level taken or interpolated from other waits or runs.
 
-What the 3-point design gives up: there is **no off-hole baseline (±0.25 MHz) at the new waits.** The statistic
-used so far, centre minus the mean at ±0.25, would take its baseline from the existing waits, where it moved by 2 % at
-most between 0 and 200 μs (1.512 → 1.492 at W = 0, 4.0 MHz): at most about 10 % of the narrow excess at W = 0 and 3 %
-at W = 10 if the baseline sat anywhere in that range at the new waits. The self-contained statistic is **centre minus
-the mean at ±0.0375**, available at every wait.
-
-**4. Probe length.** The probe is 200 μs, equal to the cycle, so the standard tail window ends on the t = T echo
-(E101/E103/E107). **Recommended: keep 200 μs** and end the window at 100 or 150 μs in analysis, at no cost (full curves
-are stored). A longer probe (e.g. 400 μs, windows past the echo on the far side) costs in proportion to its length:
-×2 for 400 μs on every option below. Not changed unless you ask.
+**4. Probe length.** The probe is 200 μs, equal to the cycle, so its last point sits on the t = T echo
+(E101/E103/E107). **Recommended: keep 200 μs.** The fit can also be run on the same stored curve ending at 198 or
+150 μs, at no cost, to show whether the last point moves the fitted ratio. A longer probe (e.g. 400 μs) costs in
+proportion to its length (×2 for 400 μs). Not changed unless you ask.
 
 ## Cost (measured)
 
@@ -574,17 +566,12 @@ are stored). A longer probe (e.g. 400 μs, windows past the echo on the far side
 - **Waits** — measured: a 100 μs `P1_only` step took a pair median of 6.9 min (max 18.6). Direct waits: ~11 min per
   pair for all 8 waits including load/save → **~800 core-h**; chained ~560.
 
-| Option | Points per ω_c | Probe configs | Pairs | Core-h (probes) | + waits | Wall (4 800 / 2 100 pairs/h) |
-|---|---|---|---|---|---|---|
-| **Asked: ω_c, ±0.0375** | **3** | **432** | **216 000** | **~65 000** | ~800 | **~45 h (2 days) / ~4.3 days** |
-| not asked: + ±0.25 | 5 | 720 | 360 000 | ~108 000 | ~800 | ~3.1 / 7.1 days |
-| not asked: + ±0.0125 | 5 | 720 | 360 000 | ~108 000 | ~800 | ~3.1 / 7.1 days |
-| not asked: + both | 7 | 1 008 | 504 000 | ~151 000 | ~800 | ~4.4 / 10 days |
-| your first request: full grids | 9 / 13 / 9 | 1 488 | 744 000 | ~223 000 | ~800 | ~6.5 / 15 days |
+| Specification | Probe configs | Pairs | Core-h (probes) | + waits | Wall (at 4 800 / 2 100 pairs/h) |
+|---|---|---|---|---|---|
+| ω_c, ω_c ± 0.0375; 2 signs; 3 ω_c; 3 W; 8 new waits | 432 | 216 000 | ~65 000 (±25 %) | ~800 | ~45 h (2 days) / ~4.3 days |
 
-Pairs = configs × 500; configs = points × 3 ω_c (31 for the full grids) × 2 signs × 3 W × 8 waits. Range on core-h:
-±25 % (node mix and packing). For scale, the first hole-relaxation run used ~77 000 core-h, the sweep's probe block
-21 500.
+Configs = 3 points × 3 ω_c × 2 signs × 3 W × 8 waits; pairs = configs × 500. For scale, the first hole-relaxation
+run used ~77 000 core-h, the sweep's probe block 21 500.
 
 ## Resources per config (worst-case timing rule, BENCHMARKS.md)
 
@@ -617,6 +604,11 @@ time) inside the 10 100-job queue limit; probes of a wait start as soon as its s
   rerun failed tasks (node I/O faults expected at ~0.1 %).
 - [ ] **R7 Download results only** (rsync, ~3.4 GB: 432 dirs × ~7.8 MB, new local names, never over existing data).
   Waited states stay on the cluster (decision 2).
-- [ ] **R8 Analysis** (tier A, notebook 04, all 50 states): share kept against t_w (11 points), on resonance minus the
-  mean at ±0.0375 (self-contained) and against the ±0.25 baseline of the existing waits; windows ending at 100, 150,
-  200 μs; per W and ω_c; jackknife over realizations, paired with t_w = 0; κ₋ / κ₊ separately.
+- [ ] **R8 Analysis** (tier A, notebook 04, all 50 states). For every wait (all 11: 0, the 8 new, 100, 200 μs), every
+  ω_c, every W and each of the three probe frequencies: fit the +X and −X probe curves directly with the fit of
+  notebooks 01 and 03 (`mda.fit_T`, `mda.fit_ratio`; the existing 0, 100, 200 μs points refitted the same way) and
+  report the fitted cooling ratio T₋/T₊ with its error, per realization and averaged over realizations (jackknife).
+  Raw curves first, with the fit lines drawn over them, so the fits can be judged by eye; fit-quality flags as in
+  notebook 03. Then the fitted ratio against t_w, one line per probe frequency, per W and ω_c. No derived quantity
+  that mixes in a number not measured at that wait and probe frequency (no baseline, no "narrow excess", no "share
+  kept").
