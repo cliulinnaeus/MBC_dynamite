@@ -486,8 +486,11 @@ tested in H2.
 
 # Plan: hole relaxation on a fine grid of waits at L = 17 (R1–R8, AR E109) — drafted 2026-12-26, NOT approved
 
-Status: **draft for your decision, revised 2026-12-26 after your answers (3 probe points; no baseline: fitted ratio at each measured point). Nothing has been submitted, no config written, nothing pushed.** Each step waits
-for your go-ahead. Asked by you via the dispatcher (E109), 2026-12-26.
+Status: **plan complete, your four choices made (2026-12-26): wait ratio 2; waits in parallel from the cycle-1 states;
+waited states kept on the cluster; probe length 200 μs. It now waits for your approval of the plan, then for your
+approval of each step.** Nothing has been submitted, no config written, nothing pushed. Asked by you via the
+dispatcher (E109), 2026-12-26; revised after your answers (3 probe points; no baseline: fitted ratio at each
+measured point).
 
 ## What you asked
 
@@ -522,38 +525,29 @@ cooling frequencies, 3.0, 4.0, 5.0 MHz**; W = 0, 5, 10; r309–318 × i14–63; 
 
 - **Waits: 11 on a log scale, 0 and 200 μs the ends, 100 μs included** (point 1 below).
 
-## Decisions for you (recommendation first)
+## Settled choices (yours, 2026-12-26)
 
-**1. Wait grid.** 100 and 200 μs differ by a factor of 2, so an evenly log-spaced grid through both has ratio
-2^(1/k). With 11 points in all only k = 1 reaches short waits:
-- **Recommended: halving down from 200 μs:** 0, **0.390625, 0.78125, 1.5625, 3.125, 6.25, 12.5, 25, 50**, 100, 200 μs
-  (8 new). It brackets what the exact code found at L = 13: the spectral mark gone below 1 μs, the probe's fall with a
-  half-time of 3–6 μs, 90 % done by 20–30 μs.
-- Alternative, ratio √2 (k = 2): 8.84, 12.5, 17.7, 25, 35.4, 50, 70.7, 141 μs. Finer where L = 13 shows the end of the
-  fall, but nothing below 9 μs, where the fall starts. Not recommended.
-- Alternative, not evenly spaced, denser in 1–30 μs: 0.5, 1, 2, 3, 5, 8, 13, 25 → drops 50 μs. Only if you want more
-  points on the fall at the cost of the log spacing you asked for.
+**1. Wait grid: ratio 2** (your choice "keep ratio at 2"): 0, **0.390625, 0.78125, 1.5625, 3.125, 6.25, 12.5, 25,
+50**, 100, 200 μs (8 new). It brackets what the exact code found at L = 13: the spectral mark gone below 1 μs, the
+probe's fall with a half-time of 3–6 μs, 90 % done by 20–30 μs. (Not chosen: ratio √2, a grid denser in 1–30 μs.)
 
-**2. How the waited states are made.**
-- **Recommended: each wait directly from the cycle-1 state** (one `P1_only` step of length t_w), all 8 in parallel.
-  Evolution per pair Σ t_w = 98.4 μs; waits are done in ~2–3 h wall, and a failed wait blocks only its own probes.
-- Alternative: chained 0 → 0.39 → … → 50 μs, each from the previous saved state (50 μs of evolution per pair, the H5
-  pattern). About 270 core-h cheaper (0.4 % of the probes) but 8 dependent segments: ~8–16 h before the last probes can
-  start. The two give the same states to Krylov tolerance (H2: chained = in-run evolution exactly).
+**2. Waits in parallel, each directly from the cycle-1 states** (your choice): one `P1_only` step of length t_w per
+wait, all 8 at once. Evolution per pair Σ t_w = 98.4 μs; waits done in ~2–3 h wall, and a failed wait blocks only its
+own probes. (Not chosen: chained 0 → 0.39 → … → 50 μs.) Direct and chained give the same states to Krylov tolerance
+(H2: chained = in-run evolution exactly).
 - The existing `hr_wait100_*`, `hr_wait200_*` states and every `hr_detect_t100_*`, `hr_detect_t200_*` result are
   reused untouched: all new runs get new job names (`hr_wait{tw}_…`, `hr_detect_t{tw}_…` with tw = 0.391, 0.781,
   1.562, 3.125, 6.25, 12.5, 25, 50; total_time in the yaml exact).
-- **Disk:** each waited set is 500 states = 1 GB → **72 GB on netscratch** (8 waits × 3 ω_c × 3 W). Kept there until
-  the probes finish, then left to the 90-day purge. **Not downloaded** (local disk has 93 GB free; any set can be
-  regenerated for ~100 core-h). If you want some kept, name them; the 4.0 MHz sets (24 GB) would be the choice.
+- **Disk: waited states kept on the cluster** (your choice): each set is 500 states = 1 GB → **72 GB on netscratch**
+  (8 waits × 3 ω_c × 3 W), not downloaded (local disk has 93 GB free). Netscratch purges after 90 days; any set can
+  be regenerated for ~100 core-h.
 
 **3. Probe points: ω_c and ω_c ± 0.0375 MHz, nothing else** (settled by you). The analysis uses only what is
 measured at each wait and each probe frequency: no baseline, no level taken or interpolated from other waits or runs.
 
-**4. Probe length.** The probe is 200 μs, equal to the cycle, so its last point sits on the t = T echo
-(E101/E103/E107). **Recommended: keep 200 μs.** The fit can also be run on the same stored curve ending at 198 or
-150 μs, at no cost, to show whether the last point moves the fitted ratio. A longer probe (e.g. 400 μs) costs in
-proportion to its length (×2 for 400 μs). Not changed unless you ask.
+**4. Probe length 200 μs** (your choice), as all existing probes. Its last point sits on the t = T echo
+(E101/E103/E107); the fit can also be run on the same stored curve ending at 198 or 150 μs, at no cost, to show
+whether the last point moves the fitted ratio.
 
 ## Cost (measured)
 
@@ -564,7 +558,7 @@ proportion to its length (×2 for 400 μs). Not changed unless you ask.
   12-24 08:26, two controllers at K = 20, spectra alongside) = 4 800 pairs/h. The sweep, with D1/D2 alongside, managed
   2 100 pairs/h; that rate is the slow case.
 - **Waits** — measured: a 100 μs `P1_only` step took a pair median of 6.9 min (max 18.6). Direct waits: ~11 min per
-  pair for all 8 waits including load/save → **~800 core-h**; chained ~560.
+  pair for all 8 waits including load/save → **~800 core-h**.
 
 | Specification | Probe configs | Pairs | Core-h (probes) | + waits | Wall (at 4 800 / 2 100 pairs/h) |
 |---|---|---|---|---|---|
@@ -603,7 +597,7 @@ time) inside the 10 100-job queue limit; probes of a wait start as soon as its s
 - [ ] **R6 Submit the 432 probes** per wait as each wait's 9 sets complete (dependent controllers, as H5/H6); monitor;
   rerun failed tasks (node I/O faults expected at ~0.1 %).
 - [ ] **R7 Download results only** (rsync, ~3.4 GB: 432 dirs × ~7.8 MB, new local names, never over existing data).
-  Waited states stay on the cluster (decision 2).
+  Waited states stay on the cluster (choice 2).
 - [ ] **R8 Analysis** (tier A, notebook 04, all 50 states). For every wait (all 11: 0, the 8 new, 100, 200 μs), every
   ω_c, every W and each of the three probe frequencies: fit the +X and −X probe curves directly with the fit of
   notebooks 01 and 03 (`mda.fit_T`, `mda.fit_ratio`; the existing 0, 100, 200 μs points refitted the same way) and
