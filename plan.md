@@ -591,6 +591,16 @@ time) inside the 10 100-job queue limit; probes of a wait start as soon as its s
   L = 9 cycle-1 states, one probe each at ω_c; checks as H2 (bath energy conserved in the wait, ⟨σˣ₀⟩ constant, probe
   reset outcome equal to the t_w = 0 probe, E_NV(0) = ±2). Grep for `PAIR FAILED` / `Traceback` (the `--local` exit
   code is not propagated).
+  **Done 2026-12-26 15:37.** Six local configs `sim_configs/hole_relax_fine/local_hrf_*_L9_W10*.yaml` (waits 0.391 and
+  50 μs, probes ±X at Ω = 2.828), 2 seeds × 2 inits, 0 `PAIR FAILED` / `Traceback`. `scripts/ar_E109_local_check.py`
+  (host) ALL PASS: P1-P1 + onsite and NV energy constant in the wait to 3.0e-9; wait starts exactly at the end of cycle 1
+  (difference 0) and lasts exactly t_w; probe reset outcome equal across t_w = 0, 0.391, 50, 100, 200 (0 mismatches,
+  P(+X) spread 3.0e-9); E_NV(0) = ±Ω/√2 to 3.8e-15. `scripts/ar_E109_local_reset_check.py` (Docker) checks the probe
+  start: rebuilt couplings reproduce the wait's last bath energy to 1.3e-15, and the waited state projected on the
+  recorded reset outcome reproduces the probe's t = 0 bath energy to 3.2e-15. (A first check that compared the probe
+  start with the wait end directly was wrong: the X reset projects an NV entangled with the bath, so the bath energy
+  jumps, here by up to 0.5.) For information: max |E_NV(t; t_w) − E_NV(t; 0)| is 0.13–0.16 for every t_w, already at
+  0.391 μs (4-pair mean curves differ by 0.03–0.05).
 - [ ] **R3 Dry runs** of all 504 configs: task counts, use of the time limit, partitions, `-mfn_max_it` on the CPU path.
   Then remove the empty local `results/`/`log/` dirs the dry runs create.
 - [ ] **R4 Push, pull on the cluster.** Check the 9 cycle-1 state dirs are still complete (500 vec + metadata each;
