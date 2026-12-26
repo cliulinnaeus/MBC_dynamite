@@ -75,7 +75,7 @@ once F7 is on the cluster and the human has decided on F8, or earlier if the hum
 
 | id | Agent | Sent | Task | State |
 |---|---|---|---|---|
-| E108 | dynamite | 2026-12-26 14:12 | **Asked by the human (2026-12-26 14:12):** bond energies (ZZ and flip-flop, every P1 bond; NV–P1 ZZ) after one cycle at every cooling frequency with saved states (1.0 to 8.0 MHz, W = 0, 5, 10), joined with the stored bond data (W = 0 at 1, 2, 4, 6, 10 MHz; W = 5, 10 at 4.0 MHz); notebook 06 with generating code. No prediction: a data task | sent |
+| E108 | dynamite | 2026-12-26 14:12 | **Asked by the human (2026-12-26 14:12):** bond energies (ZZ and flip-flop, every P1 bond; NV–P1 ZZ) after one cycle at every cooling frequency with saved states (1.0 to 8.0 MHz, W = 0, 5, 10), joined with the stored bond data (W = 0 at 1, 2, 4, 6, 10 MHz; W = 5, 10 at 4.0 MHz); notebook 06 with generating code. No prediction: a data task. **Changed by the human 2026-12-26 14:30: all 50 states per seed, and as a standing rule every analysis uses all states on disk** (20 of 50 were used at first, as in E100); done in passes of at most 30 minutes; E100's numbers to be refreshed on 50 states | sent |
 
 Done so far:
 
