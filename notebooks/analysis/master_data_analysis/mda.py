@@ -464,6 +464,7 @@ def load_bond_table() -> dict:
       E_nv, sem_nv (seed, W, wc, 16)                NV-P1 ZZ energy;  E_on, sem_on (seed, W, wc, 16) onsite energy
       n_states (seed, W, wc)                        states behind the main value; n_meas: measured on saved states
       E_zz_st, E_ff_st, E_nv_st, E_on_tot_st        same from the stored pairwise runs only (NaN where none)
+      E_{zz,ff,nv}_m, E_{zz,ff,nv}_stc              measured mean, and stored mean over the same states (cross-check)
       source (W, wc)                                1 = measured on saved states, 2 = stored run, 0 = none
       E0_*, sd0_*, floor_* (seed, n)                initial-state (t = 0) mean, std over states, std/sqrt(50)
       E0_tot_*, sd0_tot_*, floor_tot_* (seed,), E0_on_tot, sd0_on_tot, floor_on_tot (seed, W)   same for the sums
