@@ -454,6 +454,34 @@ def spin_layout(seed: int, n_iter: int = 300) -> np.ndarray:
     return X - X[0]
 
 
+def load_bond_table() -> dict:
+    """Bond energies after cooling cycle 1 at every cooling frequency (notebook 06, AR E108), built by
+    scripts/ar_E108_bonds.py into cache/e108_bond_table.npz. Init-averaged over inits 14-63 (all 50 states per
+    seed); a cell still being measured holds fewer: check n_states.
+
+    Axes: seeds (10,) x Ws (3,) [0, 5, 10] x wcs (10,) [1, 2, 3, 3.5, 4, 4.5, 5, 6, 8, 10 MHz] x bond.
+      E_zz, E_ff, E_sum, sem_* (seed, W, wc, 120)   P1-P1 ZZ / flip-flop / sum energy (MHz), SEM over inits
+      E_nv, sem_nv (seed, W, wc, 16)                NV-P1 ZZ energy;  E_on, sem_on (seed, W, wc, 16) onsite energy
+      n_states (seed, W, wc)                        states behind the main value; n_meas: measured on saved states
+      E_zz_st, E_ff_st, E_nv_st, E_on_tot_st        same from the stored pairwise runs only (NaN where none)
+      source (W, wc)                                1 = measured on saved states, 2 = stored run, 0 = none
+      E0_*, sd0_*, floor_* (seed, n)                initial-state (t = 0) mean, std over states, std/sqrt(50)
+      E0_tot_*, sd0_tot_*, floor_tot_* (seed,), E0_on_tot, sd0_on_tot, floor_on_tot (seed, W)   same for the sums
+      pairs (120, 2), Jzz, Jpm (seed, 120), Jzz_nv, b (seed, 16), h (seed, W, 16), positions (seed, 17, 3)
+    """
+    with np.load(os.path.join(CACHE, "e108_bond_table.npz")) as f:
+        return {k: f[k] for k in f.files}
+
+
+def load_w0_allseeds() -> dict:
+    """Stored W = 0 bond energies at t = 200 us, every seed with 50 states on disk (r309-508), cooling at
+    wcs = 1, 2, 4, 6, 10 MHz (results/prod_L17_pairwise_t200_Omega*), built by scripts/ar_E108_bonds.py --w0-all-seeds
+    into cache/e108_w0_stored_allseeds.npz. E_zz, E_ff, sem_* (seed, wc, 120), E_nv (seed, wc, 16); E0_*, sd0_*
+    (seed, n) and E0_tot_*, sd0_tot_* (seed,) from the t = 0 entries; Jzz, Jpm (seed, 120), Jzz_nv (seed, 16)."""
+    with np.load(os.path.join(CACHE, "e108_w0_stored_allseeds.npz")) as f:
+        return {k: f[k] for k in f.files}
+
+
 # --------------------------------------------------------------------------------------------------------------
 # Hole relaxation (notebook 04, plan.md H1-H8, AR E088): bath-only wait t_w after cycle 1, then probe / spectrum
 # --------------------------------------------------------------------------------------------------------------
