@@ -52,7 +52,7 @@ output:
 
 hpc:
   job_name: "hr_wait12.5_L17_W5_Oc3.536"
-  partition: "serial_requeue,sapphire,shared"
+  partition: "yao,serial_requeue,sapphire,shared"
   account: "yao_lab"
   gpu: false
   use_shell: false

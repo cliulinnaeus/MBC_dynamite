@@ -49,7 +49,7 @@ output:
 
 hpc:
   job_name: "hr_detect_t12.5_W10_Oc3.536_Od3.536_resetmX"
-  partition: "serial_requeue,sapphire,shared"
+  partition: "yao,serial_requeue,sapphire,shared"
   account: "yao_lab"
   gpu: false
   use_shell: false
