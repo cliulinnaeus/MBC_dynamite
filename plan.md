@@ -633,6 +633,15 @@ time) inside the 10 100-job queue limit; probes of a wait start as soon as its s
   t_w = 100 wait's start and the cycle-1 end to 0).
 - [ ] **R6 Submit the 432 probes** per wait as each wait's 9 sets complete (dependent controllers, as H5/H6); monitor;
   rerun failed tasks (node I/O faults expected at ~0.1 %).
+  **Approved by the human 2026-12-26 16:30; submitted 16:34**: 8 multi-sweep controllers
+  (`scripts/multi_chunk_sweep_controller.sbatch`, one per wait list `probes_t{lab}.txt`, K = 12 configs = 1 200 tasks
+  in flight each; 8 × 1 200 = 9 600 < the 10 100 cap). Ids: t0.391 5520024, t0.781 5520025, t1.562 5520026 (no
+  dependency: waits complete); t3.125 5520028 (`afterok` on the rerun 5519912, below); t6.25 5520029, t12.5 5520030,
+  t25 5520032, t50 5520033 (`afterok` on their 9 wait arrays). Moved from `shared` to `yao,shared` while pending
+  (`scontrol update Partition=`); they wait behind our own queued wait tasks (`scontrol top` refused: different
+  partition lists).
+  One wait task failed: hr_wait3.125_L17_W10_Oc3.536 task 16 (5505587_16), `MPI_Init_thread` failed after 3 s on node
+  holy8a28612 (node fault). Rerun as `sbatch --array=16 --exclude=holy8a28612` on the generated job file → 5519912.
 - [ ] **R7 Download results only** (rsync, ~3.4 GB: 432 dirs × ~7.8 MB, new local names, never over existing data).
   Waited states stay on the cluster (choice 2).
 - [ ] **R8 Analysis** (tier A, notebook 04, all 50 states). For every wait (all 11: 0, the 8 new, 100, 200 μs), every
