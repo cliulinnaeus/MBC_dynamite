@@ -620,7 +620,7 @@ time) inside the 10 100-job queue limit; probes of a wait start as soon as its s
   At 15:46 about 620 of the 896 cores were busy, almost all with other users' `serial_requeue` jobs, which a `yao` job
   preempts; 1 lab job pending (2 cores). The configs do not list `yao` yet (`serial_requeue,sapphire,shared`):
   adding it is a config change (R1 generator), for the human to decide.
-- [ ] **R5 Submit the 72 waits** (direct from cycle-1, in parallel); monitor; check bath energy conservation in the
+- [x] **R5 Submit the 72 waits** (direct from cycle-1, in parallel); monitor; check bath energy conservation in the
   wait results.
   Before submitting, the human asked to add `yao`: generator default now `yao,serial_requeue,sapphire,shared` (as
   `sim_configs/probe_scan/`), 504 configs regenerated (one line each), 1f3a70f pushed and pulled. Limits: per-user
@@ -631,6 +631,13 @@ time) inside the 10 100-job queue limit; probes of a wait start as soon as its s
   Those three downloaded (results only, 13 500 h5, new local names) and checked with `scripts/ar_E109_wait_check.py`:
   all PASS (500 × 9 files each, length exact, bath and NV energy drift ≤ 4.2e-11, every term at t = 0 equal to the
   t_w = 100 wait's start and the cycle-1 end to 0).
+  **Done 2026-12-26 18:05.** All 72 waits complete by 17:58 (36 000 pairs; 1 task failed at MPI init on a bad node,
+  rerun 5519912 COMPLETED). All 36 000 result h5 downloaded (new local names) and `scripts/ar_E109_wait_check.py`
+  ALL PASS for every wait: 4 500/4 500 files, length exact, bath and NV energy drift 4.5e-12 (0.391 μs) growing
+  linearly to 1.7e-9 (50 μs), every term at t = 0 equal to the t_w = 100 start (all 4 500) and the cycle-1 end (4 000
+  with a local cycle-1 h5) to 0. Waited states on the cluster: 72 dirs × (500 `.vec` + 500 `.metadata`), 1 GB each,
+  not downloaded (as planned). Per-pair time: median 0.20 min (0.391 μs) to 5.67 min (50 μs), max 12.3 min; row added
+  to BENCHMARKS.md.
 - [ ] **R6 Submit the 432 probes** per wait as each wait's 9 sets complete (dependent controllers, as H5/H6); monitor;
   rerun failed tasks (node I/O faults expected at ~0.1 %).
   **Approved by the human 2026-12-26 16:30; submitted 16:34**: 8 multi-sweep controllers
