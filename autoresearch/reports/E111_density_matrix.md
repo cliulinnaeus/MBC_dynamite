@@ -240,4 +240,26 @@ It is finite in every cell, with jackknife errors of 0.017–0.26.
 
 ## Comparison with row E111p
 
-Row E111p not yet opened at this commit (table first, comparison in a later commit).
+- **Order of events.**
+  - Table committed in `e55482e` (16:33:14); DM-repo analysis code in `90e6188` (16:33:14).
+  - Row E111p opened at 16:33:18 (`date`), read from `bff6a3c:autoresearch/results.tsv` (committed 15:59:20). Only that row was printed.
+  - Row E109p was not opened. f(t_w) is the definition given in the task: [R(0) − R(t_w)]/[R(0) − R(200)].
+- **Inputs.** All items are evaluated at L = 13, window 200, on resonance, with ratio_of_means.
+  - At W = 10 every R rests on two "beyond" fits with T− at the 1e6 bound, and the jackknife of f is undefined (NaN), so the W = 10 values carry no error.
+
+| Item | Prediction | W = 0 | W = 10 | Verdict |
+|---|---|---|---|---|
+| (a) | f(0.39) ≤ 0.15 | 0.121 ± 0.042 | 0.235 | holds at W0, **fails at W10** |
+| (b) | 0.20 ≤ f(3.125) ≤ 0.45 | 0.416 ± 0.064 | 0.514 | holds at W0, **fails at W10** |
+| (c) | 0.65 ≤ f(12.5) ≤ 0.90 | 0.843 ± 0.033 | 0.864 | holds |
+| (d) | f(25) ≥ 0.85 | 0.952 ± 0.019 | 0.933 | holds |
+| (e) | [R(200)−1]/[R(0)−1] at W10 exceeds W0 by ≥ 0.10 | 0.368 ± 0.071 | 0.567 | holds (difference 0.199) |
+| (f) | wing R at no wait exceeds its zero-wait reference by > 2 errors | see below | see below | **fails** under either reading |
+| (g) | T− flagged "beyond" at W10, zero wait, on resonance | (T− 7420 µs, beyond; T+ ok) | beyond, T− = 1e6 (bound) | holds (guess) |
+
+- **Item (f) is ambiguous.** Both readings fail:
+  - (i) Wing R at zero wait against wing R at t_w = 200: 13.05 ± 8.21 vs 10.14 (0.35 errors) and 12.28 ± 8.26 vs 9.61 (0.32) at W0; 11.2 ± 38.8 vs 8.3 (0.08) and 8.3 ± 30.2 vs 6.3 (0.07) at W10.
+  - (ii) On-resonance R against wing R at zero wait: 1.22 and 1.24 combined errors (W0), 0.28 and 0.31 (W10).
+- **Verdict.** E111p is **wrong**: (a) and (b) fail at W = 10, and (f) fails at both W. (a)–(e) hold at W = 0, and (g) holds.
+  - The W = 10 failures rest on R values that are extrapolations from fits at the parameter bound.
+  - The fit-free tail ratio at L = 13, W = 10 would give f = −0.05, 0.29, 0.83, 0.89 at t_w = 0.39, 3.125, 12.5, 25. That would satisfy (a)–(d), but it is not the quantity the row names.
