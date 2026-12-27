@@ -4599,6 +4599,43 @@ Report `autoresearch/reports/E108_dynamite.md`; notebook
 heat maps and graph plots for every seed); scripts `scripts/ar_E108_measure_bonds.py`,
 `scripts/ar_E108_bonds.py`, `scripts/ar_E108_e100_refresh.py`.
 
+#### Predictions on file for E109, the fitted cooling ratio against the wait (E109p, E110p; 2026-12-26; `prediction`, nothing measured yet)
+
+E109 is the human's cluster run: L = 17, one cycle at 3.0, 4.0, 5.0 MHz, NV detached for 0.39 to 50 μs
+(ratio 2; 0, 100, 200 μs exist), ±X probe at ω_c and ω_c ± 0.0375 MHz. By the human's rule the quantity is
+the fitted R = T₋/T₊ at each measured point, nothing subtracted. Both sets of lines were committed before
+any probe was submitted (dispatcher bff6a3c 15:59:20; Theorist e389fcc 16:02:31, not opened by each other).
+The time course is written as f(t_w) = [R(0) − R(t_w)]/[R(0) − R(200)], measured values only.
+
+| line | Dispatcher (E109p) | Theorist (E110p) |
+|---|---|---|
+| half of the fall | between 3.125 and 12.5 μs | 5 to 11 μs; wrong below 3 or above 16 |
+| f at 0.39 μs | at most 0.20 | 0 to 0.08 |
+| f at 3.125 μs | 0.15 to 0.50 | 0.17 to 0.38 |
+| f at 12.5 μs | 0.60 to 0.95 | 0.58 to 0.85 (W = 0, 5), 0.52 to 0.78 (W = 10) |
+| f at 25 / 50 μs | at least 0.80 / 0.90 | 0.82 to 1.0 / 0.93 to 1.05 (W = 0, 5); 0.70 to 0.92 / 0.82 to 1.0 (W = 10) |
+| W | same time scale at every W | same half time within 1.5, slower end at W = 10 |
+| cooling frequency | not stated | same f at 3.0, 4.0, 5.0 MHz |
+| wings | no rise above the zero-wait value | fall in proportion to the centre, no rise |
+| form | not stated | near single exponential at W = 0, 5; two scales at W = 10 |
+
+The two sets differ little: both are scaled from the exact course at L = 13 (E092). They can fail
+together. The lines that separate outcomes are the early loss (f at 0.39 to 1.56 μs: a loss as fast as the
+bare spectrum's would refute both) and the wings (a rise at intermediate waits would mean the hole
+broadens, i.e. spectral diffusion, and would refute both).
+
+**The Theorist's caution on the fitted ratio (its section 4, post hoc arithmetic on E088's anchors).** On
+resonance at 4.0 MHz the fitted R is close to a power of the fit-free tail ratio of the same curves, and
+the power grows with W: 2.0, 2.4, 4.9 at W = 0, 5, 10. So equal losses of the mark are unequal losses of R,
+and "R falls from 8.2 to 3.8 at W = 10 and from 2.9 to 2.5 at W = 0" does not mean W = 10 loses more. The
+time course, the order in W, the dependence on ω_c and the wings survive any monotonic map; a share
+compared across W does not. Where T₋ exceeds the 200 μs window (W = 10; 5.0 MHz) R is an extrapolation;
+it asks for T and n of both signs next to R. **Not checked by the dispatcher or by an arm.** It names one
+further directly measured quantity, for the human to decide: the probe curves at a fixed time off the echo,
+x₋(100 μs) and x₊(100 μs), nothing subtracted or fitted.
+
+Report `autoresearch/reports/E110_theorist.md`.
+
 ## Prior work: what is already known (Theorist, E015 and E016, 2026-12-16)
 
 Reading, not a test. Four papers read in full by the Theorist from the arXiv versions; eleven more references
