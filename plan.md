@@ -627,6 +627,10 @@ time) inside the 10 100-job queue limit; probes of a wait start as soon as its s
   MaxSubmit 10 100 tasks, MaxArraySize 10 000, so the 9 000 wait tasks go at once and the probes must go in waves.
   **Submitted 2026-12-26 15:52–15:53**: 72 arrays, job ids 5505496–5505679, 0 submit failures. 15:57: 1 922 of
   36 000 pairs done (t_w = 0.391 first), 0 failed logs; ~105 tasks running, all on `yao`.
+  16:26: t_w = 0.391, 0.781, 1.562 complete (3.125 at 4 496/4 500, 6.25 started), ~350 tasks running, all on `yao`.
+  Those three downloaded (results only, 13 500 h5, new local names) and checked with `scripts/ar_E109_wait_check.py`:
+  all PASS (500 × 9 files each, length exact, bath and NV energy drift ≤ 4.2e-11, every term at t = 0 equal to the
+  t_w = 100 wait's start and the cycle-1 end to 0).
 - [ ] **R6 Submit the 432 probes** per wait as each wait's 9 sets complete (dependent controllers, as H5/H6); monitor;
   rerun failed tasks (node I/O faults expected at ~0.1 %).
 - [ ] **R7 Download results only** (rsync, ~3.4 GB: 432 dirs × ~7.8 MB, new local names, never over existing data).
