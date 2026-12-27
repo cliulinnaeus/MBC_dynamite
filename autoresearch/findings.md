@@ -4636,6 +4636,102 @@ x₋(100 μs) and x₊(100 μs), nothing subtracted or fitted.
 
 Report `autoresearch/reports/E110_theorist.md`.
 
+#### Added by E111 (density matrix, 2026-12-26; `baseline`, my lines (a), (b) at W = 10 `discard`): in the exact code at L = 11 to 13 the fitted cooling ratio is not a clean number at any wait; the fit-free tail ratio of the same curves is
+
+Exact partner of the cluster run E109: one cycle of 200 μs at 4.0 MHz, ten seeds, W = 0, 5, 10, bath in
+the full mixed state (the exact trace over all initial states, no sampling); NV detached for the eleven
+waits of E109; ±X probe at 3.9625, 4.0, 4.0375 MHz, sampled every 2 μs to 200 μs; fit by the functions of
+`mda.py` themselves (imported, not rewritten). Zero-wait curves equal E105's to 0.0 at L = 12. My lines were
+on file first (row E111p, bff6a3c 15:59:20; table e55482e 16:33:14; the arm opened the row at 16:33:18;
+comparison 034a804).
+
+**The fit.** Of the 594 fitted ratios (9 sizes and disorders × 11 waits × 3 probe frequencies × 2 fit
+windows) none rests on two fits flagged ok. The probe curve falls to about 0.6 within the first 2 μs and
+then creeps to a level (0.36 to 0.40 after +X, about 0.5 after −X at L = 13, W = 0). The stretched
+exponential follows this only with exponents of 0.06 to 0.18 and times far outside the window: T₊ = 159 to
+199 μs, T₋ = 3,600 to 7,400 μs at L = 13, W = 0; T₋ at the bound of 10⁶ μs at W = 10 and at L = 11. The
+ratio is then 10 to 500 with a jackknife error as large as itself, or not defined.
+
+| on resonance, 4.0 MHz | fitted T₋/T₊, wait 0 → 200 μs | same, fit cut at 150 μs | tail ratio κ₊/κ₋, wait 0 → 200 μs |
+|---|---|---|---|
+| L = 13, W = 0 | 46.8 ± 26.5 → 17.9 ± 10.0 | 28.0 → 12.7 | 2.23 ± 0.16 → 1.86 ± 0.15 |
+| L = 13, W = 5 | 53.0 ± 33.5 → 15.8 ± 8.1 | 28.2 → 10.2 | 1.88 ± 0.06 → 1.60 ± 0.05 |
+| L = 13, W = 10 | 49.9 ± 131 → 28.7 ± 82 | 72.0 → 42.6 | 1.94 ± 0.05 → 1.73 ± 0.05 |
+| L = 12, W = 0 | 486 ± 403 → 89 ± 66 | 155 → 41 | 2.17 ± 0.12 → 1.83 ± 0.10 |
+| L = 12, W = 10 | not usable | not usable | 1.89 ± 0.09 → 1.71 ± 0.08 |
+| L = 11, W = 0 | not usable | 571 ± 606 → 344 ± 305 | 2.50 ± 0.23 → 2.10 ± 0.15 |
+
+Cutting the last 50 μs of the fitted window moves the fitted ratio by −29 to −68 % (W = 0, 5) and by +44 to
++48 % (L = 13, W = 10). The tail ratio moves by 0.11 to 0.60 under the same cut (the echo of E101).
+
+**The time course where it can be read.** From the fitted ratio at L = 13, W = 0: the fall is 0.12 ± 0.04,
+0.42 ± 0.06, 0.84 ± 0.03, 0.95 ± 0.02 done at 0.39, 3.1, 12.5, 25 μs. From the tail ratio of the same
+curves: 0.03, 0.29, 0.76, 0.91 (W = 0), 0.05, 0.33, 0.76, 0.86 (W = 5), −0.05, 0.29, 0.83, 0.89 (W = 10):
+half by about 6 μs, nine tenths by about 25 μs at every W, as in E092. On the wings (±0.0375 MHz) the tail
+ratio falls by about 0.07 and the fitted ratio by a quarter, with no rise at any wait.
+
+![E111 fitted ratio against the wait, exact, L = 11 to 13](figures/E111_fitted_ratio_vs_wait.png)
+
+*Fitted T₋/T₊ against the wait (zero wait at the left edge, left of the dashed line), logarithmic vertical
+axis. Rows L = 11, 12, 13; columns W = 0, 5, 10. Crimson on resonance, blue the two wings. Open markers:
+the ratio rests on a fit flagged beyond or fast. Missing points: not usable.*
+
+**Dispatcher's reading.**
+- *Every marker is open and the bars span one to three decades.* No panel holds a filled point. The top
+  right panel (L = 11, W = 10) is empty, the middle right one shows only a flat blue line at exactly 1,
+  which is two fits sitting on the same bound, not a ratio. At L = 11 the crimson line is missing at
+  W = 0 and 5 too.
+- *Where the crimson line exists (L = 12 and 13) it steps down between about 1 and 25 μs and is flat
+  after,* and it lies above the blue lines by a factor 3 to 10 at every wait. The step is the same one the
+  tail ratio shows, so the fit does see the relaxation; what it cannot give is the height.
+- *The height is not a property of the system:* 486 at L = 12 against 47 at L = 13 at W = 0, both for a
+  tail ratio of 2.2. The fitted ratio is a steep and size-dependent function of how flat the −X curve is.
+
+![E111 probe curves with fit lines, L = 13, W = 0](figures/E111_L13_W0_probe_fits.png)
+
+*Seed-averaged probe curves at L = 13, W = 0 (navy +X, crimson −X) with the fitted lines (solid: window
+200 μs; dotted: 150 μs). Columns: the three probe frequencies; rows: the eleven waits from 0 (top) to
+200 μs (bottom). The fitted ratio and its flag are printed in each panel.*
+
+**Dispatcher's reading.**
+- *The lines lie on the points in every panel,* so the fit is not visibly bad; it is undetermined. After
+  the drop in the first 2 μs the −X curve is nearly level between 0.5 and 0.6, and a level curve fixes no
+  time.
+- *The +X curve leaves its fitted line at the end:* past about 150 μs the points sit above the solid line
+  in the wing columns and flatten. That is where the cut at 150 μs changes the answer.
+- *The difference between the columns is small to the eye:* in the middle column the two curves end
+  further apart (about 0.50 against 0.36) than in the wings (0.48 against 0.39). A ratio of 47 against 13
+  is made out of that.
+
+![E111 tail ratio against the wait, exact, L = 11 to 13](figures/E111_tail_ratio_vs_wait.png)
+
+*Fit-free tail ratio κ₊/κ₋ (4 to 200 μs) of the same curves, same layout, linear vertical axis.*
+
+**Dispatcher's reading.**
+- *Every panel has all its points and the bars are small against the step.* On resonance the ratio is
+  level to about 1.5 μs, falls between 1.5 and 25 μs and is level after, at every size and every W.
+- *The wings do not rise at any wait.* They fall slightly and smoothly (L = 13, W = 0: 1.62 → 1.56). At
+  L = 11 to 13 the hole loses height without spreading into ±0.0375 MHz.
+- *At W = 10 the first point after zero wait is a little above the zero-wait one* (1.939 → 1.950 at
+  L = 13; 2.22 → 2.31 at L = 11), inside the bars.
+
+**Against row E111p.** At L = 13 in the fitted ratio: (a) loss at 0.39 μs at most 0.15: 0.12 at W = 0,
+0.24 at W = 10, fails; (b) 0.20 to 0.45 at 3.1 μs: 0.42 and 0.51, fails at W = 10; (c), (d), (e) hold;
+(g) holds. The two failures rest on W = 10 fits at the bound, with no error; by the letter of the row they
+count, `discard`. The arm also marks (f) as failed; I read my own line differently: it said that the wing
+ratio at no wait exceeds its zero-wait value by more than two errors, and it does not at any wait (it
+falls). So (f) holds, weakly: with errors of 8 on 13 nothing short of a doubling could have failed it.
+The same statement in the tail ratio, where the errors are 0.02 to 0.16, is the reading under the third
+figure.
+
+**What follows for E109.** At L = 17 the same fit gave ratios of 1.7 to 12 on resonance (E088), with the
+W = 10 and the 5.0 MHz values already flagged as extrapolations. So the fit is better conditioned at
+L = 17 than here, but the two sizes cannot be compared in the fitted ratio: at L ≤ 13 it has no stable
+value. A comparison across sizes exists only in the directly measured curves or in the tail ratio.
+
+Report `autoresearch/reports/E111_density_matrix.md` (all cells in `E111_density_matrix_output.txt`);
+probe-curve figures for W = 5 and 10 in `autoresearch/figures/E111_L13_W{5,10}_probe_fits.png`.
+
 ## Prior work: what is already known (Theorist, E015 and E016, 2026-12-16)
 
 Reading, not a test. Four papers read in full by the Theorist from the arXiv versions; eleven more references
