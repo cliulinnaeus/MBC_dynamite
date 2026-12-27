@@ -649,6 +649,10 @@ time) inside the 10 100-job queue limit; probes of a wait start as soon as its s
   partition lists).
   One wait task failed: hr_wait3.125_L17_W10_Oc3.536 task 16 (5505587_16), `MPI_Init_thread` failed after 3 s on node
   holy8a28612 (node fault). Rerun as `sbatch --array=16 --exclude=holy8a28612` on the generated job file → 5519912.
+  Progress: 2026-12-26 18:07 1 144 of 216 000 probe pairs; 12-27 03:10 34 482 (8 491 tasks running: `yao` +
+  `serial_requeue` + `sapphire`); 12-27 11:01 114 058, ~2 000 running, 154 of 432 configs complete (40 after one
+  rerun round), 0 controllers failed. 27 probe tasks failed, all within 5-13 s on old holy7c `serial_requeue` nodes
+  with `Input/output error` reading the image (node I/O fault); the controllers rerun them.
 - [ ] **R7 Download results only** (rsync, ~3.4 GB: 432 dirs × ~7.8 MB, new local names, never over existing data).
   Waited states stay on the cluster (choice 2).
 - [ ] **R8 Analysis** (tier A, notebook 04, all 50 states). For every wait (all 11: 0, the 8 new, 100, 200 μs), every
